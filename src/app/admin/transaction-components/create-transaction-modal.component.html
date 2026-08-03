@@ -107,14 +107,13 @@
                                             {{ cat.name }}
                                         </option>
                                     </select> -->
-                                    <app-dropdown 
-                                        [dataList]="categories" 
-                                        labelField="name" 
-                                        valueField="id" 
+                                    <app-dropdown
+                                        [dataList]="categories"
+                                        labelField="name"
+                                        valueField="id"
                                         required
                                         [(selectedValue)]="selectedCategory"
-                                        >
-                                    </app-dropdown> 
+                                    ></app-dropdown>
                                 </div>
 
                                 <div class="col-md-6">
@@ -151,17 +150,15 @@
                                     <label class="form-label-custom">
                                         {{ 'Khách hàng / Bệnh nhân nộp tiền' | localize }}
                                     </label>
-                                    <app-dropdown 
-                                        [dataList]="customers" 
-                                        labelField="cuS_CODE|cuS_NAME" 
-                                        
+                                    <app-dropdown
+                                        [dataList]="customers"
+                                        labelField="cuS_CODE|cuS_NAME"
                                         disable="true"
-                                        valueField="cuS_ID" 
+                                        valueField="cuS_ID"
                                         customClass="form-select-custom"
                                         required
                                         [(selectedValue)]="selectedPatient"
-                                            >
-                                    </app-dropdown> 
+                                    ></app-dropdown>
                                     <!-- <select
                                         name="patientId"
                                         [(ngModel)]="transactionForm.patienT_ID"
@@ -203,17 +200,16 @@
                                     <label class="form-label-custom">
                                         {{ 'Liên kết Phiếu khám bệnh phát sinh nợ' | localize }}
                                     </label>
-                                    <app-dropdown 
-                                        [dataList]="allExaminations" 
-                                        labelField="exM_CODE|patienT_NAME" 
-                                        valueField="exM_ID" 
+                                    <app-dropdown
+                                        [dataList]="allExaminations"
+                                        labelField="exM_CODE|patienT_NAME"
+                                        valueField="exM_ID"
                                         disable="true"
                                         customClass="form-select-custom debt-select-highlight"
                                         [placeholder]="'-- Không liên kết phiếu khám (Chi ngoài/Thu ngoài) --'"
                                         (selectedValueChange)="onExaminationChange($event)"
                                         [(selectedValue)]="selectedExm"
-                                            >
-                                    </app-dropdown> 
+                                    ></app-dropdown>
                                     <!-- <select
                                         name="examinationId"
                                         disabled="true"
@@ -273,9 +269,7 @@
                                         <span class="pulse-dot-indicator me-1.5"></span>
                                         Dư nợ dự kiến sau lượt này:
                                         <strong class="text-dark ms-1 font-mono">
-                                            {{
-                                                currentDebtInfo.remainingDebt - transactionForm.totaL_AMOUNT | number
-                                            }}
+                                            {{ currentDebtInfo.remainingDebt - transactionForm.totaL_AMOUNT | number }}
                                             đ
                                         </strong>
                                     </div>
@@ -307,9 +301,7 @@
                         type="submit"
                         [disabled]="!form.form.valid || saving"
                         class="btn btn-luxury-action rounded-pill px-5 fw-bold shadow text-white m-0"
-                        [ngClass]="
-                            transactionForm.fT_TYPE === 1 ? 'btn-receipt-active' : 'btn-payment-active'
-                        "
+                        [ngClass]="transactionForm.fT_TYPE === 1 ? 'btn-receipt-active' : 'btn-payment-active'"
                     >
                         <i class="fas fa-check-circle me-2 text-white"></i>
                         {{ 'XÁC NHẬN LƯU' | localize }}
@@ -320,3 +312,86 @@
     </div>
 </div>
 
+<div id="financial-print-section" class="d-none-screen">
+    <div class="print-container position-relative">
+        <div class="print-header">
+            <div class="brand-zone">
+                <h1 class="clinic-name">NHA KHOA THIÊN PHÚC</h1>
+                <p class="clinic-info">Tổ 25, Khu phố Phước Kiểng, Phường Nhơn Trạch, TP. Đồng Nai</p>
+                <p class="clinic-info">Hotline: 0326.691.112</p>
+            </div>
+            <div class="barcode-zone">
+                <div class="voucher-id">{{ transactionForm.fT_ID }}</div>
+                <p class="print-date">Ngày in: {{ currentDate | date: 'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+        </div>
+
+        <hr class="print-divider" />
+
+        <div class="print-title-zone">
+            <h2 class="main-title">
+                {{ transactionForm.fT_TYPE === 1 ? 'PHIẾU THU TIỀN' : 'PHIẾU CHI TIỀN' }}
+            </h2>
+            <p class="document-date">Ngày chứng từ: {{ transactionForm.documenT_DATE | date: 'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+
+        <div class="print-body">
+            <div class="info-row">
+                <span class="info-label">
+                    {{ transactionForm.fT_TYPE === 1 ? 'Khách hàng nộp' : 'Người nhận tiền' }}:
+                </span>
+                <span class="info-value fw-bold text-uppercase">{{ transactionForm.cuS_NAME }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Lý do cụ thể:</span>
+                <span class="info-value">{{ transactionForm.categorY_NAME }}</span>
+            </div>
+
+            <div class="info-row" *ngIf="transactionForm.fT_EXM_ID">
+                <span class="info-label">Mã phiếu khám:</span>
+                <span class="info-value font-mono">{{ transactionForm.notes }}</span>
+            </div>
+
+            <div class="money-highlight-box">
+                <div class="money-row">
+                    <span>SỐ TIỀN GIAO DỊCH:</span>
+                    <span class="money-number">{{ transactionForm.totaL_AMOUNT | number }} đ</span>
+                </div>
+            </div>
+            <div class="money-words-row">
+                <span class="words-label">Bằng chữ:</span>
+                <span class="words-value">{{ readMoneyAsWords(transactionForm.totaL_AMOUNT) }}</span>
+            </div>
+        </div>
+
+        <div class="print-footer-signatures-two-cols">
+            <div class="sig-col">
+                <span class="sig-title">Người lập phiếu</span>
+
+                <div class="digital-signature-box">
+                    <div class="sig-content">
+                        <div class="sig-valid-text">Signature Valid</div>
+                        <div class="sig-info-line">Ký bởi: CÔNG TY TNHH PHÒNG KHÁM CHUYÊN KHOA RĂNG HÀM MẶT THIÊN PHÚC</div>
+                        <div class="sig-info-line">Ký ngày: {{ currentDate | date: 'dd/MM/yyyy' }}</div>
+                    </div>
+                    
+                    <div class="sig-status">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="#7CB342"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sig-col">
+                <span class="sig-title">
+                    {{ transactionForm.fT_TYPE === 1 ? 'Người nộp tiền' : 'Người nhận tiền' }}
+                </span>
+                <p class="sig-sub">(Ký, họ tên)</p>
+                <div class="sig-space"></div>
+                <span class="fw-bold text-dark small">{{ transactionForm.cuS_NAME }}</span>
+            </div>
+        </div>
+    </div>
+</div>

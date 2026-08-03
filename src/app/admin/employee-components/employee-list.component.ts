@@ -1,9 +1,11 @@
-﻿import { Component, Injector, OnInit } from '@angular/core';
+﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { LazyLoadEvent } from '@node_modules/primeng/api';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
-import { CM_EMPLOYEE_ENTITY, EmployeeServiceProxy } from '@shared/service-proxies/service-proxies';
+import { CM_EMPLOYEE_ENTITY, CommonLookupServiceProxy, EmployeeServiceProxy } from '@shared/service-proxies/service-proxies';
 import * as moment from 'moment';
-import { CalendarModule } from 'primeng/calendar';
+import { Paginator } from 'primeng/paginator';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   templateUrl: './employee-list.component.html',
@@ -11,16 +13,24 @@ import { CalendarModule } from 'primeng/calendar';
   animations: [appModuleAnimation()],
 })
 export class EmployeeListComponent extends AppComponentBase implements OnInit {
+  @ViewChild('paginator', { static: true }) paginator!: Paginator;
   employeeList: any[] = []; // Chuyển sang dạng any[] để map động thuộc tính mở rộng (isSynced) linh hoạt
   isDrawerOpen = false;
   isEditMode = false;
+  wards: any[] = [];
+  provinces: any[] = [];
+  selectedCity: string | undefined;
+  selectedWard: string | undefined;
+  isLoad = false;
+  roles: any[] = [];
 
   filterInput = new CM_EMPLOYEE_ENTITY();
   currentEmp = new CM_EMPLOYEE_ENTITY();
 
   constructor(
     injector: Injector,
-    private _employeeService: EmployeeServiceProxy
+    private _employeeService: EmployeeServiceProxy,
+    private _commonLookupService: CommonLookupServiceProxy
   ) {
     super(injector);
     console.log(this);
@@ -31,22 +41,28 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     this.filterInput.emP_ROLE = '';
     this.filterInput.synC_STATUS = undefined;
     this.loadData();
+    this.loadDropdowns();
+    // this.loadRole();
   }
 
-  loadData(resetList = false) {
+  loadData(event?: LazyLoadEvent) {
     this.primengTableHelper.showLoadingIndicator();
-    
-    if (resetList) {
-      this.employeeList = [];
-    }
 
-    this.filterInput.skipCount = 0;
-    this.filterInput.maxResultCount = 1000;
-    
-    this._employeeService.cM_EMPLOYEE_Search(this.filterInput).subscribe({
+    const skipCount = event && event.first !== undefined
+      ? event.first
+      : this.primengTableHelper.getSkipCount(this.paginator, event);
+    const maxResultCount = event && event.rows !== undefined
+      ? event.rows
+      : this.primengTableHelper.getMaxResultCount(this.paginator, event);
+    this.filterInput.skipCount = skipCount;
+    this.filterInput.maxResultCount = maxResultCount;
+
+    this._employeeService.cM_EMPLOYEE_Search(this.filterInput)
+    .pipe(finalize(() => this.primengTableHelper.hideLoadingIndicator())).subscribe({
       next: (res: any) => {
-        // Map dữ liệu chuẩn hóa kết quả từ Stored Procedure trả về
-        this.employeeList = res.items || [];
+        this.primengTableHelper.totalRecordsCount = res.totalCount;
+        this.primengTableHelper.records = res.items ?? [];
+        this.primengTableHelper.hideLoadingIndicator()
       },
       error: (err) => this.notify.error('Lỗi tải dữ liệu nhân sự trên hệ thống')
     });
@@ -88,6 +104,9 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     if (emp) {
       this.isEditMode = true;
       // Khởi tạo bản sao chỉnh sửa để tránh ghi đè trực tiếp lên bảng lưới khi chưa bấm lưu
+      this.selectedCity = emp.emP_CITY;
+      this.onCityChange(emp.emP_CITY); // Load danh sách phường/xã khi mở drawer chỉnh sửa
+      this.selectedWard = emp.emP_WARD;
       this.currentEmp = { 
         ...emp, 
         // Xử lý chuyển đổi định dạng ngày tháng tương thích với thẻ input[type="date"]
@@ -144,14 +163,28 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     // );
   }
 
-  closeDrawer() { 
-    this.isDrawerOpen = false; 
+  closeDrawer() {
+    this.isDrawerOpen = false;
+    this.selectedCity = undefined;
+    this.selectedWard = undefined;
   }
 
-  openSyncQuick(emp: CM_EMPLOYEE_ENTITY) { 
-    this.openDrawer(emp); 
-    this.currentEmp.iS_CREATE_USER = true; 
+  openSyncQuick(emp: CM_EMPLOYEE_ENTITY) {
+    this.openDrawer(emp);
+    this.currentEmp.iS_CREATE_USER = true;
   }
+  onCityChange(cityCode: any) {
+        if (cityCode) {
+            this.wards = [];
+            this.selectedWard = '';
+            this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('WARD', cityCode).subscribe((res) => {
+                this.wards = res;
+            });
+        } else if (!this.isLoad) {
+            this.wards = [];
+            this.selectedWard = '';
+        }
+    }
 
   deleteEmployee(id: string) {
     this.message.confirm(
@@ -163,7 +196,7 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
             next: (res: any) => {
               if (res.result === '1') {
                 this.notify.success('Xóa hồ sơ nhân sự thành công');
-                this.loadData(true);
+                this.loadData();
               } else {
                 this.message.error(`Lỗi xóa: ${res.errorDesc}`);
               }
@@ -178,6 +211,8 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
 
   saveData() {
     this.currentEmp.makeR_ID = this.appSession.user.userName.toString();
+    this.currentEmp.emP_WARD = this.selectedWard;
+    this.currentEmp.emP_CITY = this.selectedCity;
 
     if (this.isEditMode) {
       this._employeeService.cM_EMPLOYEE_Upd(this.currentEmp).subscribe({
@@ -185,7 +220,7 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
           if (res.result === '1') {
             this.notify.success('Cập nhật thông tin nhân viên thành công');
             this.closeDrawer();
-            this.loadData(true);
+            this.loadData();
           } else {
             this.message.error(`Cảnh báo: ${res.errorDesc}`);
           }
@@ -198,7 +233,7 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
           if (res.result === '1') {
             this.notify.success('Thêm mới nhân sự Thiên Phúc thành công');
             this.closeDrawer();
-            this.loadData(true);
+            this.loadData();
           } else {
             this.message.error(`Cảnh báo: ${res.errorDesc}`);
           }
@@ -207,4 +242,12 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
       });
     }
   }
+  private loadDropdowns(): void {
+        this._commonLookupService.cM_ROLES_DROPDOWNLIST().subscribe(res => this.roles = res);
+        this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('PROVINCE', 'CITY_PROVINCE').subscribe(res => this.provinces = res);
+        this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('WARD', this.selectedCity).subscribe(res => {
+            this.wards = res;
+            this.isLoad = false;
+        });
+    }
 }

@@ -1,9 +1,7 @@
 <div [@routerTransition] class="treatment-list-wrapper">
-    <app-header
-        [title]="'QUẢN LÝ SỔ QUỸ THU CHI'"
-    ></app-header>
-    
-        <!-- [buttonText]="'Thêm phiếu giao dịch mới'"
+    <app-header [title]="'QUẢN LÝ SỔ QUỸ THU CHI'"></app-header>
+
+    <!-- [buttonText]="'Thêm phiếu giao dịch mới'"
         class="d-block mb-4 luxury-header-wrapper"
         [permission]="'Pages.Tenants.Create' | permission"
         (addClicked)="create()" -->
@@ -11,27 +9,19 @@
     <div class="container-fluid content-body mt-4">
         <div class="row g-3 mb-4">
             <div class="col-xl-4 col-sm-6">
-                <div class="luxury-kpi-card doing">
+                <div
+                    class="luxury-kpi-card doing"
+                    [ngClass]="{ 'has-data': (primengTableHelper.totalRecordsCount || 0) > 0 }"
+                >
                     <div class="luxury-kpi-badge-wrapper">
-                        <i class="fa-solid fa-file-invoice-dollar animate-pulse-soft"></i>
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
                     </div>
                     <div class="luxury-kpi-body">
                         <div class="luxury-kpi-title">Tổng số giao dịch</div>
-                        <div class="luxury-kpi-number">{{ primengTableHelper.totalRecordsCount }}</div>
-                    </div>
-                    <div class="luxury-kpi-corner-glow"></div>
-                </div>
-            </div>
-
-            <div class="col-xl-4 col-sm-6">
-                <div class="luxury-kpi-card completed">
-                    <div class="luxury-kpi-badge-wrapper">
-                        <i class="fa-solid fa-vault"></i>
-                    </div>
-                    <div class="luxury-kpi-body">
-                        <div class="luxury-kpi-title">Tổng thu (Revenue)</div>
-                        <div class="luxury-kpi-number text-success">
-                            {{ dashboardData.totaL_REVENUE ?? 0 | number: '1.0-0' }}đ
+                        <div class="luxury-kpi-number">
+                            <ng-container *ngIf="!isDashboardLoading; else loadingTemplate">
+                                {{ primengTableHelper.totalRecordsCount || 0 }}
+                            </ng-container>
                         </div>
                     </div>
                     <div class="luxury-kpi-corner-glow"></div>
@@ -39,20 +29,46 @@
             </div>
 
             <div class="col-xl-4 col-sm-6">
-                <div class="luxury-kpi-card cancelled">
+                <div class="luxury-kpi-card completed" [ngClass]="{ 'has-data': (dashboardData?.totaL_REVENUE || 0) > 0 }">
+                    <div class="luxury-kpi-badge-wrapper">
+                        <i class="fa-solid fa-money-bill-trend-up"></i>
+                    </div>
+                    <div class="luxury-kpi-body">
+                        <div class="luxury-kpi-title">Tổng thu (Revenue)</div>
+                        <div class="luxury-kpi-number text-success">
+                            <ng-container *ngIf="!isDashboardLoading; else loadingTemplate">
+                                {{ dashboardData?.totaL_REVENUE ?? 0 | number: '1.0-0' }}đ
+                            </ng-container>
+                        </div>
+                    </div>
+                    <div class="luxury-kpi-corner-glow"></div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-sm-6">
+                <div
+                    class="luxury-kpi-card cancelled"
+                    [ngClass]="{ 'has-data': (dashboardData?.totaL_EXPENSES || 0) > 0 }"
+                >
                     <div class="luxury-kpi-badge-wrapper">
                         <i class="fa-solid fa-hand-holding-dollar"></i>
                     </div>
                     <div class="luxury-kpi-body">
                         <div class="luxury-kpi-title">Tổng chi (Expenses)</div>
                         <div class="luxury-kpi-number text-danger">
-                            {{ dashboardData.totaL_EXPENSES ?? 0 | number: '1.0-0' }}đ
+                            <ng-container *ngIf="!isDashboardLoading; else loadingTemplate">
+                                {{ dashboardData?.totaL_EXPENSES ?? 0 | number: '1.0-0' }}đ
+                            </ng-container>
                         </div>
                     </div>
                     <div class="luxury-kpi-corner-glow"></div>
                 </div>
             </div>
         </div>
+
+        <ng-template #loadingTemplate>
+            <div class="luxury-skeleton-text"></div>
+        </ng-template>
 
         <div class="premium-filter-card shadow-sm mb-4 border-0 p-3">
             <div class="d-flex justify-content-between align-items-center mb-3 px-1 border-bottom pb-2">
@@ -127,10 +143,10 @@
                         class="form-select-premium"
                     >
                         <option value="today">Hôm nay</option>
+                        <option value="yesterday">Hôm qua</option>
                         <option value="week">1 tuần gần nhất</option>
                         <option value="month">1 tháng gần nhất</option>
                         <option value="year">1 năm gần nhất</option>
-                        <option value="all">Toàn bộ dữ liệu</option>
                         <option value="custom">Tùy chọn khoảng ngày...</option>
                     </select>
                 </div>
@@ -180,7 +196,7 @@
                         class="btn btn-premium-indigo w-100 fw-bold d-flex align-items-center justify-content-center"
                         (click)="refreshAllData()"
                     >
-                        <i class="fa-solid fa-arrows-rotate me-2"></i>
+                        <i class="fa-solid fa-arrows-rotate me-2 text-white"></i>
                         Làm mới
                     </button>
                 </div>
@@ -206,7 +222,7 @@
                         <tr>
                             <th style="width: 60px" class="text-center">STT</th>
                             <th style="width: 130px" class="text-center">Mã chứng từ</th>
-                            <th style="width: 240px; text-align: center;">Bệnh nhân / Đối tác</th>
+                            <th style="width: 240px; text-align: center">Bệnh nhân / Đối tác</th>
                             <th style="width: 160px" class="text-center">Thời gian</th>
                             <th style="width: 140px" class="text-center">Hình thức</th>
                             <th style="width: 130px" class="text-end">Thu (In)</th>
@@ -222,31 +238,37 @@
                             <td class="text-center">
                                 <span class="badge-code font-monospace">#{{ item.fT_ID }}</span>
                             </td>
-                            <td style="text-align: center;">
+                            <td style="text-align: center">
                                 <div class="patient-cell" *ngIf="item.patienT_ID; else noPatient">
                                     <div class="patient-profile-cell">
-    
                                         <div class="patient-name-row mb-1">
-                                            <div class="patient-name clickable-patient-link" 
-                                                (click)="$event.stopPropagation(); filterByPatient(item.cuS_NAME)">
+                                            <div
+                                                class="patient-name clickable-patient-link"
+                                                (click)="$event.stopPropagation(); filterByPatient(item.cuS_NAME)"
+                                            >
                                                 {{ item.cuS_NAME }}
                                             </div>
                                         </div>
-                                        
+
                                         <div class="patient-notes-row" *ngIf="item.notes && item.notes.trim() !== ''">
-                                            <div class="notes clickable-note-link" 
+                                            <div
+                                                class="notes clickable-note-link"
                                                 [title]="'Bấm để xem hồ sơ điều trị liên quan'"
-                                                (click)="$event.stopPropagation(); openExaminationDetail(item.fT_EXM_ID)">
+                                                (click)="
+                                                    $event.stopPropagation(); openExaminationDetail(item.fT_EXM_ID)
+                                                "
+                                            >
                                                 <i class="fa-solid fa-comment-dots me-1"></i>
                                                 {{ item.notes }}
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <ng-template #noPatient>
                                     <span class="text-slate-400 font-italic">
-                                        <i class="fa-solid fa-gear me-1"></i> Giao dịch hệ thống
+                                        <i class="fa-solid fa-gear me-1"></i>
+                                        Giao dịch hệ thống
                                     </span>
                                 </ng-template>
                             </td>
@@ -325,4 +347,3 @@
     </div>
 </div>
 <createTransactionModal #createTransactionModal (modalSave)="refreshAllData()"></createTransactionModal>
-

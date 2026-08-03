@@ -1,182 +1,293 @@
 <div [@routerTransition]>
     <div class="customer-detail-container p-4">
-        <div
-            class="d-flex flex-wrap justify-content-between align-items-start align-items-sm-center mb-4 bg-white p-3 rounded-3 shadow-sm border-top border-4 border-primary gap-3"
-            [ngClass]="inputModel.cuS_GENDER === 2 ? 'border-female' : 'border-primary'"
-        >
-            <div class="d-flex align-items-center flex-grow-1">
-                <a (click)="goBack()" class="back-navigation me-3">
-                    <div class="back-icon"><i class="fas fa-chevron-left"></i></div>
-                </a>
-                <div
-                    class="avatar-large ultimate-avatar-shadow"
-                    [ngClass]="inputModel.cuS_GENDER === 2 ? 'bg-female' : 'bg-male'"
-                >
-                    {{ getDisplayName(inputModel.cuS_NAME)?.charAt(0) }}
-                </div>
-                <div class="d-flex flex-column justify-content-center">
-                    <h2 class="fw-black mb-1 ultimate-header-name">{{ inputModel.cuS_NAME }}</h2>
-                    <div class="mt-1">
-                        <span class="ultimate-customer-code-badge animate__animated animate__fadeIn">
-                            <span class="code-label">Mã KH:</span>
-                            <strong class="code-value">{{ inputModel.cuS_CODE }}</strong>
-                        </span>
+        <div class="ultimate-sticky-header-wrapper">
+            <div
+                class="d-flex flex-wrap justify-content-between align-items-start align-items-sm-center mb-4 bg-white p-3 rounded-3 shadow-sm border-top border-4 border-primary gap-3"
+                [ngClass]="inputModel.cuS_GENDER === 2 ? 'border-female' : 'border-primary'"
+            >
+                <div class="d-flex align-items-center flex-grow-1">
+                    <a (click)="goBack()" class="back-navigation me-3">
+                        <div class="back-icon"><i class="fas fa-chevron-left"></i></div>
+                    </a>
+                    <div
+                        class="avatar-large ultimate-avatar-shadow"
+                        [ngClass]="inputModel.cuS_GENDER === 2 ? 'bg-female' : 'bg-male'"
+                    >
+                        {{ getDisplayName(inputModel.cuS_NAME)?.charAt(0) }}
+                    </div>
+                    <div class="d-flex flex-column justify-content-center">
+                        <h2 class="fw-black mb-1 ultimate-header-name">{{ inputModel.cuS_NAME }}</h2>
+                        <div class="mt-1">
+                            <span class="ultimate-customer-code-badge animate__animated animate__fadeIn">
+                                <span class="code-label">Mã KH:</span>
+                                <strong class="code-value">{{ inputModel.cuS_CODE }}</strong>
+                            </span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center w-sm-100">
-                <button
-                    class="btn btn-outline-primary text-danger fw-bold btn-sm p-1 p-md-2"
-                    (click)="deleteCustomer()"
+                <div
+                    class="d-flex flex-wrap gap-2.5 justify-content-end align-items-center w-sm-100 action-zone-luxury"
                 >
-                    <i class="fas fa-trash-alt"></i>
-                    <span class="d-none d-md-inline">Xoá</span>
-                </button>
-                <button class="btn btn-outline-primary fw-bold btn-sm p-1 p-md-2" (click)="editCustomer()">
-                    <i class="fas fa-edit"></i>
-                    <span class="d-none d-md-inline">Sửa</span>
-                </button>
-                <button class="btn btn-outline-primary btn-sm px-2 px-md-3">
-                    <i class="fas fa-print"></i>
-                    <span class="d-none d-md-inline">In hồ sơ</span>
-                </button>
-
-                <div class="btn-group" dropdown>
-                    <button dropdownToggle class="btn btn-primary btn-sm px-3 fw-bold">
-                        <i class="fas fa-plus-circle me-1"></i>
-                        Thêm
-                        <span class="d-none d-md-inline">điều trị</span>
+                    <button class="btn btn-luxury-action btn-luxury-delete" (click)="deleteCustomer()">
+                        <div class="btn-luxury-icon-wrapper">
+                            <i class="fas fa-trash-alt"></i>
+                        </div>
+                        <span class="d-none d-md-inline btn-luxury-text">Xoá</span>
                     </button>
-                    <ul
-                        id="dropdown-treatment"
-                        *dropdownMenu
-                        class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-2"
-                        role="menu"
-                        aria-labelledby="button-treatment"
-                    >
-                        <li role="menuitem">
-                            <a
-                                class="dropdown-item py-2 px-3 d-flex align-items-center"
-                                href="javascript:;"
-                                (click)="addTreatment()"
-                            >
-                                <i class="fas fa-stethoscope me-3 text-primary" style="width: 20px"></i>
-                                <span class="fw-medium">Thêm điều trị mới</span>
-                            </a>
-                        </li>
 
-                        <li role="menuitem">
-                            <a
-                                class="dropdown-item py-2 px-3 d-flex align-items-center"
-                                href="javascript:;"
-                                (click)="addAppointment()"
-                            >
-                                <i class="fas fa-calendar-plus me-3 text-success" style="width: 20px"></i>
-                                <span class="fw-medium">Thêm lịch hẹn</span>
-                            </a>
-                        </li>
+                    <button class="btn btn-luxury-action btn-luxury-edit" (click)="editCustomer()">
+                        <div class="btn-luxury-icon-wrapper">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <span class="d-none d-md-inline btn-luxury-text">Sửa</span>
+                    </button>
 
-                        <li role="menuitem">
-                            <a class="dropdown-item py-2 px-3 d-flex align-items-center" href="javascript:;">
-                                <i class="fas fa-x-ray me-3 text-secondary" style="width: 20px"></i>
-                                <span class="fw-medium">Tải lên phim X-Quang</span>
-                            </a>
-                        </li>
+                    <button class="btn btn-luxury-action btn-luxury-print">
+                        <div class="btn-luxury-icon-wrapper">
+                            <i class="fas fa-print"></i>
+                        </div>
+                        <span class="d-none d-md-inline btn-luxury-text">In hồ sơ</span>
+                    </button>
 
-                        <li class="divider dropdown-divider"></li>
+                    <div class="btn-group luxury-dropdown-wrapper" dropdown>
+                        <button
+                            dropdownToggle
+                            class="btn btn-luxury-primary dropdown-toggle d-flex align-items-center gap-2"
+                        >
+                            <i class="fas fa-plus-circle main-add-icon text-white"></i>
+                            <span class="btn-primary-text">
+                                Thêm
+                                <span class="d-none d-md-inline">điều trị</span>
+                            </span>
+                            <i class="fas fa-chevron-down ms-1 dropdown-arrow-icon"></i>
+                        </button>
 
-                        <li role="menuitem">
-                            <a class="dropdown-item py-2 px-3 d-flex align-items-center" href="javascript:;">
-                                <i class="fas fa-file-invoice-dollar me-3 text-danger" style="width: 20px"></i>
-                                <span class="fw-medium text-danger">Xuất hóa đơn</span>
-                            </a>
-                        </li>
-                    </ul>
+                        <ul
+                            id="dropdown-treatment"
+                            *dropdownMenu
+                            class="dropdown-menu dropdown-menu-end luxury-dropdown-menu border-0 py-2.5"
+                            role="menu"
+                            aria-labelledby="button-treatment"
+                        >
+                            <li role="menuitem">
+                                <a class="dropdown-item luxury-menu-item" href="javascript:;" (click)="addTreatment()">
+                                    <div class="menu-icon-box bg-soft-primary">
+                                        <i class="fas fa-stethoscope text-primary"></i>
+                                    </div>
+                                    <div class="menu-text-box">
+                                        <span class="menu-item-title">Thêm điều trị mới</span>
+                                        <span class="menu-item-desc">Khởi tạo bệnh án và dịch vụ</span>
+                                    </div>
+                                </a>
+                            </li>
+
+                            <li role="menuitem">
+                                <a
+                                    class="dropdown-item luxury-menu-item"
+                                    href="javascript:;"
+                                    (click)="addAppointment()"
+                                >
+                                    <div class="menu-icon-box bg-soft-success">
+                                        <i class="fas fa-calendar-plus text-success"></i>
+                                    </div>
+                                    <div class="menu-text-box">
+                                        <span class="menu-item-title">Thêm lịch hẹn</span>
+                                        <span class="menu-item-desc">Đặt giờ tái khám cho khách</span>
+                                    </div>
+                                </a>
+                            </li>
+
+                            <li role="menuitem">
+                                <a class="dropdown-item luxury-menu-item" href="javascript:;">
+                                    <div class="menu-icon-box bg-soft-secondary">
+                                        <i class="fas fa-x-ray text-secondary"></i>
+                                    </div>
+                                    <div class="menu-text-box">
+                                        <span class="menu-item-title">Tải lên phim X-Quang</span>
+                                        <span class="menu-item-desc">Lưu trữ dữ liệu hình ảnh</span>
+                                    </div>
+                                </a>
+                            </li>
+
+                            <li class="divider dropdown-divider my-2 mx-3"></li>
+
+                            <li role="menuitem">
+                                <a class="dropdown-item luxury-menu-item item-danger" href="javascript:;">
+                                    <div class="menu-icon-box bg-soft-danger">
+                                        <i class="fas fa-file-invoice-dollar text-danger"></i>
+                                    </div>
+                                    <div class="menu-text-box">
+                                        <span class="menu-item-title text-danger">Xuất hóa đơn</span>
+                                        <span class="menu-item-desc">Thanh toán & in phiếu thu</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="row mb-4">
+        <div class="row mb-4 g-3 action-row-super-luxury align-items-stretch">
+            <!-- Cột 1: Lượt khám (Màu đá Opal xanh) -->
             <div class="col-md-2">
-                <div
-                    class="stat-card p-3 shadow-sm bg-white rounded-3 border-0 d-flex flex-column justify-content-center"
-                >
-                    <div class="info-label text-primary">SỐ LẦN KHÁM</div>
-                    <div class="info-value fs-3 lh-1 mt-1">{{ inputModel.exM_COUNT || 0 }}</div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="stat-card p-3 shadow-sm bg-white rounded-3 border-start border-4 border-success">
-                    <div class="info-label text-success text-uppercase">Tài chính</div>
-                    <div class="info-value">
-                        <span class="text-success">{{ inputModel.totaL_PAID || 0 | number: '1.0-0' : 'vi-VN' }}</span>
-                        /
-                        <span class="text-danger">
-                            {{ inputModel.remaininG_DEBT || 0 | number: '1.0-0' : 'vi-VN' }}
-                        </span>
-                    </div>
-                    <small class="text-muted small-text">Đã trả / Còn nợ</small>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div
-                    class="stat-card p-3 shadow-sm bg-white rounded-3 border-0 h-100 d-flex flex-column justify-content-center"
-                >
-                    <div
-                        class="info-label text-uppercase mb-2"
-                        style="letter-spacing: 1px; color: #64748b; font-weight: 700"
-                    >
-                        Hồ sơ điều trị
-                    </div>
-
-                    <div class="d-flex flex-wrap gap-2">
-                        <div *ngFor="let item of treatmentList | slice: 0 : 8" class="position-relative">
-                            <span
-                                class="info-value cursor-pointer has-tooltip fw-bold d-flex align-items-center"
-                                [ngClass]="getStatusClass(item.exM_STATUS)"
-                                (click)="viewTreatmentDetail(item.exM_ID)"
-                                style="cursor: pointer"
-                            >
-                                <span class="status-dot me-1" [ngClass]="item.exM_STATUS"></span>
-                                {{ item.exM_CODE }}
+                <div class="glass-stat-card card-visit h-100">
+                    <div class="card-inner d-flex flex-column justify-content-between h-100">
+                        <div class="card-top">
+                            <span class="luxury-badge badge-visit">
+                                <span class="badge-icon-box"><i class="fas fa-notes-medical text-icon-indigo"></i></span>
+                                <span class="badge-text">Lượt khám</span>
                             </span>
+                        </div>
+                        <div class="card-bottom mt-3">
+                            <div class="super-luxury-value text-indigo">
+                                {{ inputModel.exM_COUNT || 0 }}
+                                <span class="super-luxury-unit">lần</span>
+                            </div>
+                            <div class="super-luxury-desc text-muted mt-1">Tổng tần suất tái khám</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                            <div class="luxury-tooltip">
-                                <div class="tooltip-header">{{ item.serviceName }}</div>
-                                <ul class="list-unstyled mb-0">
-                                    <li class="small text-muted">{{ item.exM_DATE | date: 'dd/MM/yyyy' }}</li>
-                                </ul>
+            <!-- Cột 2: Tổng quan tài chính (Dual-Block phẳng tương phản) -->
+            <div class="col-md-4">
+                <div class="glass-stat-card card-finance h-100">
+                    <div class="card-inner d-flex flex-column justify-content-between h-100">
+                        <div class="card-top">
+                            <span class="luxury-badge badge-finance">
+                                <span class="badge-icon-box"><i class="fas fa-wallet text-icon-emerald"></i></span>
+                                <span class="badge-text">Tổng quan tài chính</span>
+                            </span>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between gap-2 mt-3 wrapper-finance-blocks"
+                        >
+                            <!-- Khối đã trả -->
+                            <div class="finance-sub-vault vault-paid">
+                                <span class="vault-lbl">
+                                    <span class="dot-indicator bg-emerald"></span>
+                                    Đã trả
+                                </span>
+                                <div class="vault-value text-emerald">
+                                    {{ inputModel.totaL_PAID || 0 | number: '1.0-0' : 'vi-VN' }}
+                                    <span class="vault-unit">đ</span>
+                                </div>
+                            </div>
+
+                            <!-- Khối còn nợ -->
+                            <div class="finance-sub-vault vault-debt">
+                                <span class="vault-lbl">
+                                    <span class="dot-indicator bg-crimson"></span>
+                                    Còn nợ
+                                </span>
+                                <div class="vault-value text-crimson">
+                                    {{ inputModel.remaininG_DEBT || 0 | number: '1.0-0' : 'vi-VN' }}
+                                    <span class="vault-unit">đ</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Cột 3: GIỮ NGUYÊN HỒ SƠ ĐIỀU TRỊ CỦA BẠN (Đồng bộ Class ngoài) -->
+            <div class="col-md-3">
+                <div class="glass-stat-card card-treatment h-100 p-4 border-0 position-relative overflow-hidden">
+                    <div class="card-inner d-flex flex-column h-100">
+                        <!-- Header Nhãn đa sắc chuẩn Luxury Hệ thống -->
+                        <div class="card-top mb-3">
+                            <span class="luxury-badge badge-finance">
+                                <span class="badge-icon-box"><i class="fas fa-folder-open  text-icon-cyan"></i></span>
+                                <span class="badge-text">Hồ sơ điều trị</span>
+                            </span>
+                        </div>
+
+                        <!-- Khung lưới chứa mã hồ sơ xếp hàng tăm tắp -->
+                        <div class="luxury-profile-grid mt-1">
+                            <div
+                                *ngFor="let item of treatmentList | slice: 0 : 8"
+                                class="position-relative grid-item-wrapper"
+                            >
+                                <span
+                                    class="luxury-code-pill cursor-pointer has-tooltip"
+                                    [ngClass]="getStatusClass(item.exM_STATUS)"
+                                    (click)="viewTreatmentDetail(item.exM_ID)"
+                                >
+                                    <!-- Chấm trạng thái nhỏ phát sáng tinh xảo -->
+                                    <span class="luxury-status-dot" [ngClass]="item.exM_STATUS"></span>
+                                    <span class="code-text">{{ item.exM_CODE }}</span>
+                                </span>
+
+                                <!-- Cấu trúc phẳng mới: Bọc kín text, tự phình chiều cao hộp đen, chống tràn -->
+                                <div class="luxury-tooltip">
+                                    <div class="tooltip-header">
+                                        {{ item.serviceName || 'Khám điều trị' }}
+                                    </div>
+                                    <div class="tooltip-footer">
+                                        <span class="tooltip-date">
+                                            <i class="far fa-calendar-alt me-1  text-white"></i>
+                                            {{ item.exM_DATE | date: 'dd/MM/yyyy' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột 4: Lịch hẹn tới (Nền tối nhám hoặc Thạch anh sâu) -->
             <div class="col-md-3">
                 <div
-                    class="stat-card p-3 shadow-sm bg-primary-gradient text-white rounded-3 border-0 cursor-pointer"
+                    class="glass-stat-card h-100 cursor-pointer overflow-hidden card-appointment"
+                    [ngClass]="inputModel.sloT_NAME ? 'has-schedule' : 'no-schedule'"
                     (click)="addAppointment(inputModel.apP_ID)"
                 >
-                    <div class="fw-bold fs-5 mt-1">
-                        <div *ngIf="inputModel.sloT_NAME; else noAppointment">
-                            <div class="small fw-bold opacity-75">LỊCH HẸN TỚI</div>
-                            {{ inputModel.sloT_NAME.split(' ')[0] }}
+                    <div class="card-inner d-flex flex-column justify-content-between h-100">
+                        <div
+                            *ngIf="inputModel.sloT_NAME; else noAppointment"
+                            class="h-100 d-flex flex-column justify-content-between"
+                        >
+                            <div class="card-top">
+                                <span class="luxury-badge badge-appointment-active">
+                                    <span class="badge-icon-box"><i class="fas fa-bell text-icon-sapphire"></i></span>
+                                    <span class="badge-text">Lịch hẹn tới</span>
+                                </span>
+                            </div>
+                            <div class="card-bottom mt-3">
+                                <div class="super-luxury-value text-white fs-4">
+                                    {{ inputModel.sloT_NAME.split(' ')[0] }}
+                                </div>
+                                <div class="appointment-hour-pills mt-2">
+                                    <i class="far fa-clock me-1  text-white"></i>
+                                    {{ inputModel.sloT_NAME?.split(' ').slice(1).join(' ') || '' }}
+                                </div>
+                            </div>
                         </div>
 
                         <ng-template #noAppointment>
-                            <div class="text-white d-flex align-items-center">
-                                <i class="fas fa-calendar-plus text-white me-2" style="width: 20px"></i>
-                                Thêm lịch hẹn
+                            <div
+                                class="d-flex flex-column align-items-center justify-content-center h-100 text-center py-3 empty-trigger-zone"
+                            >
+                                <div class="outer-glow-icon">
+                                    <i class="fas fa-calendar-plus  text-icon-gold"></i>
+                                </div>
+                                <span class="mt-2.5 d-block text-gold fw-black tracking-wider small">
+                                    THÊM LỊCH HẸN
+                                </span>
+                                <span class="text-gold-muted micro-text mt-0.5">Bệnh nhân chưa có lịch tái khám</span>
                             </div>
                         </ng-template>
                     </div>
-                    <div class="small fw-medium">{{ inputModel.sloT_NAME?.split(' ').slice(1).join(' ') || '' }}</div>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div class="col-lg-4">
+            <div class="col-lg-4 ultimate-sticky-sidebar">
                 <div class="card ultimate-luxury-card border-0 mb-4">
                     <div class="card-header bg-white py-4 header-border-ultimate">
                         <h5 class="mb-0 fw-extrabold d-flex align-items-center ultimate-title">
@@ -231,25 +342,35 @@
                                 </div>
                             </div>
 
-                            <div class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2">
+                            <div
+                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2"
+                            >
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
                                         <span class="ultimate-admin-dot-tag tag-admin-sapphire">Số điện thoại</span>
                                     </div>
                                 </div>
-                                
+
                                 <div class="luxury-value-block d-flex align-items-center gap-3">
-                                    <a href="javascript:;" (click)="openZalo(inputModel.cuS_PHONE)" class="luxury-phone-link d-flex align-items-center">
+                                    <a
+                                        href="javascript:;"
+                                        (click)="openZalo(inputModel.cuS_PHONE)"
+                                        class="luxury-phone-link d-flex align-items-center"
+                                    >
                                         <i class="fas fa-comment-dots text-luxury-indigo me-2"></i>
                                         <span class="luxury-phone-number">{{ inputModel.cuS_PHONE }}</span>
                                     </a>
 
-                                    <span *ngIf="inputModel.cuS_PHONE_OWNER && inputModel.cuS_PHONE_OWNER!='Chính chủ'" 
+                                    <span
+                                        *ngIf="inputModel.cuS_PHONE_OWNER && inputModel.cuS_PHONE_OWNER != 'Chính chủ'"
                                         class="luxury-inline-tag"
                                         [ngClass]="{
                                             'tag-self': ['Chính chủ', 'Chính Chủ'].includes(inputModel.cuS_PHONE_OWNER),
-                                            'tag-relative': !['Chính chủ', 'Chính Chủ'].includes(inputModel.cuS_PHONE_OWNER)
-                                        }">
+                                            'tag-relative': !['Chính chủ', 'Chính Chủ'].includes(
+                                                inputModel.cuS_PHONE_OWNER
+                                            )
+                                        }"
+                                    >
                                         {{ inputModel.cuS_PHONE_OWNER }}
                                     </span>
                                 </div>
@@ -383,78 +504,194 @@
             </div>
 
             <div class="col-lg-8">
-                <div class="card shadow-sm border-0 mb-4 overflow-hidden border-start border-5 border-info">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0 fw-bold text-info text-uppercase">
-                            <i class="fas fa-edit me-2"></i>
-                            Ghi chú & Chỉ định
+                <div class="ultimate-luxury-card border-0 mb-4 overflow-hidden shadow-sm">
+                    <div class="ultimate-luxury-header-zone d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-black ultimate-title d-flex align-items-center">
+                            <span class="text-indigo-ultimate-icon icon-cyan-glow">
+                                <i class="fas fa-edit"></i>
+                            </span>
+                            <span class="text-uppercase tracking-wider text-slate-dark">Ghi chú & Chỉ định</span>
                         </h5>
-                        <span class="badge bg-light text-muted border">ID: #9998</span>
+                        <span class="ultimate-counter-badge badge-cyan" *ngIf="noteList?.length">
+                            <span class="counter-num">{{ noteList.length }}</span>
+                            <span class="counter-lbl">Bản ghi</span>
+                        </span>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="p-3 bg-light-blue border-bottom">
-                            <textarea
-                                class="form-control border-0 shadow-none fs-5 bg-white p-3"
-                                rows="3"
-                                placeholder="Nhập nội dung điều trị mới tại đây..."
-                            ></textarea>
+
+                    <div class="ultimate-luxury-body-zone p-0">
+                        <div class="p-4 bg-luxury-input-zone border-bottom-dashed">
+                            <div class="position-relative">
+                                <textarea
+                                    class="form-control luxury-textarea p-3"
+                                    rows="3"
+                                    [(ngModel)]="newNoteContent"
+                                    placeholder="Nhập nội dung ghi chú hoặc chỉ định điều trị mới tại đây..."
+                                ></textarea>
+                                <div class="textarea-focus-line"></div>
+                            </div>
+
                             <div class="d-flex justify-content-between align-items-center mt-3">
-                                <small class="text-muted italic">
-                                    <i class="fas fa-history me-1"></i>
-                                    Lần khám gần nhất: 3 ngày trước (14:34 05/05/2026)
+                                <small class="luxury-timestamp">
+                                    <i class="fas fa-user-md me-1.5 text-cyan-luxury"></i>
+                                    Bác sĩ:
+                                    <strong class="text-slate-dark">
+                                        {{ this.appSession.user.userName || 'Đang đăng nhập' }}
+                                    </strong>
                                 </small>
-                                <button class="btn btn-info text-white px-4 fw-bold shadow-sm">
-                                    <i class="fas fa-save me-1"></i>
-                                    LƯU NỘI DUNG
+
+                                <button
+                                    class="btn btn-luxury-cyan d-flex align-items-center gap-2"
+                                    (click)="saveNewNote()"
+                                >
+                                    <i class="fas fa-save text-white"></i>
+                                    <span>LƯU NỘI DUNG</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="p-4">
-                            <div class="note-bubble">
-                                <p class="note-content-text mb-0">
-                                    {{
-                                        inputModel.notes ||
-                                            'Bệnh nhân báo đau nhẹ sau khi đặt thuốc diệt tủy. Theo dõi thêm vùng nướu răng hàm số 6.'
-                                    }}
+
+                        <div class="p-4 luxury-note-scroll-viewport" *ngIf="noteList?.length; else emptyNotes">
+                            <div
+                                class="luxury-note-bubble mb-3 animate__animated animate__fadeIn"
+                                *ngFor="let note of noteList"
+                            >
+                                <div
+                                    class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-slate-light"
+                                >
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-mini-doctor">
+                                            <span>{{ note.makeR_NAME?.charAt(0) || 'D' }}</span>
+                                        </div>
+                                        <span class="fw-extrabold text-slate-dark fs-6">{{ note.MAKER_NAME }}</span>
+                                    </div>
+                                    <span class="luxury-time-pill">
+                                        <i class="far fa-clock me-1"></i>
+                                        {{ note.creatE_DT | date: 'HH:mm - dd/MM/yyyy' }}
+                                    </span>
+                                </div>
+                                <p class="luxury-note-text mb-0">
+                                    {{ note.notE_CONTENT }}
                                 </p>
+
+                                <div class="luxury-note-actions">
+                                    <button
+                                        class="btn-action-mini text-danger"
+                                        (click)="deleteNote(note.notE_ID)"
+                                        title="Xóa ghi chú"
+                                    >
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
+
+                        <ng-template #emptyNotes>
+                            <div class="text-center py-5 text-muted bg-white">
+                                <div class="empty-icon-wrapper mb-3">
+                                    <i class="fas fa-comment-medical fa-2x text-slate-300"></i>
+                                </div>
+                                <p class="text-slate-deep fw-bold mb-0 small">
+                                    Chưa có ghi chú lịch sử nào cho khách hàng này.
+                                </p>
+                            </div>
+                        </ng-template>
                     </div>
                 </div>
 
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white py-3">
-                        <h5 class="mb-0 fw-bold text-success text-uppercase">
-                            <i class="fas fa-history me-2"></i>
-                            Nhật ký điều trị
+                <div class="ultimate-luxury-card border-0 mb-4">
+                    <div class="ultimate-luxury-header-zone">
+                        <h5 class="mb-0 fw-black ultimate-title d-flex align-items-center">
+                            <span class="text-indigo-ultimate-icon">
+                                <i class="fas fa-history"></i>
+                            </span>
+                            <span class="text-uppercase tracking-wider text-slate-dark">Nhật ký điều trị</span>
                         </h5>
-                    </div>
-                    <div class="card-body p-4">
-                        <div class="treatment-timeline">
-                            <div class="timeline-item">
-                                <div class="timeline-dot"></div>
-                                <div class="d-flex justify-content-between">
-                                    <h6 class="fw-bold fs-5 mb-1">Nhổ răng số 8 (Hàm dưới)</h6>
-                                    <span class="badge bg-light text-dark border">Hôm nay</span>
-                                </div>
-                                <p class="text-muted mb-2">
-                                    Đã thực hiện tiền mê và nhổ bỏ răng mọc lệch. Vết thương ổn định.
-                                </p>
-                                <div class="small">
-                                    <i class="fas fa-user-md me-1 text-primary"></i>
-                                    BS. Phan Hoàng
-                                </div>
-                            </div>
 
-                            <div class="timeline-item">
-                                <div class="timeline-dot bg-secondary"></div>
-                                <div class="d-flex justify-content-between text-muted">
-                                    <h6 class="fw-bold fs-5 mb-1 text-secondary">Khám tổng quát</h6>
-                                    <span class="badge bg-light text-muted border">01/05/2026</span>
+                        <span class="ultimate-counter-badge" *ngIf="timelineModel?.length">
+                            <span class="counter-num">{{ timelineModel.length }}</span>
+                            <span class="counter-lbl">Đợt</span>
+                        </span>
+                    </div>
+
+                    <div class="ultimate-luxury-body-zone">
+                        <div class="ultimate-timeline-container" *ngIf="timelineModel?.length; else emptyTimeline">
+                            <div
+                                class="ultimate-timeline-node"
+                                *ngFor="let item of timelineModel"
+                                (click)="viewExaminationDetail(item.exM_ID)"
+                                style="cursor: pointer"
+                                title="Bấm để mở tab chi tiết phiếu khám"
+                            >
+                                <div class="ultimate-aura-dot"></div>
+
+                                <div class="ultimate-timeline-content-card">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div class="d-flex flex-column gap-1">
+                                            <h6 class="fw-black text-slate-dark fs-5 mb-0 ultimate-leading">
+                                                {{ item.diagnosis || 'Khám & Điều trị Tổng quát' }}
+                                            </h6>
+
+                                            <div class="mt-1">
+                                                <span
+                                                    class="status-dot-badge"
+                                                    [ngClass]="{
+                                                        'status-pending': item.examinationStatus == 0,
+                                                        'status-treating': item.examinationStatus == 1,
+                                                        'status-completed': item.examinationStatus == 2,
+                                                        'status-cancelled': item.examinationStatus == 3
+                                                    }"
+                                                >
+                                                    <span class="status-dot-core"></span>
+                                                    <span class="status-text-core">
+                                                        {{
+                                                            item.examinationStatus == 0
+                                                                ? 'Chờ khám'
+                                                                : item.examinationStatus == 1
+                                                                  ? 'Đang điều trị'
+                                                                  : item.examinationStatus == 2
+                                                                    ? 'Hoàn thành'
+                                                                    : 'Hủy'
+                                                        }}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <span class="ultimate-date-pill">
+                                            <i class="far fa-calendar-alt text-indigo-ultimate me-1"></i>
+                                            {{ item.timelineDate | date: 'dd/MM/yyyy' }}
+                                        </span>
+                                    </div>
+
+                                    <div class="ultimate-services-zone">
+                                        <p class="ultimate-services-text" style="white-space: pre-line">
+                                            {{ item.allServices }}
+                                        </p>
+                                    </div>
+
+                                    <div
+                                        class="d-flex align-items-center pt-3 border-top-dashed"
+                                        *ngIf="item.mainDoctorName"
+                                    >
+                                        <div class="ultimate-doctor-pill-luxury">
+                                            <i class="fas fa-user-md me-2 text-indigo-ultimate"></i>
+                                            <span class="text-slate-deep fw-bold">Bác sĩ:</span>
+                                            <span class="text-slate-dark fw-black ms-1">{{ item.mainDoctorName }}</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <p class="small">Vệ sinh răng miệng, Chụp X-quang răng khôn.</p>
                             </div>
                         </div>
+
+                        <ng-template #emptyTimeline>
+                            <div class="text-center py-5">
+                                <div class="text-muted mb-3">
+                                    <i class="fas fa-folder-open fa-3x text-slate-300"></i>
+                                </div>
+                                <p class="text-slate-deep fw-bold mb-0">
+                                    Chưa có dữ liệu nhật ký điều trị cho khách hàng này.
+                                </p>
+                            </div>
+                        </ng-template>
                     </div>
                 </div>
             </div>

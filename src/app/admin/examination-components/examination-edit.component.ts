@@ -15,7 +15,9 @@ import { it } from 'node:test';
 import { CreateTransactionModalComponent } from '../transaction-components/create-transaction-modal.component';
 import { NotifyService } from '@node_modules/abp-ng2-module';
 import { DateTime } from 'luxon';
+import { CurrencyPipe } from '@angular/common';
 import { CalendarModule } from 'primeng/calendar';
+import { forkJoin } from 'rxjs';
 
 
 
@@ -30,7 +32,7 @@ interface ExtendedTreatmentDetail extends MED_TREATMENT_DETAIL_ENTITY {
 @Component({
   templateUrl: './examination-edit.component.html',
   styleUrls: ['./examination-edit.component.scss'],
-  animations: [appModuleAnimation()],
+  animations: [appModuleAnimation()]
 })
 
 @HostListener('document:click', ['$event'])
@@ -39,6 +41,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
   @ViewChild('paginator', { static: true }) paginator!: Paginator;
   @ViewChild('createTransactionModal', { static: true }) createTransactionModal!: CreateTransactionModalComponent;
+
 
   // Danh mục dịch vụ chỉ định điều trị của phiếu hiện hành
   treatmentDetails: ExtendedTreatmentDetail[] = [];
@@ -104,7 +107,8 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     private _employeeService: EmployeeServiceProxy,
     private _transactionService: TransactionServiceProxy,
     private _notifyService: NotifyService,
-    private _router: Router
+    private _router: Router,
+    private _currencyPipe: CurrencyPipe
   ) {
     super(injector);
     this.id = this.getRouteParam('id');
@@ -137,13 +141,26 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     }
     else if (this.id.startsWith('EXM')) {
       this.saving = true;
-      this._examinationService
-        .mED_EXAMINATION_GetById(this.id)
-        .pipe(finalize(() => (this.saving = false)))
-        .subscribe((result) => {
-          if (result) {
-            this.examination = result;
+      // Kích hoạt load trước các danh mục bổ trợ độc lập
+      this.getTypeService();
+      this.getDoctor();
 
+      forkJoin({
+        services: this._serviceService.cM_SERVICES_GetByType('', ''),
+        examinationResult: this._examinationService.mED_EXAMINATION_GetById(this.id)
+      })
+        .pipe(finalize(() => (this.saving = false)))
+        .subscribe({
+          next: (res) => {
+            // 1. Gán danh mục dịch vụ vào cache trước để sẵn sàng tra cứu
+            this.cachedServices = res.services || [];
+            this.alertVisible = true;
+
+            const result = res.examinationResult;
+            if (!result) return;
+
+            // 2. Gán thông tin phiếu khám tổng quan
+            this.examination = result;
             if (this.examination.exM_DATE) {
               const parsedDate = new Date(this.examination.exM_DATE);
               if (!isNaN(parsedDate.getTime())) {
@@ -151,61 +168,70 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
               }
             }
 
+            // 3. Tiến hành map mảng dịch vụ chi tiết (Bảo đảm cachedServices đã có data 100%)
             this.treatmentDetails = (result.treatmentDetails || []).map((dt: any) => {
-              const unitPrice = Number(dt.tD_UNIT_PRICE || dt.TD_UNIT_PRICE || 0);
-              const qty = Number(dt.tD_QUANTITY || dt.TD_QUANTITY || 1);
-              const discountAmt = Number(dt.tD_DISCOUNT_AMOUNT || dt.TD_DISCOUNT_AMOUNT || 0);
-              const finalPrice = Number(dt.tD_FINAL_PRICE || dt.TD_FINAL_PRICE || 0);
-              const status = dt.tD_STATUS !== undefined ? dt.tD_STATUS : (dt.TD_STATUS || 0);
-              const cached = this.cachedServices?.find(s => s.srV_ID === (dt.tD_srV_ID || dt.TD_srV_ID));
+              const unitPrice = Number(dt.tD_UNIT_PRICE  || 0);
+              const qty = Number(dt.tD_QUANTITY  || 1);
+              const discountAmt = Number(dt.tD_DISCOUNT_AMOUNT  || 0);
+              const finalPrice = Number(dt.tD_FINAL_PRICE  || 0);
+              const status = dt.tD_STATUS !== undefined ? dt.tD_STATUS : 0;
 
-              // Tính toán đơn giá sau giảm trên từng chiếc răng
+              const srvId = dt.tD_SRV_ID || '';
+              const cached = this.cachedServices?.find(s => s.srV_ID === srvId);
+
               const discountPerUnit = qty > 0 ? Math.round(discountAmt / qty) : 0;
               const finalPricePerUnit = unitPrice - discountPerUnit;
 
               const row = new MED_TREATMENT_DETAIL_ENTITY() as ExtendedTreatmentDetail;
 
-              // Gán các trường vật lý chữ thường và HOA cho Class Instance
               row.tD_ID = dt.tD_ID;
               row.tD_EXM_ID = dt.tD_EXM_ID || this.examination.exM_ID;
-              row.tD_SRV_ID = dt.tD_SRV_ID;
+              row.tD_SRV_ID = srvId;
               row.tD_TOOTH_NUMBER = dt.tD_TOOTH_NUMBER || dt.TD_TOOTH_NUMBER || '';
-              row.tD_QUANTITY = qty; row.tD_QUANTITY = qty;
-              row.tD_UNIT_PRICE = unitPrice; row.tD_UNIT_PRICE = unitPrice;
-              row.tD_DISCOUNT_AMOUNT = discountAmt; row.tD_DISCOUNT_AMOUNT = discountAmt;
-              row.tD_FINAL_PRICE = finalPrice; row.tD_FINAL_PRICE = finalPrice;
-              row.tD_STATUS = +status; row.tD_STATUS = +status;
-              row.tD_ASSIGNED_DOCTOR_ID = dt.tD_ASSIGNED_DOCTOR_ID || dt.TD_ASSIGNED_DOCTOR_ID;
+              row.tD_QUANTITY = qty;
+              row.tD_UNIT_PRICE = unitPrice;
+              row.tD_DISCOUNT_AMOUNT = discountAmt;
+              row.tD_FINAL_PRICE = finalPrice;
+              row.tD_STATUS = +status;
+              row.tD_ASSIGNED_DOCTOR_ID = dt.tD_ASSIGNED_DOCTOR_ID ;
               row.tD_WARRANTY_EXPIRED_DATE = dt.tD_WARRANTY_EXPIRED_DATE || '';
-              row.tD_WARRANTY_START_DATE = dt.tD_WARRANTY_START_DATE || '';
+              row.tD_WARRANTY_START_DATE = dt.tD_WARRANTY_START_DATE  || '';
 
-              row.tD_HAS_WARRANTY = dt.tD_HAS_WARRANTY || false;
-              // Đổ trực tiếp cấu hình giảm giá từ Store gửi lên mà không cần tính ngược
+              // Biện luận trạng thái hiển thị tích bảo hành dựa trên mốc ngày hoặc cấu hình gốc
+              if (row.tD_STATUS === 2) {
+                if (row.tD_WARRANTY_START_DATE && row.tD_WARRANTY_EXPIRED_DATE) {
+                  row.tD_HAS_WARRANTY = row.tD_WARRANTY_START_DATE !== row.tD_WARRANTY_EXPIRED_DATE;
+                } else {
+                  row.tD_HAS_WARRANTY = false;
+                }
+              } else {
+                row.tD_HAS_WARRANTY = cached ? (cached.haS_WARRANTY || false) : false;
+              }
+
               row.srV_NAME = cached ? cached.srV_NAME : (dt.srV_NAME || 'Dịch vụ chỉ định');
               row.discountType = dt.discountType || 'VND';
               row.discountValue = Number(dt.discountValue || 0);
               row.tD_FINAL_PRICE_PER_UNIT = finalPricePerUnit;
               row.showDiscountPanel = false;
-              row.displayPrice = unitPrice.toLocaleString('en-US'); // Thêm dấu phẩy hiển thị trên ô nhập đơn giá
+              row.displayPrice = unitPrice.toLocaleString('en-US');
 
               return row;
             });
 
-            // Tính toán đảo ngược số tiền "Giảm giá thêm" ở đáy hóa đơn:
-            // Giảm giá thêm = Tổng giá giảm (EXM_TOTAL_DISCOUNT) - Tổng giảm trên các dòng chi tiết
+            // 4. Bóc tách ngược phần "Giảm giá thêm" ở đáy hóa đơn
             const totalRowDiscount = this.treatmentDetails.reduce((sum, item) => sum + Number(item.tD_DISCOUNT_AMOUNT || 0), 0);
             const totalInvoiceDiscount = Number(this.examination.exM_TOTAL_DISCOUNT || 0);
             this.globalDiscountValue = (totalInvoiceDiscount - totalRowDiscount) > 0 ? (totalInvoiceDiscount - totalRowDiscount) : 0;
             this.globalDiscountType = 'VND';
 
+            // 5. Đồng bộ thông tin phụ liên quan
             this.selectedDoctor = this.examination.exM_DOCTOR_ID;
-            this.calculateInvoice();
             this.getCustomer(this.examination.exM_PATIENT_ID);
-            this.getTypeService();
-            this.getService();
-            this.getDoctor();
-            this.calculateInvoice();
             this.getPaymentLogs();
+            this.calculateInvoice();
+          },
+          error: () => {
+            this.notify.error("Lỗi tải dữ liệu phiếu khám");
           }
         });
     }
@@ -708,22 +734,30 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
   onStatusChange(item: ExtendedTreatmentDetail): void {
     if (item.tD_STATUS !== 0) {
-      // Tự động đóng panel giảm giá dòng nếu dòng đó chuyển trạng thái sang Đang điều trị/Hoàn tất/Ngưng
       item.showDiscountPanel = false;
     }
-    else item.showDiscountPanel = true;
-    if (item.tD_STATUS === 2) {
-      // 1. KIỂM TRA: Nếu đã có dữ liệu ngày hết hạn từ trước thì GIỮ NGUYÊN, không tính toán lại
-      if (!item.tD_WARRANTY_EXPIRED_DATE || (item.tD_WARRANTY_EXPIRED_DATE == '01/01/1900 00:00:00')) {
 
-        // 2. Cập nhật ngày bắt đầu bảo hành bằng ngày hiện tại
+    if (item.tD_STATUS === 2) {
+      // 1. Kiểm tra xem dịch vụ này trong danh mục có cấu hình bảo hành không
+      const hasWarranty = this.cachedServices.find(x => x.srV_ID === item.tD_SRV_ID)?.haS_WARRANTY;
+
+      if (!hasWarranty) {
+        // CÚ PHÁP SỬA LỖI 1900: Dịch vụ KHÔNG bảo hành thì đồng bộ ngày hết hạn = ngày bắt đầu (ngày hiện tại)
+        // Điều này ngăn chặn việc Database tự ép giá trị null về ngày mặc định 01/01/1900
+        const nowIso = DateTime.local().toISODate();
+        item.tD_WARRANTY_START_DATE = nowIso;
+        item.tD_WARRANTY_EXPIRED_DATE = nowIso;
+        return;
+      }
+
+      // 2. Nếu CÓ bảo hành -> Tiến hành tính toán thời hạn dựa vào số tháng cấu hình
+      if (!item.tD_WARRANTY_EXPIRED_DATE ||
+        item.tD_WARRANTY_EXPIRED_DATE === '01/01/1900 00:00:00' ||
+        item.tD_WARRANTY_EXPIRED_DATE.includes('1900')) {
+
         item.tD_WARRANTY_START_DATE = DateTime.local().toISODate();
 
-        // 3. SỬA TẠI ĐÂY: Tìm dịch vụ tương ứng trong danh mục để lấy số tháng bảo hành gốc
-        // Thay listServices bằng tên mảng danh mục dịch vụ phòng khám của bạn (ví dụ: filteredModalServices hoặc listServices)
         const srvOrigin = this.cachedServices?.find(x => x.srV_ID === item.tD_SRV_ID);
-
-        // Lấy số tháng bảo hành (warrantY_PERIOD hoặc srV_WARRANTY_MONTH tùy thuộc vào DTO danh mục)
         const warrantyMonths = Number(srvOrigin?.warrantY_PERIOD || 0);
 
         if (warrantyMonths > 0) {
@@ -733,9 +767,11 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
         }
       }
     } else {
-      // Nếu chuyển trạng thái ngược lại từ Hoàn tất về trạng thái khác thì xóa sạch cả 2 mốc bảo hành
-      item.tD_WARRANTY_START_DATE = null;
-      item.tD_WARRANTY_EXPIRED_DATE = null;
+      // Nếu chuyển trạng thái ngược lại từ Hoàn tất về trạng thái khác thì reset về ngày hiện tại 
+      // để tránh việc database gán giá trị 1900 khi lưu null
+      const nowIso = DateTime.local().toISODate();
+      item.tD_WARRANTY_START_DATE = nowIso;
+      item.tD_WARRANTY_EXPIRED_DATE = nowIso;
     }
   }
   convertMonthsToYears(input: any | number | undefined | null): string {
@@ -764,7 +800,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       }
       else {
         const srvOrigin = this.cachedServices?.find(x => x.srV_ID === input.tD_SRV_ID);
-        months = Number(srvOrigin?.warrantY_PERIOD  || 0);
+        months = Number(srvOrigin?.warrantY_PERIOD || 0);
         if (months <= 0) return 'Có bảo hành';
       }
     }
@@ -920,7 +956,429 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     // Chuyển số về dạng chuỗi và dùng Regex để chèn dấu phẩy mỗi 3 chữ số từ phải qua
     return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
+  printExamination(): void {
+    if (!this.examination || !this.treatmentDetails || !this.patientInfo) return;
 
+    // 1. Tạo hoặc tái sử dụng iframe ẩn phục vụ in ấn
+    let iframe = document.getElementById('print-iframe') as HTMLIFrameElement;
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.id = 'print-iframe';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = 'none';
+      document.body.appendChild(iframe);
+    }
+
+    const doc = iframe.contentWindow?.document || iframe.contentDocument;
+    if (!doc) return;
+
+    const todayStr = new Date().toLocaleDateString('vi-VN');
+
+    // 2. Cấu trúc HTML template in ấn chuẩn với dấu tick xanh được giữ màu
+    let htmlContent = `
+      <html>
+      <head>
+        <title>In Phiếu Hoá Đơn - ${this.examination.exM_CODE || ''}</title>
+        <style>
+          /* CẤU HÌNH TRANG IN KHỔ A5 DỌC TỐI ƯU MARGIN */
+          @page { size: A5 portrait; margin: 8mm 10mm 8mm 10mm; }
+          
+          body { 
+              font-family: "Times New Roman", Times, Baskerville, Georgia, serif !important; 
+              color: #1e293b; 
+              line-height: 1.35; 
+              font-size: 12px; /* Hạ size chữ nền phù hợp kích thước giấy A5 */
+              margin: 0; 
+              padding: 0; 
+          }
+          
+          .header-container { display: flex; justify-content: space-between; border-bottom: 1.5px solid #4f46e5; padding-bottom: 8px; margin-bottom: 12px; }
+          .clinic-name { color: #4f46e5; margin: 0 0 3px 0; font-size: 16px; font-weight: bold; }
+          .clinic-info { margin: 1px 0; color: #64748b; font-size: 11px; }
+          .receipt-title-box { text-align: right; }
+          .receipt-title-box h3 { margin: 0 0 3px 0; color: #0f172a; font-size: 15px; font-weight: bold; letter-spacing: 0.3px;}
+          .receipt-title-box p { margin: 1px 0; font-family: monospace; font-size: 11px; }
+          
+          .section-title { font-size: 12px; font-weight: bold; color: #0f172a; border-left: 3px solid #4f46e5; padding-left: 6px; margin: 10px 0 6px 0; text-transform: uppercase; }
+          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 12px; }
+          .info-item span { color: #64748b; font-weight: bold; }
+          .info-item strong { color: #0f172a; }
+
+          /* Bảng Grid thu gọn khoảng đệm tránh tràn trang A5 */
+          .print-table { 
+              width: 100%; 
+              border-collapse: separate !important; 
+              border-spacing: 0 !important; 
+              margin-top: 5px; 
+              border-top: 1px solid #cbd5e1 !important;
+              border-left: 1px solid #cbd5e1 !important;
+          }
+          
+          .print-table th, 
+          .print-table td { 
+              padding: 6px 8px; /* Thu hẹp padding dọc ngang */
+              border-bottom: 1px solid #cbd5e1 !important; 
+              border-right: 1px solid #cbd5e1 !important; 
+              font-size: 12px; 
+              color: #0f172a;
+              vertical-align: middle;
+          }
+
+          .print-table th {
+              background-color: #f8fafc; 
+              color: #475569; 
+              font-weight: bold; 
+              text-transform: uppercase;
+              font-size: 11px;
+          }
+          
+          .cell-end { text-align: right !important; padding-right: 8px !important; }
+          .cell-center { text-align: center !important; }
+          
+          .summary-container { display: flex; justify-content: flex-end; margin-top: 12px; }
+          .summary-box { width: 240px; }
+          .summary-line { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; font-size: 12px; }
+          .summary-line.grand-total { border-top: 1.5px solid #0f172a; border-bottom: none; font-weight: bold; font-size: 13px; padding-top: 6px; }
+          
+          /* CO GỌN KHỐI CHỮ KÝ PHÙ HỢP DIỆN TÍCH ĐÁY GIẤY A5 */
+          .print-footer-signatures-two-cols {
+              display: flex !important;
+              justify-content: space-between;
+              align-items: flex-start;
+              text-align: center;
+              margin-top: 15px !important;
+              page-break-inside: avoid !important;
+          }
+
+          .print-footer-signatures-two-cols .sig-col {
+              width: 48%;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+          }
+
+          .print-footer-signatures-two-cols .sig-title {
+              font-weight: bold;
+              font-size: 11pt;
+              text-transform: uppercase;
+              display: block;
+              margin-bottom: 2px;
+              color: #0f172a;
+          }
+
+          .print-footer-signatures-two-cols .sig-sub {
+              font-size: 9pt;
+              font-style: italic;
+              margin: 0 0 4px 0 !important;
+              color: #64748b;
+          }
+
+          .print-footer-signatures-two-cols .customer-sig-zone {
+              height: 35px !important; /* Hạ chiều cao vùng ký tay trên giấy A5 */
+              display: block;
+          }
+
+          .print-footer-signatures-two-cols .fw-bold.text-dark.small {
+              display: block;
+              margin-top: 40px !important; /* Giảm khoảng giật dòng hiển thị tên */
+              font-size: 10pt;
+              text-transform: uppercase;
+              font-weight: bold;
+          }
+
+          .digital-signature-box {
+              position: relative;
+              border: 1.5px solid #FF0000;
+              padding: 8px 12px;
+              width: 100%;
+              max-width: 340px;
+              background-color: #FFFFFF;
+              box-sizing: border-box;
+              min-height: 85px; /* Hạ độ cao tối thiểu */
+              display: flex;
+              align-items: center;
+              overflow: hidden;
+          }
+
+          .sig-content {
+              display: flex;
+              flex-direction: column;
+              gap: 2px;
+              color: #FF0000;
+              font-size: 11px; /* Đưa size chữ thông tin ký số về 11px */
+              font-weight: bold;
+              line-height: 1.4;
+              text-align: left;
+              width: 100%;
+              padding-right: 15px;
+              box-sizing: border-box;
+              position: relative;
+              z-index: 2;
+          }
+
+          .sig-valid-text {
+              font-size: 12px;
+              font-weight: bold;
+          }
+
+          .sig-info-line {
+              /* Ngăn việc bẻ đôi một từ ngữ khi xuống hàng */
+              word-break: keep-all !important; 
+              word-wrap: break-word !important;
+              white-space: normal !important;
+              line-height: 1.4;
+          }
+
+          .sig-status {
+              position: absolute;
+              right: 8px;
+              top: 50%;
+              transform: translateY(-50%);
+              width: 70px; /* Thu nhỏ quy mô dấu tick chìm xuống 70px */
+              height: 70px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              z-index: 1;
+              pointer-events: none;
+              opacity: 0.15;
+          }
+
+          .sig-status svg {
+              width: 100%;
+              height: 100%;
+              filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.05));
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header-container">
+          <div class="clinic-logo-info">
+            <h1 class="clinic-name">NHA KHOA THIÊN PHÚC</h1>
+            <p class="clinic-info">Tổ 25, Khu phố Phước Kiểng, Phường Nhơn Trạch, TP. Đồng Nai</p>
+            <p class="clinic-info">Hotline: 0326.691.112</p>
+          </div>
+          <div class="receipt-title-box">
+            <h3>PHIẾU HOÁ ĐƠN</h3>
+            <p>Số phiếu: ${this.examination.exM_CODE || ''}</p>
+            <p>Ngày in: ${todayStr}</p>
+          </div>
+        </div>
+
+        <div class="section-title">Thông tin bệnh nhân</div>
+        <div class="info-grid">
+          <div class="info-item"><span>Họ và tên:</span> <strong>${this.patientInfo.cuS_NAME}</strong></div>
+          <div class="info-item"><span>Số điện thoại:</span> <strong>${this.formatPhoneNumber(this.patientInfo.cuS_PHONE)}</strong></div>
+          <div class="info-item"><span>Mã BN:</span> <strong>${this.patientInfo.cuS_CODE}</strong></div>
+          <div class="info-item"><span>Địa chỉ:</span> <strong>${this.patientInfo.cuS_ADDRESS_FULL || 'Chưa cập nhật'}</strong></div>
+        </div>
+
+        <div class="section-title">Chi tiết dịch vụ điều trị</div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width: 5%" class="cell-center">STT</th>
+              <th style="width: 35%">Tên dịch vụ / Chi tiết</th>
+              <th style="width: 12%" class="cell-center">Răng</th>
+              <th style="width: 8%" class="cell-center">SL</th>
+              <th style="width: 13%" class="cell-end">Đơn giá gốc</th>
+              <th style="width: 12%" class="cell-end">Giá sau giảm</th>
+              <th style="width: 15%" class="cell-end">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+`;
+
+    this.treatmentDetails.forEach((item: any, index: number) => {
+      let warrantyStr = '';
+      if (item.tD_HAS_WARRANTY && item.tD_WARRANTY_EXPIRED_DATE) {
+        const wDate = new Date(item.tD_WARRANTY_EXPIRED_DATE).toLocaleDateString('vi-VN');
+        warrantyStr = `<br><span style="font-size: 10px; color: #b49352; font-weight: bold;">[BH đến: ${wDate}]</span>`;
+      }
+
+      const qty = item.tD_QUANTITY || 1;
+      const priceAfterDiscount = (item.tD_FINAL_PRICE || 0) / qty;
+
+      // =======================================================
+      // LOGIC BIỆN LUẬN RĂNG - FIX TRƯỜNG HỢP DƯ DẤU PHẨY CUỐI CHUỖI
+      // =======================================================
+      let toothValue = (item.tD_TOOTH_NUMBER || '-').trim();
+
+      if (toothValue !== '-' && toothValue !== '') {
+        // Bóc tách mảng, loại bỏ hoàn toàn các phần tử rỗng do dấu phẩy thừa tạo nên
+        const toothArray = toothValue.split(',')
+          .map(t => t.trim())
+          .filter(Boolean) // Loại bỏ chuỗi rỗng do dấu phẩy cuối
+          .map(t => parseInt(t, 10))
+          .filter(t => !isNaN(t));
+
+        // Định nghĩa danh sách răng chuẩn cho Hàm Trên và Hàm Dưới theo hệ FDI
+        const upperTeeth = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+        const lowerTeeth = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+
+        // Kiểm tra bao phủ
+        const hasAllUpper = upperTeeth.every(t => toothArray.includes(t));
+        const hasAllLower = lowerTeeth.every(t => toothArray.includes(t));
+
+        // Lọc danh sách thực tế khớp trong từng hàm
+        const selectedUpper = toothArray.filter(t => upperTeeth.includes(t));
+        const selectedLower = toothArray.filter(t => lowerTeeth.includes(t));
+
+        if (hasAllUpper && hasAllLower) {
+          toothValue = 'Toàn hàm';
+        }
+        // Biện luận cho trọn vẹn Hàm Trên (Không có răng Hàm Dưới)
+        else if (hasAllUpper && selectedLower.length === 0) {
+          toothValue = 'Hàm trên';
+        }
+        // Biện luận cho trọn vẹn Hàm Dưới (Không có răng Hàm Trên)
+        else if (hasAllLower && selectedUpper.length === 0) {
+          toothValue = 'Hàm dưới';
+        }
+        // TRƯỜNG HỢP KHÔNG GIỚI HẠN: Làm trọn 1 hàm và dư bất kỳ răng nào của hàm kia
+        else if (hasAllUpper && selectedLower.length > 0) {
+          toothValue = `Hàm trên + R${selectedLower.sort((a, b) => a - b).join(', ')}`;
+        }
+        else if (hasAllLower && selectedUpper.length > 0) {
+          toothValue = `Hàm dưới + R${selectedUpper.sort((a, b) => a - b).join(', ')}`;
+        }
+        // Biện luận thiếu răng diện rộng (Hàm trên thiếu vài răng)
+        else if (selectedUpper.length >= 12 && !hasAllUpper && selectedLower.length === 0) {
+          const missingUpper = upperTeeth.filter(t => !toothArray.includes(t));
+          toothValue = `Hàm trên (trừ R${missingUpper.join(', ')})`;
+        }
+        // Biện luận thiếu răng diện rộng (Hàm dưới thiếu vài răng)
+        else if (selectedLower.length >= 12 && !hasAllLower && selectedUpper.length === 0) {
+          const missingLower = lowerTeeth.filter(t => !toothArray.includes(t));
+          toothValue = `Hàm dưới (trừ R${missingLower.join(', ')})`;
+        }
+        // Các trường hợp lỡ cỡ khác: Sắp xếp tăng dần
+        else {
+          toothValue = toothArray.sort((a, b) => a - b).join(', ');
+        }
+      }
+
+      // Tối ưu font hiển thị trên khổ giấy A5
+
+
+      const isTextTooth = /[a-zA-Z]/.test(toothValue);
+      const toothStyle = isTextTooth
+        ? 'font-weight: bold; color: #0f172a; font-size: 11px; line-height: 1.2;'
+        : 'font-weight: bold; color: #4f46e5; font-size: 12px;';
+
+      htmlContent += `
+        <tr>
+          <td class="cell-center">${index + 1}</td>
+          <td>
+            <div style="font-weight: bold; color: #0f172a; font-size: 12px;">${item.srV_NAME || ''}</div>
+            ${warrantyStr}
+          </td>
+          <td class="cell-center" style="${toothStyle}">${toothValue}</td>
+          <td class="cell-center">${qty}</td>
+          <td class="cell-end">${this.formatMoney(item.tD_UNIT_PRICE)}</td>
+          <td class="cell-end" style="color: #16a34a; font-weight: bold;">${this.formatMoney(priceAfterDiscount)}</td>
+          <td class="cell-end" style="font-weight: bold;">${this.formatMoney(item.tD_FINAL_PRICE)}</td>
+        </tr>
+      `;
+    });
+    const serviceDiscountOnly = (this.examination.exM_TOTAL_DISCOUNT || 0) - (this.globalDiscountValue || 0);
+    htmlContent += `
+          </tbody>
+        </table>
+
+        <div class="summary-container">
+          <div class="summary-box">
+            <div class="summary-line">
+              <span>Tổng chưa giảm:</span>
+              <span>${this.formatMoney(this.totalRawBeforeDiscount)} đ</span>
+            </div>
+           <div class="summary-line">
+              <span>Tổng giá giảm (dịch vụ):</span>
+              <span style="color: #dc2626;">- ${this.formatMoney(serviceDiscountOnly)} đ</span>
+            </div>
+            <div class="summary-line">
+              <span>Giảm thêm:</span>
+              <span style="color: #ea580c; font-weight: bold;">- ${this.formatMoney(this.globalDiscountValue || 0)} đ</span>
+            </div>
+            <div class="summary-line grand-total">
+              <span>TỔNG HOÁ ĐƠN:</span>
+              <span style="color: #4f46e5;">${this.formatMoney(this.examination.exM_FINAL_AMOUNT)} đ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="print-footer-signatures-two-cols">
+            
+            <div class="sig-col">
+                <span class="sig-title">Người lập phiếu</span>
+                <span class="sig-sub">(Ký số điện tử)</span>
+
+                <div class="digital-signature-box">
+                    <div class="sig-content">
+                        <div class="sig-valid-text">Signature Valid</div>
+                        <div class="sig-info-line">Ký bởi: CÔNG TY TNHH PHÒNG KHÁM CHUYÊN KHOA RĂNG HÀM MẶT THIÊN PHÚC</div>
+                        <div class="sig-info-line">Ký ngày: ${todayStr}</div>
+                    </div>
+                    
+                    <div class="sig-status">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="#10b981"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sig-col">
+                <span class="sig-title">Bệnh nhân / Khách hàng</span>
+                <p class="sig-sub">(Ký, họ tên)</p>
+                <div class="customer-sig-zone"></div>
+                <span class="fw-bold text-dark small">
+                    ${this.patientInfo.cuS_NAME}
+                </span>
+            </div>
+
+        </div>
+
+      </body>
+      </html>
+    `;
+
+    // 3. Đẩy nội dung vào iframe và kích hoạt lệnh in
+    doc.open();
+    doc.write(htmlContent);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    }, 250);
+  }
+  formatPhoneNumber(phone: string | null | undefined): string {
+    if (!phone) return '-';
+
+    // Loại bỏ toàn bộ khoảng trắng hoặc ký tự đặc biệt nếu có
+    const cleanPhone = phone.replace(/\s+/g, '');
+
+    // Nếu là định dạng số điện thoại 10 số tiêu chuẩn Việt Nam
+    if (cleanPhone.length === 10) {
+      return cleanPhone.replace(/(\d{4})(\d{3})(\d{3})/, '$1.$2.$3');
+    }
+
+    // Nếu số điện thoại 11 số cũ
+    if (cleanPhone.length === 11) {
+      return cleanPhone.replace(/(\d{4})(\d{4})(\d{3})/, '$1.$2.$3');
+    }
+
+    return cleanPhone;
+  }
+
+  private formatMoney(value: number): string {
+    return this._currencyPipe.transform(value, 'VND', '', '1.0-0') || '0';
+  }
 
   private parseFormattedNumber(value: string | number): number {
     if (value === null || value === undefined) return 0;
@@ -958,26 +1416,26 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
     // TRƯỜNG HỢP: Chuỗi có dạng "06/01/2026 00:00:00"
     if (cleanStr.includes('/')) {
-        // Nếu hệ thống của bạn quy định: Ngày trước Tháng sau (dd/MM/yyyy)
-        let parsed = DateTime.fromFormat(cleanStr, 'dd/MM/yyyy HH:mm:ss');
-        if (parsed.isValid) return parsed;
+      // Nếu hệ thống của bạn quy định: Ngày trước Tháng sau (dd/MM/yyyy)
+      let parsed = DateTime.fromFormat(cleanStr, 'dd/MM/yyyy HH:mm:ss');
+      if (parsed.isValid) return parsed;
 
-        // Dự phòng nếu DB trả về dạng Tháng trước Ngày sau (MM/dd/yyyy)
-        parsed = DateTime.fromFormat(cleanStr, 'MM/dd/yyyy HH:mm:ss');
-        if (parsed.isValid) return parsed;
+      // Dự phòng nếu DB trả về dạng Tháng trước Ngày sau (MM/dd/yyyy)
+      parsed = DateTime.fromFormat(cleanStr, 'MM/dd/yyyy HH:mm:ss');
+      if (parsed.isValid) return parsed;
     }
 
     // TRƯỜNG HỢP: Chuỗi có dấu gạch ngang "2026-06-01 00:00:00" hoặc chuẩn ISO
     if (cleanStr.includes('-')) {
-        let parsed = DateTime.fromFormat(cleanStr, 'yyyy-MM-dd HH:mm:ss');
-        if (parsed.isValid) return parsed;
+      let parsed = DateTime.fromFormat(cleanStr, 'yyyy-MM-dd HH:mm:ss');
+      if (parsed.isValid) return parsed;
 
-        parsed = DateTime.fromISO(cleanStr);
-        if (parsed.isValid) return parsed;
+      parsed = DateTime.fromISO(cleanStr);
+      if (parsed.isValid) return parsed;
     }
 
     // Fallback ngày hiện tại nếu chuỗi hoàn toàn lỗi
     return DateTime.local();
-}
+  }
 
 }

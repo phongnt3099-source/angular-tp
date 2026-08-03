@@ -4,9 +4,9 @@ import { AppSharedModule } from '@app/shared/app-shared.module';
 import { CustomerComponentsRoutingModule } from './customer-components-routing.module';
 import { CreateCustomerModalComponent } from './create-customer-modal.component';
 import { SharedDropdownComponent } from '@app/components/shared-dropdown/shared-dropdown.component';
-import { CustomerServiceProxy,ExaminationServiceProxy, RelationshipServiceProxy } from '@shared/service-proxies/service-proxies';
+import { CustomerNoteServiceProxy, CustomerServiceProxy,ExaminationServiceProxy, RelationshipServiceProxy } from '@shared/service-proxies/service-proxies';
 import { CustomerComponentsComponent } from './customer-list.component';
-import { CommonModule } from '@node_modules/@angular/common';
+import { CommonModule } from '@angular/common';
 import { CustomerDetailComponent } from './customer-detail.component';
 import { AppointmentComponentsModule } from '../appointment-components/appointment-components.module';
 import { HeaderComponent } from '@shared/components/header/header.component';
@@ -23,7 +23,8 @@ import { DatePickerComponent } from '@app/components/date-picker/date-picker.com
     providers: [
         CustomerServiceProxy,
         ExaminationServiceProxy,
-        RelationshipServiceProxy
+        RelationshipServiceProxy,
+        CustomerNoteServiceProxy
     ]
 })
 export class CustomerComponentsModule {}

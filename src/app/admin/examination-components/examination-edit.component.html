@@ -4,6 +4,8 @@
         [buttonText]="'Lưu phiếu khám'"
         [permission]="'Pages.Tenants.Create' | permission"
         (addClicked)="onSaveExamination()"
+        [showPrint]="true"
+        (printClicked)="printExamination()">
     ></app-header>
     <div class="clinical-dashboard">
         <div class="main-content">

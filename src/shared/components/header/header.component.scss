@@ -1,30 +1,29 @@
-/* 1. KHỐI NỀN GRADIENT CỦA HEADER */
+/* 1. KHỐI NỀN GRADIENT CỦA HEADER (GIỮ NGUYÊN BẢN CŨ) */
 .dental-header-v3 {
   background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important;
   border-radius: 0 0 40px 40px;
-  /* Tạo bóng đổ hướng xuống để phân tách với nội dung bên dưới */
   box-shadow: 0 20px 40px rgba(0, 131, 176, 0.2); 
   position: relative;
   z-index: 10;
   width: 100%;
 }
 
-/* Điều chỉnh lại mặt gương để bắt sáng từ màu Indigo tốt hơn */
+/* Mặt gương mờ (Giữ nguyên bản cũ) */
 .glass-master-card {
   background: rgba(255, 255, 255, 0.1); 
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   border-radius: 24px;
-  /* Viền trắng mờ mảnh giúp nổi bật trên nền Indigo/Sky */
   border: 1px solid rgba(255, 255, 255, 0.2); 
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
+
 /* 3. THÔNG TIN THƯƠNG HIỆU */
 .brand-text {
   color: #ffffff !important;
   font-weight: 900;
   letter-spacing: -1px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* Chống tàng hình chữ trắng */
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .brand-desc {
@@ -44,9 +43,9 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* 4. BỘ CHUYỂN ĐỔI NGÀY/TUẦN/THÁNG (SWITCHER) */
+/* 4. BỘ CHUYỂN ĐỔI SWITCHER */
 .view-pill-switcher {
-  background: rgba(0, 0, 0, 0.15); /* Đậm hơn chút để nổi bật nút trắng */
+  background: rgba(0, 0, 0, 0.15);
   border-radius: 50px;
   padding: 4px;
   display: flex;
@@ -64,32 +63,99 @@
 
     &.active {
       background: #ffffff !important;
-      /* Đổi màu chữ nút Active sang Indigo để đồng bộ */
       color: #4f46e5 !important; 
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
   }
 }
 
-/* 5. NÚT ĐẶT LỊCH MỚI (ACTION BUTTON) */
-.btn-prime-add {
-  background: #ffffff !important;
-  /* Đổi chữ sang Indigo */
-  color: #4f46e5 !important; 
-  border: none !important;
-  padding: 11px 25px !important;
+/* ===================================================
+   💎 NÚT IN LUXURY GLASS (ĐỒNG BỘ MẶT GƯƠNG CŨ)
+   =================================================== */
+.btn-luxury-print {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  padding: 11px 26px !important;
   border-radius: 14px !important;
-  font-weight: 800 !important;
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2) !important;
-  
+  font-weight: 700 !important;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  .icon-inner {
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+    
+    i {
+      font-size: 14px;
+      color: #ffffff !important; /* Giữ màu trắng thuần khiết */
+      opacity: 0.9;
+      transition: transform 0.4s ease;
+    }
+  }
+
   &:hover {
-    transform: translateY(-3px);
-    background: #f8f9fa !important;
-    box-shadow: 0 12px 25px rgba(79, 70, 229, 0.3) !important;
+    background: #ffffff !important;
+    color: #0ea5e9 !important; /* Hover lên đổi chữ sang màu Sky của background */
+    border-color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(255, 255, 255, 0.25) !important;
+
+    .icon-inner i {
+      color: #0ea5e9 !important;
+      transform: scale(1.15);
+      opacity: 1;
+    }
   }
 }
 
-/* 6. RESPONSIVE (DÀNH CHO ĐIỆN THOẠI) */
+/* ===================================================
+   💎 NÚT THÊM MỚI LUXURY (GIỮ NỀN TRẮNG - CHỮ INDIGO CŨ)
+   =================================================== */
+.btn-prime-add {
+  background: #ffffff !important;
+  color: #4f46e5 !important; /* Màu chữ Indigo nguyên bản */
+  border: none !important;
+  padding: 12px 28px !important;
+  border-radius: 14px !important;
+  font-weight: 800 !important;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2) !important;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  
+  .icon-inner {
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+
+    i {
+      font-size: 14px;
+      color: #4f46e5 !important;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    background: #f8f9fa !important;
+    box-shadow: 0 15px 30px rgba(79, 70, 229, 0.35) !important;
+
+    .icon-inner i {
+      transform: scale(1.15) rotate(90deg); /* Hiệu ứng xoay icon mảnh cực sang */
+    }
+  }
+}
+
+/* RESPONSIVE */
 @media (max-width: 768px) {
   .glass-master-card {
     flex-direction: column;
@@ -100,5 +166,16 @@
   .view-pill-switcher {
     width: 100%;
     justify-content: center;
+  }
+
+  .action-group {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+
+    .btn-luxury-print, .btn-prime-add {
+      width: 100%;
+      justify-content: center;
+    }
   }
 }

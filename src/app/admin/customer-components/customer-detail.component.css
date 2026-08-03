@@ -421,25 +421,7 @@ textarea.form-control:focus {
 
 .border-female { border-color: #f472b6 !important; }
 
-.luxury-tooltip {
-    visibility: hidden;
-    opacity: 0;
-    position: absolute;
-    bottom: 120%; 
-    left: 0;
-    width: 200px;
-    background: #ffffff;
-    padding: 15px;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-    border: 1px solid #f0f0f0;
-    z-index: 9999;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    pointer-events: none;
-}
-.has-tooltip:hover + .luxury-tooltip { visibility: visible; opacity: 1; bottom: 100%; }
-.tooltip-header { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; color: #64748b; margin-bottom: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 5px; }
-.luxury-tooltip li { font-size: 0.8rem; color: #444; }
+
 
 /* Responsive layout */
 @media (max-width: 576px) {
@@ -523,10 +505,1038 @@ textarea.form-control:focus {
     background: #f1f5f9 !important;
     color: #475569 !important;
 }
+/* ====================================================================
+   HỆ THỐNG TIMELINE DIỄN TIẾN ĐIỀU TRỊ SUPER LUXURY V3 - LEVEL MAX
+   ==================================================================== */
+.ultimate-luxury-card {
+    border-radius: 24px !important;
+    background: #ffffff !important;
+    box-shadow: 0 10px 40px -10px rgba(15, 23, 42, 0.05) !important;
+    border: 1px solid #f1f5f9 !important;
+    overflow: hidden;
+}
+
+/* Khối header thiết kế phẳng hoàng gia độc quyền */
+.ultimate-luxury-header-zone {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 24px 28px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #f8fafc !important;
+}
+
+/* Biểu tượng độc quyền đồng bộ khoảng cách tỉ lệ vàng */
+.text-indigo-ultimate-icon {
+    color: #4f46e5 !important;
+    font-size: 1.25rem !important;
+    margin-right: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    filter: drop-shadow(0 2px 6px rgba(79, 70, 229, 0.2)) !important;
+}
+
+/* Bộ đếm thiết kế thu gọn siêu phẳng nghệ thuật */
+.ultimate-counter-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: rgba(15, 23, 42, 0.04) !important;
+    padding: 6px 14px !important;
+    border-radius: 100px !important;
+    border: 1px solid rgba(15, 23, 42, 0.02) !important;
+}
+.ultimate-counter-badge .counter-num {
+    font-size: 1.05rem !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+}
+.ultimate-counter-badge .counter-lbl {
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+}
+
+/* Vùng thân bọc phủ lớp sương Slate mát dịu */
+.ultimate-luxury-body-zone {
+    padding: 28px !important;
+    background-color: #f8fafc !important; 
+}
+
+.ultimate-timeline-container {
+    padding-left: 10px;
+}
+
+/* Đường trục timeline mảnh khảnh */
+.ultimate-timeline-node {
+    position: relative;
+    padding-bottom: 24px;
+    border-left: 2px solid #e2e8f0 !important;
+    padding-left: 35px !important; /* Tăng nhẹ padding để giãn khoảng cách với chấm tròn */
+}
+.ultimate-timeline-node:last-child {
+    border-left: 2px solid transparent !important;
+    padding-bottom: 0px !important;
+}
+
+/* Điểm nút phát sáng quang phổ */
+.ultimate-aura-dot {
+    position: absolute !important;
+    left: -9px !important;
+    top: 26px !important; /* Dịch chuyển nhẹ lên 26px để khớp tâm hàng chữ tiêu đề thứ nhất */
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 50% !important;
+    background-color: #4f46e5 !important;
+    border: 4px solid #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12) !important;
+    transition: all 0.25s ease-in-out;
+    z-index: 2; /* Đảm bảo luôn nằm trên đường line */
+}
+.ultimate-timeline-node:hover .ultimate-aura-dot {
+    background-color: #10b981 !important;
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.2) !important;
+    transform: scale(1.15);
+}
+
+/* Thẻ chứa nội dung đổ bóng layer mềm mượt */
+.ultimate-timeline-content-card {
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    padding: 24px !important;
+    border: 1px solid rgba(241, 245, 249, 0.9) !important;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.01) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.ultimate-timeline-content-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.05) !important;
+    border-color: rgba(99, 102, 241, 0.15) !important;
+}
+
+/* Viên thuốc chứa ngày tháng sắc nét tinh tế */
+.ultimate-date-pill {
+    font-size: 0.9rem !important;
+    font-weight: 800 !important;
+    color: #475569 !important;
+    background: #f1f5f9 !important;
+    padding: 6px 14px !important;
+    border-radius: 12px !important;
+    white-space: nowrap;
+}
+
+/* Phân khu dịch vụ phân lớp nền xám sương */
+.ultimate-services-zone {
+    background: #f8fafc !important;
+    border-radius: 14px !important;
+    padding: 16px 20px !important;
+    margin: 18px 0 !important;
+    border-left: 4px solid #4f46e5 !important;
+}
+.ultimate-services-text {
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    line-height: 1.8 !important; /* Tăng line-height lên 1.8 để các dịch vụ thoáng đãng hơn nữa */
+    letter-spacing: -0.01em;
+    text-align: left !important;
+}
+
+/* Huy hiệu bác sĩ điều trị */
+.ultimate-doctor-pill-luxury {
+    background: rgba(15, 23, 42, 0.03) !important;
+    padding: 6px 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.95rem !important;
+    display: inline-flex;
+    align-items: center;
+}
+.border-top-dashed {
+    border-top: 1px dashed #e2e8f0 !important;
+}
+/* ====================================================================
+   HUY HIỆU TRẠNG THÁI PHIẾU KHÁM 4 MỨC LUXURY
+   ==================================================================== */
+.status-dot-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 2px 10px !important;
+    border-radius: 6px !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+/* 0: Chờ khám (Màu cam ấm hổ phách) */
+.status-dot-badge.status-pending {
+    background: rgba(245, 158, 11, 0.08) !important;
+    color: #d97706 !important;
+}
+.status-dot-badge.status-pending .status-dot-core {
+    width: 6px; height: 6px; border-radius: 50%; background-color: #f59e0b;
+}
+
+/* 1: Đang điều trị (Màu xanh Indigo thương hiệu) */
+.status-dot-badge.status-treating {
+    background: rgba(79, 70, 229, 0.08) !important;
+    color: #4f46e5 !important;
+}
+.status-dot-badge.status-treating .status-dot-core {
+    width: 6px; height: 6px; border-radius: 50%; background-color: #4f46e5;
+}
+
+/* 2: Hoàn thành (Màu xanh ngọc Emerald thịnh vượng) */
+.status-dot-badge.status-completed {
+    background: rgba(16, 185, 129, 0.08) !important;
+    color: #059669 !important;
+}
+.status-dot-badge.status-completed .status-dot-core {
+    width: 6px; height: 6px; border-radius: 50%; background-color: #10b981;
+}
+
+/* 3: Đã hủy (Màu đỏ mờ Velvet quý phái) */
+.status-dot-badge.status-cancelled {
+    background: rgba(225, 29, 72, 0.08) !important;
+    color: #e11d48 !important;
+}
+.status-dot-badge.status-cancelled .status-dot-core {
+    width: 6px; height: 6px; border-radius: 50%; background-color: #f43f5e;
+}
+
+/* Màu bổ trợ text trong tooltip */
+.text-primary-custom { color: #4f46e5 !important; }
+
+/* ====================================================================
+   CARD GHI CHÚ CHỈ ĐỊNH - SUPER LEVEL MAX LUXURY
+   ==================================================================== */
+.bg-luxury-input-zone {
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+/* Kiểu dáng Textarea cao cấp */
+.luxury-textarea {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    background-color: #ffffff !important;
+    font-size: 0.95rem !important;
+    font-weight: 500 !important;
+    color: #1e293b !important;
+    line-height: 1.6 !important;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01) !important;
+    transition: all 0.3s ease !important;
+    resize: none;
+}
+.luxury-textarea:focus {
+    border-color: #0dcaf0 !important;
+    box-shadow: 0 0 0 4px rgba(13, 202, 240, 0.1) !important;
+}
+
+/* Nút Lưu Gradient Cyan đặc quyền */
+.btn-luxury-cyan {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0aa2c0 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 10px 24px !important;
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.05em !important;
+    box-shadow: 0 4px 12px rgba(13, 202, 240, 0.2) !important;
+    transition: all 0.25s ease !important;
+}
+.btn-luxury-cyan:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(13, 202, 240, 0.35) !important;
+}
+
+/* Vùng cuộn danh sách */
+.luxury-note-scroll-viewport {
+    max-height: 380px;
+    overflow-y: auto;
+    background-color: #ffffff;
+}
+
+/* Khối bong bóng ghi chú lịch sử cực nét */
+.luxury-note-bubble {
+    position: relative;
+    background: #f8fafc !important;
+    border: 1px solid #f1f5f9 !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.luxury-note-bubble:hover {
+    transform: translateY(-2px);
+    background: #ffffff !important;
+    border-color: rgba(13, 202, 240, 0.3) !important;
+    box-shadow: 0 8px 24px rgba(148, 163, 184, 0.12) !important;
+}
+
+/* Nội dung chữ ghi chú */
+.luxury-note-text {
+    font-size: 0.92rem !important;
+    color: #334155 !important;
+    line-height: 1.6 !important;
+    white-space: pre-line;
+    font-weight: 500;
+}
+
+/* Pill hiển thị thời gian */
+.luxury-time-pill {
+    font-size: 0.78rem !important;
+    font-weight: 700;
+    color: #94a3b8 !important;
+    background: #ffffff;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid #f1f5f9;
+}
+
+/* Avatar nhỏ của người ký note */
+.avatar-mini-doctor {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(13, 202, 240, 0.1);
+    color: #0aa2c0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.75rem;
+}
+
+/* Badge đếm số lượng */
+.badge-cyan {
+    background: rgba(13, 202, 240, 0.08) !important;
+    border: 1px solid rgba(13, 202, 240, 0.15) !important;
+}
+.badge-cyan .counter-num { color: #0aa2c0 !important; }
+.badge-cyan .counter-lbl { color: #64748b !important; }
+.text-cyan-luxury { color: #0dcaf0 !important; }
+
+/* Đường viền nét đứt sang trọng */
+.border-bottom-dashed {
+    border-bottom: 1px dashed #e2e8f0 !important;
+}
+
+/* Nút xóa nhanh khi hover */
+.luxury-note-actions {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.luxury-note-bubble:hover .luxury-note-actions {
+    opacity: 1;
+}
+.btn-action-mini {
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.btn-action-mini:hover {
+    transform: scale(1.15);
+}
+
 /* Responsive mượt mà trên thiết bị di động */
 @media (max-width: 576px) {
     .ultimate-address-multiline {
         max-width: 60%;
         font-size: 1.05rem !important;
     }
+}
+@media (min-width: 992px) { /* Chỉ kích hoạt trên màn hình máy tính để bàn (lg) */
+    .ultimate-sticky-sidebar {
+        position: sticky !important;
+        /* Giải pháp gốc: Gán 125px để bám sát mép dưới khoảng thở 16px của header mà không bị khuất */
+        top: 125px !important; 
+        z-index: 1010 !important; /* Thấp hơn header một chút để không đè ngược lên header */
+        height: fit-content !important;
+    }
+    .ultimate-sticky-header-wrapper {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1020 !important; /* Đảm bảo nổi lên trên nội dung timeline khi cuộn */
+    background-color: #f1f5f9; /* Khớp màu nền hệ thống */
+    padding-top: 15px;
+    margin-top: -15px;
+    padding-bottom: 16px !important; /* Khoảng cách thở 16px tách biệt */
+}
+}
+/* ====================================================================
+   HỆ THỐNG PHÍM HÀNH ĐỘNG - SUPER LUXURY LEVEL MAX
+   ==================================================================== */
+.action-zone-luxury {
+    display: inline-flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    /* Chỉnh 6px hoặc 8px là khoảng cách giãn cách tách biệt nhẹ nhàng, cực kỳ tinh tế */
+    gap: 8px !important;
+}
+
+/* Kiểu dáng chung của nhóm nút phụ (Xóa, Sửa, In) */
+.btn-luxury-action {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 8px 16px !important;
+    display: inline-flex;
+    align-items: center;
+    margin: 0 !important;
+    gap: 8px;
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    box-shadow: 0 2px 4px rgba(148, 163, 184, 0.05) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-luxury-icon-wrapper {
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease;
+}
+
+/* Hiệu ứng hover chung nhóm nút phụ */
+.btn-luxury-action:hover {
+    transform: translateY(-2px) !important;
+    background: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(148, 163, 184, 0.15) !important;
+    border-color: #cbd5e1 !important;
+}
+.btn-luxury-action:hover .btn-luxury-icon-wrapper {
+    transform: scale(1.1);
+}
+
+/* Đặc quyền nút XÓA (Velvet Red) */
+.btn-luxury-delete:hover {
+    border-color: rgba(244, 63, 94, 0.3) !important;
+    color: #e11d48 !important;
+    background: rgba(244, 63, 94, 0.02) !important;
+}
+.btn-luxury-delete .btn-luxury-icon-wrapper i {
+    color: #f43f5e;
+}
+
+/* Đặc quyền nút SỬA (Slate) */
+.btn-luxury-edit:hover {
+    border-color: rgba(99, 102, 241, 0.3) !important;
+    color: #4f46e5 !important;
+    background: rgba(99, 102, 241, 0.02) !important;
+}
+.btn-luxury-edit .btn-luxury-icon-wrapper i {
+    color: #6366f1;
+}
+
+/* Đặc quyền nút IN HỒ SƠ (Sapphire) */
+.btn-luxury-print:hover {
+    border-color: rgba(14, 165, 233, 0.3) !important;
+    color: #0284c7 !important;
+    background: rgba(14, 165, 233, 0.02) !important;
+}
+.btn-luxury-print .btn-luxury-icon-wrapper i {
+    color: #0ea5e9;
+}
+
+/* ====================================================================
+   NÚT CHÍNH: THÊM ĐIỀU TRỊ (GRADIENT HOÀNG GIA)
+   ==================================================================== */
+.btn-luxury-primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 9px 20px !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.btn-luxury-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.45) !important;
+    color: #ffffff !important;
+}
+.btn-luxury-primary:active {
+    transform: translateY(0) !important;
+}
+.dropdown-arrow-icon {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+/* ====================================================================
+   MENU DROPDOWN VIP (GLASSMORPHISM & FLAT MIXED)
+   ==================================================================== */
+.luxury-dropdown-menu {
+    width: 290px;
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    backdrop-filter: blur(8px);
+}
+.dropdown-toggle::after {
+    display: none !important;
+}
+
+/* Các hàng phần tử bên trong menu */
+.luxury-menu-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important; /* Khoảng cách giữa cụm icon và cụm chữ */
+    padding: 12px 16px !important; /* Tăng padding để menu thoáng hơn */
+    margin: 4px 8px !important;
+    border-radius: 10px !important;
+    background: transparent;
+    transition: all 0.2s ease !important;
+}
+
+/* Hộp chứa Icon phụ */
+.menu-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+/* Phối màu nền icon dịu tinh tế */
+.bg-soft-primary { background: rgba(79, 70, 229, 0.08); }
+.bg-soft-success { background: rgba(16, 185, 129, 0.08); }
+.bg-soft-secondary { background: rgba(148, 163, 184, 0.12); }
+.bg-soft-danger { background: rgba(225, 29, 72, 0.08); }
+
+/* Khối văn bản phân cấp 2 dòng */
+.menu-text-box {
+    display: flex !important;
+    flex-direction: column !important; /* Bắt buộc xuống hàng */
+    align-items: flex-start !important;
+    justify-content: center;
+}
+.menu-item-title {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    line-height: 1.2 !important;
+}
+.menu-item-desc {
+    font-size: 0.75rem !important;
+    font-weight: 500;
+    color: #64748b !important;
+    margin-top: 3px !important; /* Khoảng cách đẩy dòng mô tả xuống */
+    line-height: 1.2 !important;
+}
+
+/* Hiệu ứng HOVER cho từng dòng item */
+.luxury-menu-item:hover {
+    background-color: #f8fafc !important;
+}
+.luxury-menu-item:hover .menu-icon-box {
+    transform: scale(1.08);
+}
+
+/* Hiệu ứng hover riêng dòng HỦY/XUẤT HÓA ĐƠN nguy hiểm */
+.luxury-menu-item.item-danger:hover {
+    background-color: rgba(225, 29, 72, 0.02) !important;
+}
+
+/* Đường chia mảnh nét tinh xảo */
+.dropdown-divider {
+    border-top: 1px solid #f1f5f9 !important;
+}
+/* ====================================================================
+   DANH SÁCH MÃ HỒ SƠ - SUPER LUXURY LEVEL MAX
+   ==================================================================== */
+.luxury-stat-card {
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    border: 1px solid #f1f5f9 !important;
+}
+
+/* Chia lưới 2 cột cố định đều tăm tắp, khoảng cách thoáng đãng */
+.luxury-profile-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    width: 100%;
+    overflow: visible !important;
+}
+
+/* Biến các mã code thành khối Pill bo tròn sang trọng */
+.luxury-code-pill {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 10px 14px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    color: #334155 !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    width: 100%;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.luxury-code-pill .code-text {
+    font-size: 0.95rem !important; /* Mã hồ sơ to, nổi bật */
+    font-weight: 800 !important;
+}
+.appointment-empty-title {
+    font-size: 0.9rem !important;
+    font-weight: 950 !important;
+    letter-spacing: 0.06em !important;
+}
+
+/* Hiệu ứng trỏ chuột lướt qua phát sáng nhẹ */
+.luxury-code-pill:hover {
+    background: #ffffff !important;
+    transform: translateY(-1.5px);
+    border-color: #0dcaf0 !important;
+    color: #0aa2c0 !important;
+    box-shadow: 0 4px 12px rgba(13, 202, 240, 0.12) !important;
+}
+
+/* Chấm trạng thái cốt lõi siêu nét */
+.luxury-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: #94a3b8;
+}
+
+/* Đồng bộ màu sắc chấm theo trạng thái hệ thống của bạn */
+.luxury-status-dot.active, .luxury-status-dot.completed { 
+    background-color: #10b981; 
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+.luxury-status-dot.pending { 
+    background-color: #f59e0b; 
+    box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+}
+.luxury-status-dot.cancelled { 
+    background-color: #f43f5e; 
+    box-shadow: 0 0 6px rgba(244, 63, 94, 0.6);
+}
+.pattern-treatment { 
+    background: #0dcaf0 !important; 
+}
+
+.text-cyan-luxury {
+    color: #0dcaf0 !important;
+}
+.grid-item-wrapper {
+    position: relative !important;
+    isolation: auto !important; /* Xóa bỏ lồng kính cô lập cũ */
+    z-index: 10;
+}
+/* Kế thừa và tinh chỉnh hiển thị Tooltip VIP */
+.grid-item-wrapper:hover {
+    z-index: 99999 !important;
+}
+.luxury-tooltip {
+    position: absolute;
+    top: 50% !important;
+    bottom: auto !important;
+    left: 105% !important;
+    transform: translateY(-50%) translateX(-8px) !important;
+    
+    display: block !important;
+    width: 280px !important;
+    height: auto !important;
+    padding: 12px 14px !important;
+    background: #1e293b !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 10px 10px 30px rgba(15, 23, 42, 0.35) !important; /* Đổ bóng mạnh để tạo khối tách biệt hẳn với nền dưới */
+    
+    white-space: normal !important;
+    word-wrap: break-word !important;
+    word-break: break-word !important;
+    
+    opacity: 0;
+    visibility: hidden;
+    /* Trọng tâm cốt lõi: Số z-index kịch trần để đè lên mọi Card bọc ngoài và Card hàng xóm */
+    z-index: 99999999 !important; 
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    pointer-events: none;
+}
+.card-treatment:hover,
+.luxury-stat-card:hover {
+    z-index: 9999 !important;
+    position: relative !important;
+}
+.grid-item-wrapper:hover .luxury-tooltip {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(-50%) translateX(0) !important;
+}
+.luxury-tooltip .tooltip-header {
+    display: block !important;
+    width: 100% !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    line-height: 1.5 !important;
+    text-align: left !important;
+    margin: 0 0 8px 0 !important;
+}
+.luxury-tooltip .tooltip-footer {
+    display: block !important;
+    width: 100% !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+    padding-top: 8px !important;
+    margin-top: 8px !important;
+}
+.luxury-tooltip .tooltip-date {
+    display: inline-flex !important;
+    align-items: center;
+    color: #38bdf8 !important;
+    font-weight: 700 !important;
+    font-size: 0.76rem !important;
+}
+.luxury-tooltip ul {
+    display: block !important;
+    width: 100% !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.15) !important; /* Đường kẻ phân cách rõ ràng */
+    padding-top: 8px !important;
+    margin-top: 0 !important;
+    list-style: none !important;
+}
+.luxury-tooltip ul li {
+    color: #38bdf8 !important;         /* Màu xanh Cyan dịu mắt cho ngày tháng */
+    font-weight: 600 !important;
+    font-size: 0.78rem !important;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.luxury-tooltip::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    bottom: auto !important;
+    right: 100% !important; /* Đẩy mũi tên về lề bên trái của hộp đen */
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    
+    border-width: 6px !important;
+    border-style: solid !important;
+    /* Mũi tên chỉ ngược sang bên trái */
+    border-color: transparent #1e293b transparent transparent !important; 
+}
+/* ====================================================================
+   KIẾN TRÚC HÀNG HÀNH CHÍNH - NEO-LUXURY DESIGN SYSTEM
+   ==================================================================== */
+.action-row-super-luxury {
+    background: transparent;
+}
+
+/* Thẻ định dạng kính mờ chung - Phẳng, đổ bóng mịn 3 tầng */
+.glass-stat-card {
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(241, 245, 249, 0.8) !important;
+    padding: 20px !important;
+    position: relative;
+    
+    /* BỎ QUA overflow: visible ở đây để tránh đốm màu bị thò ra ngoài rìa card */
+    overflow: hidden !important; 
+    
+    box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.01), 
+        0 10px 20px -3px rgba(148, 163, 184, 0.06), 
+        0 20px 30px -5px rgba(148, 163, 184, 0.04) !important;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+.card-treatment,
+.luxury-stat-card {
+    overflow: visible !important;
+    clip-path: none !important; /* Xóa bỏ clip-path cũ để tránh lỗi cắt chữ */
+}
+
+.glass-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 25px 40px -10px rgba(148, 163, 184, 0.18) !important;
+    border-color: rgba(226, 232, 240, 0.9) !important;
+}
+
+/* Luxury Badge tiêu đề thu nhỏ nằm trên */
+.luxury-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    /* Khống chế khoảng cách tách biệt hoàn hảo giữa cụm icon và chữ */
+    gap: 8px !important; 
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    font-size: 0.74rem !important;
+    font-weight: 800 !important;
+    text-uppercase: uppercase;
+    letter-spacing: 0.04em;
+    padding: 8px 14px !important;
+}
+.luxury-badge .badge-text {
+    font-size: 0.88rem !important; /* Tăng từ 0.74rem lên 0.88rem siêu nét */
+    font-weight: 850 !important;   /* Chữ siêu đậm đà */
+    letter-spacing: 0.04em !important;
+}
+.badge-icon-box {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem !important;
+    flex-shrink: 0;
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 0.9rem !important;
+}
+.badge-text {
+    display: inline-block !important;
+    line-height: 1 !important;
+}
+.badge-visit { background: rgba(79, 70, 229, 0.05); color: #4f46e5; }
+.badge-finance { background: rgba(148, 163, 184, 0.08); color: #64748b; }
+
+/* Kịch trần giá trị số liệu lớn */
+.super-luxury-value {
+    font-size: 2.2rem !important; /* Tăng lên cỡ lớn hoành tráng */
+    font-weight: 900 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1 !important;
+}
+.super-luxury-unit {
+    font-size: 1rem !important; /* Đơn vị chữ "lần" to rõ ràng */
+    font-weight: 800 !important;
+    margin-left: 4px;
+}
+.super-luxury-desc {
+    font-size: 0.85rem !important; /* Chữ mô tả dòng dưới to và dễ đọc hơn */
+    font-weight: 600 !important;
+    color: #64748b !important;
+}
+
+/* --------------------------------------------------------------------
+   PHÂN KHU KHỐI TÀI CHÍNH KÉP (FINANCE DUAL-VAULT)
+   -------------------------------------------------------------------- */
+.wrapper-finance-blocks {
+    width: 100%;
+}
+.finance-sub-vault {
+    flex: 1;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+}
+.vault-lbl {
+    font-size: 0.85rem !important; /* Chữ nhãn "Đã trả", "Còn nợ" to rõ */
+    font-weight: 800 !important;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 4px;
+}
+.dot-indicator {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+.vault-value {
+    font-size: 1.5rem !important; /* Số tiền to, sắc sảo, không lo bị nhỏ */
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+    margin-top: 4px;
+}
+.vault-unit {
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+}
+.bg-emerald { background-color: #10b981; }
+.text-emerald { color: #10b981 !important; }
+.bg-crimson { background-color: #f43f5e; }
+.text-crimson { color: #f43f5e !important; }
+
+/* --------------------------------------------------------------------
+   PHÂN KHU THẺ LỊCH HẸN CAO CẤP (APPOINTMENT VAULT)
+   -------------------------------------------------------------------- */
+/* Trường hợp CÓ lịch hẹn: Đổi sang Obsidian Amethyst */
+.card-appointment.has-schedule {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%) !important;
+    border: 1px solid rgba(99, 102, 241, 0.2) !important;
+}
+.card-appointment.has-schedule:hover {
+    box-shadow: 0 20px 35px rgba(49, 46, 129, 0.35) !important;
+}
+.badge-appointment-active {
+    background: rgba(255, 255, 255, 0.08);
+    color: #38bdf8;
+}
+.appointment-hour-pills {
+    font-size: 0.9rem !important;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 700 !important;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 12px !important;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+/* Trường hợp TRỐNG lịch hẹn: Đổi sang Midnight Gold nhám */
+.card-appointment.no-schedule {
+    background: #0f172a !important; /* Slate 900 */
+    border: 1px solid rgba(234, 179, 8, 0.12) !important;
+}
+.card-appointment.no-schedule:hover {
+    border-color: rgba(234, 179, 8, 0.35) !important;
+    box-shadow: 0 15px 30px rgba(234, 179, 8, 0.1) !important;
+}
+.outer-glow-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(234, 179, 8, 0.08);
+    color: #eab308;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 0 15px rgba(234, 179, 8, 0.05);
+}
+.text-gold { color: #eab308 !important; font-weight: 900; letter-spacing: 0.05em; }
+.text-gold-muted { color: #64748b !important; }
+.micro-text {
+    font-size: 0.8rem !important; /* Dòng mô tả trạng thái trống */
+    font-weight: 600 !important;
+}
+.text-white-important {
+    color: #ffffff !important;
+    font-size: 2rem !important;
+    font-weight: 900 !important;
+}
+
+
+/* --------------------------------------------------------------------
+   HỌA TIẾT GLASS BLUR CHÌM TINH TẾ (BACKGROUND PATTERNS)
+   -------------------------------------------------------------------- */
+.glass-blur-pattern {
+    position: absolute;
+    width: 150px !important;
+    height: 150px !important;
+    border-radius: 50% !important;
+    
+    /* Tăng độ nhòe cực đại để đốm màu tan chảy hoàn toàn vào góc nền */
+    filter: blur(45px) !important; 
+    pointer-events: none;
+    opacity: 0.18 !important; /* Giảm độ đậm để nhìn nhẹ nhàng, sang trọng */
+    
+    /* Đẩy tọa độ nằm sát góc phải bên dưới */
+    bottom: -50px !important;
+    right: -50px !important;
+    
+    /* Khử hoàn toàn clip-path lỗi thời gây lẹm */
+    clip-path: none !important; 
+    z-index: 1 !important; 
+}
+.pattern-visit { 
+    background: #6366f1 !important; 
+}
+.pattern-appointment { 
+    background: #eab308 !important; 
+}
+.card-inner {
+    position: relative;
+    z-index: 10 !important;
+    overflow: visible !important;
+    background: transparent !important;
+}
+.card-treatment::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 20px;
+    box-shadow: inset -30px -30px 50px rgba(13, 202, 240, 0.06) !important;
+    pointer-events: none;
+    z-index: 1;
+}   
+.luxury-stat-card, 
+.glass-stat-card,
+.card-treatment {
+    overflow: visible !important;
+}
+.luxury-profile-grid .grid-item-wrapper:nth-child(even) .luxury-tooltip {
+    left: auto !important;
+    right: 105% !important; /* Đẩy sang bên trái của Pill */
+}
+.luxury-profile-grid .grid-item-wrapper:nth-child(even) .luxury-tooltip::after {
+    right: auto !important;
+    left: 100% !important; /* Mũi tên nằm bên phải hộp đen chỉ ngược vào */
+    border-color: transparent transparent transparent #1e293b !important;
+}
+.luxury-profile-grid .grid-item-wrapper:nth-child(even):hover .luxury-tooltip {
+    transform: translateY(-50%) translateX(0) !important;
+}
+.text-icon-indigo {
+    color: #4f46e5 !important;
+    filter: drop-shadow(0 2px 4px rgba(79, 70, 229, 0.2)) !important;
+}
+
+/* Màu xanh lục bảo Emerald - Đẳng cấp tài chính thịnh vượng */
+.text-icon-emerald {
+    color: #10b981 !important;
+    filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.2)) !important;
+}
+
+/* Màu xanh ngọc biển Cyan - Nhẹ nhàng, y tế công nghệ cao */
+.text-icon-cyan {
+    color: #0dcaf0 !important;
+    filter: drop-shadow(0 2px 4px rgba(13, 202, 240, 0.25)) !important;
+}
+
+/* Màu xanh đại dương Sapphire - Tương phản cực cao */
+.text-icon-sapphire {
+    color: #38bdf8 !important;
+    filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.3)) !important;
+}
+/* Màu vàng hổ phách Gold Hoàng Gia - Tỏa sáng ánh kim quý phái */
+.text-icon-gold {
+    color: #eab308 !important;
+    filter: drop-shadow(0 2px 6px rgba(234, 179, 8, 0.4)) !important;
+    font-size: 1.1rem !important;
+    transition: transform 0.25s ease !important;
+}
+
+/* Hiệu ứng phóng to nhẹ nhàng khi rê chuột vào vùng chứa */
+.glass-stat-card:hover .text-icon-gold {
+    transform: scale(1.12) rotate(5deg);
+}
+.card-treatment .glass-blur-pattern {
+    /* Thay vì dùng khối tròn thò ra ngoài, ta chuyển sang dùng hiệu ứng đổ bóng nội bộ (inset shadow) 
+       để hắt ánh sáng Cyan từ góc vào, vừa đẹp kịch trần vừa không bao giờ lo lòi lỗi tràn viền */
+    display: none !important; /* Ẩn khối tròn gây lỗi */
+}
+.card-visit,
+.card-finance {
+    overflow: hidden !important;
 }

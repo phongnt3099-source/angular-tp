@@ -1,23 +1,20 @@
 <div class="luxury-date-wrapper">
-    <p-calendar 
-        [(ngModel)]="innerValue"
-        dateFormat="dd/mm/yy"
-        [showIcon]="true"
-        iconDisplay="input"
-        [showOnFocus]="true"
-        [placeholder]="placeholder"
-        [disabled]="disabled"
-        [required]="required"
-        
-        [inputStyleClass]="inputClass"
-        [maxDate]="maxDate"
-        
-        styleClass="luxury-prime-calendar"
-        
-        panelStyleClass="luxury-calendar-popover"
-        appendTo="body"
-        (onSelect)="onDateSelect()"
-        (onInput)="onInputChange($event)"
-        (onBlur)="onInputBlur()"
-    ></p-calendar>
+   <p-calendar 
+    [(ngModel)]="innerValue"
+    dateFormat="dd/mm/yy"
+    [showIcon]="true"
+    iconDisplay="input"
+    [showOnFocus]="true"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [required]="required"
+    [inputStyleClass]="inputClass"
+    [maxDate]="maxDate"
+    styleClass="luxury-prime-calendar"
+    panelStyleClass="luxury-calendar-popover"
+    appendTo="body"
+    (onSelect)="onDateSelect()"
+    (onBlur)="onInputBlur()"
+    (onClear)="onClearClick()"
+></p-calendar>
 </div>

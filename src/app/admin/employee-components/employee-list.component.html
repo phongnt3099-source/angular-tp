@@ -6,7 +6,7 @@
         [permission]="'Pages.Tenants.Create' | permission"
         (addClicked)="openDrawer(null)"
     ></app-header>
-    
+
     <div class="luxury-container">
         <div class="luxury-control-card">
             <div class="search-box-wrapper">
@@ -15,19 +15,19 @@
                     type="text"
                     placeholder="Tìm tên, số điện thoại, CCCD nhân viên..."
                     [(ngModel)]="filterInput.emP_NAME"
-                    (input)="loadData(true)"
+                    (input)="loadData()"
                     class="search-input-premium"
                 />
             </div>
             <div class="filter-group">
-                <select class="form-select-premium" [(ngModel)]="filterInput.emP_ROLE" (change)="loadData(true)">
+                <select class="form-select-premium" [(ngModel)]="filterInput.emP_ROLE" (change)="loadData()">
                     <option [ngValue]="null">Tất cả chức vụ</option>
                     <option value="DOCTOR">Bác sĩ</option>
                     <option value="NURSE">Y tá / Điều dưỡng</option>
                     <option value="RECEPTION">Lễ tân</option>
                 </select>
 
-                <select class="form-select-premium" [(ngModel)]="filterInput.synC_STATUS" (change)="loadData(true)">
+                <select class="form-select-premium" [(ngModel)]="filterInput.synC_STATUS" (change)="loadData()">
                     <option [ngValue]="undefined">Tất cả trạng thái tài khoản</option>
                     <option [ngValue]="1">Đã đồng bộ User</option>
                     <option [ngValue]="0">Chưa tạo tài khoản</option>
@@ -35,76 +35,127 @@
             </div>
         </div>
 
-        <div class="luxury-table-container">
-            <table class="luxury-table">
-                <thead>
-                    <tr>
-                        <th>Mã NV</th>
-                        <th>Thông Tin Nhân Viên</th>
-                        <th>Liên Hệ</th>
-                        <th>Chức Vụ</th>
-                        <th>Tài Khoản Hệ Thống</th>
-                        <th class="text-center">Thao Tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (emp of employeeList; track emp.emP_ID) {
-                        <tr class="luxury-row">
-                            <td class="emp-id-cell">
-                                <strong>{{ emp.emP_ID }}</strong>
+        <div class="row align-items-center">
+            <div class="col primeng-datatable-container custom-luxury-table" [busyIf]="primengTableHelper.isLoading">
+                
+                <!-- THAY THẾ BẰNG BẢNG PRIMENG NHƯNG GIỮ NGUYÊN CLASS GỐC LUXURY-TABLE -->
+                <p-table
+                    #dataTable
+                    sortMode="multiple"
+                    (onLazyLoad)="loadData($event)"
+                    [value]="primengTableHelper.records"
+                    rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+                    [paginator]="false"
+                    [lazy]="true"
+                    [rowHover]="true"
+                    styleClass="luxury-table"
+                >
+                    <!-- Khung tiêu đề bảng (Header) -->
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th class="text-center" style="width: 65px">{{ l('STT') }}</th>
+                            <th style="width: 250px">{{ 'Thông Tin Nhân Viên' | localize }}</th>
+                            <th style="width: 220px">{{ 'Liên Hệ' | localize }}</th>
+                            <th style="width: 150px">{{ 'Chức Vụ' | localize }}</th>
+                            <th style="width: 180px">{{ 'Tài Khoản Hệ Thống' | localize }}</th>
+                            <th class="text-center" style="width: 120px">{{ 'Thao Tác' | localize }}</th>
+                        </tr>
+                    </ng-template>
+
+                    <!-- Khung nội dung dòng (Body) - Giữ nguyên toàn bộ class style cũ -->
+                    <ng-template pTemplate="body" let-record="$implicit" let-recordIndex="index">
+                        <tr class="luxury-row luxury-row-clickable">
+                            
+                            <!-- Số thứ tự -->
+                            <td class="text-center fw-bold text-muted" style="width: 65px">
+                                {{ filterInput.skipCount + primengTableHelper.records.indexOf(record) + 1 }}
                             </td>
-                            <td>
+                            <!-- Thông Tin Nhân Viên (emp-profile-cell) -->
+                            <td style="width: 250px">
                                 <div class="emp-profile-cell">
-                                    <div class="avatar-gradient">{{ getInitials(emp.emP_NAME) }}</div>
+                                    <div class="avatar-gradient">{{ getInitials(record.emP_NAME) }}</div>
                                     <div class="emp-info-meta">
-                                        <span class="emp-name-text">{{ emp.emP_NAME }}</span>
+                                        <span class="emp-name-text">{{ record.emP_NAME }}</span>
                                         <span class="emp-cccd-text">
-                                            <i class="fa-solid fa-id-card"></i> {{ emp.emP_CCCD }}
-                                            @if(emp.emP_GENDER) {
-                                                <span class="ms-2 font-weight-bold">({{ emp.emP_GENDER === 'M' ? 'Nam' : (emp.emP_GENDER === 'F' ? 'Nữ' : 'Khác') }})</span>
+                                            <i class="fa-solid fa-id-card"></i> {{ record.emP_CCCD }}
+                                            @if(record.emP_GENDER) {
+                                                <span class="ms-2 font-weight-bold">
+                                                    ({{ record.emP_GENDER === '1' ? 'Nam' : (record.emP_GENDER === '2' ? 'Nữ' : 'Khác') }})
+                                                </span>
                                             }
                                         </span>
                                     </div>
                                 </div>
                             </td>
-                            <td>
+
+                            <!-- Liên Hệ (contact-meta) -->
+                            <td style="width: 220px">
                                 <div class="contact-meta">
                                     <span>
-                                        <i class="fa-solid fa-phone"></i> {{ emp.emP_PHONE }}
+                                        <i class="fa-solid fa-phone"></i> {{ record.emP_PHONE }}
                                     </span>
-                                    <span class="sub-address">{{ emp.emP_WARD }}{{ emp.emP_WARD && emp.emP_CITY ? ', ' : '' }}{{ emp.emP_CITY }}</span>
+                                    <span class="sub-address text-truncate d-block" title="{{ record.emP_ADDRESS_FULL }}">
+                                        {{ record.emP_ADDRESS_FULL }}
+                                    </span>
                                 </div>
                             </td>
-                            <td>
-                                <span class="badge-role-tag">{{ emp.emP_ROLE }}</span>
+
+                            <!-- Chức Vụ (badge-role-tag) -->
+                            <td style="width: 150px">
+                                <span class="badge-role-tag">{{ record.emP_ROLE }}</span>
                             </td>
-                            <td>
-                                @if (emp.isSynced) {
+
+                            <!-- Tài Khoản Hệ Thống (status-badge) -->
+                            <td style="width: 180px">
+                                @if (record.isSynced || record.useR_NAME) {
                                     <span class="status-badge synced">
-                                        <i class="fa-solid fa-circle-check"></i> {{ emp.useR_NAME }}
+                                        <i class="fa-solid fa-circle-check"></i> {{ record.useR_NAME }}
                                     </span>
                                 } @else {
-                                    <button class="btn-quick-sync-icon" title="Tạo nhanh tài khoản hệ thống" (click)="executeQuickSync(emp); $event.stopPropagation()">
+                                    <button class="btn-quick-sync-icon" title="Tạo nhanh tài khoản hệ thống" (click)="executeQuickSync(record); $event.stopPropagation()">
                                         <i class="fa-solid fa-bolt-lightning"></i>
                                         <span>Tạo tài khoản</span>
                                     </button>
                                 }
                             </td>
-                            <td class="text-center">
+
+                            <!-- Thao Tác (luxury-action-dock-always) -->
+                            <td class="text-center" style="width: 120px">
                                 <div class="luxury-action-dock-always">
-                                    <button class="btn-premium-action edit" title="Chỉnh sửa thông tin" (click)="openDrawer(emp)">
+                                    <button class="btn-premium-action edit" title="Chỉnh sửa thông tin" (click)="openDrawer(record)">
                                         <i class="fa-solid fa-user-pen"></i>
                                     </button>
                                     <div class="action-divider"></div>
-                                    <button class="btn-premium-action delete" title="Xóa nhân sự" (click)="deleteEmployee(emp.emP_ID)">
+                                    <button class="btn-premium-action delete" title="Xóa nhân sự" (click)="deleteEmployee(record.emP_ID)">
                                         <i class="fa-solid fa-user-xmark"></i>
                                     </button>
                                 </div>
                             </td>
+
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </ng-template>
+                </p-table>
+
+                <!-- Trạng thái trống dữ liệu -->
+                <div class="primeng-no-data-luxury text-center p-5" *ngIf="primengTableHelper.totalRecordsCount == 0">
+                    <i class="fas fa-folder-open d-block mb-3 text-muted fs-1"></i>
+                    {{ 'Không tìm thấy dữ liệu phù hợp' | localize }}
+                </div>
+
+                <!-- Thanh phân trang Luxury -->
+                <div class="primeng-paging-container-luxury mt-3">
+                    <p-paginator
+                        [rows]="primengTableHelper.defaultRecordsCountPerPage"
+                        #paginator
+                        (onPageChange)="loadData($event)"
+                        [totalRecords]="primengTableHelper.totalRecordsCount"
+                        [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                        [showCurrentPageReport]="true"
+                        [currentPageReportTemplate]="'Hiển thị tất cả: {totalRecords} hồ sơ nhân sự'"
+                    ></p-paginator>
+                </div>
+
+            </div>
         </div>
     </div>
 
@@ -120,9 +171,12 @@
             <div class="drawer-body">
                 <form #empForm="ngForm" novalidate autocomplete="off">
                     <div class="form-section-title">I. Thông Tin Hành Chính</div>
-                    
+
                     <div class="luxury-form-group">
-                        <label>Họ và tên nhân viên <span class="required"></span></label>
+                        <label>
+                            Họ và tên nhân viên
+                            <span class="required"></span>
+                        </label>
                         <input
                             type="text"
                             #nameInput="ngModel"
@@ -138,21 +192,28 @@
 
                     <div class="luxury-form-grid">
                         <div class="luxury-form-group">
-                            <label>Ngày sinh <span class="required"></span></label>
-                            <date-picker 
-                                name="emP_DOB" 
-                                [(ngModel)]="currentEmp.emP_DOB" 
+                            <label>
+                                Ngày sinh
+                                <span class="required"></span>
+                            </label>
+                            <date-picker
+                                name="emP_DOB"
+                                [(ngModel)]="currentEmp.emP_DOB"
                                 [required]="true"
                             ></date-picker>
                         </div>
                         <div class="luxury-form-group">
-                            <label>Giới tính <span class="required"></span></label>
-                            <select 
-                                class="form-select-premium w-100" 
+                            <label>
+                                Giới tính
+                                <span class="required"></span>
+                            </label>
+                            <select
+                                class="form-select-premium w-100"
                                 #genderInput="ngModel"
-                                name="emP_GENDER" 
+                                name="emP_GENDER"
                                 [(ngModel)]="currentEmp.emP_GENDER"
-                                required>
+                                required
+                            >
                                 <option [ngValue]="null">-- Chọn giới tính --</option>
                                 <option value="M">Nam</option>
                                 <option value="F">Nữ</option>
@@ -164,7 +225,10 @@
 
                     <div class="luxury-form-grid">
                         <div class="luxury-form-group">
-                            <label>Số điện thoại <span class="required"></span></label>
+                            <label>
+                                Số điện thoại
+                                <span class="required"></span>
+                            </label>
                             <input
                                 type="text"
                                 #phoneInput="ngModel"
@@ -175,13 +239,18 @@
                                 placeholder="0901xxxxxx"
                                 class="form-control-premium"
                             />
-                            <validation-messages 
-                                [formCtrl]="phoneInput" 
-                                [errorDefs]="[{ error: 'pattern', localizationKey: 'Số điện thoại chưa đúng định dạng' }]">
-                            </validation-messages>
+                            <validation-messages
+                                [formCtrl]="phoneInput"
+                                [errorDefs]="[
+                                    { error: 'pattern', localizationKey: 'Số điện thoại chưa đúng định dạng' }
+                                ]"
+                            ></validation-messages>
                         </div>
                         <div class="luxury-form-group">
-                            <label>Số CCCD <span class="required"></span></label>
+                            <label>
+                                Số CCCD
+                                <span class="required"></span>
+                            </label>
                             <input
                                 type="text"
                                 #cccdInput="ngModel"
@@ -195,19 +264,25 @@
                                 class="form-control-premium"
                                 oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                             />
-                            <validation-messages 
+                            <validation-messages
                                 [formCtrl]="cccdInput"
                                 [errorDefs]="[
                                     { error: 'required', localizationKey: 'Vui lòng nhập số định danh cá nhân' },
                                     { error: 'minlength', localizationKey: 'Số định danh cá nhân phải đúng 12 chữ số' },
-                                    { error: 'pattern', localizationKey: 'Số định danh cá nhân không hợp lệ (chỉ được chứa số)' }
+                                    {
+                                        error: 'pattern',
+                                        localizationKey: 'Số định danh cá nhân không hợp lệ (chỉ được chứa số)'
+                                    }
                                 ]"
                             ></validation-messages>
                         </div>
                     </div>
 
                     <div class="luxury-form-group">
-                        <label>Địa chỉ thường trú / Tạm trú <span class="required"></span></label>
+                        <label>
+                            Địa chỉ thường trú / Tạm trú
+                            <span class="required"></span>
+                        </label>
                         <input
                             type="text"
                             #addressInput="ngModel"
@@ -223,17 +298,53 @@
                     <div class="luxury-form-grid">
                         <div class="luxury-form-group">
                             <label>Phường / Xã</label>
-                            <input type="text" name="emP_WARD" [(ngModel)]="currentEmp.emP_WARD" placeholder="Phường/Xã" class="form-control-premium">
+                            <!-- <input
+                                type="text"
+                                name="emP_WARD"
+                                [(ngModel)]="currentEmp.emP_WARD"
+                                placeholder="Phường/Xã"
+                                class="form-control-premium"
+                            /> -->
+                            <app-dropdown
+                                [dataList]="provinces"
+                                labelField="content"
+                                valueField="cdval"
+                                placeholder="-Chọn tỉnh/thành phố---"
+                                [(selectedValue)]="selectedCity"
+                                (selectedValueChange)="onCityChange($event)"
+                            ></app-dropdown>
                         </div>
                         <div class="luxury-form-group">
                             <label>Quận / Thành phố</label>
-                            <input type="text" name="emP_CITY" [(ngModel)]="currentEmp.emP_CITY" placeholder="Quận/Thành phố" class="form-control-premium">
+                            <!-- <input
+                                type="text"
+                                name="emP_CITY"
+                                [(ngModel)]="currentEmp.emP_CITY"
+                                placeholder="Quận/Thành phố"
+                                class="form-control-premium"
+                            /> -->
+                            <app-dropdown
+                                [dataList]="wards"
+                                labelField="content"
+                                valueField="cdval"
+                                placeholder="-Chọn xã/phường---"
+                                [(selectedValue)]="selectedWard"
+                            ></app-dropdown>
                         </div>
                     </div>
 
                     <div class="luxury-form-group">
-                        <label>Chức vụ phòng ban <span class="required"></span></label>
-                        <select class="form-select-premium w-100" name="emP_ROLE_SELECT" [(ngModel)]="currentEmp.emP_ROLE" required #roleSelectInput="ngModel">
+                        <label>
+                            Chức vụ phòng ban
+                            <span class="required"></span>
+                        </label>
+                        <select
+                            class="form-select-premium w-100"
+                            name="emP_ROLE_SELECT"
+                            [(ngModel)]="currentEmp.emP_ROLE"
+                            required
+                            #roleSelectInput="ngModel"
+                        >
                             <option [ngValue]="null">-- Chọn vị trí công tác --</option>
                             <option value="DOCTOR">Bác sĩ</option>
                             <option value="NURSE">Y tá / Điều dưỡng</option>
@@ -244,7 +355,13 @@
 
                     <div class="luxury-form-group">
                         <label>Ghi chú hồ sơ nhân sự (Notes)</label>
-                        <textarea name="notes" [(ngModel)]="currentEmp.notes" rows="3" placeholder="Lưu ý đặc biệt, chứng chỉ hành nghề..." class="form-control-premium text-area-luxury"></textarea>
+                        <textarea
+                            name="notes"
+                            [(ngModel)]="currentEmp.notes"
+                            rows="3"
+                            placeholder="Lưu ý đặc biệt, chứng chỉ hành nghề..."
+                            class="form-control-premium text-area-luxury"
+                        ></textarea>
                     </div>
 
                     <div class="form-section-title d-flex justify-content-between align-items-center">
@@ -272,10 +389,13 @@
                                 <small class="text-muted-premium">Gợi ý tự động từ cấu trúc tên nhân sự.</small>
                             </div>
                             <div class="luxury-form-group">
-                                <label>Địa chỉ Email phân quyền <span class="required"></span></label>
+                                <label>
+                                    Địa chỉ Email phân quyền
+                                    <span class="required"></span>
+                                </label>
                                 <input
                                     type="email"
-                                    #emailInput="ngModel" 
+                                    #emailInput="ngModel"
                                     name="email"
                                     [(ngModel)]="currentEmp.email"
                                     required
@@ -286,8 +406,17 @@
                                 <validation-messages [formCtrl]="emailInput"></validation-messages>
                             </div>
                             <div class="luxury-form-group">
-                                <label>Vai trò truy cập hệ thống <span class="required"></span></label>
-                                <select class="form-select-premium w-100" name="roleId" [(ngModel)]="currentEmp.emP_ROLE" required #roleInput="ngModel">
+                                <label>
+                                    Vai trò truy cập hệ thống
+                                    <span class="required"></span>
+                                </label>
+                                <select
+                                    class="form-select-premium w-100"
+                                    name="roleId"
+                                    [(ngModel)]="currentEmp.emP_ROLE"
+                                    required
+                                    #roleInput="ngModel"
+                                >
                                     <option [ngValue]="undefined">-- Chọn nhóm quyền hạn --</option>
                                     <option [ngValue]="1">Quản trị viên tối cao (Admin)</option>
                                     <option [ngValue]="2">Bác sĩ điều trị lâm sàng</option>
@@ -302,7 +431,9 @@
 
             <div class="drawer-footer">
                 <button class="btn-secondary-luxury" (click)="closeDrawer()">Hủy bỏ</button>
-                <button class="btn-luxury-gradient" [disabled]="empForm.invalid" (click)="saveData()">Lưu Dữ Liệu</button>
+                <button class="btn-luxury-gradient" [disabled]="empForm.invalid" (click)="saveData()">
+                    Lưu Dữ Liệu
+                </button>
             </div>
         </div>
     </div>

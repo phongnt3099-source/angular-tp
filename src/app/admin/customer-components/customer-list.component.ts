@@ -25,10 +25,8 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
     private _router: Router,
   ) {
     super(injector);
-    console.log(this);
   }
   ngOnInit(): void {
-    console.log('Thêm');
   }
   createCustomer(): void {
     this.createCustomerModal.show();
@@ -41,10 +39,10 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
   }
   getCustomer(event?: any): void {
     // 1. Reset về trang đầu nếu có filter mới
-    if (this.primengTableHelper.shouldResetPaging(event)) {
-      this.paginator.changePage(0);
-      return;
-    }
+    // if (this.primengTableHelper.shouldResetPaging(event)) {
+    //   this.paginator.changePage(0);
+    //   return;
+    // }
 
     this.primengTableHelper.showLoadingIndicator();
 
@@ -66,19 +64,5 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
         this.primengTableHelper.records = result.items ?? [];
         this.primengTableHelper.hideLoadingIndicator();
       });
-  }
-  getStatusLabel(status: number): string {
-    switch (status) {
-      case 0: return 'Chờ khám';
-      case 1: return 'Đang điều trị';
-      case 2: return 'Hoàn thành';
-      case 3: return 'Đã hủy';
-      default: return 'Không rõ';
-    }
-  }
-  getInitials(name: string): string {
-    if (!name) return 'KH';
-    const tokens = name.trim().split(/\s+/);
-    return tokens.length > 1 ? (tokens[0][0] + tokens[tokens.length - 1][0]).toUpperCase() : tokens[0][0].toUpperCase();
   }
 }

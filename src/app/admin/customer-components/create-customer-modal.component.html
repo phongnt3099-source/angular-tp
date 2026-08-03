@@ -350,16 +350,19 @@
                         </div>
                     </div>
 
-                    <div class="col-md-6 mb-5">
+                    <div class="col-md-6 mb-5" >
                         <label class="form-label required" for="DOB">{{ 'Ngày sinh:' | localize }}</label>
-                        <date-picker
+                        <input
+                            type="date"
                             id="DOB"
                             name="DOB"
                             #dobInput="ngModel"
-                            [(ngModel)]="customer.cuS_DOB"
+                            [ngModel]="customer.cuS_DOB | date:'yyyy-MM-dd'"
+                            (ngModelChange)="customer.cuS_DOB = $event"
                             [required]="true"
-                            inputClass="form-control luxury-text-input"
-                        ></date-picker>
+                            class="form-control luxury-text-input"
+                        />
+                        
                         <validation-messages [formCtrl]="dobInput"></validation-messages>
                     </div>
                     <div class="col-md-6 mb-5">

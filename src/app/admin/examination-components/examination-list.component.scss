@@ -199,16 +199,18 @@ $bg-body: #f8fafc;
     overflow: hidden;
     transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
 
+    /* --- Hiệu ứng Hover chung chỉ dành cho việc nảy khối Card và phát sáng đường viền --- */
     &:hover {
         transform: translateY(-4px);
         background: #ffffff;
-        box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.12), 
-                    0 8px 20px -6px rgba(15, 23, 42, 0.04);
-        border-color: rgba(79, 70, 229, 0.2);
 
         .luxury-kpi-badge-wrapper {
             transform: scale(1.06);
             box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.8);
+
+            i {
+                filter: drop-shadow(0 4px 8px currentColor);
+            }
         }
 
         .luxury-kpi-corner-glow {
@@ -217,7 +219,7 @@ $bg-body: #f8fafc;
         }
     }
 
-    /* Khung bọc Icon Dual-Tone mờ sương (Glassmorphic Container) */
+    /* --- Khung bọc Icon mờ sương (Glassmorphic Container) --- */
     .luxury-kpi-badge-wrapper {
         display: flex;
         align-items: center;
@@ -229,6 +231,11 @@ $bg-body: #f8fafc;
         border: 1px solid transparent;
         transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         z-index: 2;
+
+        i {
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            display: inline-block;
+        }
     }
 
     .luxury-kpi-body {
@@ -240,7 +247,7 @@ $bg-body: #f8fafc;
             font-weight: 700;
             color: #64748b;
             text-transform: uppercase;
-            letter-spacing: 0.8px; /* Giãn chữ phong cách hiện đại */
+            letter-spacing: 0.8px;
             margin-bottom: 5px;
         }
         
@@ -248,7 +255,7 @@ $bg-body: #f8fafc;
             font-size: 2.3rem;
             font-weight: 800;
             line-height: 1;
-            color: #0f172a; /* Ép về màu Slate đậm cực kỳ có chiều sâu */
+            color: #0f172a;
             font-family: 'Inter', system-ui, sans-serif;
         }
     }
@@ -266,50 +273,162 @@ $bg-body: #f8fafc;
         pointer-events: none;
     }
 
-    /* ================= PHỐI MÀU PHÂN CHIA TRẠNG THÁI CAO CẤP ================= */
+    /* ================= PHỐI MÀU & ĐỔ BÓNG ĐỘNG THEO TỪNG TRẠNG THÁI ================= */
     
-    /* 1. Hồ sơ mới (Màu Vàng Hổ Phách Luxury) */
+    /* Màu mặc định khi KHÔNG có dữ liệu (= 0): Tất cả icon đưa về màu xám khói trầm lắng, đứng yên */
+    .luxury-kpi-badge-wrapper i {
+        color: #94a3b8 !important;
+        filter: drop-shadow(0 2px 4px rgba(148, 163, 184, 0.08));
+        background: transparent;
+        -webkit-background-clip: initial;
+        -webkit-text-fill-color: initial;
+    }
+
+    /* 1. Hồ sơ mới (Màu Vàng Hổ Phách Gold & Hào quang hổ phách) */
     &.waiting {
         .luxury-kpi-badge-wrapper {
-            background-color: rgba(217, 119, 6, 0.07);
-            border-color: rgba(217, 119, 6, 0.15);
-            color: #d97706;
+            background-color: rgba(217, 119, 6, 0.04);
+            border-color: rgba(217, 119, 6, 0.1);
         }
-        .luxury-kpi-corner-glow { background: rgba(217, 119, 6, 0.08); }
-        &:hover { border-color: rgba(217, 119, 6, 0.3); box-shadow: 0 20px 35px -10px rgba(217, 119, 6, 0.12); }
+        .luxury-kpi-corner-glow { background: rgba(245, 158, 11, 0.08); }
+        
+        // Khi số liệu > 0: Kích hoạt màu Vàng Kim Hoàng Gia + Đổ bóng phát sáng + Chuyển động
+        &.has-data {
+            .luxury-kpi-badge-wrapper i {
+                background: linear-gradient(135deg, #f59e0b, #b45309);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 2px 8px rgba(217, 119, 6, 0.45));
+            }
+            .fa-hourglass-half {
+                animation: luxury-hourglass-flip 3s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+            }
+        }
+        
+        &:hover { 
+            border-color: rgba(217, 119, 6, 0.25); 
+            box-shadow: 0 20px 40px -15px rgba(217, 119, 6, 0.18), 
+                        0 8px 20px -6px rgba(15, 23, 42, 0.04); 
+        }
     }
 
-    /* 2. Đang điều trị (Màu Xanh Royal Blue phong cách bác sĩ đại học) */
+    /* 2. Đang điều trị (Màu Tím Sapphire / Royal Blue Electric) */
     &.doing {
         .luxury-kpi-badge-wrapper {
-            background-color: rgba(79, 70, 229, 0.07);
-            border-color: rgba(79, 70, 229, 0.15);
-            color: #4f46e5;
+            background-color: rgba(79, 70, 229, 0.04);
+            border-color: rgba(79, 70, 229, 0.1);
         }
-        .luxury-kpi-corner-glow { background: rgba(79, 70, 229, 0.08); }
+        .luxury-kpi-corner-glow { background: rgba(99, 102, 241, 0.08); }
+
+        // Khi số liệu > 0: Kích hoạt màu Tím Điện Neon + Đổ bóng phát sáng + Chuyển động
+        &.has-data {
+            .luxury-kpi-badge-wrapper i {
+                background: linear-gradient(135deg, #6366f1, #3730a3);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 2px 8px rgba(79, 70, 229, 0.5));
+            }
+            .fa-user-doctor {
+                animation: luxury-doctor-nod 1.2s ease-in-out infinite alternate;
+            }
+        }
+
+        &:hover { 
+            border-color: rgba(79, 70, 229, 0.25); 
+            box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.18), 
+                        0 8px 20px -6px rgba(15, 23, 42, 0.04); 
+        }
     }
 
-    /* 3. Hoàn thành (Màu Xanh Ngọc Mint dịu mắt quý phái) */
+    /* 3. Hoàn thành (Màu Xanh Ngọc Emerald / Mint Thượng Lưu) */
     &.completed {
         .luxury-kpi-badge-wrapper {
-            background-color: rgba(16, 185, 129, 0.07);
-            border-color: rgba(16, 185, 129, 0.15);
-            color: #10b981;
+            background-color: rgba(16, 185, 129, 0.04);
+            border-color: rgba(16, 185, 129, 0.1);
         }
-        .luxury-kpi-corner-glow { background: rgba(16, 185, 129, 0.08); }
-        &:hover { border-color: rgba(16, 185, 129, 0.3); box-shadow: 0 20px 35px -10px rgba(16, 185, 129, 0.12); }
+        .luxury-kpi-corner-glow { background: rgba(52, 211, 153, 0.08); }
+        
+        // Khi số liệu > 0: Kích hoạt màu Xanh Ngọc Lục Bảo + Đổ bóng phát sáng + Chuyển động
+        &.has-data {
+            .luxury-kpi-badge-wrapper i {
+                background: linear-gradient(135deg, #10b981, #065f46);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 2px 8px rgba(16, 185, 129, 0.5));
+            }
+            .fa-shield-heart {
+                animation: luxury-heart-beat 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+            }
+        }
+        
+        &:hover { 
+            border-color: rgba(16, 185, 129, 0.25); 
+            box-shadow: 0 20px 40px -15px rgba(16, 185, 129, 0.18), 
+                        0 8px 20px -6px rgba(15, 23, 42, 0.04); 
+        }
     }
 
-    /* 4. Đã hủy (Màu Slate Khói huyền bí) */
+    /* 4. Đã hủy (Màu Ruby Sẫm / Crimson Gợi Cảm Trầm Lắng) */
     &.cancelled {
         .luxury-kpi-badge-wrapper {
-            background-color: rgba(100, 116, 139, 0.09);
-            border-color: rgba(100, 116, 139, 0.18);
-            color: #64748b;
+            background-color: rgba(225, 29, 72, 0.04);
+            border-color: rgba(225, 29, 72, 0.1);
         }
-        .luxury-kpi-corner-glow { background: rgba(100, 116, 139, 0.08); }
-        &:hover { border-color: rgba(100, 116, 139, 0.3); box-shadow: 0 20px 35px -10px rgba(100, 116, 139, 0.12); }
+        .luxury-kpi-corner-glow { background: rgba(244, 63, 94, 0.06); }
+        
+        // Khi số liệu > 0: Kích hoạt màu Đỏ Ruby Quyền Lực + Đổ bóng phát sáng + Chuyển động
+        &.has-data {
+            .luxury-kpi-badge-wrapper i {
+                background: linear-gradient(135deg, #f43f5e, #9f1239);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 2px 8px rgba(225, 29, 72, 0.45));
+            }
+            .fa-folder-minus {
+                animation: luxury-folder-shake 1.0s ease-in-out infinite alternate;
+            }
+        }
+        
+        &:hover { 
+            border-color: rgba(225, 29, 72, 0.25); 
+            box-shadow: 0 20px 40px -15px rgba(225, 29, 72, 0.15), 
+                        0 8px 20px -6px rgba(15, 23, 42, 0.04); 
+        }
     }
+}
+
+/* ======================== ĐỊNH NGHĨA KEYFRAMES HOẠT ẢNH ======================== */
+@keyframes luxury-hourglass-flip {
+    0% { 
+        transform: rotate(0deg); 
+    }
+    /* Từ 0% đến 70% giữ nguyên góc 0 độ để tạo khoảng lặng thời gian chờ cát rơi */
+    70% { 
+        transform: rotate(0deg); 
+    }
+    /* Từ 70% đến 100% lật ngược 180 độ cực kỳ dứt khoát và mượt mà */
+    100% { 
+        transform: rotate(180deg); 
+    }
+}
+
+@keyframes luxury-doctor-nod {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-4px); }
+}
+
+@keyframes luxury-heart-beat {
+    0% { transform: scale(1); }
+    15% { transform: scale(1.1); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.06); }
+    70% { transform: scale(1); }
+    100% { transform: scale(1); }
+}
+
+@keyframes luxury-folder-shake {
+    0% { transform: rotate(-2deg); }
+    100% { transform: rotate(2deg); }
 }
 
 /* Hiệu ứng nhịp tim đập nhẹ cho icon Chờ khám tạo cảm giác sinh động */
@@ -470,4 +589,27 @@ $bg-body: #f8fafc;
     background-color: #fff5f5; /* Thêm nền nhẹ để nhấn mạnh */
     padding: 2px 5px;
     border-radius: 4px;
+}
+.luxury-skeleton-text {
+    display: inline-block;
+    height: 32px;          /* Bằng với chiều cao trung bình của font chữ hiển thị số */
+    width: 60px;           /* Độ rộng giả lập của con số */
+    border-radius: 6px;    /* Bo góc nhẹ cho hợp với thiết kế Luxury Card */
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.06) 25%,
+        rgba(255, 255, 255, 0.15) 37%,
+        rgba(255, 255, 255, 0.06) 63%
+    );
+    background-size: 400% 100%;
+    animation: luxury-skeleton-blink 1.4s ease infinite;
+}
+
+@keyframes luxury-skeleton-blink {
+    0% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
 }

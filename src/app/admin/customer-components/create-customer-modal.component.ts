@@ -111,6 +111,7 @@ export class CreateCustomerModalComponent extends AppComponentBase {
 
     init(): void {
         this.customer = new CM_CUSTOMER_ENTITY();
+        this.customer.cuS_DOB = null;
         this.customer.cuS_PHONE_OWNER = 'Chính chủ';
         this.selectedCity = this.customer.cuS_CITY = '28';
         this.selectedWard = this.customer.cuS_WARD = '71317009';

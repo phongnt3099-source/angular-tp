@@ -1,4 +1,5 @@
-import { Component, Input, forwardRef, OnInit } from '@angular/core';
+/* eslint-disable @typescript-eslint/no-inferrable-types */
+import { Component, Input, forwardRef, OnInit,ViewEncapsulation } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { CalendarModule } from 'primeng/calendar';
@@ -10,6 +11,7 @@ import { PrimeNGConfig } from 'primeng/api';
     styleUrls: ['./date-picker.component.scss'],
     standalone: true,
     imports: [CommonModule, FormsModule, CalendarModule],
+    encapsulation: ViewEncapsulation.None,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -93,6 +95,11 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
     onInputBlur() {
         // Cập nhật lại giá trị cuối cùng và đánh dấu form đã touched
         this.onChange(this.innerValue);
+        this.onTouched();
+    }
+    onClearClick() {
+        this.innerValue = null;
+        this.onChange(null);
         this.onTouched();
     }
 }

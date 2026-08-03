@@ -1,7 +1,7 @@
 ﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
-import { ExaminationServiceProxy, MED_EXAMINATION_ENTITY } from '@shared/service-proxies/service-proxies';
+import { ExaminationServiceProxy, ExaminationStatusCountDto, MED_EXAMINATION_ENTITY } from '@shared/service-proxies/service-proxies';
 import { LazyLoadEvent } from 'primeng/api';
 import { Paginator } from 'primeng/paginator';
 import { Router } from '@angular/router';
@@ -16,7 +16,6 @@ import { finalize } from 'rxjs/operators';
 
 export class ExaminationListComponent extends AppComponentBase implements OnInit {
     @ViewChild('paginator', { static: true }) paginator!: Paginator;
-    
 
     filterInput: MED_EXAMINATION_ENTITY = new MED_EXAMINATION_ENTITY();
     examinations: any[] = [];
@@ -26,6 +25,8 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     countDoing = 0;
     countComplete = 0;
     countCancel = 0;
+    statsLoading = false;
+    statusData: ExaminationStatusCountDto = new ExaminationStatusCountDto();
 
     constructor(
         injector: Injector,
@@ -33,12 +34,12 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
         private _router: Router
     ) {
         super(injector);
-        console.log(this);
     }
 
     ngOnInit(): void {
         this.getExaminations();
         this.initDefaultSevenDaysPeriod();
+        this.calculateStatusStatistics();
     }
 
     getExaminations(event?: any): void {
@@ -78,6 +79,7 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
 
     refreshList(): void {
         this.paginator.changePage(0);
+        this.calculateStatusStatistics();
     }
 
     createNewTreatment(): void {
@@ -149,12 +151,24 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
         // Định dạng cấu trúc chuỗi YYYY-MM-DD phù hợp với ô Input HTML5 native
         this.filterInput.tO_DATE = today.toISOString().split('T')[0];
         this.filterInput.froM_DATE = sevenDaysAgo.toISOString().split('T')[0];
+        this.filterInput.exM_STATUS = 255;
     }
-    calculateStatusStatistics(records: any[]): void {
-        this.countNew = records.filter(r => +r.exM_STATUS === 0).length;
-        this.countDoing = records.filter(r => +r.exM_STATUS === 1).length;
-        this.countComplete = records.filter(r => +r.exM_STATUS === 2).length;
-        this.countCancel = records.filter(r => +r.exM_STATUS === 3).length;
+    calculateStatusStatistics(): void {
+        this.statsLoading = true;
+        this._examinationService.mED_EXAMINATION_CountStatus(
+              this.filterInput
+            ).pipe(
+              // Tự động tắt trạng thái quay loading của Dashboard khi có kết quả hoặc lỗi xảy ra
+              finalize(() => this.statsLoading = false)
+            ).subscribe({
+              next: (result: ExaminationStatusCountDto) => {
+                this.statusData = result;
+              },
+              error: (err) => {
+                this.notify.error(this.l('Không thể tải số liệu tổng quan Dashboard tài chính.'));
+                console.error('Dashboard API Error:', err);
+              }
+            });
     }
     remainingAmount(record: any): number {
         const finalAmount = record?.exM_FINAL_AMOUNT || 0;

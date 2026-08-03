@@ -36,14 +36,13 @@ export class TransactionListComponent extends AppComponentBase implements OnInit
 
   dashboardData: FinancialDashboardDto = new FinancialDashboardDto();
   transactions: FIN_TRANSACTION_ENTITY[] = [];
-  datePresetMode: 'today' | 'week' | 'month' | 'year' | 'all' | 'custom' = 'today';
+  datePresetMode: 'today' | 'week' | 'month' | 'year' | 'yesterday' | 'custom' = 'today';
 
   constructor(
     injector: Injector,
     private _transactionService: TransactionServiceProxy
   ) {
     super(injector);
-    console.log(this);
   }
 
   ngOnInit(): void {
@@ -155,13 +154,14 @@ export class TransactionListComponent extends AppComponentBase implements OnInit
     this.filterInput.searcH_KEYWORD = patientId;
     this.filterInput.froM_DATE = undefined;
     this.filterInput.tO_DATE = undefined;
-    this.datePresetMode = 'all';
+    
 
     // Thông báo trải nghiệm người dùng bằng bộ tiện ích ABP
     this.notify.info(this.l('Đang lọc danh sách thu chi theo bệnh nhân: {0}', patientId));
 
     // Gọi hạt nhân làm mới toàn bộ luồng số liệu bảng và KPI
     this.refreshAllData();
+    this.datePresetMode = 'today';
   }
 
   refreshAllData(event?: LazyLoadEvent): void {
@@ -281,55 +281,59 @@ export class TransactionListComponent extends AppComponentBase implements OnInit
       }
     });
   }
-  private applyDatePreset(mode: 'today' | 'week' | 'month' | 'year' | 'all'): void {
+  private applyDatePreset(mode: 'today' | 'week' | 'month' | 'year' | 'yesterday'): void {
     const today = new Date();
 
-    // Mốc kết thúc luôn luôn là cuối ngày hôm nay (23:59:59) để hứng trọn vẹn chứng từ trong ngày
+    // Hàm bổ trợ chuyển đổi Date thành chuỗi ISO theo đúng múi giờ Local (GMT+7)
+    const toLocalISOString = (date: Date): string => {
+        const offset = date.getTimezoneOffset();
+        const localDate = new Date(date.getTime() - (offset * 60 * 1000));
+        return localDate.toISOString().split('Z')[0]; // Trả về định dạng yyyy-MM-ddTHH:mm:ss.sss
+    };
+
+    // Mốc kết thúc luôn luôn là cuối ngày hôm nay (23:59:59)
     const endOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
 
     switch (mode) {
       case 'today': {
-        // Hôm nay: 00:00:00 -> 23:59:59
         const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0);
-        this.filterInput.froM_DATE = startOfToday.toISOString();
-        this.filterInput.tO_DATE = endOfToday.toISOString();
+        this.filterInput.froM_DATE = toLocalISOString(startOfToday);
+        this.filterInput.tO_DATE = toLocalISOString(endOfToday);
         break;
       }
       case 'week': {
-        // Tuần này: Tính từ 00:00:00 Thứ Hai của tuần hiện tại
-        const currentDay = today.getDay(); // 0: Chủ Nhật, 1: Thứ 2, ..., 6: Thứ 7
-        const distanceToMonday = currentDay === 0 ? 6 : currentDay - 1; // Số ngày cần lùi về Thứ Hai
+        const currentDay = today.getDay();
+        const distanceToMonday = currentDay === 0 ? 6 : currentDay - 1;
 
         const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - distanceToMonday, 0, 0, 0);
-        this.filterInput.froM_DATE = monday.toISOString();
-        this.filterInput.tO_DATE = endOfToday.toISOString();
+        this.filterInput.froM_DATE = toLocalISOString(monday);
+        this.filterInput.tO_DATE = toLocalISOString(endOfToday);
         break;
       }
-
       case 'month': {
-        // Tháng này: Tính từ 00:00:00 Ngày 1 của tháng hiện tại
         const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1, 0, 0, 0);
-        this.filterInput.froM_DATE = firstDayOfMonth.toISOString();
-        this.filterInput.tO_DATE = endOfToday.toISOString();
+        this.filterInput.froM_DATE = toLocalISOString(firstDayOfMonth);
+        this.filterInput.tO_DATE = toLocalISOString(endOfToday);
         break;
       }
-
       case 'year': {
-        // Năm này: Tính từ 00:00:00 Ngày 01/01 cho đến hết 23:59:59 Ngày 31/12 của năm đó
         const firstDayOfYear = new Date(today.getFullYear(), 0, 1, 0, 0, 0);
         const lastDayOfYear = new Date(today.getFullYear(), 11, 31, 23, 59, 59);
-        this.filterInput.froM_DATE = firstDayOfYear.toISOString();
-        this.filterInput.tO_DATE = lastDayOfYear.toISOString();
+        this.filterInput.froM_DATE = toLocalISOString(firstDayOfYear);
+        this.filterInput.tO_DATE = toLocalISOString(lastDayOfYear);
         break;
       }
-
-      case 'all': {
-        // Toàn bộ dữ liệu: Xóa trắng khoảng ngày để Store Procedure quét toàn bộ lịch sử sổ quỹ
-        this.filterInput.froM_DATE = undefined;
-        this.filterInput.tO_DATE = undefined;
+     case 'yesterday': {
+        const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+        
+        const startOfYesterday = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 0, 0, 0);
+        const endOfYesterday = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate(), 23, 59, 59);
+        
+        this.filterInput.froM_DATE = toLocalISOString(startOfYesterday);
+        this.filterInput.tO_DATE = toLocalISOString(endOfYesterday);
         break;
       }
     }
-  }
+}
 
 }

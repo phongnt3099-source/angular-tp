@@ -57,6 +57,7 @@ export class CreateTransactionModalComponent extends AppComponentBase {
     selectedPatient = '';
     selectedExm = '';
     selectedCategory = '';
+    currentDate: Date = new Date();
 
     // Đối tượng theo dõi trạng thái công nợ hiện thời
     currentDebtInfo = {
@@ -129,51 +130,51 @@ export class CreateTransactionModalComponent extends AppComponentBase {
 
     // Khi chọn một Phiếu khám cụ thể -> Tính toán lũy kế tiền và công nợ thời gian thực hiển thị lên Card Công Nợ
     onExaminationChange(item: any): void {
-    if (!item) {
-        this.resetDebtInfo();
-        return;
-    }
-
-    const exam = this.allExaminations.find(e => e.exM_ID === item);
-    if (!exam) return;
-
-    this.selectedPatient = exam.exM_PATIENT_ID;
-
-    // --- TRƯỜNG HỢP 1: THÊM MỚI CHỨNG TỪ (fT_ID trống) ---
-    if (!this.transactionForm.fT_ID) {
-        if (this.transactionForm.fT_TYPE == 1) { // Phiếu thu
-            this.currentDebtInfo.totalCost = exam.exM_FINAL_AMOUNT || 0;
-            this.currentDebtInfo.totalPaid = exam.totaL_PAID || 0;
-            this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - this.currentDebtInfo.totalPaid;
-
-            // Gợi ý luôn số tiền thu lần này bằng chính số tiền còn nợ
-            this.transactionForm.totaL_AMOUNT = this.currentDebtInfo.remainingDebt > 0 ? this.currentDebtInfo.remainingDebt : 0;
+        if (!item) {
+            this.resetDebtInfo();
+            return;
         }
-    } 
-    // --- TRƯỜNG HỢP 2: SỬA CHỨNG TỪ (fT_ID đã tồn tại) ---
-    else {
-        this.currentDebtInfo.totalCost = exam.exM_FINAL_AMOUNT || 0;
 
-        // Nếu người dùng giữ nguyên phiếu khám cũ để sửa tiền
-        if (item === this.oldExmId) {
-            if (this.transactionForm.fT_TYPE == 1) { // Bản chất là phiếu thu
-                // Lũy kế thực tế của các phiếu khác = Tổng đã trả trừ đi số tiền cũ của chính nó
-                const paidByOtherTransactions = (exam.totaL_PAID || 0) - this.oldTotalAmount;
-                
-                this.currentDebtInfo.totalPaid = paidByOtherTransactions;
-                this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - paidByOtherTransactions;
+        const exam = this.allExaminations.find(e => e.exM_ID === item);
+        if (!exam) return;
+
+        this.selectedPatient = exam.exM_PATIENT_ID;
+
+        // --- TRƯỜNG HỢP 1: THÊM MỚI CHỨNG TỪ (fT_ID trống) ---
+        if (!this.transactionForm.fT_ID) {
+            if (this.transactionForm.fT_TYPE == 1) { // Phiếu thu
+                this.currentDebtInfo.totalCost = exam.exM_FINAL_AMOUNT || 0;
+                this.currentDebtInfo.totalPaid = exam.totaL_PAID || 0;
+                this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - this.currentDebtInfo.totalPaid;
+
+                // Gợi ý luôn số tiền thu lần này bằng chính số tiền còn nợ
+                this.transactionForm.totaL_AMOUNT = this.currentDebtInfo.remainingDebt > 0 ? this.currentDebtInfo.remainingDebt : 0;
             }
-        } 
-        // Nếu người dùng đổi sang chọn hẳn một phiếu khám hoàn toàn khác trên form sửa
+        }
+        // --- TRƯỜNG HỢP 2: SỬA CHỨNG TỪ (fT_ID đã tồn tại) ---
         else {
-            // Đối với phiếu khám mới được chọn, số tiền của chứng từ hiện tại chưa hề tác động vào nó
-            this.currentDebtInfo.totalPaid = exam.totaL_PAID || 0;
-            this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - this.currentDebtInfo.totalPaid;
-            
-            this.transactionForm.totaL_AMOUNT = this.currentDebtInfo.remainingDebt > 0 ? this.currentDebtInfo.remainingDebt : 0;
+            this.currentDebtInfo.totalCost = exam.exM_FINAL_AMOUNT || 0;
+
+            // Nếu người dùng giữ nguyên phiếu khám cũ để sửa tiền
+            if (item === this.oldExmId) {
+                if (this.transactionForm.fT_TYPE == 1) { // Bản chất là phiếu thu
+                    // Lũy kế thực tế của các phiếu khác = Tổng đã trả trừ đi số tiền cũ của chính nó
+                    const paidByOtherTransactions = (exam.totaL_PAID || 0) - this.oldTotalAmount;
+
+                    this.currentDebtInfo.totalPaid = paidByOtherTransactions;
+                    this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - paidByOtherTransactions;
+                }
+            }
+            // Nếu người dùng đổi sang chọn hẳn một phiếu khám hoàn toàn khác trên form sửa
+            else {
+                // Đối với phiếu khám mới được chọn, số tiền của chứng từ hiện tại chưa hề tác động vào nó
+                this.currentDebtInfo.totalPaid = exam.totaL_PAID || 0;
+                this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - this.currentDebtInfo.totalPaid;
+
+                this.transactionForm.totaL_AMOUNT = this.currentDebtInfo.remainingDebt > 0 ? this.currentDebtInfo.remainingDebt : 0;
+            }
         }
     }
-}
     onAmountInput(event: any): void {
         const rawValue = event.target.value;
         const numericValue = this.parseFormattedNumber(rawValue);
@@ -293,6 +294,68 @@ export class CreateTransactionModalComponent extends AppComponentBase {
 
         // Tiến hành lọc mảng
         this.filterCategories(type);
+    }
+    readMoneyAsWords(amount: number): string {
+        if (amount === 0) return 'Không đồng';
+        if (!amount || isNaN(amount)) return '';
+
+        const defaultNumbers = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+        const units = ['', 'ngàn', 'triệu', 'tỷ', 'ngàn tỷ', 'triệu tỷ'];
+
+        const readThreeDigits = (threeDigits: number, showZeroHundred: boolean): string => {
+            let hundred = Math.floor(threeDigits / 100);
+            let ten = Math.floor((threeDigits % 100) / 10);
+            let unit = threeDigits % 10;
+            let result = '';
+
+            if (hundred > 0 || showZeroHundred) {
+                result += defaultNumbers[hundred] + ' trăm ';
+            }
+
+            if (ten > 1) {
+                result += defaultNumbers[ten] + ' mươi ';
+            } else if (ten === 1) {
+                result += 'mười ';
+            } else if (hundred > 0 && unit > 0) {
+                result += 'lẻ ';
+            }
+
+            if (unit > 0) {
+                if (unit === 1 && ten > 1) {
+                    result += 'mốt';
+                } else if (unit === 5 && ten > 0) {
+                    result += 'lăm';
+                } else {
+                    result += defaultNumbers[unit];
+                }
+            }
+            return result;
+        };
+
+        let strAmount = Math.floor(amount).toString();
+        let blocks: string[] = [];
+
+        while (strAmount.length > 0) {
+            blocks.push(strAmount.substring(Math.max(0, strAmount.length - 3), strAmount.length));
+            strAmount = strAmount.substring(0, Math.max(0, strAmount.length - 3));
+        }
+
+        let textResult = '';
+        for (let i = blocks.length - 1; i >= 0; i--) {
+            let digits = parseInt(blocks[i]);
+            if (digits > 0) {
+                let blockText = readThreeDigits(digits, i < blocks.length - 1);
+                textResult += blockText + ' ' + units[i] + ' ';
+            }
+        }
+
+        // Chuẩn hóa khoảng trắng và viết hoa chữ cái đầu tiên
+        textResult = textResult.trim().replace(/\s+/g, ' ');
+        if (textResult.length > 0) {
+            textResult = textResult.charAt(0).toUpperCase() + textResult.slice(1) + ' đồng chẵn./.';
+        }
+
+        return textResult;
     }
     private filterCategories(type: number): void {
         if (type === 1) {

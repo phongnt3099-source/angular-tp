@@ -10,12 +10,17 @@
         </div>
       </div>
 
-      
-      
+      <div class="action-group d-flex align-items-center gap-3">
+        <button class="btn-luxury-print" [hidden]="!showPrint" (click)="onPrintClick()">
+          <span class="icon-inner"><i class="fal fa-print"></i></span>
+          In hoá đơn
+        </button>
 
-      <button class="btn-prime-add shadow" [hidden]="!permission" (click)="onAddClick()" >
-        <i class="fas fa-plus-circle me-2"></i>{{ buttonText }}
-      </button>
+        <button class="btn-prime-add shadow" [hidden]="!permission" (click)="onAddClick()">
+          <span class="icon-inner"><i class="fal fa-plus"></i></span>
+          {{ buttonText }}
+        </button>
+      </div>
 
     </div>
   </div>

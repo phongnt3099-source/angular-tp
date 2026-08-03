@@ -3,7 +3,7 @@ import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
 import { SharedDropdownComponent } from '@app/components/shared-dropdown/shared-dropdown.component';
 import { CustomerServiceProxy, EmployeeServiceProxy, ExaminationServiceProxy, ServiceServiceProxy, ServiceTypeServiceProxy, TransactionServiceProxy } from '@shared/service-proxies/service-proxies';
-import { CommonModule } from '@node_modules/@angular/common';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { AppointmentComponentsModule } from '../appointment-components/appointment-components.module';
 import { HeaderComponent } from '@shared/components/header/header.component';
 import { ExaminationEditComponent } from './examination-edit.component';
@@ -37,7 +37,8 @@ import { CalendarModule } from 'primeng/calendar';
         ServiceServiceProxy,
         ServiceTypeServiceProxy,
         EmployeeServiceProxy,
-        TransactionServiceProxy
+        TransactionServiceProxy,
+        CurrencyPipe
     ]
 })
 export class ExaminationComponentsModule {}

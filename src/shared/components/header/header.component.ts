@@ -13,12 +13,17 @@ export class HeaderComponent {
   @Input() activeView: string = 'timeGridWeek'; 
   @Input() buttonText: string = '';
   @Input() title: string = '';
+  @Input() showPrint: boolean = false;
 
   @Output() viewChanged = new EventEmitter<string>();
   @Output() addClicked = new EventEmitter<void>();
+  @Output() printClicked = new EventEmitter<void>();
 
 
   onAddClick() {
     this.addClicked.emit();
+  }
+  onPrintClick() {
+    this.printClicked.emit();
   }
 }
