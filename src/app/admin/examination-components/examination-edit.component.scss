@@ -20,12 +20,20 @@ $bg-light: #f8fafc;
   min-height: 100vh;
   //   font-family: 'Lato', 'Poppins', sans-serif; 
   box-sizing: border-box;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
 
   *,
   *::before,
   *::after {
     box-sizing: border-box;
   }
+}
+
+.main-content {
+  min-width: 0; 
+  overflow-x: hidden;
 }
 
 /* --- UTILITIES & TYPO EFFECTS --- */

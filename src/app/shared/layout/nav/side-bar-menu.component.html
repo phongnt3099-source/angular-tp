@@ -1,16 +1,40 @@
-<div id="#kt_app_sidebar_menu" data-kt-menu="true" data-kt-menu-expand="false" [class]="menuClass">
-    <div
-        class="menu-item mb-5 mt-5"
-        aria-haspopup="true"
-        data-ktmenu-submenu-toggle="hover"
-        *ngIf="currentTheme.baseSettings.menu.searchActive"
-    >
-        <menu-search-bar></menu-search-bar>
+<div class="d-flex flex-column h-100 justify-content-between">
+    <!-- Phần Menu chính -->
+    <div id="#kt_app_sidebar_menu" data-kt-menu="true" data-kt-menu-expand="false" [class]="menuClass">
+        <div
+            class="menu-item mb-5 mt-5"
+            aria-haspopup="true"
+            data-ktmenu-submenu-toggle="hover"
+            *ngIf="currentTheme.baseSettings.menu.searchActive"
+        >
+            <menu-search-bar></menu-search-bar>
+        </div>
+        <ng-container [ngTemplateOutlet]="menuListTemplate"></ng-container>
     </div>
-    <ng-container [ngTemplateOutlet]="menuListTemplate"></ng-container>
-</div>
 
-<!-- </div> -->
+    <!-- Khối đánh dấu bản quyền RIGO dưới chân Sidebar -->
+    <div class="p-3 mt-auto" *ngIf="!iconMenu">
+        <!-- Khối Brand Badge RIGO Luxury dưới chân Sidebar -->
+        <div class="p-3 mt-auto" *ngIf="!iconMenu">
+            <div class="rigo-brand-card">
+                <!-- Logo SVG sắc nét nền trong suốt -->
+                <div class="rigo-logo-box">
+                    <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 8C26.8 8 8 26.8 8 50C8 73.2 26.8 92 50 92C73.2 92 92 73.2 92 50C92 26.8 73.2 8 50 8ZM50 74C36.7 74 26 63.3 26 50C26 36.7 36.7 26 50 26C63.3 26 74 36.7 74 50C74 63.3 63.3 74 50 74Z" fill="#0f172a"/>
+                        <path d="M26 50C32 45 42 38 52 48C62 58 70 54 74 50C74 63.3 63.3 74 50 74C36.7 74 26 63.3 26 50Z" fill="#38bdf8"/>
+                        <path d="M26 58C36 55 46 62 56 58C64 54 70 52 74 54C73 65 62.5 74 50 74C37.5 74 27 65 26 58Z" fill="#4f46e5"/>
+                    </svg>
+                </div>
+
+                <!-- Thông tin thương hiệu -->
+                <div class="rigo-brand-info">
+                    <span class="rigo-brand-title">RIGO</span>
+                    <span class="rigo-brand-desc">Designed by <strong class="rigo-author">Phong Nguyễn</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <ng-template #menuListTemplate>
     <ng-container *ngFor="let child of menu.items">
@@ -28,17 +52,11 @@
         [attr.data-kt-menu-trigger]="getTriggerCssClass(item, parentItem)"
         [ngClass]="getItemCssClasses(item, parentItem)"
     >
-
         <ng-container
             *ngIf="!item.items.length && !item.external"
             [ngTemplateOutlet]="mMenuItemText"
             [ngTemplateOutletContext]="{ item: item, parentItem: parentItem }"
         ></ng-container>
-
-        <!-- <ng-container
-            [ngTemplateOutlet]="mMenuItemText"
-            [ngTemplateOutletContext]="{ item: item, parentItem: parentItem }"
-        ></ng-container> -->
         
         <ng-container
             *ngIf="item.items.length"
@@ -46,22 +64,18 @@
             [ngTemplateOutletContext]="{ item: item, parentItem: parentItem }"
         ></ng-container>
 
-        <!-- if menu item has submenu child then recursively call new menu item component -->
         <div
             *ngIf="item.items.length"
             [class]="getSubMenuItemCssClass(item, parentItem)"
             [style]="ui.getLeftAsideSubMenuStyles()"
         >
             <div class="menu-subnav">
-
                 <div class="menu-item" *ngIf="iconMenu && !parentItem">
-                    <!--begin:Menu content-->
-                    <div class="menu-content ">
+                    <div class="menu-content">
                         <span class="menu-section fs-5 fw-bolder ps-1 py-1">{{item.name}}</span>
-                    </div><!--end:Menu content-->
+                    </div>
                 </div>
                 
-    
                 <ng-container *ngFor="let child of item.items">
                     <ng-container
                         [ngTemplateOutlet]="mMenuItem"
@@ -74,36 +88,30 @@
 </ng-template>
 
 <ng-template #mMenuItemText let-item="item" let-parentItem="parentItem">
-    <!-- if menu item has submenu child  -->
     <a
-    [tooltip]="iconMenu && parentItem == null ? l(item.name) : ''"
-    [placement]="'right'"
-    [container]="'body'"
-    [adaptivePosition]="false"
-    [queryParams]="item.parameters"
-    [routerLink]="item.route"
-    routerLinkActive="active"
-    class="menu-link"
-    [ngClass]="{ 'without-sub': !item.items.length }"
+        [tooltip]="iconMenu && parentItem == null ? l(item.name) : ''"
+        [placement]="'right'"
+        [container]="'body'"
+        [adaptivePosition]="false"
+        [queryParams]="item.parameters"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        class="menu-link"
+        [ngClass]="{ 'without-sub': !item.items.length }"
     >
         <span class="menu-item-here"></span>
-        <!-- if menu item has icon -->
         <span class="menu-icon m-auto" *ngIf="item.icon">
             <i [ngClass]="item.icon"></i>
         </span>
 
         <ng-container *ngIf="!item.badge; else mMenuLinkBadge">
-            <!-- menu item title text -->
             <span class="menu-title" *ngIf="!iconMenu || parentItem != null">{{ item.name | localize }}</span>
         </ng-container>
 
         <ng-template #mMenuLinkBadge>
-            <!-- menu item with badge -->
             <span class="menu-link-title">
                 <span class="menu-link-wrap">
-                    <span class="menu-text">
-                        {{ item.name | localize }}
-                    </span>
+                    <span class="menu-text">{{ item.name | localize }}</span>
                     <span class="menu-link-badge">
                         <span class="badge badge-primary" [ngClass]="item.badge.type">{{ item.badge.value }}</span>
                     </span>
@@ -111,38 +119,30 @@
             </span>
         </ng-template>
 
-        <!-- if menu item has submenu child then put arrow icon -->
         <span *ngIf="item.items.length && (!iconMenu || parentItem != null)" class="menu-arrow"></span>
     </a>
 </ng-template>
-<!-- END: Left Aside -->
 
 <ng-template #msubMenuItemText let-item="item" let-parentItem="parentItem">
-    <!-- if menu item has submenu child  -->
     <a
-    href="javascript:;"
-    *ngIf="item.items.length"
-    class="menu-link menu-toggle"
-    [class]="{ active: isMenuItemIsActive(item) }"
+        href="javascript:;"
+        *ngIf="item.items.length"
+        class="menu-link menu-toggle"
+        [class]="{ active: isMenuItemIsActive(item) }"
     >
         <span class="menu-item-here"></span>
-        <!-- if menu item has icon -->
         <span class="menu-icon m-auto" *ngIf="item.icon">
             <i [ngClass]="item.icon"></i>
         </span>
 
         <ng-container *ngIf="!item.badge; else mMenuLinkBadge">
-            <!-- menu item title text -->
             <span class="menu-title" *ngIf="!iconMenu || parentItem != null">{{ item.name | localize }}</span>
         </ng-container>
 
         <ng-template #mMenuLinkBadge>
-            <!-- menu item with badge -->
             <span class="menu-link-title">
                 <span class="menu-link-wrap">
-                    <span class="menu-text">
-                        {{ item.name | localize }}
-                    </span>
+                    <span class="menu-text">{{ item.name | localize }}</span>
                     <span class="menu-link-badge">
                         <span class="badge badge-primary" [ngClass]="item.badge.type">{{ item.badge.value }}</span>
                     </span>
@@ -150,8 +150,6 @@
             </span>
         </ng-template>
 
-        <!-- if menu item has submenu child then put arrow icon -->
         <span *ngIf="item.items.length && (!iconMenu || parentItem != null)" class="menu-arrow"></span>
     </a>
 </ng-template>
-<!-- END: Left Aside -->

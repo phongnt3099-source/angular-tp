@@ -9,6 +9,7 @@ import { ValidateTwoFactorCodeComponent } from '@account/login/validate-two-fact
 
 @Component({
     templateUrl: './send-two-factor-code.component.html',
+    styleUrls: ['./send-two-factor-code.component.scss'],
     animations: [accountModuleAnimation()],
 })
 export class SendTwoFactorCodeComponent extends AppComponentBase implements CanActivate, OnInit {

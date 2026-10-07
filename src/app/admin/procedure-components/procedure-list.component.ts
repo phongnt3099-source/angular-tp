@@ -87,6 +87,7 @@ export class ProcedureListComponent extends AppComponentBase implements OnInit {
     newRow.srV_PRICE = 0;
     newRow.pricE_INCLUDES_VAT = false; // Bắt buộc phải là false/true thuần túy
     newRow.haS_WARRANTY = false;
+    newRow.flaG_SYS_VALID = true;
     newRow.isactive = true;
 
     this.tempRecord = { ...newRow } as any;
@@ -101,6 +102,7 @@ export class ProcedureListComponent extends AppComponentBase implements OnInit {
     const cloneRecord = { ...record };
     cloneRecord.pricE_INCLUDES_VAT = !!record.pricE_INCLUDES_VAT;
     cloneRecord.haS_WARRANTY = !!record.haS_WARRANTY;
+    cloneRecord.flaG_SYS_VALID = record.flaG_SYS_VALID !== undefined ? !!record.flaG_SYS_VALID : true;
 
     this.tempRecord = cloneRecord as any;
     this.isDrawerOpen = true;

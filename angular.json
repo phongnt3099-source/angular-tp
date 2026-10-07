@@ -30,6 +30,11 @@
               "src/metronic",
               "src/favicon.ico",
               {
+                "glob": "**/*",
+                "input": "node_modules/@vladmandic/human/models",
+                "output": "/assets/human-models/"
+              },
+              {
                 "glob": "abp.signalr-client.js",
                 "input": "node_modules/abp-web-resources/Abp/Framework/scripts/libs",
                 "output": "/assets/abp"

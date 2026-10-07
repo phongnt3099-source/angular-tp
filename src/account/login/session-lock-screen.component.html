@@ -1,87 +1,94 @@
-<div class="card card-bordered gutter-b card-stretch" [@routerTransition]>
-    <!--begin::Body-->
-    <div class="card-body text-center pt-4">
-        <div class="alert bg-light-primary" role="alert">
-            <div class="alert-text" style="font-weight: bold">
-                {{ 'YourSessionIsLocked' | localize }}
-                <i class="fa fa-lock float-end mt-1 me-5"></i>
-            </div>
-        </div>
-        <!--begin::User-->
-        <div class="mt-7 pb-2">
-            <div class="symbol symbol-circle symbol-lg-75">
-                <img
-                    class="symbol-label"
-                    *ngIf="userInfo && userInfo.profilePicture"
-                    [src]="userInfo.profilePicture"
-                    alt="profileimage"
-                />
-            </div>
-        </div>
-        <!--end::User-->
-        <!--begin::Name-->
-        <div class="my-2">
-            <a href="#" class="text-dark fw-bold text-hover-primary fs-h4">{{ userInfo.userName }}</a>
-        </div>
-        <!--end::Name-->
-        <!--begin::Name-->
-        <div class="my-2">
-            <span class="text-dark fw-normal fs-h4">
-                Tenant:
-                <span class="text-dark fw-bold">{{ userInfo.tenant }}</span>
+<!--begin::Session Locked Luxury Wrapper-->
+<div class="login-form luxury-card-light p-8 p-lg-12 rounded-3xl" [@routerTransition]>
+    
+    <!-- Header Thông Báo Đã Khóa -->
+    <div class="text-center mb-6">
+        <div class="luxury-alert-badge d-inline-flex align-items-center justify-content-center gap-2 px-5 py-3 rounded-pill mb-4">
+            <i class="fas fa-lock text-indigo-600 fs-5"></i>
+            <span class="fw-bold text-indigo-700 fs-7 text-uppercase tracking-wider">
+                {{ 'Tạm khóa để bảo mật dữ liệu' | localize }}
             </span>
         </div>
-        <form #loginForm="ngForm" class="form mt-4" method="post" novalidate (ngSubmit)="login()">
-            <div class="my-2">
-                <div class="mb-5">
-                    <input type="hidden" name="usernameOrEmailAddress" />
-                </div>
-                <div class="mb-5">
-                    <input
-                        #passwordInput="ngModel"
-                        [(ngModel)]="loginService.authenticateModel.password"
-                        class="form-control form-control-solid h-auto py-7 px-6 rounded-lg fs-h6"
-                        type="password"
-                        autocomplete="new-password"
-                        placeholder="{{ 'Password' | localize }}*"
-                        name="password"
-                        required
-                        maxlength="32"
-                    />
-                    <validation-messages
-                        [formCtrl]="passwordInput"
-                        *ngIf="!passwordInput.touched"
-                    ></validation-messages>
-                </div>
-            </div>
-
-            <!--end::Name-->
-            <!--begin::Buttons-->
-            <div class="mt-9 mb-6">
-                <div class="col-5 mt-2 float-start">
-                    <label class="form-check form-check-custom form-check-solid py-1">
-                        <input
-                            type="checkbox"
-                            name="rememberMe"
-                            [(ngModel)]="loginService.rememberMe"
-                            class="form-check-input"
-                            value="true"
-                        />
-                        <span class="form-check-label">
-                                {{ 'RememberMe' | localize }}
-                        </span>
-                    </label>
-                </div>
-                <button
-                    type="submit"
-                    class="btn btn-primary fw-bolder fs-h6 col-5 float-end"
-                    [disabled]="!loginForm.form.valid"
-                >
-                    {{ 'LogIn' | localize }}
-                </button>
-            </div>
-            <!--end::Buttons-->
-        </form>
+        <div class="luxury-line-divider mx-auto"></div>
     </div>
-    <!--end::Body-->
+
+    <!-- User Avatar & Profile Info -->
+    <div class="text-center my-6">
+        <!-- Avatar phát sáng -->
+        <div class="symbol symbol-circle symbol-80px luxury-avatar-wrapper mx-auto mb-4">
+            <img
+                *ngIf="userInfo && userInfo.profilePicture"
+                [src]="userInfo.profilePicture"
+                alt="profileimage"
+                class="rounded-circle object-fit-cover filter-drop-shadow"
+            />
+            <div *ngIf="!userInfo || !userInfo.profilePicture" class="luxury-avatar-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                <i class="fas fa-user-circle text-indigo-500 fs-2x"></i>
+            </div>
+        </div>
+
+        <!-- Tên người dùng & Chi nhánh -->
+        <h3 class="fw-bolder text-slate-800 mb-1 fs-4">
+            {{ userInfo?.userName }}
+        </h3>
+        <!-- <div class="text-slate-500 fs-7 fw-medium" *ngIf="userInfo?.tenant">
+            <span>Chi nhánh / Tenant: </span>
+            <span class="fw-bold text-indigo-600">{{ userInfo?.tenant }}</span>
+        </div> -->
+    </div>
+
+    <!-- Form Đăng Nhập Lại -->
+    <form #loginForm="ngForm" class="login-form form" method="post" novalidate (ngSubmit)="login()" autocomplete="off">
+        <input type="hidden" name="usernameOrEmailAddress" />
+
+        <!-- Password Field -->
+        <div class="mb-6 position-relative">
+            <label class="form-label fs-8 text-uppercase tracking-widest text-indigo-700 mb-2 fw-bold">
+                {{ 'Password' | localize }}
+            </label>
+            <div class="input-luxury-group position-relative d-flex align-items-center">
+                <i class="fas fa-key position-absolute start-0 ms-5 text-indigo-500 fs-5"></i>
+                <input
+                    #passwordInput="ngModel"
+                    [(ngModel)]="loginService.authenticateModel.password"
+                    class="form-control form-control-luxury-light ps-13 py-4 fs-6"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="{{ 'Nhập mật khẩu...' | localize }} *"
+                    name="password"
+                    required
+                    maxlength="32"
+                />
+            </div>
+            <validation-messages
+                [formCtrl]="passwordInput"
+                *ngIf="!passwordInput.touched"
+            ></validation-messages>
+        </div>
+
+        <!-- Options & Submit Action -->
+        <div class="d-flex align-items-center justify-content-between gap-3 mt-8">
+            <label class="form-check form-check-custom form-check-solid luxury-checkbox cursor-pointer mb-0">
+                <input
+                    type="checkbox"
+                    name="rememberMe"
+                    [(ngModel)]="loginService.rememberMe"
+                    class="form-check-input me-2"
+                    value="true"
+                />
+                <span class="form-check-label text-slate-700 fs-7 fw-semibold">
+                    {{ 'Nhớ tài khoản của tôi' | localize }}
+                </span>
+            </label>
+
+            <button
+                type="submit"
+                class="btn btn-luxury-neon py-4 px-8 fs-6 fw-bold text-uppercase tracking-wider"
+                [disabled]="!loginForm.form.valid"
+            >
+                <span>{{ 'LogIn' | localize }}</span>
+                <i class="fas fa-arrow-right ms-2 fs-6"></i>
+            </button>
+        </div>
+    </form>
 </div>

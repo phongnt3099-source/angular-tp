@@ -1,0 +1,1112 @@
+// ============================================================================
+// PREMIUM BRIGHT SAAS DESIGN SYSTEM - SHIFT ASSIGNMENT (FINAL CLEANED)
+// ============================================================================
+
+$font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+// 1. Color Palette
+$color-bg-app: #f8fafc;
+$color-card-bg: #ffffff;
+$color-text-main: #0f172a;
+$color-text-muted: #64748b;
+$color-border: #cbd5e1;
+$color-border-hover: #4f46e5;
+
+$color-primary: #4f46e5;
+$color-primary-hover: #4338ca;
+$color-primary-light: #eef2ff;
+$color-danger: #ef4444;
+$color-danger-bg: #fef2f2;
+$color-success: #10b981;
+
+$shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+$shadow-md: 0 10px 25px -5px rgba(79, 70, 229, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+$shadow-lg: 0 20px 35px -10px rgba(79, 70, 229, 0.15);
+
+// 2. Container & Card
+.super-luxury-container {
+    background-color: $color-bg-app;
+    padding: 2.5rem;
+    min-height: calc(100vh - 60px);
+    font-family: $font-family;
+    color: $color-text-main;
+}
+
+.luxury-card {
+    background: $color-card-bg;
+    border: 1px solid $color-border;
+    border-radius: 20px;
+    box-shadow: $shadow-md;
+    padding: 2.5rem;
+}
+
+// 3. Grid & Card Items
+.assignment-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.assignment-card-item {
+    background: $color-card-bg;
+    border: 1px solid $color-border;
+    border-radius: 18px;
+    padding: 2rem;
+    box-shadow: $shadow-sm;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    &:hover {
+        border-color: $color-primary;
+        box-shadow: $shadow-lg;
+        transform: translateY(-2px);
+    }
+
+    .card-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 1.25rem;
+        margin-bottom: 0.25rem;
+
+        .emp-profile-cell {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+
+            .avatar-gradient {
+                width: 52px;
+                height: 52px;
+                border-radius: 16px;
+                background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+                color: #ffffff;
+                font-weight: 700;
+                font-size: 1.15rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+            }
+
+            .emp-info-meta {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+
+                // Tên chính: Đậm nét, sang trọng, màu đen than sâu
+                .emp-name-text {
+                    font-size: 1.15rem;
+                    font-weight: 800;
+                    color: #0f172a !important;
+                    letter-spacing: -0.01em;
+                }
+
+                // Dòng phụ CCCD & SĐT: Phối màu xám khói tinh tế, phân cấp rõ ràng
+                .emp-role-tag,
+                .emp-meta-sub {
+                    font-size: 0.85rem !important;
+                    color: #64748b !important;
+                    font-weight: 600 !important;
+                    letter-spacing: 0.01em;
+
+                    // Làm nổi bật phần số CCCD và SĐT cho dễ nhìn
+                    span,
+                    strong {
+                        color: #334155 !important;
+                        font-weight: 700 !important;
+                    }
+                }
+            }
+        }
+
+        .btn-icon-delete {
+            background: $color-danger-bg !important;
+            color: $color-danger !important;
+            border: 1px solid #fecaca !important;
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
+            border-radius: 12px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            box-sizing: border-box;
+
+            i {
+                font-size: 0.95rem !important;
+                line-height: 1 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block;
+                color: $color-danger !important; // Cố định màu đỏ cho icon ban đầu
+                transition: color 0.2s ease;
+            }
+
+            &:hover {
+                background: $color-danger !important;
+                color: #ffffff !important;
+                border-color: $color-danger !important;
+                transform: scale(1.08);
+                box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+
+                // Ép icon đổi sang màu trắng khi hover
+                i {
+                    color: #ffffff !important;
+                }
+            }
+        }
+    }
+}
+
+// 4. Type Switcher (Pill Navigation)
+.assignment-type-switch-bar {
+    background: #f8fafc;
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .quick-fill-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-left: 0.75rem;
+    }
+
+    .type-pills {
+        display: inline-flex;
+        background: #e2e8f0;
+        padding: 4px;
+        border-radius: 12px;
+        gap: 4px;
+
+        button {
+            border-radius: 9px !important;
+            font-size: 0.875rem;
+            font-weight: 700;
+            padding: 8px 20px !important;
+            border: none !important;
+            transition: all 0.2s ease !important;
+            cursor: pointer;
+
+            &:not(.btn-primary) {
+                background: #ffffff !important;
+                color: #334155 !important;
+                border: 1px solid #cbd5e1 !important;
+                opacity: 1 !important;
+
+                &:hover {
+                    background: #f1f5f9 !important;
+                    color: $color-primary !important;
+                    border-color: $color-primary !important;
+                }
+            }
+
+            &.btn-primary {
+                background: linear-gradient(135deg, $color-primary 0%, #4338ca 100%) !important;
+                color: #ffffff !important;
+                border: none !important;
+                box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3) !important;
+            }
+        }
+    }
+}
+
+// 5. Quick Fill Toolbar
+.quick-fill-bar {
+    background: #f8fafc;
+    border: 1px solid $color-border;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 1.25rem;
+
+    .quick-fill-label {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: $color-text-main;
+    }
+
+    .luxury-input-quick {
+        width: 62% !important;
+        border-radius: 10px !important;
+        border: 1px solid $color-border !important;
+        background: #ffffff !important;
+        font-weight: 600;
+        font-size: 0.95rem !important;
+        height: 44px !important;
+        color: $color-text-main;
+        padding: 0 12px !important;
+
+        &:focus {
+            border-color: $color-primary !important;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15) !important;
+        }
+    }
+}
+
+// 6. Detailed Daily Configuration & Month Nav
+.card-body-section {
+    .d-flex.align-items-center.justify-content-between.mb-3 {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 14px !important;
+        padding: 12px 18px !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+        margin-bottom: 1.25rem !important;
+
+        button.btn-sm {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #1e293b !important;
+            font-weight: 700 !important;
+            padding: 8px 16px !important;
+            border-radius: 10px !important;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            &:hover {
+                background: $color-primary !important;
+                color: #ffffff !important;
+                border-color: $color-primary !important;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            }
+        }
+
+        span.font-weight-bold {
+            font-size: 1.05rem !important;
+            font-weight: 800 !important;
+            color: $color-primary !important;
+            background: #ffffff;
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: 1px solid #c7d2fe;
+            box-shadow: inset 0 1px 2px rgba(79, 70, 229, 0.04), 0 2px 4px rgba(15, 23, 42, 0.02);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+
+    .daily-config-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 0.75rem;
+
+        .daily-config-row {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+
+            &:hover {
+                background: #ffffff;
+                border-color: $color-primary;
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            }
+
+            .day-name-tag {
+                min-width: 110px !important;
+                width: 110px !important;
+                max-width: 110px !important;
+                white-space: nowrap !important;
+                word-break: normal !important;
+                flex-shrink: 0 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 8px 6px !important;
+                font-size: 0.85rem !important;
+                font-weight: 700 !important;
+                line-height: 1.2 !important;
+                border-radius: 10px !important;
+                background: $color-primary-light !important;
+                color: $color-primary !important;
+                border: 1px solid #c7d2fe !important;
+            }
+
+            .luxury-input-sm {
+                flex: 1 !important;
+                width: auto !important;
+                min-width: 0 !important;
+                height: 42px !important;
+                border-radius: 10px !important;
+                border: 1px solid #cbd5e1 !important;
+                background: #ffffff !important;
+                font-weight: 600 !important;
+                font-size: 0.95rem !important;
+                color: #0f172a !important;
+                padding: 0 14px !important;
+
+                &:focus {
+                    border-color: $color-primary !important;
+                    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+                }
+
+                &:disabled {
+                    background-color: #f1f5f9 !important;
+                    color: #0f172a !important;
+                    border-color: #cbd5e1 !important;
+                    font-weight: 700 !important;
+                }
+            }
+        }
+    }
+}
+
+// 7. Monthly Calendar Grid
+.monthly-calendar-grid {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    margin-top: 0.75rem;
+    width: 100% !important;
+    box-sizing: border-box !important;
+
+    // Ép thanh tiêu đề thành 7 cột ngang tuyệt đối, không bao giờ bị rớt dọc
+    .calendar-header-row {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        text-align: center !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 8px !important;
+        border-bottom: 2px solid #e2e8f0 !important;
+        width: 100% !important;
+
+        .cal-header-cell {
+            font-size: 0.8rem !important;
+            font-weight: 800 !important;
+            color: #64748b !important;
+            text-transform: uppercase !important;
+            text-align: center !important;
+        }
+    }
+
+    // Lưới các ô ngày trong tháng
+    .calendar-body-grid {
+        display: grid !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100% !important;
+
+        .month-day-cell {
+            min-width: 0 !important;
+            min-height: 76px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 10px !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+            padding: 4px !important;
+            box-sizing: border-box !important;
+            cursor: pointer;
+            position: relative;
+
+            .m-day-num {
+                font-size: 0.9rem !important;
+                font-weight: 800 !important;
+                color: #0f172a;
+                line-height: 1.1;
+            }
+
+            // Hiển thị trọn vẹn chuỗi giờ "07:00 - 17:00", không bị cắt dấu ...
+            .m-day-code {
+                font-size: 0.55rem !important;
+                font-weight: 700 !important;
+                white-space: nowrap !important;
+                overflow: visible !important; // Cho phép hiển thị đầy đủ
+                text-overflow: clip !important;
+                margin-top: 3px !important;
+                padding: 1px 4px;
+                border-radius: 4px;
+            }
+
+            &.day-empty {
+                background: #ffffff !important;
+                border-color: #e2e8f0 !important;
+
+                .m-day-num {
+                    color: #94a3b8 !important;
+                }
+
+                .m-day-code {
+                    color: #cbd5e1 !important;
+                    background: transparent !important;
+                }
+            }
+
+            &.day-off {
+                background: #f8fafc !important;
+                border-color: #e2e8f0 !important;
+
+                .m-day-num {
+                    color: #64748b !important;
+                }
+
+                .m-day-code {
+                    color: #94a3b8 !important;
+                    background: #f1f5f9 !important;
+                }
+            }
+
+            &.has-shift {
+                border-color: #c7d2fe !important;
+                background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%) !important;
+                box-shadow: 0 2px 6px rgba(79, 70, 229, 0.08);
+
+                .m-day-num {
+                    color: $color-primary !important;
+                }
+
+                .m-day-code {
+                    color: #4338ca !important;
+                    background: $color-primary-light !important;
+                    border: 1px solid #c7d2fe;
+                }
+            }
+
+            &.empty-cell {
+                background: transparent !important;
+                border: none !important;
+                cursor: default !important;
+                pointer-events: none !important;
+            }
+
+            &.has-shift,
+            &:not(.day-off):not(.empty-cell) {
+                border-color: #c7d2fe !important;
+                background: linear-gradient(135deg, #ffffff 0%, #fefefe 100%) !important;
+
+                .m-day-num {
+                    color: $color-primary !important;
+                }
+
+                .m-day-code {
+                    color: #4338ca !important;
+                    background: $color-primary-light !important;
+                    border: 1px solid #c7d2fe;
+                }
+            }
+
+            &.day-off {
+                background: #f8fafc !important;
+                border-color: #e2e8f0 !important;
+
+                .m-day-num {
+                    color: #64748b !important;
+                }
+
+                .m-day-code {
+                    color: #94a3b8 !important;
+                    background: #f1f5f9 !important;
+                }
+            }
+
+            &:hover {
+                border-color: $color-primary !important;
+                box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15) !important;
+                transform: translateY(-1px);
+            }
+        }
+    }
+}
+
+// 8. Search Box & Dropdown Options
+.search-box-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 350px;
+
+    .search-icon {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 0.95rem;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .search-input-premium {
+        width: 100%;
+        height: 46px !important;
+        padding: 0.5rem 1rem 0.5rem 3rem !important;
+        border-radius: 999px !important;
+        border: 1px solid $color-border !important;
+        background: #ffffff !important;
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        color: $color-text-main;
+        transition: all 0.2s ease;
+
+        &:focus {
+            outline: none;
+            border-color: $color-primary !important;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12) !important;
+        }
+    }
+}
+
+.luxury-input-quick,
+.luxury-input-sm {
+    option {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        padding: 10px 14px !important;
+        font-weight: 600 !important;
+
+        &:hover,
+        &:checked,
+        &:focus {
+            background-color: $color-primary-light !important;
+            color: $color-primary !important;
+        }
+    }
+}
+
+.luxury-input-sm.shift-active-state,
+.luxury-input-sm:not(:placeholder-shown):not(:empty) {
+    border-color: $color-primary !important;
+    background-color: #ffffff !important;
+    color: $color-primary !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.1) !important;
+}
+
+// 2. Khi chọn NGHỈ / KHÔNG TRỰC (Màu xám trầm, nhẹ nhàng, không gây chú ý)
+.luxury-input-sm.shift-off-state {
+    border-color: #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+}
+
+button.btn-save-system,
+.card-footer-section button,
+button:has(i.fa-circle-check),
+button:has(.fa-check) {
+    background: linear-gradient(135deg, $color-primary 0%, #4338ca 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 1.75rem !important;
+    border-radius: 12px !important;
+    font-size: 0.95rem !important;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    cursor: pointer;
+
+    i {
+        color: #ffffff !important;
+        font-size: 1rem !important;
+    }
+
+    &:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 22px rgba(79, 70, 229, 0.4) !important;
+        background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+    }
+
+    &:active {
+        transform: translateY(0) !important;
+    }
+}
+
+.config-stats-label,
+.text-muted:has(+ button),
+div:has(> .text-muted) {
+    font-weight: 600;
+    color: #334155 !important;
+    font-size: 0.95rem;
+
+    strong,
+    span {
+        color: $color-primary !important;
+        font-weight: 800 !important;
+    }
+}
+
+.empty-state-luxury {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 20px !important;
+    padding: 3.5rem 2rem !important;
+    margin: 2rem 0 !important;
+    box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.25s ease;
+
+    &:hover {
+        border-color: $color-primary !important;
+        box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.12) !important;
+    }
+
+    // Biểu tượng icon bên trong khung tròn
+    .empty-icon-wrapper {
+        background: $color-primary-light !important;
+        color: $color-primary !important;
+        width: 80px !important;
+        height: 80px !important;
+        font-size: 2rem !important;
+        border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 1.25rem !important;
+        border: 1px solid #c7d2fe !important;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.12);
+
+        i {
+            color: $color-primary !important;
+        }
+    }
+
+    // Tiêu đề chính
+    h4 {
+        font-size: 1.2rem !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        margin-bottom: 0.5rem !important;
+        letter-spacing: -0.01em;
+    }
+
+    // Đoạn mô tả phụ
+    p {
+        font-size: 0.95rem !important;
+        color: #64748b !important;
+        font-weight: 500 !important;
+        max-width: 380px;
+        margin: 0 auto 1.75rem auto !important;
+    }
+
+    // Nút bấm thêm mới
+    .btn-luxury-primary {
+        background: linear-gradient(135deg, $color-primary 0%, #4338ca 100%) !important;
+        border: none !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        padding: 0.75rem 1.75rem !important;
+        border-radius: 12px !important;
+        font-size: 0.95rem !important;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+            background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+        }
+
+        i {
+            font-size: 0.9rem !important;
+        }
+    }
+}
+
+// Custom Month Picker Dropdown Styles
+.custom-month-picker-wrapper {
+    position: relative;
+    display: inline-block;
+
+    .btn-month-picker {
+        height: 46px !important;
+        background: #ffffff !important;
+        border: 1px solid $color-border !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        font-size: 0.95rem !important;
+        color: $color-text-main !important;
+        padding: 0 18px !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: $shadow-sm;
+        transition: all 0.2s ease;
+
+        &:hover,
+        &:focus {
+            border-color: $color-primary !important;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12) !important;
+        }
+
+        &::after {
+            margin-left: 10px;
+            color: #64748b;
+        }
+    }
+
+    .custom-month-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 1050;
+        width: 260px;
+        background: #ffffff !important;
+        border: 1px solid $color-border;
+        border-radius: 16px;
+        box-shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.12);
+        animation: fadeInScale 0.2s ease;
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+
+            .month-cell-option {
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 10px;
+                padding: 10px 0;
+                font-size: 0.85rem;
+                font-weight: 700;
+                color: #334155;
+                cursor: pointer;
+                transition: all 0.15s ease;
+
+                &:hover {
+                    background: $color-primary-light;
+                    color: $color-primary;
+                    border-color: #c7d2fe;
+                }
+
+                &.active {
+                    background: linear-gradient(135deg, $color-primary 0%, #4338ca 100%);
+                    color: #ffffff;
+                    border-color: transparent;
+                    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+                }
+            }
+        }
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+// Tùy chỉnh nút Tìm kiếm cạnh ô input
+button.btn-secondary.border.shadow-xs {
+    height: 46px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    padding: 0 20px !important;
+    background: #ffffff !important;
+    border: 1px solid $color-border !important;
+    color: #334155 !important;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    i {
+        font-size: 0.9rem;
+    }
+
+    &:hover {
+        background: #f8fafc !important;
+        border-color: $color-primary !important;
+        color: $color-primary !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+
+        i {
+            color: $color-primary !important;
+        }
+    }
+}
+
+// Thanh công cụ tìm kiếm nguyên khối (Search & Filter Toolbar)
+.search-filter-toolbar {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    transition: all 0.2s ease;
+
+    &:focus-within {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    // Ô search bên trong toolbar
+    .search-box-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 300px;
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            color: #64748b;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        input {
+            height: 40px !important;
+            padding-left: 38px !important;
+            font-size: 0.9rem !important;
+            font-weight: 600 !important;
+            color: #0f172a;
+            background: transparent !important;
+
+            &::placeholder {
+                color: #94a3b8;
+                font-weight: 500;
+            }
+        }
+    }
+
+    // Đường kẻ dọc ngăn cách tinh tế
+    .toolbar-divider {
+        width: 1px;
+        height: 28px;
+        background: #e2e8f0;
+        margin: 0 6px;
+    }
+
+    // Nút tháng trong toolbar
+    .custom-month-picker-wrapper {
+        position: relative;
+
+        .btn-month-trigger {
+            height: 40px !important;
+            background: #f8fafc !important;
+            border: 1px solid transparent !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            font-size: 0.9rem !important;
+            color: #334155 !important;
+            padding: 0 14px !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+
+            &:hover {
+                background: #f1f5f9 !important;
+                color: #4f46e5;
+            }
+
+            .chevron-icon {
+                font-size: 0.75rem;
+                color: #94a3b8;
+                margin-left: 4px;
+            }
+        }
+    }
+
+    // Nút lọc dữ liệu cuối thanh
+    .btn-toolbar-search {
+        height: 40px !important;
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 0.9rem !important;
+        padding: 0 18px !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 6px;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        i {
+            font-size: 0.85rem;
+        }
+    }
+}
+
+
+// 9. Responsive Media Queries
+@media (max-width: 992px) {
+    .super-luxury-container {
+        padding: 1rem !important;
+    }
+
+    .luxury-card {
+        padding: 1.25rem !important;
+    }
+
+    .assignment-grid-container {
+        grid-template-columns: 1fr !important;
+        gap: 1.25rem !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .assignment-type-switch-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 10px !important;
+
+        .quick-fill-label {
+            margin-left: 0 !important;
+            text-align: center;
+        }
+
+        .type-pills {
+            display: flex !important;
+            width: 100% !important;
+
+            button {
+                flex: 1 !important;
+                text-align: center !important;
+                padding: 8px 10px !important;
+            }
+        }
+    }
+
+    .quick-fill-bar {
+        .d-flex.align-items-center.justify-content-between {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+
+        .luxury-input-quick {
+            width: 100% !important;
+        }
+    }
+
+    .card-body-section {
+        .daily-config-list {
+            .daily-config-row {
+                gap: 8px !important;
+
+                .day-name-tag {
+                    min-width: 90px !important;
+                    width: 90px !important;
+                    max-width: 90px !important;
+                    font-size: 0.8rem !important;
+                }
+
+                .luxury-input-sm {
+                    flex: 1 !important;
+                    width: auto !important;
+                    min-width: 0 !important;
+                    font-size: 0.85rem !important;
+                }
+            }
+        }
+
+        .d-flex.align-items-center.justify-content-between.mb-3 {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 10px !important;
+
+            button.btn-sm {
+                width: 100% !important;
+                justify-content: center !important;
+            }
+
+            span.font-weight-bold {
+                width: 100% !important;
+                text-align: center !important;
+            }
+        }
+    }
+
+    .monthly-calendar-grid {
+        padding: 8px !important;
+
+        .calendar-body-grid {
+            gap: 4px !important;
+
+            .month-day-cell {
+                min-height: 50px !important;
+                padding: 2px !important;
+            }
+        }
+    }
+}
+
+button.btn-save-system,
+.card-footer-section button,
+button:has(i.fa-circle-check),
+button:has(.fa-check) {
+    background: linear-gradient(135deg, $color-primary 0%, #4338ca 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 700 !important;
+    padding: 0.75rem 1.75rem !important;
+    border-radius: 12px !important;
+    font-size: 0.95rem !important;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    cursor: pointer;
+
+    i {
+        color: #ffffff !important;
+        font-size: 1rem !important;
+    }
+
+    &:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 22px rgba(79, 70, 229, 0.4) !important;
+        background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+    }
+
+    &:active {
+        transform: translateY(0) !important;
+    }
+}

@@ -4,7 +4,7 @@
         [title]="'QUẢN LÝ HỒ SƠ BỆNH NHÂN'"
         [buttonText]="'Thêm bệnh nhân mới'"
         class="d-block mb-5 luxury-header-wrapper"
-        [permission]="'Pages.Tenants.Create' | permission"
+        [permission]="'Pages.Common.Customer.Create' | permission"
         (addClicked)="createCustomer()"
     ></app-header>
 
@@ -78,7 +78,7 @@
 
                             <!-- Body Table -->
                             <ng-template pTemplate="body" let-record="$implicit" let-recordIndex="index">
-                                <tr (click)="viewDetail(record)" class="luxury-row-clickable mode-fire">
+                                <tr (click)="viewDetail(record)" [class.luxury-row-clickable]="isGranted('Pages.Common.Customer.ViewDetail')" class="mode-fire">
                                     <!-- STT -->
                                     <td class="text-center fw-bold text-muted">
                                         {{ filterInput.skipCount + primengTableHelper.records.indexOf(record) + 1 }}

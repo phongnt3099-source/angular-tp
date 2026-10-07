@@ -101,7 +101,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./appointment-components/appointment-components.module').then(
                                 (m) => m.AppointmentComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Medical.Appointment' },
                     },
                     {
                         path: 'customer-list',
@@ -109,7 +109,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./customer-components/customer-components.module').then(
                                 (m) => m.CustomerComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Common.Customer' },
                     },
                     {
                         path: 'customer-detail',
@@ -117,7 +117,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./customer-components/customer-components.module').then(
                                 (m) => m.CustomerComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Common.Customer.ViewDetail' },
                     },
                     {
                         path: 'examination',
@@ -125,7 +125,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./examination-components/examination-components.module').then(
                                 (m) => m.ExaminationComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Medical.Examination' },
                     },
                     {
                         path: 'examination-edit',
@@ -133,7 +133,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./examination-components/examination-components.module').then(
                                 (m) => m.ExaminationComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Medical.Examination.Create' },
                     },
                     {
                         path: 'procedure-group',
@@ -141,7 +141,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./procedure-group-components/procedure-group-components.module').then(
                                 (m) => m.ProcedureGroupComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Common.ServiceType' },
                     },
                     {
                         path: 'procedure',
@@ -149,7 +149,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./procedure-components/procedure-components.module').then(
                                 (m) => m.ProcedureComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Common.Service' },
                     },
                     {
                         path: 'employee',
@@ -157,7 +157,15 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./employee-components/employee-components.module').then(
                                 (m) => m.EmployeeComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Common.Employee' },
+                    },
+                    {
+                        path: 'attendance',
+                        loadChildren: () =>
+                            import('./attendance/attendance.module').then(
+                                (m) => m.AttendanceModule
+                            ),
+                        data: { permission: 'Pages.Common.Holiday' },
                     },
                     {
                         path: 'transaction',
@@ -165,7 +173,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                             import('./transaction-components/transaction-components.module').then(
                                 (m) => m.TransactionComponentsModule
                             ),
-                        data: { permission: '' },
+                        data: { permission: 'Pages.Finance.Transaction' },
                     },
                     {
                         path: 'install',

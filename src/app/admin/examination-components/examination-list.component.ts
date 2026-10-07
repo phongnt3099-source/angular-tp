@@ -34,10 +34,11 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
         private _router: Router
     ) {
         super(injector);
+        console.log(this);
     }
 
     ngOnInit(): void {
-        this.getExaminations();
+        // this.getExaminations();
         this.initDefaultSevenDaysPeriod();
         this.calculateStatusStatistics();
     }
@@ -46,41 +47,48 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
         if (this.loading) return;
         this.loading = false;
 
-        if (this.primengTableHelper.shouldResetPaging(event)) {
-            this.paginator.changePage(0);
-            return;
-        }
+        // if (this.primengTableHelper.shouldResetPaging(event)) {
+        //     this.paginator.changePage(0);
+        //     return;
+        // }
 
         this.primengTableHelper.showLoadingIndicator();
 
         // 2. Lấy vị trí bắt đầu (SkipCount) và số lượng bản ghi (MaxResultCount)
         const skipCount = event && event.first !== undefined
-                        ? event.first
-                        : this.primengTableHelper.getSkipCount(this.paginator, event);
+            ? event.first
+            : this.primengTableHelper.getSkipCount(this.paginator, event);
         const maxResultCount = event && event.rows !== undefined
-                            ? event.rows
-                            : this.primengTableHelper.getMaxResultCount(this.paginator, event);
+            ? event.rows
+            : this.primengTableHelper.getMaxResultCount(this.paginator, event);
         this.filterInput.skipCount = skipCount;
         this.filterInput.maxResultCount = maxResultCount;
 
         this._examinationService
-          .mED_EXAMINATION_Search(
-              this.filterInput)
-          .pipe(finalize(() => {
-            this.primengTableHelper.hideLoadingIndicator();
-            this.loading = false;
-          }))
-          .subscribe((result) => {
-              this.primengTableHelper.totalRecordsCount = result.totalCount;
-              this.primengTableHelper.records = result.items??[];
-              this.primengTableHelper.hideLoadingIndicator();
-          });
+            .mED_EXAMINATION_Search(
+                this.filterInput)
+            .pipe(finalize(() => {
+                this.primengTableHelper.hideLoadingIndicator();
+                this.loading = false;
+            }))
+            .subscribe((result) => {
+                this.primengTableHelper.totalRecordsCount = result.totalCount;
+                this.primengTableHelper.records = result.items ?? [];
+                this.primengTableHelper.hideLoadingIndicator();
+            });
     }
 
     refreshList(): void {
+    this.calculateStatusStatistics();
+    
+    // Nếu chưa ở trang đầu, chuyển về trang 0 (Paginator sẽ tự kích hoạt getExaminations)
+    if (this.paginator && this.paginator.getPage() !== 0) {
         this.paginator.changePage(0);
-        this.calculateStatusStatistics();
+    } else {
+        // Nếu đã ở trang 0 sẵn rồi thì mới gọi trực tiếp
+        this.getExaminations();
     }
+}
 
     createNewTreatment(): void {
         this._router.navigate(['/app/admin/examination-create']);
@@ -95,34 +103,45 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
             return;
         }
         // Điều hướng sang component quản lý thông tin chi tiết khách hàng của bạn
-        this._router.navigate(['/app/admin/customer-detail', patientId]); 
+        this._router.navigate(['/app/admin/customer-detail', patientId]);
     }
 
     deleteDirectly(item: any): void {
-        if (!item || !item.exM_ID) return;
+    if (!item || !item.exM_ID) return;
 
-        this.message.confirm(
-            `Hồ sơ điều trị của bệnh nhân [${item.patienT_NAME}] cùng toàn bộ danh mục dịch vụ chỉ định đi kèm sẽ bị xóa hoàn toàn khỏi hệ thống.\nThao tác này không thể hoàn tác!`,
-            `Xác nhận xóa phiếu #${item.exM_CODE}`,
-            (isConfirmed) => {
-                if (isConfirmed) {
-                    this.loading = true;
-                    this._examinationService
-                        .mED_EXAMINATION_Del(item.exM_ID)
-                        .pipe(finalize(() => (this.loading = false)))
-                        .subscribe({
-                            next: () => {
+    this.message.confirm(
+        `Hồ sơ điều trị của bệnh nhân [${item.patienT_NAME}] cùng toàn bộ danh mục dịch vụ chỉ định đi kèm sẽ bị xóa hoàn toàn khỏi hệ thống.\nThao tác này không thể hoàn tác!`,
+        `Xác nhận xóa phiếu #${item.exM_CODE}`,
+        (isConfirmed) => {
+            if (isConfirmed) {
+                this.loading = true;
+                this._examinationService
+                    .mED_EXAMINATION_Del(item.exM_ID)
+                    .pipe(finalize(() => (this.loading = false)))
+                    .subscribe({
+                        next: (res: any) => {
+                            const result = res?.result ?? res?.Result;
+                            const errorDesc = res?.errorDesc ?? res?.ErrorDesc ?? '';
+
+                            if (result === '0' || result === 0) {
                                 this.notify.success(`Đã xóa thành công phiếu điều trị #${item.exM_CODE}`);
-                                this.refreshList(); // Reload lại danh sách sau khi xóa thành công
-                            },
-                            error: (err) => {
-                                this.notify.error('Hệ thống gặp lỗi, không thể xóa phiếu điều trị này!');
+                                this.refreshList();
+                            } else {
+                                // Trường hợp SQL trả về -1: đã thanh toán / không được phép xóa
+                                this.notify.error(
+                                    errorDesc || 'Không thể xóa phiếu điều trị này!'
+                                );
                             }
-                        });
-                }
+                        },
+                        error: (err) => {
+                            this.notify.error('Hệ thống gặp lỗi, không thể xóa phiếu điều trị này!');
+                            console.error(err);
+                        }
+                    });
             }
-        );
-    }
+        }
+    );
+}
 
     getStatusClass(status: number): string {
         switch (status) {
@@ -156,19 +175,19 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     calculateStatusStatistics(): void {
         this.statsLoading = true;
         this._examinationService.mED_EXAMINATION_CountStatus(
-              this.filterInput
-            ).pipe(
-              // Tự động tắt trạng thái quay loading của Dashboard khi có kết quả hoặc lỗi xảy ra
-              finalize(() => this.statsLoading = false)
-            ).subscribe({
-              next: (result: ExaminationStatusCountDto) => {
+            this.filterInput
+        ).pipe(
+            // Tự động tắt trạng thái quay loading của Dashboard khi có kết quả hoặc lỗi xảy ra
+            finalize(() => this.statsLoading = false)
+        ).subscribe({
+            next: (result: ExaminationStatusCountDto) => {
                 this.statusData = result;
-              },
-              error: (err) => {
+            },
+            error: (err) => {
                 this.notify.error(this.l('Không thể tải số liệu tổng quan Dashboard tài chính.'));
                 console.error('Dashboard API Error:', err);
-              }
-            });
+            }
+        });
     }
     remainingAmount(record: any): number {
         const finalAmount = record?.exM_FINAL_AMOUNT || 0;

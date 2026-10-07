@@ -14,20 +14,20 @@
             <form *ngIf="active" #userForm="ngForm" novalidate (ngSubmit)="save()">
                 <div class="modal-header">
                     <h4 class="modal-title">
-                        <span *ngIf="user.id">{{ 'EditUser' | localize }}: {{ user.userName }}</span>
-                        <span *ngIf="!user.id">{{ 'CreateNewUser' | localize }}</span>
+                        <span *ngIf="user.id">Chỉnh sửa người dùng: {{ user.userName }}</span>
+                        <span *ngIf="!user.id">Tạo người dùng mới</span>
                     </h4>
                     <button
                         type="button"
                         class="btn-close"
                         (click)="close()"
-                        [attr.aria-label]="l('Close')"
+                        aria-label="Đóng"
                         [disabled]="saving"
                     ></button>
                 </div>
                 <div class="modal-body">
                     <tabset>
-                        <tab class="pt-5" heading="{{ 'UserInformations' | localize }}">
+                        <tab class="pt-5" heading="Thông tin người dùng">
                             <div class="row">
                                 <div class="col-sm-3 text-center mb-5 mt-5">
                                     <img
@@ -42,12 +42,12 @@
                                         (click)="changeProfilePictureModal.show(user.id)"
                                         *ngIf="canChangeProfilePicture"
                                     >
-                                        {{ 'ChangeProfilePicture' | localize }}
+                                        Đổi ảnh đại diện
                                     </button>
                                 </div>
                                 <div class="col-sm-9">
                                     <div class="mb-5">
-                                        <label class="form-label required" for="Name">{{ 'FirstName' | localize }}</label>
+                                        <label class="form-label required" for="Name">Tên</label>
                                         <input
                                             id="Name"
                                             #nameInput="ngModel"
@@ -62,7 +62,7 @@
                                     </div>
 
                                     <div class="mb-5">
-                                        <label class="form-label required" for="Surname">{{ 'Surname' | localize }}</label>
+                                        <label class="form-label required" for="Surname">Họ</label>
                                         <input
                                             id="Surname"
                                             #surnameInput="ngModel"
@@ -78,7 +78,7 @@
                                 </div>
                             </div>
                             <div class="mb-5">
-                                <label class="form-label required" for="EmailAddress">{{ 'EmailAddress' | localize }}</label>
+                                <label class="form-label required" for="EmailAddress">Địa chỉ email</label>
                                 <input
                                     id="EmailAddress"
                                     #emailAddressInput="ngModel"
@@ -94,7 +94,7 @@
                             </div>
 
                             <div class="mb-5">
-                                <label class="form-label" for="PhoneNumber">{{ 'PhoneNumber' | localize }}</label>
+                                <label class="form-label" for="PhoneNumber">Số điện thoại</label>
                                 <input
                                     id="PhoneNumber"
                                     type="text"
@@ -106,7 +106,7 @@
                             </div>
 
                             <div class="mb-5">
-                                <label class="form-label required" for="UserName">{{ 'UserName' | localize }}</label>
+                                <label class="form-label required" for="UserName">Tên đăng nhập</label>
                                 <div class="input-group">
                                     <input
                                         id="UserName"
@@ -121,13 +121,13 @@
                                     />
                                     <span
                                         class="input-group-text"
-                                        tooltip="{{ 'AllowedUserNameCharactersInfoText' | localize : allowedUserNameCharacters }}"
+                                        tooltip="Chỉ được sử dụng các ký tự: {{ allowedUserNameCharacters }}"
                                     >
                                         <i class="fas fa-info-circle"></i>
                                     </span>
                                 </div>
                                 <span class="form-text text-muted" *ngIf="!canChangeUserName">
-                                    {{ 'CanNotChangeAdminUserName' | localize }}
+                                    Không thể thay đổi tên đăng nhập quản trị viên
                                 </span>
                                 <validation-messages [formCtrl]="userNameInput"></validation-messages>
                             </div>
@@ -141,12 +141,12 @@
                                     class="form-check-input"
                                 />
                                 <span class="form-check-label">
-                                    {{ 'SetRandomPassword' | localize }}
+                                    Đặt mật khẩu ngẫu nhiên
                                 </span>
                             </label>
                             <div class="mb-5" *ngIf="!setRandomPassword" data-kt-password-meter="true"> 
                                 <div class="right">
-                                    <label class="form-label" for="Password">{{ 'Password' | localize }}</label>
+                                    <label class="form-label" for="Password">Mật khẩu</label>
                                     <div class="position-relative mb-3">
                                         <input
                                             id="Password"
@@ -183,29 +183,26 @@
                                     *ngIf="userForm.controls['Password'] && userForm.controls['Password'].errors"
                                 >
                                     <li [hidden]="!userForm.controls['Password'].errors.requireDigit">
-                                        {{ 'PasswordComplexity_RequireDigit_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một chữ số.
                                     </li>
                                     <li [hidden]="!userForm.controls['Password'].errors.requireLowercase">
-                                        {{ 'PasswordComplexity_RequireLowercase_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một chữ cái thường.
                                     </li>
                                     <li [hidden]="!userForm.controls['Password'].errors.requireUppercase">
-                                        {{ 'PasswordComplexity_RequireUppercase_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một chữ cái hoa.
                                     </li>
                                     <li [hidden]="!userForm.controls['Password'].errors.requireNonAlphanumeric">
-                                        {{ 'PasswordComplexity_RequireNonAlphanumeric_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một ký tự đặc biệt.
                                     </li>
                                     <li [hidden]="!userForm.controls['Password'].errors.requiredLength">
-                                        {{
-                                            'PasswordComplexity_RequiredLength_Hint'
-                                                | localize: passwordComplexitySetting.requiredLength
-                                        }}
+                                        Mật khẩu phải có ít nhất {{ passwordComplexitySetting.requiredLength }} ký tự.
                                     </li>
                                 </ul>
                             </div>
                             <div class="mb-5" *ngIf="!setRandomPassword" data-kt-password-meter="true">
                                 <div class="right">
                                     <label class="form-label" for="PasswordRepeat">
-                                        {{ 'PasswordRepeat' | localize }}
+                                        Nhập lại mật khẩu
                                     </label>   
                                     <div class="position-relative mb-3">
                                         <input
@@ -243,25 +240,22 @@
                                     "
                                 >
                                     <li [hidden]="!userForm.controls['PasswordRepeat'].errors.requireDigit">
-                                        {{ 'PasswordComplexity_RequireDigit_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một chữ số.
                                     </li>
                                     <li [hidden]="!userForm.controls['PasswordRepeat'].errors.requireLowercase">
-                                        {{ 'PasswordComplexity_RequireLowercase_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một chữ cái thường.
                                     </li>
                                     <li [hidden]="!userForm.controls['PasswordRepeat'].errors.requireUppercase">
-                                        {{ 'PasswordComplexity_RequireUppercase_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một chữ cái hoa.
                                     </li>
                                     <li [hidden]="!userForm.controls['PasswordRepeat'].errors.requireNonAlphanumeric">
-                                        {{ 'PasswordComplexity_RequireNonAlphanumeric_Hint' | localize }}
+                                        Mật khẩu phải chứa ít nhất một ký tự đặc biệt.
                                     </li>
                                     <li [hidden]="!userForm.controls['PasswordRepeat'].errors.requiredLength">
-                                        {{
-                                            'PasswordComplexity_RequiredLength_Hint'
-                                                | localize: passwordComplexitySetting.requiredLength
-                                        }}
+                                            Mật khẩu phải có ít nhất {{ passwordComplexitySetting.requiredLength }} ký tự.
                                     </li>
                                     <li [hidden]="userForm.controls['PasswordRepeat'].valid">
-                                        {{ 'PasswordsDontMatch' | localize }}
+                                        Mật khẩu nhập lại không khớp.
                                     </li>
                                 </ul>
                             </div>
@@ -275,12 +269,12 @@
                                     class="form-check-input"
                                 />
                                 <span class="form-check-label">
-                                    {{ 'ShouldChangePasswordOnNextLogin' | localize }}
+                                    Yêu cầu đổi mật khẩu ở lần đăng nhập tiếp theo
                                 </span>
                             </label>
 
                             <span class="form-text text-muted" *ngIf="!isSMTPSettingsProvided">
-                                {{ 'SMTPSettingsNotProvidedWarningText' | localize }}
+                                Chưa cấu hình thiết lập SMTP nên không thể gửi email kích hoạt.
                             </span>
 
                             <label
@@ -296,7 +290,7 @@
                                     [disabled]="!isSMTPSettingsProvided"
                                 />
                                 <span class="form-check-label">
-                                    {{ 'SendActivationEmail' | localize }}
+                                    Gửi email kích hoạt
                                 </span>
                             </label>
 
@@ -309,7 +303,7 @@
                                     class="form-check-input"
                                 />
                                 <span class="form-check-label">
-                                    {{ 'Active' | localize }}
+                                    Đang hoạt động
                                 </span>
                             </label>
 
@@ -325,7 +319,7 @@
                                     class="form-check-input"
                                 />
                                 <span class="form-check-label">
-                                    {{ 'IsTwoFactorEnabled' | localize }}
+                                    Bật xác thực hai yếu tố
                                 </span>
                             </label>
 
@@ -338,9 +332,9 @@
                                     class="form-check-input"
                                 />
                                 <span class="form-check-label">
-                                    {{ 'IsLockoutEnabled' | localize }}
+                                    Bật khóa tài khoản
                                 </span>
-                                <i class="fas fa-info-circle ms-2" tooltip="{{ 'IsLockoutEnabled_Hint' | localize }}"></i>
+                                <i class="fas fa-info-circle ms-2" tooltip="Tài khoản sẽ bị khóa sau nhiều lần đăng nhập thất bại."></i>
                             </label>
                         </tab>
                         <tab class="pt-5" heading="{{ 'Roles' | localize }}">
@@ -363,14 +357,14 @@
                                         <span class="form-check-label">
                                             {{ role.roleDisplayName }}
                                             <small *ngIf="role.inheritedFromOrganizationUnit">
-                                                ({{ 'RoleIsInheritedFromOrganizationUnit' | localize }})
+                                                (Được kế thừa từ đơn vị tổ chức)
                                             </small>
                                         </span>
                                     </label>
                                 </div>
                             </div>
                         </tab>
-                        <tab class="pt-5" heading="{{ 'OrganizationUnits' | localize }}">
+                        <tab class="pt-5" heading="Đơn vị tổ chức">
                             <ng-template tabHeading>
                                 <span class="badge badge-success assigned-role-count ms-2">
                                     {{ getAssignedMemberedOrganizationUnitCount() }}
@@ -391,17 +385,17 @@
                         class="btn btn-light-primary fw-bold"
                         (click)="close()"
                     >
-                        {{ 'Cancel' | localize }}
+                        Hủy
                     </button>
                     <button
                         type="submit"
                         class="btn btn-primary fw-bold"
                         [disabled]="!userForm.form.valid"
                         [buttonBusy]="saving"
-                        [busyText]="l('SavingWithThreeDot')"
+                        busyText="Đang lưu..."
                     >
                         <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                        <span>Lưu</span>
                     </button>
                 </div>
             </form>

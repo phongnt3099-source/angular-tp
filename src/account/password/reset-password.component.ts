@@ -16,6 +16,7 @@ import { ReCaptchaV3WrapperService } from '@account/shared/recaptchav3-wrapper.s
 
 @Component({
     templateUrl: './reset-password.component.html',
+    styleUrls: ['./reset-password.component.scss'],
     animations: [accountModuleAnimation()],
 })
 export class ResetPasswordComponent extends AppComponentBase implements OnInit, AfterViewInit {

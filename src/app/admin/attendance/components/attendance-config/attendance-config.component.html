@@ -1,0 +1,388 @@
+<div [@routerTransition] class="super-luxury-container">
+    <app-header
+        [title]="'Cấu Hình Chấm Công' | localize"
+        class="d-block mb-5"
+        [buttonText]="'Thêm Mới' | localize"
+        [permission]="'Pages.Common.Holiday.Create' | permission"
+        (addClicked)="openAddNew()"
+    ></app-header>
+
+    <!-- Luxury Tab Navigation -->
+    <div class="luxury-card p-4">
+        <ul class="nav nav-tabs luxury-tabs mb-4" role="tablist">
+            <li class="nav-item" *ngFor="let tab of tabs; let i = index">
+                <a class="nav-link" [class.active]="selectedTabIndex === i" (click)="onTabChange(i)" role="button">
+                    <i [class]="tab.icon" style="margin-right: 10px"></i>
+                    {{ tab.label | localize }}
+                    <span class="badge badge-danger ml-2" *ngIf="tab.isDirty" title="Có thay đổi chưa lưu">•</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Tab Content Body -->
+        <div class="tab-content">
+            <!-- TAB 0: MẠNG IP PHÒNG KHÁM (NHIỀU CHI NHÁNH / PHÒNG BAN) -->
+            <div class="tab-pane fade" [class.show]="selectedTabIndex === 0" [class.active]="selectedTabIndex === 0">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-gold font-weight-bold">Quản Lý Dải IP Theo Chi Nhánh / Phòng Ban</h4>
+                </div>
+                <div class="table-responsive">
+                    <table class="table luxury-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Chi Nhánh / Phòng Ban</th>
+                                <th>IP Cho Phép</th>
+                                <th>Mô Tả</th>
+                                <th class="text-center">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of clinicNetworks">
+                                <td>{{ item.ID }}</td>
+                                <td>
+                                    <input
+                                        type="text"
+                                        [(ngModel)]="item.organizationName"
+                                        [disabled]="!item.isEditing"
+                                        class="form-control luxury-input"
+                                    />
+                                </td>
+                                <td>
+                                    <div class="input-group">
+                                        <input
+                                            type="text"
+                                            [(ngModel)]="item.alloweD_IP"
+                                            [disabled]="!item.isEditing"
+                                            class="form-control luxury-input"
+                                        />
+                                        <div class="input-group-append" *ngIf="item.isEditing">
+                                            <button
+                                                class="btn btn-outline-info btn-sm"
+                                                type="button"
+                                                (click)="fetchCurrentIp(item)"
+                                                title="Lấy IP mạng hiện tại tại phòng khám"
+                                            >
+                                                <i class="flaticon-placeholder"></i>
+                                                Lấy IP
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <input
+                                        type="text"
+                                        [(ngModel)]="item.description"
+                                        [disabled]="!item.isEditing"
+                                        class="form-control luxury-input"
+                                    />
+                                </td>
+                                <td class="text-center">
+                                    <!-- <button
+                                        class="btn btn-sm btn-outline-primary font-weight-bold"
+                                        (click)="item.isEditing = true"
+                                        [disabled]="!isGranted('Pages.Common.ClinicNetwork.Update')"
+                                    > -->
+                                    <button
+                                        *ngIf="!item.isEditing"
+                                        class="btn btn-sm btn-outline-primary font-weight-bold"
+                                        (click)="item.isEditing = true"
+                                    >
+                                        Sửa
+                                    </button>
+                                    <button
+                                        *ngIf="item.isEditing"
+                                        class="btn btn-sm btn-success font-weight-bold"
+                                        (click)="saveClinicNetwork(item)"
+                                    >
+                                        Lưu
+                                    </button>
+                                    <button
+                                        class="btn btn-sm btn-outline-danger font-weight-bold"
+                                        (click)="deleteClinicNetwork(item)"
+                                    >
+                                        Xóa
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 1: CA LÀM VIỆC (NGHỈ GIỮA CA & TÍNH NỬA CA) -->
+            <div class="tab-pane fade" [class.show]="selectedTabIndex === 1" [class.active]="selectedTabIndex === 1">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="text-gold font-weight-bold mb-1">Thiết Lập Ca Làm Việc & Cấu Hình Chấm Công</h4>
+            <span class="text-muted font-size-sm">Quản lý khung giờ làm việc, chính sách đi trễ và thời gian nghỉ giữa ca tự động.</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-6 col-lg-12 mb-4" *ngFor="let shift of shifts">
+            <div class="luxury-sub-card card card-custom card-stretch gutter-b" [ngClass]="{'border-primary shadow-lg': shift.isEditing}">
+                <div class="card-body p-4">
+                    <!-- Header Ca làm việc -->
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <div class="symbol symbol-40 symbol-light-primary" style="margin-right: 20px;">
+                                <span class="symbol-label font-size-h5 font-weight-bold text-primary">
+                                    <i class="flaticon-time-2"></i>
+                                </span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="text-dark font-weight-bolder m-0" *ngIf="!shift.isEditing">
+                                    {{shift.shifT_NAME }}
+                                </h5>
+                                <input
+                                    *ngIf="shift.isEditing"
+                                    type="text"
+                                    [(ngModel)]="shift.shifT_NAME"
+                                    class="form-control form-control-sm luxury-input font-weight-bold"
+                                    placeholder="Nhập tên ca (VD: Ca Hành Chính)..."
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <button
+                                *ngIf="!shift.isEditing"
+                                class="btn btn-sm btn-outline-primary font-weight-bold px-4 mr-2"
+                                (click)="shift.isEditing = true"
+                            >
+                            
+                                <!-- [disabled]="!isGranted('Pages.Common.Shift.Update')" -->
+                                <i class="fa fa-edit mr-1"></i> Sửa
+                            </button>
+                            <button
+                                *ngIf="shift.isEditing"
+                                class="btn btn-sm btn-luxury-primary font-weight-bold px-4 mr-2"
+                                (click)="saveShift(shift)"
+                            >
+                                <i class="fa fa-check mr-1"></i> Lưu
+                            </button>
+                            <button
+                                class="btn btn-sm btn-outline-danger font-weight-bold px-3"
+                                (click)="deleteShift(shift)"
+                                title="Xóa ca làm việc"
+                            >
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Nội dung form cấu hình -->
+                    <div class="form-row">
+                        <!-- Giờ vào / Giờ ra -->
+                        <div class="form-group col-md-6">
+                            <label>Giờ Vào Ca</label>
+                            <input
+                                type="time"
+                                step="1"
+                                [(ngModel)]="shift.checK_IN_TIME"
+                                [disabled]="!shift.isEditing"
+                                class="form-control luxury-input"
+                                placeholder="08:00:00"
+                            />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Giờ Ra Ca</label>
+                            <input
+                                type="time"
+                                step="1"
+                                [(ngModel)]="shift.checK_OUT_TIME"
+                                [disabled]="!shift.isEditing"
+                                class="form-control luxury-input"
+                                placeholder="17:00:00"
+                            />
+                        </div>
+
+                        <!-- Cho phép đi trễ & Chấm công 1 chiều -->
+                        <div class="form-group col-md-6">
+                            <label>Cho Phép Đi Trễ (Phút)</label>
+                            <input
+                                type="number"
+                                [(ngModel)]="shift.latE_TOLERANCE"
+                                [disabled]="!shift.isEditing"
+                                class="form-control luxury-input"
+                                placeholder="0"
+                            />
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                        <label class="font-size-xs text-uppercase font-weight-bolder text-muted mb-2">Ngày Áp Dụng Trong Tuần</label>
+                        <div class="d-flex flex-wrap bg-light p-3 rounded-lg">
+                            <div class="form-check form-check-inline mr-4 mb-2" *ngFor="let day of weekDays">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input cursor-pointer"
+                                    [id]="'day_' + day.value + '_' + ( shift.shifT_ID)"
+                                    [checked]="isDaySelected(shift, day.value)"
+                                    (change)="toggleShiftDay(shift, day.value)"
+                                    [disabled]="!shift.isEditing"
+                                >
+                                <label class="form-check-label font-weight-bold font-size-sm text-dark cursor-pointer ml-1" [for]="'day_' + day.value + '_' + (shift.SHIFT_ID || shift.shifT_ID)">
+                                    {{ day.label }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                        <!-- <div class="form-group col-md-6">
+                            <label>Quy Định Chấm Công</label>
+                            <select
+                                [(ngModel)]="shift.alloW_HALF_SHIFT"
+                                [disabled]="!shift.isEditing"
+                                class="form-control luxury-input"
+                            >
+                                <option [value]="true">Tính nửa ca (Thiếu ra)</option>
+                                <option [value]="false">Bắt buộc đủ Vào & Ra</option>
+                            </select>
+                        </div> -->
+
+                        <!-- Nghỉ giữa ca -->
+                        <div class="col-12 mt-2">
+                            <div class="p-3 rounded bg-light border border-light">
+                                <div class="d-flex align-items-center py-1">
+                                    <input
+                                        type="checkbox"\
+                                        class="form-check-input cursor-pointer"
+                                        [id]="'breakCheck_' + (shift.SHIFT_ID || shift.shifT_ID)"
+                                        [(ngModel)]="shift.alloW_BREAK"
+                                        [disabled]="!shift.isEditing"
+                                        style="width: 18px; height: 18px; margin-top: 0;"
+                                    >
+                                    <label class="text-dark font-weight-bold font-size-sm cursor-pointer mb-0" style="margin-left: 14px;" [for]="'breakCheck_' + (shift.SHIFT_ID || shift.shifT_ID)">
+                                        Cho phép nghỉ giữa giờ / giữa ca
+                                    </label>
+                                </div>
+
+                                <div class="form-row mt-3" *ngIf="shift.alloW_BREAK">
+                                    <div class="form-group col-6 mb-0">
+                                        <label class="font-size-xs text-muted">Từ giờ nghỉ</label>
+                                        <input
+                                            type="time"
+                                            step="1"
+                                            [min]="shift.checK_IN_TIME"
+                                            [max]="shift.checK_OUT_TIME"
+                                            [(ngModel)]="shift.breaK_START_TIME"
+                                            [disabled]="!shift.isEditing"
+                                            class="form-control form-control-sm luxury-input"
+                                        />
+                                    </div>
+                                    <div class="form-group col-6 mb-0">
+                                        <label class="font-size-xs text-muted">Đến giờ nghỉ</label>
+                                        <input
+                                            type="time"
+                                            step="1"
+                                            [min]="shift.checK_IN_TIME"
+                                            [max]="shift.checK_OUT_TIME"
+                                            [(ngModel)]="shift.breaK_END_TIME"
+                                            [disabled]="!shift.isEditing"
+                                            class="form-control form-control-sm luxury-input"
+                                            placeholder="13:00:00"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <!-- TAB 2: NGÀY LỄ / NGHỈ (HỆ SỐ LƯƠNG TĂNG CA) -->
+            <div class="tab-pane fade" [class.show]="selectedTabIndex === 2" [class.active]="selectedTabIndex === 2">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-gold font-weight-bold">Quản Lý Ngày Lễ & Hệ Số Lương</h4>
+    </div>
+    <div class="table-responsive">
+        <table class="table luxury-table align-middle">
+            <thead>
+                <tr>
+                    <th>Mã Lễ</th>
+                    <th>Tên Dịp Lễ</th>
+                    <th>Từ Ngày</th>
+                    <th>Đến Ngày</th>
+                    <th>Hệ Số Lương</th>
+                    <th class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let holiday of holidays">
+                    <td>{{ holiday.holidaY_ID }}</td>
+                    <td>
+                        <input
+                            type="text"
+                            [(ngModel)]="holiday.holidaY_NAME"
+                            [disabled]="!holiday.isEditing"
+                            class="form-control form-control-sm luxury-input"
+                            placeholder="VD: Tết Nguyên Đán..."
+                        />
+                    </td>
+                    <td>
+                        <date-picker
+                            id="FromDate"
+                            name="FromDate"
+                            placeholder="Chọn ngày bắt đầu"
+                            [(ngModel)]="holiday.froM_DATE"
+                            [disabled]="!holiday.isEditing"
+                            required="true"
+                            inputClass="form-control form-control-premium-sm"
+                            (ngModelChange)="onFromDateChange(holiday)"
+                        ></date-picker>
+                    </td>
+                    <td>
+                        <date-picker
+                            id="ToDate"
+                            name="ToDate"
+                            placeholder="Chọn ngày kết thúc"
+                            [(ngModel)]="holiday.tO_DATE"
+                            [disabled]="!holiday.isEditing"
+                            required="true"
+                            inputClass="form-control form-control-premium-sm"
+                        ></date-picker>
+                    </td>
+                    <td>
+                        <select
+                            [(ngModel)]="holiday.salarY_MULTIPLIER"
+                            [disabled]="!holiday.isEditing"
+                            class="form-control form-control-sm luxury-input"
+                        >
+                            <option [value]="1.5">1.5x Ngày Lương</option>
+                            <option [value]="2.0">2.0x Ngày Lương</option>
+                            <option [value]="3.0">3.0x Ngày Lương (Lễ chính)</option>
+                        </select>
+                    </td>
+                    <td class="text-center">
+                        <button
+                            *ngIf="!holiday.isEditing"
+                            class="btn btn-sm btn-light-primary font-weight-bold mr-1"
+                            (click)="holiday.isEditing = true"
+                        >
+                            Sửa
+                        </button>
+                        <button
+                            *ngIf="holiday.isEditing"
+                            class="btn btn-sm btn-success font-weight-bold mr-1"
+                            (click)="saveHoliday(holiday)"
+                        >
+                            Lưu
+                        </button>
+                        <button
+                            class="btn btn-sm btn-light-danger font-weight-bold"
+                            (click)="deleteHoliday(holiday)"
+                        >
+                            Xóa
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+        </div>
+    </div>
+</div>

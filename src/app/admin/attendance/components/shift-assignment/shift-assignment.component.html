@@ -1,0 +1,406 @@
+<div [@routerTransition] class="super-luxury-container">
+    <app-header
+        [title]="'Quản Lý Phân Công Ca (Cố Định & Linh Hoạt)' | localize"
+        class="d-block mb-4"
+        [buttonText]="'Thêm Phân Công Mới' | localize"
+        [permission]="'Pages.Common.EmployeeShift.Create' | permission"
+        (addClicked)="openAddModal()"
+    ></app-header>
+
+    <div class="luxury-card p-4 shadow-sm">
+        <!-- Thanh công cụ & Tìm kiếm -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <!-- Cụm tìm kiếm nguyên khối (Toolbar) -->
+            <div class="search-filter-toolbar">
+                <!-- 1. Ô tìm kiếm từ khóa -->
+                <div class="search-box-item">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input
+                        type="text"
+                        placeholder="Tìm tên nhân sự, SĐT, CCCD..."
+                        [(ngModel)]="filterText"
+                        class="form-control border-0 shadow-none"
+                        (keyup.enter)="loadEmployeeShifts()"
+                    />
+                </div>
+
+                <div class="toolbar-divider"></div>
+
+                <!-- 2. Custom Month Picker -->
+                <div class="custom-month-picker-wrapper">
+                    <button class="btn btn-month-trigger" type="button" (click)="toggleMonthDropdown($event)">
+                        <i class="fa-regular fa-calendar-days text-primary"></i>
+                        <span>Tháng {{ formatDisplayMonth(currentMonth) }}</span>
+                        <i class="fa-solid fa-chevron-down chevron-icon"></i>
+                    </button>
+
+                    <!-- Dropdown chọn tháng -->
+                    <div class="custom-month-dropdown-menu shadow-lg p-3 rounded" *ngIf="showMonthDropdown">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <button class="btn btn-sm btn-light rounded-circle" type="button" (click)="changeYear(-1)">
+                                <i class="fa fa-chevron-left"></i>
+                            </button>
+                            <strong class="text-primary font-weight-bold">Năm {{ currentYear }}</strong>
+                            <button class="btn btn-sm btn-light rounded-circle" type="button" (click)="changeYear(1)">
+                                <i class="fa fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="months-grid">
+                            <button
+                                type="button"
+                                class="month-cell-option"
+                                *ngFor="let m of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"
+                                [class.active]="isSelectedMonth(m)"
+                                (click)="selectMonth(m)"
+                            >
+                                T{{ m }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Nút Tìm kiếm gộp chung vào thanh -->
+                <button class="btn btn-toolbar-search" type="button" (click)="loadEmployeeShifts()">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>Lọc dữ liệu</span>
+                </button>
+            </div>
+
+            <!-- Cụm bên phải: Thống kê & Nút lưu -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-badge-counter">
+                    <span class="pulse-dot"></span>
+                    <span>
+                        Đã cấu hình:
+                        <strong>{{ assignmentList.length }}</strong>
+                        nhân sự
+                    </span>
+                </div>
+                <button class="btn btn-luxury-primary" (click)="saveAllAssignments()">
+                    <i class="fa-solid fa-circle-check mr-2"></i>
+                    Lưu Cấu Hình Hệ Thống
+                </button>
+            </div>
+        </div>
+
+        <!-- MA TRẬN THẺ PHÂN CÔNG -->
+        <div class="assignment-grid-container">
+            <div
+                class="assignment-card-item mb-4 p-4 border rounded shadow-sm bg-white"
+                *ngFor="let item of assignmentList; let i = index; trackBy: trackByEmpId"
+            >
+                <!-- 1. Header Thẻ: Avatar, Tên & Xóa -->
+                <div class="card-top-row d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div class="emp-profile-cell d-flex align-items-center gap-3">
+                        <div
+                            class="avatar-gradient font-weight-bold text-white rounded-circle d-flex align-items-center justify-content-center"
+                            style="
+                                width: 45px;
+                                height: 45px;
+                                background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+                            "
+                        >
+                            {{ getInitials(item.emP_NAME) }}
+                        </div>
+                        <div class="emp-info-meta d-flex flex-column">
+                            <span class="emp-name-text font-weight-bold text-dark font-size-lg">
+                                {{ item.emP_NAME || 'Chưa chọn nhân sự' }}
+                            </span>
+                            <span class="emp-role-tag text-muted small">
+                                CCCD: {{ item.emP_CCCD || 'N/A' }} | SĐT: {{ item.emP_PHONE || 'N/A' }}
+                            </span>
+                        </div>
+                    </div>
+                    <button
+                        class="btn btn-sm btn-icon-delete text-danger"
+                        title="Xóa phân công này"
+                        (click)="deleteItem(item)"
+                    >
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+
+                <!-- 2. Chọn loại cấu hình: Cố định hàng tuần hay Linh hoạt theo tháng -->
+                <div
+                    class="assignment-type-switch-bar mb-3 p-2 bg-light rounded d-flex align-items-center justify-content-between"
+                >
+                    <span class="quick-fill-label font-weight-semibold text-muted small text-uppercase">
+                        Kiểu phân công:
+                    </span>
+                    <div class="type-pills btn-group">
+                        <button
+                            type="button"
+                            class="btn btn-sm px-3 font-weight-bold"
+                            [ngClass]="
+                                item.assignmentType === 'FIXED' ? 'btn-primary shadow-sm' : 'btn-light text-secondary'
+                            "
+                            (click)="onChangeAssignmentType(item, 'FIXED')"
+                        >
+                            Cố định tuần
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm px-3 font-weight-bold"
+                            [ngClass]="
+                                item.assignmentType === 'FLEX' ? 'btn-primary shadow-sm' : 'btn-light text-secondary'
+                            "
+                            (click)="onChangeAssignmentType(item, 'FLEX')"
+                        >
+                            Linh hoạt tháng
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3A. GIAO DIỆN CỐ ĐỊNH HÀNG TUẦN (FIXED WEEKLY) -->
+                <div class="card-body-section" *ngIf="item.assignmentType === 'FIXED'">
+                    <div class="quick-fill-bar mb-3 p-3 bg-light rounded border">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="quick-fill-label font-weight-semibold">
+                                <i class="fa-solid fa-wand-magic-sparkles text-primary mr-1"></i>
+                                Áp dụng nhanh cả tuần:
+                            </span>
+                            <select
+                                class="form-control luxury-input-quick w-65 font-weight-semibold"
+                                (change)="applyFixedQuickFill(item, $event)"
+                                [disabled]="item.isExisting"
+                            >
+                                <option value="">-- Chọn ca áp dụng --</option>
+                                <option *ngFor="let s of masterShifts" [value]="s.shifT_ID">
+                                    {{ s.shifT_NAME }} ({{ s.checK_IN_TIME }} - {{ s.checK_OUT_TIME }})
+                                </option>
+                                <option value="OFF">Nghỉ toàn bộ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3 p-3 bg-light rounded border">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <label class="font-weight-semibold text-dark small mb-0">
+                                <i class="fa-solid fa-calendar-xmark text-danger mr-1"></i>
+                                Hiệu lực đến ngày (Để trống nếu dài hạn):
+                            </label>
+                            <date-picker
+                                id="ExpireDate"
+                                name="ExpireDate"
+                                [(ngModel)]="item.expirE_DATE"
+                                placeholder="Chọn ngày hết hạn"
+                                inputClass="form-control luxury-input-sm w-45 font-weight-semibold"
+                                [disabled]="item.isExisting"
+                                (ngModelChange)="saveDraftToLocalStorage()"
+                            ></date-picker>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                        <label class="section-label mb-0 font-weight-bold text-dark">Cấu hình chi tiết T2 - CN</label>
+                        <span class="badge badge-soft-primary font-weight-bold">Lặp lại hàng tuần</span>
+                    </div>
+
+                    <div class="daily-config-list d-flex flex-column gap-2">
+                        <div
+                            class="daily-config-row d-flex align-items-center justify-content-between p-2 rounded bg-light border-0 mb-1"
+                            *ngFor="let day of weekDays"
+                        >
+                            <span
+                                class="day-name-tag font-weight-bold"
+                                [ngClass]="
+                                    getDayShift(item, day.value)
+                                        ? 'text-primary bg-white shadow-xs'
+                                        : 'text-muted bg-transparent'
+                                "
+                            >
+                                {{ day.fullName }}
+                            </span>
+                            <select
+                                class="form-control luxury-input-sm w-60 font-weight-semibold"
+                                [ngModel]="getDayShift(item, day.value)"
+                                [ngClass]="{
+                                    'shift-active-state': getDayShift(item, day.value),
+                                    'shift-off-state': !getDayShift(item, day.value)
+                                }"
+                                (ngModelChange)="setDayShift(item, day.value, $event)"
+                                [disabled]="item.isExisting"
+                            >
+                                <option [ngValue]="null">-- Nghỉ (Không trực) --</option>
+                                <option *ngFor="let s of masterShifts" [ngValue]="s.shifT_ID">
+                                    {{ s.shifT_NAME }} ({{ s.checK_IN_TIME }} - {{ s.checK_OUT_TIME }})
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Nút Mở khóa/Chỉnh sửa riêng cho nhân sự đã có trên hệ thống -->
+                    <div class="text-right mt-3 pt-2 border-top" *ngIf="item.isExisting">
+                        <button
+                            class="btn btn-sm btn-outline-primary px-3 font-weight-bold rounded-pill"
+                            type="button"
+                            (click)="item.isExisting = !item.isExisting"
+                        >
+                            <i
+                                class="fa-solid mr-1"
+                                [ngClass]="item.isExisting ? 'fa-lock text-danger' : 'fa-pen-to-square'"
+                            ></i>
+                            {{ item.isExisting ? 'Đang mở khóa chỉnh sửa' : 'Bật chế độ chỉnh sửa' }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3B. GIAO DIỆN LINH HOẠT THEO THÁNG (MONTHLY FLEX) -->
+                <div class="card-body-section" *ngIf="item.assignmentType === 'FLEX'">
+                    <!-- Thanh điều hướng chọn tháng -->
+                    <div
+                        class="d-flex align-items-center justify-content-between mb-3 px-2 bg-light p-2 rounded border"
+                    >
+                        <button
+                            class="btn btn-sm btn-white border shadow-xs"
+                            type="button"
+                            (click)="changeItemMonth(item, -1)"
+                        >
+                            <i class="fa fa-chevron-left text-muted"></i>
+                            Tháng trước
+                        </button>
+
+                        <span class="font-weight-bold text-primary font-size-base">
+                            Tháng {{ item.currentMonth || currentMonth }}
+                        </span>
+
+                        <button
+                            class="btn btn-sm btn-white border shadow-xs"
+                            type="button"
+                            (click)="changeItemMonth(item, 1)"
+                        >
+                            Tháng sau
+                            <i class="fa fa-chevron-right text-muted"></i>
+                        </button>
+                    </div>
+
+                    <!-- Thanh Set trước / Phủ nhanh cả tháng -->
+                    <div class="quick-fill-bar mb-3 p-3 bg-light rounded border">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="quick-fill-label font-weight-semibold">
+                                <i class="fa-solid fa-wand-magic-sparkles text-primary mr-1"></i>
+                                Phủ nhanh cả tháng:
+                            </span>
+                            <select
+                                class="form-control luxury-input-quick w-65 font-weight-semibold"
+                                (change)="applyMonthQuickFill(item, $event)"
+                            >
+                                <option value="">-- Chọn ca phủ --</option>
+                                <option *ngFor="let s of masterShifts" [value]="s.shifT_ID">
+                                    {{ s.shifT_NAME }} ({{ s.checK_IN_TIME }} - {{ s.checK_OUT_TIME }})
+                                </option>
+                                <option value="OFF">Xóa sạch / Nghỉ toàn tháng</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                        <label class="section-label mb-0 font-weight-bold text-dark">
+                            Lịch trực chi tiết theo tháng
+                        </label>
+                        <span class="badge badge-pill badge-soft-info font-weight-bold px-3 py-1">
+                            {{ getMonthlyTotalShifts(item) }} buổi trực
+                        </span>
+                    </div>
+
+                    <!-- LƯỚI LỊCH THÁNG CHUẨN 7 CỘT -->
+                    <div class="monthly-calendar-grid p-3 bg-light rounded border">
+                        <div class="calendar-header-row mb-2">
+                            <div class="cal-header-cell text-danger font-weight-bold">T2</div>
+                            <div class="cal-header-cell font-weight-bold">T3</div>
+                            <div class="cal-header-cell font-weight-bold">T4</div>
+                            <div class="cal-header-cell font-weight-bold">T5</div>
+                            <div class="cal-header-cell font-weight-bold">T6</div>
+                            <div class="cal-header-cell font-weight-bold">T7</div>
+                            <div class="cal-header-cell text-danger font-weight-bold">CN</div>
+                        </div>
+
+                        <div class="calendar-body-grid">
+                            <div
+                                class="month-day-cell empty-cell"
+                                *ngFor="let empty of item.blankDaysBefore; trackBy: trackByFn"
+                            ></div>
+
+                            <div
+                                class="month-day-cell"
+                                *ngFor="let d of item.monthDays; trackBy: trackByMonthDay"
+                                [ngClass]="getMonthCellClass(item, d)"
+                                (click)="openDayPickerModal(item, d, $event)"
+                                [title]="
+                                    'Ngày ' +
+                                    d +
+                                    '/' +
+                                    (item.currentMonth || currentMonth) +
+                                    ': ' +
+                                    getMonthCellTooltip(item, d)
+                                "
+                            >
+                                <span
+                                    class="m-day-week d-block text-uppercase"
+                                    style="font-size: 0.6rem; font-weight: 700; opacity: 0.8"
+                                >
+                                    {{ getDayOfWeekLabel(d) }}
+                                </span>
+                                <span class="m-day-num d-block">
+                                    {{ d }}
+                                </span>
+                                <span class="m-day-code d-block mt-1">
+                                    {{ getMonthCellCode(item, d) }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <small class="text-muted d-block mt-2 font-size-xs text-center italic">
+                        💡 Bấm vào ô ngày bất kỳ trên lưới để thay đổi ca trực linh hoạt.
+                    </small>
+                </div>
+
+                <!-- 4. CHÂN THẺ: TÓM TẮT -->
+                <div class="card-footer-section text-center py-3 mt-3 bg-light rounded border-0">
+                    <span class="font-weight-bold text-indigo small">
+                        <i class="fa-solid fa-circle-check text-success mr-1"></i>
+                        {{
+                            item.assignmentType === 'FIXED'
+                                ? 'Cố định tuần: ' + getWeeklyCount(item) + ' buổi / tuần'
+                                : 'Lịch tháng: ' + getMonthlyTotalShifts(item) + ' buổi / tháng'
+                        }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trạng thái trống dữ liệu -->
+        <div
+            class="empty-state-luxury text-center p-5 bg-white rounded border shadow-sm"
+            *ngIf="assignmentList.length === 0"
+        >
+            <div
+                class="empty-icon-wrapper mb-3 text-primary bg-soft-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                style="width: 80px; height: 80px; font-size: 2rem"
+            >
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <h4 class="font-weight-bold text-dark mb-1">Chưa có phân công ca nào</h4>
+            <p class="text-muted small mb-4">Hệ thống chưa ghi nhận lịch trực nào cho danh sách này.</p>
+            <button class="btn btn-luxury-primary px-4" (click)="openAddModal()">
+                <i class="fa-solid fa-plus mr-2"></i>
+                Thêm Phân Công Mới Ngay
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay Loading -->
+    <div class="saving-global-overlay d-flex flex-column align-items-center justify-content-center" *ngIf="saving">
+        <div class="spinner-progress-wrapper position-relative mb-3">
+            <div class="clinic-loading-spinner"></div>
+            <i
+                class="fa-solid fa-tooth text-indigo position-absolute top-50 start-50 translate-middle fs-4 dynamic-pulse"
+            ></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-1">Đang xử lý cấu hình hệ thống...</h5>
+        <p class="text-secondary small mb-0">Vui lòng không đóng trình duyệt hoặc tải lại trang</p>
+    </div>
+</div>
+
+<batch-employee-modal #batchEmployeeModal (onSelectMultiple)="onBatchEmployeesSelected($event)"></batch-employee-modal>

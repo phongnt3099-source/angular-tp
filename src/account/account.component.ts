@@ -10,14 +10,14 @@ import { AppPreBootstrap } from 'AppPreBootstrap';
 
 @Component({
     templateUrl: './account.component.html',
-    styleUrls: ['./account.component.less'],
+    styleUrls: ['./account.component.scss'],
     encapsulation: ViewEncapsulation.None,
 })
 export class AccountComponent extends AppComponentBase implements OnInit {
     currentYear: number = this._dateTimeService.getYear();
     remoteServiceBaseUrl: string = AppConsts.remoteServiceBaseUrl;
-    skin = this.appSession.theme.baseSettings.layout.darkMode ? 'dark' : 'light';
-    defaultLogo = AppConsts.appBaseUrl + '/assets/common/images/app-logo-on-' + this.skin + '.svg';
+    // skin = this.appSession.theme.baseSettings.layout.darkMode ? 'dark' : 'light';
+    defaultLogo = AppConsts.appBaseUrl + '/assets/common/images/ThienPhuc-logo.svg';
     backgroundImageName = this.appSession.theme.baseSettings.layout.darkMode ? 'login-dark' : 'login';
 
     tenantChangeDisabledRoutes: string[] = [

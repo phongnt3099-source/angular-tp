@@ -1,0 +1,518 @@
+/* ==========================================================================
+   💎 DESIGN SYSTEM: LUXURY ENTERPRISE PALETTE & TOKENS
+   ========================================================================== */
+$primary-gradient: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+$primary-solid: #4f46e5;
+$bg-canvas: #f8fafc;
+$bg-card: #ffffff;
+$border-subtle: #f1f5f9;
+$border-card: #e2e8f0;
+$text-main: #090d16;
+$text-muted: #64748b;
+$text-subtle: #94a3b8;
+
+/* Shadows siêu thực (Multi-layer soft shadows) */
+$shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 10px 25px -5px rgba(79, 70, 229, 0.04);
+$shadow-hover: 0 20px 35px -10px rgba(79, 70, 229, 0.12), 0 0 1px 1px rgba(79, 70, 229, 0.08);
+$shadow-header: 0 25px 50px -12px rgba(79, 70, 229, 0.25);
+
+/* ==========================================================================
+   1. HEADER LUXURY GLASSMORPHISM 2.0
+   ========================================================================== */
+.dental-header-v3 {
+  background: $primary-gradient !important;
+  border-radius: 0 0 36px 36px;
+  box-shadow: $shadow-header;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  overflow: hidden;
+
+  /* Hiệu ứng ánh sáng rọi ngầm (Ambient Glow Orb) */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    border-radius: 0 0 48px 48px;
+  }
+}
+
+.glass-master-card {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.3), 0 10px 30px rgba(0, 0, 0, 0.1);
+
+  @media (min-width: 768px) {
+    border-radius: 28px;
+  }
+}
+
+.brand-group {
+  .brand-text {
+    color: #ffffff !important;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    font-size: 20px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    @media (min-width: 768px) { font-size: 24px; }
+  }
+
+  .brand-desc {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    font-size: 13px;
+  }
+
+  .badge-system {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 2px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* ==========================================================================
+   2. HEADER TOOLS & ACTIONS
+   ========================================================================== */
+.header-tools-group {
+  .tools-pill-container {
+    background: rgba(0, 0, 0, 0.12);
+    padding: 6px 10px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    padding: 7px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-main;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    white-space: nowrap;
+
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      &.blue { background: #4f46e5; box-shadow: 0 0 8px rgba(79, 70, 229, 0.5); }
+      &.green { background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+    }
+  }
+
+  .vertical-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 0 4px;
+  }
+
+  .calendar-nav-pill {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    .nav-arrow-btn {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 9px;
+      transition: background 0.2s;
+      &:hover { background: rgba(255, 255, 255, 0.25); }
+    }
+
+    .nav-today-btn {
+      background: #ffffff;
+      border: none;
+      color: #4f46e5;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      &:active { transform: scale(0.96); }
+    }
+  }
+
+  .btn-create-request {
+    background: #ffffff;
+    color: #4f46e5;
+    border: none;
+    border-radius: 16px;
+    padding: 10px 22px;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+
+    /* Tinh chỉnh icon tròn chứa dấu cộng cực kỳ sắc nét và sang trọng */
+    .icon-plus {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #ffffff;
+      width: 26px; 
+      height: 26px;
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      border-radius: 50%;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.35);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      
+      /* Biến dấu cộng thành SVG để hiển thị siêu sắc nét, không bị răng cưa */
+      &::before {
+        content: '';
+        width: 12px;
+        height: 12px;
+        background-color: #ffffff;
+        /* Vẽ dấu cộng chuẩn xác bằng mặt nạ SVG mask */
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'%3E%3C/line%3E%3Cline x1='5' y1='12' x2='19' y2='12'%3E%3C/line%3E%3C/svg%3E") no-repeat center;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'%3E%3C/line%3E%3Cline x1='5' y1='12' x2='19' y2='12'%3E%3C/line%3E%3C/svg%3E") no-repeat center;
+      }
+    }
+
+    &:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.18);
+      
+      .icon-plus { 
+        transform: rotate(90deg) scale(1.08); 
+        box-shadow: 0 5px 12px rgba(79, 70, 229, 0.5);
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   3. CALENDAR GRID CONTAINER (ENTERPRISE UI)
+   ========================================================================== */
+.attendance-container {
+  background-color: $bg-canvas;
+  min-height: calc(100vh - 140px);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: $text-main;
+
+  .calendar-card {
+    background: $bg-card;
+    border-radius: 28px;
+    border: 1px solid $border-card;
+    box-shadow: $shadow-card;
+    overflow: hidden;
+
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #fafbfc;
+      border-bottom: 1px solid $border-card;
+      text-align: center;
+      padding: 14px 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: $text-muted;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+
+      @media (min-width: 768px) { font-size: 12px; }
+      .weekend { color: #ef4444; }
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      background: $border-card;
+
+      .day-cell {
+        background: $bg-card;
+        min-height: 95px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+        @media (min-width: 768px) {
+          min-height: 135px;
+          padding: 14px;
+        }
+
+        &:hover {
+          background: #ffffff;
+          transform: translateY(-3px);
+          z-index: 5;
+          box-shadow: $shadow-hover;
+          border-radius: 12px;
+          border-color: rgba(79, 70, 229, 0.3);
+        }
+
+        &.other-month {
+          background: #fbfcfe;
+          opacity: 0.4;
+        }
+
+        &.has-issue {
+          background: #fff5f5;
+          border-left: 4px solid #ef4444;
+        }
+
+        .cell-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          .day-num {
+            font-size: 13px;
+            font-weight: 700;
+            color: $text-main;
+            @media (min-width: 768px) { font-size: 15px; }
+
+            &.today-badge {
+              background: $primary-gradient;
+              color: white;
+              width: 26px; height: 26px;
+              display: flex; align-items: center; justify-content: center;
+              border-radius: 50%;
+              box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+            }
+          }
+
+          .status-indicator {
+            width: 7px; height: 7px; border-radius: 50%;
+            &.bg-green { background: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.6); }
+            &.bg-red { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.6); }
+            &.bg-blue { background: #4f46e5; box-shadow: 0 0 6px rgba(79, 70, 229, 0.6); }
+            &.bg-purple { background: #8b5cf6; box-shadow: 0 0 6px rgba(139, 92, 246, 0.6); }
+            &.bg-gray { background: #cbd5e1; }
+          }
+        }
+
+        .cell-body {
+          margin-top: 6px;
+          flex-grow: 1;
+
+          .shift-info {
+            font-size: 11px;
+            color: $text-muted;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            @media (min-width: 768px) { font-size: 12px; gap: 3px; }
+
+            .time-row {
+              display: flex; justify-content: space-between;
+              .label { color: $text-subtle; font-weight: 500; }
+              .val { font-weight: 700; color: $text-main; }
+            }
+          }
+
+          .alert-box {
+            display: flex; flex-direction: column; gap: 4px;
+            .alert-text { font-size: 10px; font-weight: 700; color: #ef4444; @media(min-width:768px){font-size:11px;} }
+            .btn-inline-action {
+              background: #fee2e2; color: #ef4444; border: none;
+              font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+              cursor: pointer; text-align: center; transition: all 0.2s;
+              &:hover { background: #fecaca; }
+            }
+          }
+
+          .badge-status {
+            font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;
+            @media (min-width: 768px) { padding: 5px 10px; font-size: 11px; }
+            .badge-icon { width: 12px; height: 12px; }
+
+            &.leave { background: #e0e7ff; color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.1); }
+            &.business { background: #f3e8ff; color: #7c3aed; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.1); }
+          }
+        }
+
+        .cell-footer {
+          margin-top: 4px;
+          .mini-tag {
+            font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px; display: inline-block;
+            &.tag-green { background: #d1fae5; color: #047857; }
+            &.tag-blue { background: #dbeafe; color: #1d4ed8; }
+            &.tag-purple { background: #ede9fe; color: #6d28d9; }
+          }
+        }
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   4. PREMIUM MODAL / BOTTOM SHEET (MOBILE-FIRST)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex; align-items: flex-end; z-index: 1000;
+
+  @media (min-width: 768px) { align-items: center; justify-content: center; padding: 20px; }
+
+  .modal-container {
+    background: $bg-card; width: 100%; max-width: 520px;
+    border-radius: 32px 32px 0 0; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden; animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+    @media (min-width: 768px) { border-radius: 24px; }
+
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 24px; border-bottom: 1px solid $border-card; background: #fafbfc;
+      h3 { margin: 0; font-size: 17px; font-weight: 800; color: $text-main; }
+      .close-btn {
+        background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; cursor: pointer; color: $text-muted; transition: background 0.2s;
+        &:hover { background: #e2e8f0; color: $text-main; }
+      }
+    }
+
+    .modal-body {
+      padding: 24px; display: flex; flex-direction: column; gap: 16px;
+
+      .form-field {
+        display: flex; flex-direction: column; gap: 6px;
+        label { font-size: 11px; font-weight: 700; color: $text-muted; text-transform: uppercase; letter-spacing: 0.05em; }
+        .form-input {
+          padding: 12px 16px; border: 1.5px solid $border-card; border-radius: 12px;
+          font-size: 14px; outline: none; transition: all 0.2s ease; background: #f8fafc;
+          &:focus { border-color: #4f46e5; background: #ffffff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+          &.textarea { resize: vertical; }
+        }
+      }
+      .form-row { display: flex; flex-direction: column; gap: 12px; @media(min-width: 768px) { flex-direction: row; } }
+    }
+
+    .modal-footer {
+      padding: 16px 24px; background: #fafbfc; border-top: 1px solid $border-card;
+      display: flex; justify-content: flex-end; gap: 12px;
+
+      .btn-secondary {
+        background: #f1f5f9; color: $text-main; border: none; padding: 12px 20px;
+        border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; transition: background 0.2s;
+        &:hover { background: #e2e8f0; }
+      }
+
+      .btn-primary {
+        background: $primary-gradient; color: white; border: none; padding: 12px 24px;
+        border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35); transition: all 0.2s ease;
+        &:hover { transform: translateY(-1px); box-shadow: 0 12px 25px rgba(79, 70, 229, 0.45); }
+      }
+    }
+  }
+}
+
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   5. MOBILE RESPONSIVE MASTERCLASS (TỐI ƯU CỰC ĐỈNH TRÊN ĐIỆN THOẠI)
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .dental-header-v3 {
+    border-radius: 0 0 28px 28px;
+    .glass-master-card {
+      padding: 14px !important;
+    }
+  }
+
+  .header-tools-group {
+    width: 100%; flex-direction: column; align-items: stretch !important; gap: 10px !important;
+    
+    .tools-pill-container {
+      width: 100%;
+      justify-content: space-between;
+      overflow-x: auto;
+      padding: 6px;
+      /* Ẩn thanh cuộn xấu xí trên di động nhưng vẫn cho phép vuốt mượt */
+      scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+    }
+
+    .btn-create-request {
+      width: 100%;
+      justify-content: center;
+      padding: 12px;
+      border-radius: 14px;
+    }
+  }
+
+  /* Tối ưu hóa ô lịch trên mobile nhỏ để không bị tràn chữ */
+  .attendance-container {
+    padding: 12px !important;
+
+    .calendar-card {
+      border-radius: 20px;
+
+      .weekdays-grid {
+        padding: 10px 0;
+        font-size: 10px;
+      }
+
+      .days-grid {
+        .day-cell {
+          min-height: 82px;
+          padding: 6px;
+
+          .cell-header {
+            .day-num { font-size: 12px; }
+            .status-indicator { width: 5px; height: 5px; }
+          }
+
+          .cell-body {
+            /* Tinh chỉnh hiển thị giờ In/Out siêu gọn trên di động */
+            .shift-info {
+              font-size: 10px;
+              transform: scale(0.95);
+              transform-origin: left top;
+            }
+            .badge-status {
+              font-size: 9px;
+              padding: 2px 5px;
+              .badge-icon { width: 10px; height: 10px; }
+            }
+          }
+        }
+      }
+    }
+  }
+}

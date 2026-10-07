@@ -1,34 +1,64 @@
 <div
     appBsModal
     #modal="bs-modal"
-    class="modal fade"
+    class="modal fade luxury-modal-root"
     tabindex="-1"
     role="dialog"
     aria-labelledby="modal"
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <span>{{ 'YourSessionIsAboutToExpire' | localize }}</span>
-                </h5>
-                <button type="button" class="btn-close" data-dismiss="modal" aria-hidden="true"></button>
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content luxury-modal-card-light p-6 p-lg-8 border-0 rounded-3xl overflow-hidden position-relative">
+            
+            <!-- Glow trang trí nền -->
+            <div class="luxury-card-glow-light"></div>
+
+            <!-- Header Modal -->
+            <div class="modal-header border-0 pb-0 justify-content-between align-items-center position-relative z-index-1">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="luxury-icon-badge-light">
+                        <i class="fas fa-hourglass-half fs-4 text-indigo-600 animate-pulse"></i>
+                    </div>
+                    <h4 class="modal-title fw-bolder text-uppercase tracking-wider luxury-title-gradient-light mb-0">
+                        {{ 'Phiên làm việc sắp hết hạn' | localize }}
+                    </h4>
+                </div>
+                <button 
+                    type="button" 
+                    class="btn-close opacity-75 hover-opacity-100 transition-all" 
+                    data-dismiss="modal" 
+                    aria-hidden="true"
+                    (click)="modal.hide()"
+                ></button>
             </div>
-            <div class="modal-body">
-                <p>{{ l('SessionExpireRedirectingInXSecond', currentSecond) }}</p>
-                <div class="bg-light-primary rounded">
+
+            <!-- Body Modal -->
+            <div class="modal-body text-center pt-6 pb-2 position-relative z-index-1">
+                <!-- Đồng hồ đếm ngược -->
+                <div class="countdown-circle-wrapper-light mx-auto mb-5 d-flex flex-column align-items-center justify-content-center">
+                    <span class="countdown-number-light fw-black">{{ currentSecond }}</span>
+                    <span class="countdown-unit-light text-slate-500 fs-8 text-uppercase tracking-widest fw-bold">Giây</span>
+                </div>
+
+                <!-- Thông báo -->
+                <p class="text-slate-700 fs-6 fw-semibold mb-6">
+                    {{ l('Phiên làm việc sẽ hết hạn sau X giây', currentSecond) }}
+                </p>
+
+                <!-- Thanh Progress Bar với Gradient-Main -->
+                <div class="luxury-progress-track-light rounded-pill p-1">
                     <div
-                        class="bg-primary rounded text-center"
+                        class="luxury-progress-bar-light rounded-pill d-flex align-items-center justify-content-end pe-2"
                         role="progressbar"
                         [style.width]="progresbarWidth"
-                        style="min-width: 15px"
+                        style="min-width: 20px"
                     >
-                        <span>{{ currentSecond }}</span>
+                        <span class="pulse-dot-light"></span>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </div>

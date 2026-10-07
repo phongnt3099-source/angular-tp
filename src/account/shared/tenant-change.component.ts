@@ -6,7 +6,7 @@ import { TenantChangeModalComponent } from './tenant-change-modal.component';
 @Component({
     selector: 'tenant-change',
     template: `
-        <span *ngIf="isMultiTenancyEnabled">
+        <!-- <span *ngIf="isMultiTenancyEnabled">
             {{ 'CurrentTenant' | localize }}:
             <span *ngIf="tenancyName" title="{{ name }}">
                 <strong>{{ tenancyName }}</strong>
@@ -16,7 +16,7 @@ import { TenantChangeModalComponent } from './tenant-change-modal.component';
             <a href="javascript:;" (click)="showChangeModal()">{{ l('Change') }}</a>
             )
             <tenantChangeModal #tenantChangeModal></tenantChangeModal>
-        </span>
+        </span> -->
     `,
 })
 export class TenantChangeComponent extends AppComponentBase implements OnInit {

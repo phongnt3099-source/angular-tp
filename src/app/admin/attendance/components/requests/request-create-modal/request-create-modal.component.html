@@ -1,0 +1,91 @@
+<div bsModal #createModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     [config]="{ backdrop: 'static' }">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Tạo đơn mới</h5>
+        <button class="btn-close" (click)="modal.hide()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="requestForm">
+
+          <!-- LOẠI ĐƠN -->
+          <div class="form-field">
+            <label>Loại đơn <span class="req">*</span></label>
+            <select formControlName="REQUEST_TYPE" class="form-input">
+              <option *ngFor="let key of requestTypeLabels | keyvalue" [value]="key.key">
+                {{ key.value }}
+              </option>
+            </select>
+          </div>
+
+          <!-- NGÀY (cho đơn nghỉ / công tác) -->
+          <div class="form-row" *ngIf="isLeaveType || isBusinessType">
+            <div class="form-field">
+              <label>Từ ngày</label>
+              <input type="date" formControlName="FROM_DATE" class="form-input">
+            </div>
+            <div class="form-field">
+              <label>Đến ngày</label>
+              <input type="date" formControlName="TO_DATE" class="form-input">
+            </div>
+          </div>
+
+          <!-- NGÀY FIX (cho đơn cập nhật công) -->
+          <div class="form-field" *ngIf="isFixType">
+            <label>Ngày cần cập nhật</label>
+            <input type="date" formControlName="FIX_DATE" class="form-input">
+          </div>
+
+          <!-- LÝ DO -->
+          <div class="form-field">
+            <label>Lý do <span class="req">*</span></label>
+            <textarea formControlName="REASON" class="form-input textarea" rows="3"
+                      placeholder="Nhập lý do gửi cấp quản lý..."></textarea>
+          </div>
+
+          <!-- NGƯỜI DUYỆT -->
+          <div class="form-field">
+            <label>Người duyệt <span class="req">*</span></label>
+
+            <div *ngIf="!selectedApprover"
+                 class="approver-picker-btn"
+                 (click)="openApproverPicker()">
+              <i class="fa fa-user-plus"></i>
+              <span>Chọn người duyệt</span>
+            </div>
+
+            <div *ngIf="selectedApprover" class="approver-selected">
+              <div class="avatar">{{ getInitials(selectedApprover.EMP_NAME) }}</div>
+              <div class="info">
+                <div class="name">{{ selectedApprover.EMP_NAME }}</div>
+                <div class="role">{{ selectedApprover.ROLE_NAMES || 'Nhân viên' }}</div>
+              </div>
+              <button type="button" class="btn-clear" (click)="clearApprover()">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="modal.hide()" [disabled]="isSubmitting">
+          Hủy bỏ
+        </button>
+        <button class="btn-primary" (click)="submit()" [disabled]="isSubmitting">
+          <i class="fa fa-paper-plane" *ngIf="!isSubmitting"></i>
+          <i class="fa fa-spinner fa-spin" *ngIf="isSubmitting"></i>
+          {{ isSubmitting ? 'Đang gửi...' : 'Gửi đơn' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APPROVER PICKER MODAL -->
+<approver-picker-modal #approverPicker
+                       (onSelected)="onApproverSelected($event)">
+</approver-picker-modal>

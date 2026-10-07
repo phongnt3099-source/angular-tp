@@ -10,8 +10,8 @@ export class CookieConsentService {
             (window as any).cookieconsent.initialise({
                 showLink: false,
                 content: {
-                    message: this._appLocalizationService.l('CookieConsent_Message'),
-                    dismiss: this._appLocalizationService.l('CookieConsent_Dismiss'),
+                    message: this._appLocalizationService.l('Trang web này sử dụng cookie để mang lại cho bạn trải nghiệm sử dụng tốt nhất.'),
+                    dismiss: this._appLocalizationService.l('Đã hiểu'),
                 },
             });
         }

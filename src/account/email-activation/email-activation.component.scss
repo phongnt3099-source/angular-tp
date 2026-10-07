@@ -1,0 +1,96 @@
+$gradient-main: linear-gradient(135deg, #4f46e5, #0ea5e9);
+$indigo-600: #4f46e5;
+$sky-500: #0ea5e9;
+
+// Card kính mờ sang trọng
+.luxury-card-light {
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15),
+                0 10px 15px rgba(0, 0, 0, 0.05);
+    border-radius: 24px;
+}
+
+// Tiêu đề Gradient
+.luxury-title-gradient {
+    background: $gradient-main;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.85rem;
+    letter-spacing: 0.5px;
+}
+
+.luxury-line-divider {
+    height: 3px;
+    width: 50px;
+    background: $gradient-main;
+    border-radius: 10px;
+}
+
+// Input Sạch Sẽ & Nổi Bật
+.form-control-luxury-light {
+    background-color: rgba(248, 250, 252, 0.9) !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    border-radius: 14px !important;
+    transition: all 0.3s ease !important;
+
+    &::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    &:focus {
+        border-color: $sky-500 !important;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2) !important;
+        background-color: #ffffff !important;
+    }
+}
+
+// Nút Gửi / Submit Neon Gradient
+.btn-luxury-neon {
+    background: $gradient-main !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 14px;
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.45);
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 24px -5px rgba(14, 165, 233, 0.55);
+        filter: brightness(1.06);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// Nút Quay lại / Back
+.btn-luxury-secondary {
+    background-color: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+    border-radius: 14px;
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+        background-color: #e2e8f0 !important;
+        color: #1e293b !important;
+        transform: translateY(-2px);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .luxury-card-light {
+        padding: 1.5rem !important;
+        border-radius: 20px;
+    }
+
+    .luxury-title-gradient {
+        font-size: 1.5rem;
+    }
+}

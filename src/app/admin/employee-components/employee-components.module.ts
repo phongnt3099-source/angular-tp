@@ -10,12 +10,13 @@ import { EmployeeListComponent } from './employee-list.component';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { CalendarModule } from 'primeng/calendar';
 import { DatePickerComponent } from '@app/components/date-picker/date-picker.component';
+import { MultiSelectModule } from 'primeng/multiselect';
 
 @NgModule({
     declarations: [
         EmployeeListComponent,
     ],
-    imports: [AppSharedModule, AdminSharedModule,SharedDropdownComponent,EmployeeComponentsRoutingModule,CommonModule,HeaderComponent,InputSwitchModule,DatePickerComponent],
+    imports: [AppSharedModule, AdminSharedModule,SharedDropdownComponent,MultiSelectModule,EmployeeComponentsRoutingModule,CommonModule,HeaderComponent,InputSwitchModule,DatePickerComponent],
     providers: [
         EmployeeServiceProxy
     ]

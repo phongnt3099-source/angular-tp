@@ -14,6 +14,7 @@ import { filter as _filter } from 'lodash-es';
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { finalize } from 'rxjs/operators';
 import { NgForm } from '@angular/forms';
+import { delay } from 'rxjs/operators';
 
 export interface CM_CUSTOMER_SUGGEST_ENTITY extends CM_CUSTOMER_ENTITY {
     selectedRelType?: string;
@@ -146,9 +147,9 @@ export class CreateCustomerModalComponent extends AppComponentBase {
         }
     }
 
-    save(): void {
-        this.saving = true;
+   save(): void {
         this.tenantCreateForm.form.markAllAsTouched();
+        this.saving = true;
 
         if (this.tenantCreateForm.form.invalid) {
             this.saving = false;
@@ -160,7 +161,7 @@ export class CreateCustomerModalComponent extends AppComponentBase {
         this.customer.cuS_NATIONALITY = this.selectedNationality;
         this.customer.makeR_ID = this.appSession.user.userName?.toString();
         this.customer.cuS_MEDICAL_HISTORY = this.concatMedicalHistory();
-        
+
         if (this.customer.cuS_ID) {
             this.customer.makeR_ID = this.appSession.user.userName?.toString();
             this._customerService
@@ -168,7 +169,7 @@ export class CreateCustomerModalComponent extends AppComponentBase {
                 .pipe(finalize(() => (this.saving = false)))
                 .subscribe((response) => {
                     if (response.result == '0') {
-                        this.notify.info(this.l('SavedSuccessfully'));
+                        this.notify.info(this.l('Cập Nhật Thành Công'));
                         this.close();
                         this.modalSave.emit(null);
                     } else {
@@ -182,7 +183,7 @@ export class CreateCustomerModalComponent extends AppComponentBase {
                 .pipe(finalize(() => (this.saving = false)))
                 .subscribe((response) => {
                     if (response.result == '0') {
-                        this.notify.info(this.l('SavedSuccessfully'));
+                        this.notify.info(this.l('Thêm Mới Thành Công'));
                         this.close();
                         this.modalSave.emit(null);
                     } else {

@@ -131,6 +131,11 @@ import { AccountRouteGuard } from './auth/account-route-guard';
                         loadChildren: () =>
                             import('./login/session-lock-screen.module').then((m) => m.SessionLockScreenModule),
                     },
+                    {
+                        path: 'register-face',
+                        loadChildren: () =>
+                            import('./register-face/register-face.module').then((m) => m.RegisterFaceModule),
+                    },
                     { path: '**', redirectTo: 'login' },
                 ],
             },

@@ -1,0 +1,235 @@
+<!-- ═══════════════════════════════════════════════════════════
+     REQUEST LIST CONTAINER
+     ═══════════════════════════════════════════════════════════ -->
+<div [@routerTransition] class="request-list-container">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER — Tiêu đề + nút tạo đơn
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="icon-box">
+        <i class="fa-solid fa-file-lines"></i>
+      </div>
+      <div>
+        <h2 class="title">Đơn của tôi</h2>
+        <p class="subtitle">Quản lý các đơn bạn đã gửi và theo dõi trạng thái</p>
+      </div>
+    </div>
+
+    <button class="btn-create" (click)="openCreateModal()">
+      <i class="fa-solid fa-plus"></i>
+      <span>Tạo đơn mới</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       STATS — 4 thẻ thống kê
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon pending">
+        <i class="fa-solid fa-clock"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ getPendingCount() }}</div>
+        <div class="stat-label">Chờ duyệt</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon approved">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ getApprovedCount() }}</div>
+        <div class="stat-label">Đã duyệt</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon rejected">
+        <i class="fa-solid fa-circle-xmark"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ getRejectedCount() }}</div>
+        <div class="stat-label">Từ chối</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon cancelled">
+        <i class="fa-solid fa-ban"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ getCancelledCount() }}</div>
+        <div class="stat-label">Đã hủy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FILTER BAR — Lọc theo trạng thái
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="filter-bar">
+    <label>
+      <i class="fa-solid fa-filter"></i>
+      Lọc theo trạng thái:
+    </label>
+    <select class="filter-select"
+            [(ngModel)]="filterStatus"
+            (change)="onFilterChange()">
+      <option *ngFor="let opt of statusOptions" [value]="opt.value">
+        {{ opt.label }}
+      </option>
+    </select>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       LOADING STATE
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="loading-box" *ngIf="isLoading">
+    <i class="fa-solid fa-spinner"></i>
+    <p>Đang tải danh sách đơn...</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       EMPTY STATE — Chưa có đơn nào
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="empty-box" *ngIf="!isLoading && requests.length === 0">
+    <i class="fa-solid fa-inbox"></i>
+    <h4>Chưa có đơn nào</h4>
+    <p>
+      {{ filterStatus
+        ? 'Không có đơn nào với trạng thái "' + getStatusLabel(filterStatus) + '".'
+        : 'Bạn chưa gửi đơn nào. Nhấn "Tạo đơn mới" để bắt đầu.' }}
+    </p>
+    <button class="btn-create-empty" (click)="openCreateModal()">
+      <i class="fa-solid fa-plus"></i>
+      Tạo đơn đầu tiên
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       REQUEST LIST — Danh sách đơn
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="request-list" *ngIf="!isLoading && requests.length > 0">
+
+    <div class="request-item"
+         *ngFor="let req of requests; trackBy: trackByRequestId">
+
+      <!-- STATUS BADGE — Icon box theo trạng thái -->
+      <div class="status-badge" [ngClass]="getStatusClass(req.STATUS)">
+        <i class="fa-solid" [ngClass]="getStatusIcon(req.STATUS)"></i>
+      </div>
+
+      <!-- CONTENT — Nội dung chính -->
+      <div class="request-content">
+
+        <!-- ROW 1: Loại đơn + ID -->
+        <div class="row-1">
+          <span class="request-type">{{ getRequestTypeLabel(req.REQUEST_TYPE) }}</span>
+          <span class="request-id">#{{ req.REQUEST_ID }}</span>
+        </div>
+
+        <!-- ROW 2: Thông tin chi tiết -->
+        <div class="row-2">
+          <!-- Thời gian -->
+          <div class="info-item">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>{{ formatTimeRange(req) }}</span>
+            <span class="days" *ngIf="req.TOTAL_DAYS">
+              ({{ req.TOTAL_DAYS }} ngày)
+            </span>
+          </div>
+
+          <!-- Người duyệt -->
+          <div class="info-item">
+            <i class="fa-solid fa-user-check"></i>
+            <span>
+              Người duyệt: <b>{{ req.APPROVER_NAME || req.APPROVER_ID }}</b>
+            </span>
+          </div>
+
+          <!-- Lý do -->
+          <div class="info-item" *ngIf="req.REASON">
+            <i class="fa-solid fa-comment-dots"></i>
+            <span class="reason">{{ req.REASON }}</span>
+          </div>
+
+          <!-- Cập nhật công — giờ check-in/out -->
+          <div class="info-item" *ngIf="req.FIX_DATE && (req.FIX_CHECK_IN || req.FIX_CHECK_OUT)">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>
+              In: <b>{{ req.FIX_CHECK_IN || '—' }}</b>
+              &nbsp;|&nbsp;
+              Out: <b>{{ req.FIX_CHECK_OUT || '—' }}</b>
+            </span>
+          </div>
+        </div>
+
+        <!-- ROW 3: Trạng thái + Thời gian gửi -->
+        <div class="row-3">
+          <span class="status-text" [ngClass]="getStatusClass(req.STATUS)">
+            {{ getStatusLabel(req.STATUS) }}
+          </span>
+
+          <span class="created-at">
+            <i class="fa-regular fa-clock"></i>
+            Gửi {{ formatDateTime(req.CREATED_DT) }}
+          </span>
+
+          <!-- Số giờ chờ duyệt (chỉ hiện khi PENDING) -->
+          <span class="pending-hours"
+                *ngIf="req.STATUS === 'PENDING' && req.HOURS_PENDING !== null">
+            <i class="fa-solid fa-hourglass-half"></i>
+            {{ formatHoursPending(req.HOURS_PENDING) }}
+          </span>
+        </div>
+
+        <!-- REJECT REASON — Lý do từ chối (chỉ hiện khi REJECTED) -->
+        <div class="reject-reason"
+             *ngIf="req.STATUS === 'REJECTED' && req.REJECT_REASON">
+          <i class="fa-solid fa-exclamation-triangle"></i>
+          <div>
+            <strong>Lý do từ chối:</strong>
+            {{ req.REJECT_REASON }}
+          </div>
+        </div>
+
+        <!-- APPROVED BY — Hiện khi APPROVED -->
+        <div class="approved-info" *ngIf="req.STATUS === 'APPROVED'">
+          <i class="fa-solid fa-check-circle"></i>
+          <span>
+            Đã duyệt bởi <b>{{ req.APPROVER_NAME || req.APPROVER_ID }}</b>
+            <span *ngIf="req.APPROVED_DT">
+              vào {{ formatDateTime(req.APPROVED_DT) }}
+            </span>
+          </span>
+        </div>
+
+      </div>
+
+      <!-- ACTIONS — Nút hành động -->
+      <div class="request-actions">
+        <!-- Chỉ cho hủy khi PENDING -->
+        <button class="btn-cancel"
+                *ngIf="req.STATUS === 'PENDING'"
+                (click)="cancelRequest(req)"
+                title="Hủy đơn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CREATE MODAL — Modal tạo đơn mới
+     ═══════════════════════════════════════════════════════════ -->
+<request-create-modal #createModal
+                      (onCreated)="onCreateSuccess()">
+</request-create-modal>

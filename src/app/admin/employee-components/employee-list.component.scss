@@ -21,6 +21,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
     min-height: 100vh;
     font-family: 'Inter', system-ui, sans-serif;
     color: $text-main;
+    font-size: 1.05rem; // Phóng to font nền tổng thể
 }
 
 .luxury-container {
@@ -35,7 +36,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
 .luxury-control-card {
     background: $white;
     border-radius: 20px;
-    padding: 1.25rem 1.75rem;
+    padding: 1.5rem 2rem; // Mở rộng không gian thẻ điều khiển
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -54,20 +55,21 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
 
         .search-icon {
             position: absolute;
-            left: 1.25rem;
+            left: 1.4rem;
             top: 50%;
             transform: translateY(-50%);
             color: #94a3b8;
-            font-size: 1rem;
+            font-size: 1.2rem; // Phóng to icon tìm kiếm rõ ràng
             transition: color 0.3s ease;
         }
 
         .search-input-premium {
             width: 100%;
-            padding: 0.85rem 1.25rem 0.85rem 3.2rem;
-            border-radius: 999px; // Nút viên thuốc tối giản
-            border: 1px solid #e2e8f0;
+            padding: 1rem 1.4rem 1rem 3.6rem;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
             background: #f1f5f9;
+            font-size: 1.05rem; // Rõ ràng, dễ đọc
             font-weight: 500;
             color: $text-main;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -76,7 +78,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
                 outline: none;
                 border-color: #4f46e5;
                 background: $white;
-                box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+                box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
                 
                 + .search-icon {
                     color: #4f46e5;
@@ -95,31 +97,31 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
 }
 
 .form-select-premium {
-    padding: 0.85rem 2rem 0.85rem 1.25rem;
+    padding: 1rem 2.5rem 1rem 1.5rem;
     border-radius: 14px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     background-color: $white;
     color: #334155;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 1.05rem; // Phóng to cỡ chữ bộ lọc
     cursor: pointer;
     outline: none;
     transition: all 0.25s ease;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3e%3c/svg%3e");
     background-repeat: no-repeat;
-    background-position: right 0.75rem center;
-    background-size: 1rem;
+    background-position: right 1rem center;
+    background-size: 1.2rem;
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
 
     &:focus {
         border-color: #0ea5e9;
-        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1);
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
     }
     &:hover {
         background-color: #f8fafc;
-        border-color: #cbd5e1;
+        border-color: #94a3b8;
     }
 }
 
@@ -138,25 +140,26 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
     .luxury-table {
         width: 100%;
         border-collapse: separate;
-        border-spacing: 0 6px; // Giãn dòng khói nhẹ cho bảng thoáng đãng
+        border-spacing: 0 8px;
 
         th {
             background: #ffffff;
             color: $text-muted;
             font-weight: 700;
-            font-size: 0.78rem;
+            font-size: 0.92rem; // Phóng to tiêu đề bảng
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            padding: 1.25rem 1.5rem;
+            padding: 1.4rem 1.6rem;
             border-bottom: 2px solid #f1f5f9;
         }
 
         td {
-            padding: 1.1rem 1.5rem;
+            padding: 1.25rem 1.6rem;
             background: #ffffff;
             border-bottom: 1px solid #f8fafc;
             vertical-align: middle;
             transition: all 0.25s ease;
+            font-size: 1.05rem; // Phóng to rõ toàn bộ nội dung dữ liệu bảng
         }
     }
 }
@@ -184,17 +187,18 @@ tr.luxury-row {
 // Chi tiết các ô dữ liệu đặc thù
 .emp-id-cell {
     color: #4f46e5;
-    font-size: 0.9rem;
+    font-size: 1.02rem;
+    font-weight: 600;
 }
 
 .emp-profile-cell {
     display: flex;
     align-items: center;
-    gap: 1.1rem;
+    gap: 1.25rem;
 
     .avatar-gradient {
-        width: 44px;
-        height: 44px;
+        width: 50px;
+        height: 50px;
         border-radius: 50%;
         background: $gradient-premium;
         color: $white;
@@ -202,26 +206,26 @@ tr.luxury-row {
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        font-size: 0.95rem;
+        font-size: 1.15rem; // Phóng to chữ viết tắt trong Avatar
         box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
     }
 
     .emp-info-meta {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
 
         .emp-name-text {
             font-weight: 700;
             color: #0f172a;
-            font-size: 0.95rem;
+            font-size: 1.1rem; // Tên nhân viên cực kỳ nổi bật và rõ ràng
         }
         .emp-cccd-text {
-            font-size: 0.8rem;
+            font-size: 0.94rem; // CCCD/Mã định danh rõ ràng hơn
             color: $text-muted;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
     }
 }
@@ -229,14 +233,14 @@ tr.luxury-row {
 .contact-meta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font-size: 0.9rem;
+    gap: 5px;
+    font-size: 1.02rem;
     font-weight: 500;
     color: #334155;
 
-    i { color: #0ea5e9; font-size: 0.85rem; }
+    i { color: #0ea5e9; font-size: 0.98rem; }
     .sub-address {
-        font-size: 0.8rem;
+        font-size: 0.92rem; // Địa chỉ chi tiết to rõ
         color: $text-muted;
     }
 }
@@ -244,9 +248,9 @@ tr.luxury-row {
 .badge-role-tag {
     background: #f5f3ff;
     color: #6d28d9;
-    padding: 5px 12px;
+    padding: 6px 14px;
     border-radius: 10px;
-    font-size: 0.8rem;
+    font-size: 0.94rem; // Phóng to nhãn vai trò
     font-weight: 700;
     border: 1px solid rgba(109, 40, 217, 0.08);
 }
@@ -260,11 +264,11 @@ tr.luxury-row {
     color: #0369a1;
     padding: 6px 14px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.94rem;
     font-weight: 600;
     border: 1px solid rgba(3, 105, 161, 0.1);
 
-    i { color: #0ea5e9; font-size: 0.85rem; }
+    i { color: #0ea5e9; font-size: 0.98rem; }
 }
 
 // Nút Tạo nhanh tài khoản (Icon sấm sét ⚡)
@@ -273,17 +277,17 @@ tr.luxury-row {
     align-items: center;
     gap: 6px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     color: #475569;
-    padding: 6px 14px;
+    padding: 8px 16px;
     border-radius: 10px;
-    font-size: 0.8rem;
+    font-size: 0.94rem;
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
-    i { color: #eab308; font-size: 0.85rem; transition: transform 0.20s; }
+    i { color: #eab308; font-size: 0.98rem; transition: transform 0.20s; }
 
     &:hover {
         background: #f8fafc;
@@ -304,28 +308,28 @@ tr.luxury-row {
     display: inline-flex;
     align-items: center;
     background: $white;
-    border: 1px solid #e2e8f0;
-    padding: 4px 6px;
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
     border-radius: 999px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 
     .action-divider {
         width: 1px;
-        height: 14px;
-        background: #e2e8f0;
-        margin: 0 2px;
+        height: 18px;
+        background: #cbd5e1;
+        margin: 0 4px;
     }
 
     .btn-premium-action {
         border: none;
         background: transparent;
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.9rem;
+        font-size: 1.05rem; // Icon to rõ, dễ bấm
         cursor: pointer;
         transition: all 0.2s ease;
 
@@ -377,7 +381,7 @@ tr.luxury-row {
     .drawer-content {
         position: relative;
         z-index: 2;
-        width: 480px;
+        width: 530px; // Mở rộng không gian Drawer phù hợp font chữ lớn
         height: 100%;
         background: $white;
         box-shadow: -15px 0 50px rgba(15, 23, 42, 0.15);
@@ -389,7 +393,7 @@ tr.luxury-row {
 }
 
 .drawer-header {
-    padding: 1.5rem 2rem;
+    padding: 1.75rem 2.25rem;
     border-bottom: 1px solid #f1f5f9;
     display: flex;
     justify-content: space-between;
@@ -398,15 +402,15 @@ tr.luxury-row {
     h3 {
         margin: 0;
         font-weight: 800;
-        font-size: 1.3rem;
-        background: $gradient-premium; /* Sửa từ $gradient-primary thành $gradient-premium */
+        font-size: 1.55rem; // Tiêu đề drawer nổi bật
+        background: $gradient-premium;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .btn-close {
         border: none;
         background: none;
-        font-size: 1.75rem;
+        font-size: 2rem;
         color: #94a3b8;
         cursor: pointer;
         transition: color 0.2s;
@@ -415,7 +419,7 @@ tr.luxury-row {
 }
 
 .drawer-body {
-    padding: 1.5rem 2rem;
+    padding: 1.75rem 2.25rem;
     flex: 1;
     overflow-y: auto;
     background: #fafafa;
@@ -423,41 +427,196 @@ tr.luxury-row {
 
 .form-section-title {
     font-weight: 800;
-    font-size: 0.8rem;
+    font-size: 0.95rem; // Tiêu đề nhóm form lớn, dễ phân biệt
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #4f46e5;
-    margin: 1.5rem 0 1rem 0;
-    padding-bottom: 4px;
-    border-bottom: 1px dashed #e2e8f0;
+    margin: 1.75rem 0 1rem 0;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #cbd5e1;
     
     &:first-of-type { margin-top: 0; }
 }
 
 // Khung Form Group Cao cấp
 .luxury-form-group {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.4rem;
     
     label {
         display: block;
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.55rem;
         font-weight: 600;
-        font-size: 0.88rem;
+        font-size: 1.02rem; // Nhãn form cực kỳ dễ đọc
         color: #334155;
 
         .required {
             color: #ef4444;
             margin-left: 2px;
         }
+
+        .label-title {
+            color: #1e293b;
+            letter-spacing: -0.2px;
+        }
+
+        .badge-biometric {
+            gap: 6px;
+            background: rgba(14, 165, 233, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #0284c7;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+
+            i {
+                font-size: 12px;
+            }
+
+            .status-pulse {
+                width: 7px;
+                height: 7px;
+                background: #10b981;
+                border-radius: 50%;
+                box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+            }
+        }
+    }
+
+    .face-action-card {
+        padding: 18px 22px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+        &:hover {
+            border-color: #94a3b8;
+            box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        .face-icon-circle {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+
+            .apple-faceid-icon {
+                width: 28px;
+                height: 28px;
+                filter: drop-shadow(0 1px 4px rgba(56, 189, 248, 0.4));
+            }
+        }
+
+        .face-info-text {
+            .text-main {
+                color: #0f172a;
+                font-size: 1.05rem; // Phóng to chữ mô tả chính FaceID
+                font-weight: 600;
+                line-height: 1.4;
+            }
+
+            .sub-desc {
+                color: #64748b;
+                font-size: 0.95rem; // Chữ mô tả phụ rõ ràng
+                line-height: 1.5;
+                margin-top: 4px;
+                font-weight: 400;
+            }
+        }
+
+        .btn-face-action {
+            height: 46px;
+            padding: 0 20px 0 16px;
+            border-radius: 999px;
+            font-size: 0.98rem; // Nút hành động FaceID cực rõ
+            font-weight: 600;
+            gap: 8px;
+            white-space: nowrap;
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(2, 132, 199, 0.32);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+
+            .icon-plane-wrapper {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.18);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) inset;
+
+                i.fa-paper-plane {
+                    color: #e0f2fe;
+                    font-size: 13px;
+                    transform: translate(-0.5px, 0.5px) rotate(-10deg);
+                    filter: drop-shadow(0 1px 2px rgba(12, 74, 110, 0.4));
+                }
+            }
+
+            i.fa-circle-notch {
+                font-size: 15px;
+            }
+
+            &:hover:not(:disabled) {
+                background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+                box-shadow: 0 5px 16px rgba(2, 132, 199, 0.45);
+                transform: translateY(-1px);
+
+                .icon-plane-wrapper {
+                    background: rgba(255, 255, 255, 0.28);
+                    
+                    i.fa-paper-plane {
+                        color: #ffffff;
+                        transform: translate(1px, -1px) rotate(-5deg);
+                        transition: transform 0.2s ease;
+                    }
+                }
+            }
+
+            &:active:not(:disabled) {
+                transform: scale(0.97);
+            }
+
+            &:disabled {
+                background: #f1f5f9;
+                border-color: #e2e8f0;
+                color: #94a3b8;
+                box-shadow: none;
+                cursor: not-allowed;
+
+                .icon-plane-wrapper {
+                    background: transparent;
+                    box-shadow: none;
+                    
+                    i.fa-paper-plane {
+                        color: #94a3b8;
+                    }
+                }
+            }
+        }
     }
 }
 
 .form-control-premium {
     width: 100%;
-    padding: 0.75rem 1.1rem;
+    padding: 0.95rem 1.35rem; // Ô nhập liệu rộng rãi, thoáng
     border-radius: 12px;
     border: 1px solid #cbd5e1;
     background: $white;
+    font-size: 1.05rem; // Cỡ chữ nhập liệu form to rõ
     font-weight: 500;
     color: $text-main;
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -486,18 +645,18 @@ tr.luxury-row {
 }
 
 .text-muted-premium {
-    font-size: 0.78rem;
+    font-size: 0.92rem; // Chú thích nhỏ được nâng size để dễ đọc không mỏi mắt
     color: #94a3b8;
-    margin-top: 4px;
+    margin-top: 6px;
     display: block;
 }
 
 // Khu vực sinh hiệu ứng mượt khi mở phân quyền tài khoản
 .animated-sync-zone {
     background: #ffffff;
-    padding: 1.25rem;
+    padding: 1.4rem;
     border-radius: 16px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     margin-top: 1rem;
     box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
     animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -510,11 +669,11 @@ tr.luxury-row {
 
 // Drawer Footer cố định chân
 .drawer-footer {
-    padding: 1.5rem 2rem;
+    padding: 1.75rem 2.25rem;
     border-top: 1px solid #f1f5f9;
     display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
+    gap: 0.85rem;
     background: $white;
 }
 
@@ -522,10 +681,10 @@ tr.luxury-row {
     border: 1px solid #cbd5e1;
     background: $white;
     color: #475569;
-    padding: 0.75rem 1.5rem;
+    padding: 0.9rem 1.8rem;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 1.02rem; // Nút phụ to rõ
     cursor: pointer;
     transition: all 0.2s;
     &:hover { background: #f8fafc; color: $text-main; border-color: #94a3b8; }
@@ -535,10 +694,10 @@ tr.luxury-row {
     background: $gradient-premium;
     color: $white;
     border: none;
-    padding: 0.75rem 1.75rem;
+    padding: 0.9rem 2rem;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 1.02rem; // Nút chính to rõ, nổi bật
     cursor: pointer;
     box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -555,3 +714,135 @@ tr.luxury-row {
     }
 }
 
+.status-badge.resigned {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.92rem; // Nhãn trạng thái nghỉ việc rõ ràng
+    font-weight: 500;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    white-space: nowrap;
+
+    i {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+}
+
+/* Đồng bộ giao diện p-multiSelect theo chuẩn form-select-premium */
+.luxury-multiselect {
+  width: 100% !important;
+  border-radius: 14px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 1.05rem !important; // Multiselect to rõ
+  box-shadow: none !important;
+  transition: all 0.25s ease;
+}
+
+.luxury-multiselect:hover {
+  background-color: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+
+.luxury-multiselect.p-focus {
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12) !important;
+}
+
+.luxury-multiselect .p-multiselect-label {
+  padding: 0.95rem 1.35rem !important;
+  color: #334155 !important;
+}
+
+/* Đảm bảo popover danh sách nổi lên trên Drawer/Modal */
+.p-multiselect-panel.luxury-multiselect-popover {
+  z-index: 999999 !important;
+  border-radius: 14px !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+  font-size: 1.02rem !important; // Cỡ chữ danh sách dropdown to rõ
+}
+
+// ==========================================
+// NÚT HÀNH ĐỘNG FACE REGISTER
+// ==========================================
+.face-action-card {
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 14px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 10px 20px -3px rgba(79, 70, 229, 0.03);
+    transition: all 0.25s ease;
+
+    &:hover {
+        border-color: rgba(79, 70, 229, 0.3);
+        box-shadow: 0 8px 16px -4px rgba(79, 70, 229, 0.08);
+    }
+
+    .face-icon-circle {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(14, 165, 233, 0.1));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4f46e5;
+        font-size: 22px;
+    }
+
+    .face-info-text {
+        line-height: 1.4;
+        .text-main {
+            color: #0f172a;
+            font-size: 1.05rem; // Phóng to văn bản face card
+        }
+        small {
+            font-size: 0.92rem; // Phóng to mô tả nhỏ
+            color: #64748b;
+        }
+    }
+
+    .btn-gold-action {
+        background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 20px;
+        font-size: 0.98rem; // Nút gold action phóng to rõ
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.25);
+        transition: all 0.2s ease;
+
+        &:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+            transform: translateY(-1px);
+        }
+
+        &:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.badge-soft-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border-radius: 6px;
+    font-size: 0.88rem; // Badge thông tin to rõ hơn
+    padding: 4px 12px;
+    font-weight: 600;
+}

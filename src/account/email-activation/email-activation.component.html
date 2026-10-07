@@ -1,49 +1,58 @@
-<div class="login-form" [@routerTransition]>
-    <div class="pb-13 pt-lg-0 pt-5">
-        <h3 class="fw-bolder text-dark fs-h4 fs-h1-lg">
-            {{ 'EmailActivation' | localize }}
+<div class="login-form luxury-card-light p-8 p-lg-10" [@routerTransition]>
+    <!-- Tiêu đề & Giới thiệu -->
+    <div class="pb-6">
+        <h3 class="fw-bolder luxury-title-gradient mb-2">
+            {{ 'Kích hoạt email' | localize }}
         </h3>
+        <div class="luxury-line-divider mb-4"></div>
+        <p class="text-muted fs-6 mb-0">
+            {{ 'Nhập địa chỉ email của bạn để nhận liên kết kích hoạt tài khoản.' | localize }}
+        </p>
     </div>
 
+    <!-- Form kích hoạt -->
     <form class="login-form form" #emailActivationForm="ngForm" method="post" novalidate (ngSubmit)="save()">
-        <p>
-            {{ 'SendEmailActivationLink_Information' | localize }}
-        </p>
-        <div class="mb-5">
-            <input
-                #emailAddressInput="ngModel"
-                [(ngModel)]="model.emailAddress"
-                class="form-control form-control-solid h-auto py-7 px-6 rounded-lg fs-h6"
-                type="email"
-                autocomplete="new-password"
-                placeholder="{{ 'EmailAddress' | localize }} *"
-                name="emailAddress"
-                required
-                maxlength="256"
-                email
-            />
+        <div class="mb-6">
+            <label class="form-label fw-bold text-dark fs-7 mb-2">
+                {{ 'Địa chỉ Email' | localize }} <span class="text-danger">*</span>
+            </label>
+            <div class="position-relative">
+                <input
+                    #emailAddressInput="ngModel"
+                    [(ngModel)]="model.emailAddress"
+                    class="form-control form-control-luxury-light py-4 px-5 fs-6"
+                    type="email"
+                    autocomplete="new-password"
+                    [placeholder]="'EmailAddress' | localize"
+                    name="emailAddress"
+                    required
+                    maxlength="256"
+                    email
+                />
+            </div>
             <validation-messages [formCtrl]="emailAddressInput"></validation-messages>
         </div>
 
-        <div class="pb-lg-0 pb-5">
+        <!-- Nhóm nút thao tác -->
+        <div class="d-flex flex-wrap gap-3 pt-2">
             <button
                 [disabled]="saving"
                 routerLink="/account/login"
                 type="button"
-                class="btn btn-light-primary fw-bolder fs-h6 px-8 py-4 my-3"
+                class="btn btn-luxury-secondary fw-bolder fs-6 px-6 py-3"
             >
-                <i class="fa fa-arrow-left"></i>
-                {{ 'Back' | localize }}
+                <i class="fa fa-arrow-left me-2"></i>
+                {{ 'Quay lại' | localize }}
             </button>
             <button
                 type="submit"
-                class="btn btn-primary fw-bolder fs-h6 px-8 py-4 my-3 me-3"
+                class="btn btn-luxury-neon fw-bolder fs-6 px-8 py-3 flex-grow-1"
                 [disabled]="!emailActivationForm.form.valid"
                 [buttonBusy]="saving"
-                [busyText]="l('SavingWithThreeDot')"
+                [busyText]="l('Đang lưu...')"
             >
-                <i class="fa fa-check"></i>
-                {{ 'Submit' | localize }}
+                <i class="fa fa-paper-plane me-2"></i>
+                {{ 'Gửi yêu cầu' | localize }}
             </button>
         </div>
     </form>

@@ -1,113 +1,138 @@
-<!--begin::Signin-->
-<div class="login-form" [@routerTransition]>
-    <div class="pb-13 pt-lg-0 pt-5">
-        <h3 class="fw-bolder text-dark fs-h4 fs-h1-lg">{{ 'LogIn' | localize }}</h3>
+<!--begin::Signin Luxury Bright Wrapper-->
+<div class="login-form luxury-card-light p-8 p-lg-12 rounded-3xl" [@routerTransition]>
+    
+    <!-- Header -->
+    <div class="text-center mb-9">
+        <h2 class="luxury-title-gradient text-uppercase tracking-wider fw-bolder mb-2">
+            {{ 'LogIn' | localize }}
+        </h2>
+        <div class="text-slate-500 fs-7 fw-medium">
+            Đăng nhập hệ thống quản lý nha khoa Thiên Phúc
+        </div>
+        <div class="luxury-line-divider mx-auto mt-4"></div>
     </div>
+
     <!--begin::Form-->
-    <form #loginForm="ngForm" class="login-form form" method="post"  (ngSubmit)="login()">
-        <div class="mb-5">
-            <input
-                #userNameOrEmailAddressInput="ngModel"
-                [(ngModel)]="loginService.authenticateModel.userNameOrEmailAddress"
-                autoFocus
-                class="form-control form-control-solid h-auto py-7 px-6 rounded-lg fs-h6"
-                type="text"
-                autocomplete="new-password"
-                placeholder="{{ 'UserNameOrEmail' | localize }} *"
-                name="userNameOrEmailAddress"
-                required
-            />
+    <form #loginForm="ngForm" class="login-form form" method="post" (ngSubmit)="login()" autocomplete="off">
+        
+        <!-- Username/Email Field -->
+        <div class="mb-5 position-relative">
+            <label class="form-label fs-8 text-uppercase tracking-widest text-indigo-700 mb-2 fw-bold">
+                {{ 'Tài khoản' | localize }}
+            </label>
+            <div class="input-luxury-group position-relative d-flex align-items-center">
+                <i class="fas fa-user position-absolute start-0 ms-5 text-indigo-500 fs-5"></i>
+                <input
+                    #userNameOrEmailAddressInput="ngModel"
+                    [(ngModel)]="loginService.authenticateModel.userNameOrEmailAddress"
+                    autoFocus
+                    class="form-control form-control-luxury-light ps-13 py-4 fs-6"
+                    type="text"
+                    autocomplete="new-password"
+                    placeholder="Tên đăng nhập hoặc Email *"
+                    name="userNameOrEmailAddress"
+                    required
+                />
+            </div>
             <validation-messages [formCtrl]="userNameOrEmailAddressInput" *ngIf="!userNameOrEmailAddressInput.touched"></validation-messages>
         </div>
 
+        <!-- Password Field -->
         <div class="mb-5" data-kt-password-meter="true">
-            <div class="position-relative mb-3">
+            <label class="form-label fs-8 text-uppercase tracking-widest text-indigo-700 mb-2 fw-bold">
+                {{ 'Mật khẩu' | localize }}
+            </label>
+            <div class="position-relative input-luxury-group d-flex align-items-center">
+                <i class="fas fa-lock position-absolute start-0 ms-5 text-indigo-500 fs-5"></i>
                 <input
                     #passwordInput="ngModel"
                     [(ngModel)]="loginService.authenticateModel.password"
-                    class="form-control form-control-solid h-auto py-7 px-6 rounded-lg fs-h6"
+                    class="form-control form-control-luxury-light ps-13 pe-13 py-4 fs-6"
                     type="password"
                     autocomplete="new-password"
-                    placeholder="{{ 'Password' | localize }} *"
+                    placeholder="Mật khẩu *"
                     name="password"
                     required
                     maxlength="32"
                 />        
                 <!--begin::Visibility toggle-->
-                <span class="btn btn-sm btn-icon position-absolute translate-middle top-50 end-0 me-n2"
+                <span class="btn btn-sm btn-icon position-absolute end-0 me-3 btn-luxury-eye"
                       data-kt-password-meter-control="visibility">
-                    <i class="fas fa-eye-slash fs-4"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i>
-                    <i class="fas fa-eye d-none fs-4"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
+                    <i class="fas fa-eye-slash fs-5"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></i>
+                    <i class="fas fa-eye d-none fs-5"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
                 </span>
                 <!--end::Visibility toggle-->
             </div>
             <validation-messages [formCtrl]="passwordInput" *ngIf="!passwordInput.touched"></validation-messages>
         </div>
 
-        <div class="mb-5 d-flex justify-content-between mt-4">
-            <label class="form-check form-check-custom form-check-solid">
-                <input type="checkbox" name="rememberMe" class="form-check-input" value="true" [(ngModel)]="loginService.rememberMe">
-                <span class="form-check-label">
-                    {{ 'RememberMe' | localize }}
+        <!-- Remember & Forgot Password -->
+        <div class="mb-7 d-flex justify-content-between align-items-center">
+            <label class="form-check form-check-custom form-check-solid luxury-checkbox cursor-pointer">
+                <input type="checkbox" name="rememberMe" class="form-check-input me-3" value="true" [(ngModel)]="loginService.rememberMe">
+                <span class="form-check-label text-slate-700 fs-7 fw-semibold">
+                    {{ 'Nhớ tài khoản của tôi' | localize }}
                 </span>
             </label>
             <a routerLink="/account/forgot-password"
-               id="forget-password" class="text-primary fs-h6 fw-bolder text-hover-primary">{{ 'ForgotPassword' | localize }}</a>
+               id="forget-password" class="text-indigo-hover fs-7 fw-bold transition-all">
+               {{ 'Quên mật khẩu?' | localize }}
+            </a>
         </div>
 
-        <!--begin::Action-->
-        <div class="pb-lg-0 pb-5">
+        <!--Submit Action-->
+        <div class="mb-6">
             <button type="submit"
                     [disabled]="!loginForm.form.valid"
-                    class="btn w-100 btn-primary fw-bolder fs-h6 px-8 py-4 my-3 me-3">{{ 'LogIn' | localize }}</button>
+                    class="btn btn-luxury-neon w-100 py-4 fs-6 fw-bold text-uppercase tracking-wider">
+                <span>{{ 'LogIn' | localize }}</span>
+                <i class="fas fa-arrow-right ms-2 fs-6"></i>
+            </button>
         </div>
-
-
-        <!--end::Action-->
     </form>
-
     <!--end::Form-->
 
-    <!--begin::Options-->
+    <!--begin::Options (External Logins)-->
     <div
-        class="mt-10 mb-2"
+        class="mt-8 mb-6 text-center position-relative"
         *ngIf="(multiTenancySideIsTeanant || !isMultiTenancyEnabled) && loginService.externalLoginProviders.length > 0"
     >
-        <div class="divider">
-            <span>{{ 'LoginWith' | localize }}</span>
+        <div class="luxury-divider-light">
+            <span class="bg-white px-4 text-slate-400 fs-8 text-uppercase tracking-widest fw-bold">Hoặc đăng nhập bằng</span>
         </div>
     </div>
 
     <div
-        class="pb-lg-0 pb-5 login__options"
+        class="d-flex flex-wrap justify-content-center gap-3 login__options"
         *ngIf="(multiTenancySideIsTeanant || !isMultiTenancyEnabled) && loginService.externalLoginProviders.length > 0"
     >
         <a
             *ngFor="let provider of loginService.externalLoginProviders"
-            class="btn btn-sm btn-light-primary fw-bolder py-2 mb-2 ml-0 me-2"
+            class="btn btn-luxury-outline-light d-flex align-items-center justify-content-center py-3 px-5 fw-semibold"
             (click)="externalLogin(provider)"
             title="{{ provider.name }}"
         >
-            <i class="fab fa-{{ provider.icon }}"></i>
-            {{ provider.name }}
+            <i class="fab fa-{{ provider.icon }} me-2 fs-5"></i>
+            <span>{{ provider.name }}</span>
         </a>
     </div>
     <!--end::Options-->
-</div>
 
-<div class="mt-5">
-    <div>
-        <span>{{ 'NotAMemberYet' | localize }}</span>
+    <!-- Footer Links -->
+    <div class="mt-8 pt-6 border-top border-slate-100 text-center fs-7 text-slate-500">
+        <div class="mb-2 fw-medium">Chưa có tài khoản?</div>
+        <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+            <span *ngIf="isSelfRegistrationAllowed">
+                <a routerLink="/account/register" class="text-indigo-hover fw-bold">Tạo tài khoản mới</a>
+                <span class="pipe-divider mx-2">|</span>
+            </span>
+
+            <span *ngIf="!multiTenancySideIsTeanant && isTenantSelfRegistrationAllowed">
+                <a routerLink="/account/select-edition" class="text-indigo-hover fw-bold">Đăng ký chi nhánh mới</a>
+                <span class="pipe-divider mx-2">|</span>
+            </span>
+
+            <a routerLink="/account/email-activation" id="email-activation-btn" class="text-indigo-hover fw-semibold">Kích hoạt Email</a>
+        </div>
     </div>
-    <span *ngIf="isSelfRegistrationAllowed">
-        <a routerLink="/account/register">{{ 'CreateAnAccount' | localize }}</a>
-        <span class="pipe-divider"> | </span>
-   </span>
-
-    <span *ngIf="!multiTenancySideIsTeanant && isTenantSelfRegistrationAllowed">
-        <a routerLink="/account/select-edition">{{ 'NewTenant' | localize }}</a>
-        <span class="pipe-divider"> | </span>
-    </span>
-
-    <a routerLink="/account/email-activation" id="email-activation-btn">{{ 'EmailActivation' | localize }}</a>
 </div>

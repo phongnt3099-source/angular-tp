@@ -37,10 +37,7 @@
                 <!--end::sidebar mobile toggle-->
                 <!--begin::Mobile logo-->
                 <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
-                    <default-logo
-                        [customHrefClass]="'d-lg-none'"
-                        [skin]="getMobileMenuSkin()"
-                    ></default-logo>
+                    <default-logo [customHrefClass]="'d-lg-none'" [skin]="getMobileMenuSkin()"></default-logo>
                 </div>
                 <!--end::Mobile logo-->
                 <!--begin::Header wrapper-->
@@ -74,7 +71,7 @@
                         <quick-theme-selection></quick-theme-selection>
                         <language-switch-dropdown></language-switch-dropdown>
                         <header-notifications></header-notifications>
-                        <chat-toggle-button></chat-toggle-button>
+                        <!-- <chat-toggle-button> </chat-toggle-button> -->
                         <toggle-dark-mode [isDarkModeActive]="isDarkModeActive()"></toggle-dark-mode>
                         <user-menu></user-menu>
                     </div>
@@ -100,32 +97,123 @@
                 data-kt-drawer-toggle="#kt_app_sidebar_mobile_toggle"
             >
                 <!--begin::Logo-->
-                <div class="app-sidebar-logo px-6" id="kt_app_sidebar_logo">
-                    <!--begin::Logo image-->
-                    <default-brand></default-brand>
+                <div
+                    class="app-sidebar-logo px-6 d-flex align-items-center justify-content-between"
+                    id="kt_app_sidebar_logo"
+                >
+                    <!--begin::Logo image (Full Navy Header)-->
+                    <a href="/" class="tp-header-brand d-flex align-items-center gap-3 text-decoration-none">
+                        <!-- Huy hiệu Seal 3D (Tăng kích thước lên 46-48px) -->
+                        <div class="tp-lux-seal flex-shrink-0 d-flex align-items-center justify-content-center">
+                            <svg
+                                width="46"
+                                height="46"
+                                viewBox="0 0 40 40"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                style="filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25))"
+                            >
+                                <defs>
+                                    <linearGradient id="sealBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#38bdf8" />
+                                        <stop offset="50%" stop-color="#2563eb" />
+                                        <stop offset="100%" stop-color="#1e1b4b" />
+                                    </linearGradient>
+                                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#fef08a" />
+                                        <stop offset="100%" stop-color="#eab308" />
+                                    </linearGradient>
+                                    <linearGradient id="silverRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#ffffff" />
+                                        <stop offset="100%" stop-color="#94a3b8" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Vòng tròn nền Sapphire viền bạc -->
+                                <circle
+                                    cx="20"
+                                    cy="20"
+                                    r="18.5"
+                                    fill="url(#sealBgGrad)"
+                                    stroke="url(#silverRing)"
+                                    stroke-width="1.5"
+                                />
+
+                                <!-- Phản quang mặt gương trên -->
+                                <path
+                                    d="M4 17C6 9.5 12.5 4.5 20 4.5C27.5 4.5 34 9.5 36 17C28 14 12 14 4 17Z"
+                                    fill="#ffffff"
+                                    opacity="0.3"
+                                />
+
+                                <!-- 5 Ngôi sao mạ vàng -->
+                                <g fill="url(#goldGrad)">
+                                    <polygon
+                                        points="9.5,12 10.4,13.8 12.3,13.9 10.9,15.2 11.3,17.1 9.5,16.1 7.7,17.1 8.1,15.2 6.7,13.9 8.6,13.8"
+                                    />
+                                    <polygon
+                                        points="14.5,9.8 15.5,11.8 17.7,11.9 16.0,13.3 16.5,15.4 14.5,14.3 12.5,15.4 13.0,13.3 11.3,11.9 13.5,11.8"
+                                    />
+                                    <polygon
+                                        points="20.0,7.0 21.3,9.8 24.3,10.0 22.0,11.9 22.7,14.8 20.0,13.3 17.3,14.8 18.0,11.9 15.7,10.0 18.7,9.8"
+                                    />
+                                    <polygon
+                                        points="25.5,9.8 26.5,11.8 28.7,11.9 27.0,13.3 27.5,15.4 25.5,14.3 23.5,15.4 24.0,13.3 22.3,11.9 24.5,11.8"
+                                    />
+                                    <polygon
+                                        points="30.5,12 31.4,13.8 33.3,13.9 31.9,15.2 32.3,17.1 30.5,16.1 28.7,17.1 29.1,15.2 27.7,13.9 29.6,13.8"
+                                    />
+                                </g>
+
+                                <!-- Chữ 'T' sắc nét -->
+                                <path
+                                    d="M9.5 19.5H18.5M14 19.5V31"
+                                    fill="none"
+                                    stroke="#ffffff"
+                                    stroke-width="2.6"
+                                    stroke-linecap="round"
+                                />
+
+                                <!-- Chữ 'P' rỗng ruột trong suốt -->
+                                <path
+                                    d="M21.5 19.5V31M21.5 19.5H26C27.933 19.5 29.5 21.067 29.5 23C29.5 24.933 27.933 26.5 26 26.5H21.5"
+                                    fill="none"
+                                    stroke="#ffffff"
+                                    stroke-width="2.6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                        </div>
+
+                        <!-- Typography căn chỉnh tỷ lệ -->
+                        <div class="tp-lux-info d-flex flex-column justify-content-center">
+                            <span
+                                class="tp-lux-sub text-uppercase fw-semibold"
+                                style="font-size: 0.7rem; letter-spacing: 0.15em; color: #94a3b8; line-height: 1.1"
+                            >
+                                NHA KHOA
+                            </span>
+                            <span
+                                class="tp-lux-title text-uppercase fw-bold"
+                                style="font-size: 1.1rem; letter-spacing: 0.05em; color: #ffffff; line-height: 1.2"
+                            >
+                                THIÊN PHÚC
+                            </span>
+                        </div>
+                    </a>
                     <!--end::Logo image-->
+
                     <!--begin::Sidebar toggle-->
                     <div
-                        *ngIf="appSession.theme.baseSettings.menu.allowAsideMinimizing"
+                        *ngIf="appSession?.theme?.baseSettings?.menu?.allowAsideMinimizing"
                         id="kt_app_sidebar_toggle"
-                        class="
-                            app-sidebar-toggle
-                            btn btn-icon btn-shadow btn-sm btn-color-muted btn-active-color-primary
-                            body-bg
-                            h-30px
-                            w-30px
-                            position-absolute
-                            top-50
-                            start-100
-                            translate-middle
-                            rotate
-                        "
+                        class="app-sidebar-toggle btn btn-icon btn-shadow btn-sm btn-color-muted btn-active-color-primary body-bg h-30px w-30px position-absolute top-50 start-100 translate-middle rotate"
                         data-kt-toggle="true"
                         data-kt-toggle-state="active"
                         data-kt-toggle-target="body"
                         data-kt-toggle-name="app-sidebar-minimize"
                     >
-                        <!--begin::Svg Icon | path: icons/duotune/arrows/arr079.svg-->
                         <span class="svg-icon svg-icon-2 rotate-180">
                             <svg
                                 width="24"
@@ -145,7 +233,6 @@
                                 ></path>
                             </svg>
                         </span>
-                        <!--end::Svg Icon-->
                     </div>
                     <!--end::Sidebar toggle-->
                 </div>

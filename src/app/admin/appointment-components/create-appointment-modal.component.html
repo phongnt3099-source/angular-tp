@@ -9,7 +9,7 @@
                     </div>
                     <h5 class="modal-title-custom mb-0 text-white">{{ 'ĐẶT LỊCH HẸN MỚI' | localize }}</h5>
                 </div>
-                <button type="button" class="btn-close btn-close-white shadow-none" (click)="close()" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white shadow-none" (click)="close()" [attr.aria-label]="'Close' | localize"></button>
             </div>
 
             <form #form="ngForm" role="form" novalidate class="form-validation" (ngSubmit)="save()" *ngIf="active">
@@ -17,11 +17,11 @@
                     <div class="row g-0">
                         <div class="col-lg-5 border-end p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="fw-bold text-muted small">Ngày giờ đã chọn:</span>
+                                <span class="fw-bold text-muted small">{{ 'Ngày giờ đã chọn:' | localize }}</span>
                                 <button type="button" 
                                         class="btn btn-outline-danger btn-sm rounded-1 px-3" 
                                         (click)="setToToday()">
-                                    Hôm nay
+                                    {{ 'Hôm nay' | localize }}
                                 </button>
                             </div>
 
@@ -76,10 +76,10 @@
                                     <div class="mb-3 p-3 rounded-3 bg-light border border-dashed">
                                         <div class="d-flex justify-content-between align-items-center mb-2">
                                             <span class="small fw-bold text-primary">
-                                                <i class="fas fa-clock me-1"></i> Mật độ lịch hẹn trong ngày
+                                                <i class="fas fa-clock me-1"></i> {{ 'Mật độ lịch hẹn trong ngày' | localize }}
                                             </span>
                                             <div class="d-flex gap-2">
-                                                <span class="badge bg-success" style="font-size: 9px;">Trống</span>
+                                                <span class="badge bg-success" style="font-size: 9px;">{{ 'Trống' | localize }}</span>
                                             </div>
                                         </div>
 
@@ -101,7 +101,7 @@
                                         </div>
 
                                         <div class="mt-2 small text-muted italic" style="font-size: 10px;">
-                                            * Mỗi ô tương ứng 15 phút. Nhấn vào ô xanh để chọn giờ nhanh.
+                                            * {{ 'Mỗi ô tương ứng 15 phút. Nhấn vào ô xanh để chọn giờ nhanh.' | localize }}
                                         </div>
                                     </div>
                                     
@@ -132,7 +132,7 @@
                             <div class="row g-3">
                                 <div class="col-12 mb-3">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <label class="form-label small fw-bold text-muted mb-0">Thời gian điều trị (phút) *</label>
+                                        <label class="form-label small fw-bold text-muted mb-0">{{ 'Thời gian điều trị (phút) *' | localize }}</label>
                                         <div class="range-time-badge px-3 py-2 rounded-3 shadow-sm">
                                             <i class="far fa-clock me-2"></i>
                                             <span class="fw-bold">{{ rangeTimeDisplay }}</span>
@@ -184,7 +184,7 @@
                                     </div>
                                 </div> -->
                                 <div class="col-12">
-                                    <label class="form-label small fw-bold text-muted">Khách hàng</label>
+                                    <label class="form-label small fw-bold text-muted">{{ 'Khách hàng' | localize }}</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-white border-end-0"><i class="far fa-user"></i></span>
                                         <app-dropdown 
@@ -194,13 +194,15 @@
                                             class="form-control border-start-0 shadow-none"
                                             [disable]="appointmentForm.apP_ID || isDisabled"
                                             [(selectedValue)]="selectedCusId"
+                                            (onSearch)="onSearchCustomer($event)"
+                                            [loading]="isCustomerLoading"
                                             >
                                         </app-dropdown> 
                                     </div>
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label small fw-bold text-muted">Bác sĩ *</label>
+                                    <label class="form-label small fw-bold text-muted">{{ 'Bác sĩ *' | localize }}</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-white border-end-0"><i class="fas fa-user-md text-primary"></i></span>
                                         <app-dropdown 
@@ -218,7 +220,7 @@
                                 <div class="col-12">
                                     <div class="border rounded bg-white shadow-sm overflow-hidden">
                                         <div class="p-2 px-3 d-flex justify-content-between align-items-center cursor-pointer border-bottom" (click)="isHidenAssistant = !isHidenAssistant">
-                                            <span class="small fw-bold text-primary"><i class="fas fa-users-cog me-2"></i>Chỉ định phụ tá</span>
+                                            <span class="small fw-bold text-primary"><i class="fas fa-users-cog me-2"></i>{{ 'Chỉ định phụ tá' | localize }}</span>
                                             <i class="fas fa-chevron-down small text-muted"></i>
                                         </div>
 
@@ -226,13 +228,13 @@
                                             <div class="p-3 bg-light">
                                                 <div class="row g-2">
                                                     <div class="col-6">
-                                                        <label class="small fw-bold text-muted mb-1">Phụ tá 1</label>
+                                                        <label class="small fw-bold text-muted mb-1">{{ 'Phụ tá 1' | localize }}</label>
                                                         <div class="dropdown-wrapper">
                                                             <app-dropdown 
                                                                 [dataList]="listAssistants" 
                                                                 labelField="emP_NAME" 
                                                                 valueField="emP_ID" 
-                                                                placeholder="-- Chọn phụ tá --"
+                                                                placeholder="{{ 'Chọn phụ tá' | localize }}"
                                                                 [disable]="isDisabled"
                                                                 [(selectedValue)]="selectedAssistant1"
                                                                 >
@@ -241,13 +243,13 @@
                                                     </div>
                                                     
                                                     <div class="col-6">
-                                                        <label class="small fw-bold text-muted mb-1">Phụ tá 2</label>
+                                                        <label class="small fw-bold text-muted mb-1">{{ 'Phụ tá 2' | localize }}</label>
                                                         <div class="dropdown-wrapper">
                                                             <app-dropdown 
                                                                 [dataList]="listAssistants" 
                                                                 labelField="emP_NAME" 
                                                                 valueField="emP_ID" 
-                                                                placeholder="-- Chọn phụ tá --"
+                                                                placeholder="{{ 'Chọn phụ tá' | localize }}"
                                                                 [disable]="isDisabled"
                                                                 [(selectedValue)]="selectedAssistant2">
                                                             </app-dropdown> 
@@ -260,8 +262,8 @@
                                 </div>
 
                                 <div class="col-12">
-                                    <label class="form-label small fw-bold text-muted">Nội dung</label>
-                                    <textarea #ContentInput="ngModel" name="Content" id="ContentInput" type="text" [disabled]="isDisabled" [ngClass]="{ edited: appointmentForm.apP_CONTENT}"  [(ngModel)]="appointmentForm.apP_CONTENT" rows="10" class="form-control shadow-none" placeholder="Ghi chú..."></textarea>
+                                    <label class="form-label small fw-bold text-muted">{{ 'Nội dung' | localize }}</label>
+                                    <textarea #ContentInput="ngModel" name="Content" id="ContentInput" type="text" [disabled]="isDisabled" [ngClass]="{ edited: appointmentForm.apP_CONTENT}"  [(ngModel)]="appointmentForm.apP_CONTENT" rows="10" class="form-control shadow-none" placeholder="{{ 'Ghi chú...' | localize }}"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -273,14 +275,14 @@
                         @if (appointmentForm.apP_ID) {
                             <button type="button" class="btn btn-outline-danger me-auto d-flex align-items-center" (click)="onDelete()">
                                 <i class="fas fa-trash-alt me-2"></i>
-                                Xóa lịch hẹn
+                                {{ 'Xóa lịch hẹn' | localize }}
                             </button>
                         }
                     </div>
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="close()">HỦY BỎ</button>
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="close()">{{ 'HỦY BỎ' | localize }}</button>
                     <!-- [disabled]="!appointmentForm.valid || saving" -->
                     <button type="submit" [disabled]="isDisabled" class="btn btn-primary rounded-pill px-5 fw-bold shadow" >
-                        XÁC NHẬN ĐẶT LỊCH
+                        {{ 'XÁC NHẬN ĐẶT LỊCH' | localize }}
                     </button>
                 </div>
             </form>

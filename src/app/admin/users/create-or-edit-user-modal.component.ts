@@ -183,6 +183,8 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
             });
     }
 
+    
+
     close(): void {
         this.active = false;
         this.userPasswordRepeat = '';
@@ -216,4 +218,6 @@ export class CreateOrEditUserModalComponent extends AppComponentBase {
             this.passwordMeterInitialized = true;
         }, 0);
     }
+
+    
 }

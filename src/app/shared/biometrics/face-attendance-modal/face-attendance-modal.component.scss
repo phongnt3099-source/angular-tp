@@ -1,0 +1,199 @@
+$primary-color: #2563eb;
+$primary-hover: #1d4ed8;
+$success-color: #10b981;
+$bg-card: #ffffff;
+$text-title: #0f172a;
+$text-sub: #64748b;
+$border-color: #e2e8f0;
+
+.clean-face-modal {
+  backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.4);
+
+  .modal-dialog {
+    max-width: 440px; // Thu gọn bề ngang gọn gàng, vừa tầm mắt
+    margin: 1.5rem auto;
+  }
+
+  .clean-card {
+    background: $bg-card;
+    border-radius: 20px;
+    border: 1px solid $border-color;
+    box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.15);
+    padding: 12px 16px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .session-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: #eff6ff;
+      color: $primary-color;
+
+      &.in {
+        background: #ecfdf5;
+        color: #059669;
+      }
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: $text-sub;
+      font-size: 16px;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+
+      &:hover {
+        background: #f1f5f9;
+        color: $text-title;
+      }
+    }
+  }
+
+  .user-greeting {
+    font-size: 20px;
+    font-weight: 700;
+    color: $text-title;
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+
+  .status-hint {
+    font-size: 13.5px;
+    color: $text-sub;
+    margin-bottom: 14px;
+  }
+
+  // Khung Camera
+  .camera-viewport {
+    position: relative;
+    width: 100%;
+    height: 320px; // Chiều cao vừa vặn khung modal 440px
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000000;
+
+    .camera-stream {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+
+      .error-msg {
+        padding: 16px;
+        font-size: 13.5px;
+        color: #94a3b8;
+        i { font-size: 28px; display: block; }
+      }
+    }
+
+    // Khung bo định vị mặt tối giản
+    .face-guide-frame {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 190px;
+      height: 240px;
+      border: 2px dashed rgba(255, 255, 255, 0.4);
+      border-radius: 120px;
+      pointer-events: none;
+      transition: border-color 0.3s ease;
+
+      &.valid {
+        border: 2.5px solid $success-color;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+      }
+
+      .scan-bar {
+        width: 100%;
+        height: 2px;
+        background: $primary-color;
+        box-shadow: 0 0 8px $primary-color;
+        position: absolute;
+        animation: scanMove 1.5s ease-in-out infinite alternate;
+      }
+    }
+
+    .processing-layer {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+  }
+
+  // Footer Buttons
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+
+    .btn-clean-cancel {
+      background: #f8fafc;
+      color: $text-sub;
+      border: 1px solid $border-color;
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s;
+
+      &:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: $text-title;
+      }
+    }
+
+    .btn-clean-primary {
+      background: $primary-color;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+
+      &:hover:not(:disabled) {
+        background: $primary-hover;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@keyframes scanMove {
+  from { top: 10%; }
+  to { top: 90%; }
+}

@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+﻿import { Component, EventEmitter, Injector, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { CM_CUSTOMER_ENTITY, CustomerServiceProxy, ExaminationServiceProxy, FIN_TRANSACTION_ENTITY, MED_EXAMINATION_ENTITY, TransactionServiceProxy } from '@shared/service-proxies/service-proxies';
@@ -6,13 +6,15 @@ import { ModalDirective } from 'ngx-bootstrap/modal';
 import { DateTime } from 'luxon';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { finalize } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { tap, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'createTransactionModal',
     templateUrl: './create-transaction-modal.component.html',
     styleUrls: ['./create-transaction-modal.component.scss']
 })
-export class CreateTransactionModalComponent extends AppComponentBase {
+export class CreateTransactionModalComponent extends AppComponentBase implements OnInit {
     @ViewChild('createModal', { static: true }) modal!: ModalDirective;
     @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
 
@@ -24,6 +26,12 @@ export class CreateTransactionModalComponent extends AppComponentBase {
     oldExmId = '';
 
     transactionForm: FIN_TRANSACTION_ENTITY = new FIN_TRANSACTION_ENTITY();
+
+
+    // 1. Khai báo Subject bắt sự kiện tìm kiếm
+    customerSearch$ = new Subject<string>();
+    selectedCustomerItem: CM_CUSTOMER_ENTITY | null = null; // Lưu giữ khách hàng đang chọn
+    isCustomerLoading = false;
 
     // Mock Data danh mục (Trong thực tế bạn sẽ inject Service vào constructor để gọi từ DB)
     categories: any[] = [];
@@ -72,7 +80,25 @@ export class CreateTransactionModalComponent extends AppComponentBase {
         private _transactionService: TransactionServiceProxy
     ) {
         super(injector,);
-        console.log(this);
+    }
+    ngOnInit(): void {
+        // 2. Luồng xử lý tìm kiếm với RxJS
+        this.customerSearch$.pipe(
+            debounceTime(300),
+            distinctUntilChanged(),
+            switchMap(keyword => this._customerService.cM_CUSTOMER_DROPDOWNLIST(keyword))
+        ).subscribe({
+            next: (res) => {
+                this.customers = res;
+                if (this.selectedCustomerItem && !this.customers.some(x => x.cuS_ID === this.selectedCustomerItem?.cuS_ID)) {
+                    this.customers.unshift(this.selectedCustomerItem);
+                }
+                this.isCustomerLoading = false; // Tắt Loading khi có kết quả
+            },
+            error: () => {
+                this.isCustomerLoading = false; // Tắt Loading nếu bị lỗi
+            }
+        });
     }
 
     // Hàm kích hoạt hiển thị Modal từ trang quản lý danh sách (Index)
@@ -124,6 +150,10 @@ export class CreateTransactionModalComponent extends AppComponentBase {
             this.transactionForm.fT_EXM_ID = null;
             this.resetDebtInfo();
         }
+    }
+    onSearchCustomer(keyword: string): void {
+        this.isCustomerLoading = true; // Bật tín hiệu lập tức để UI hiển thị spinner ngay
+        this.customerSearch$.next(keyword);
     }
 
 
@@ -368,7 +398,13 @@ export class CreateTransactionModalComponent extends AppComponentBase {
     }
 
     private loadDropdowns(id?: string): void {
-        this._customerService.cM_CUSTOMER_DROPDOWNLIST().subscribe(res => this.customers = res);
+        this._customerService.cM_CUSTOMER_DROPDOWNLIST('').subscribe({
+            next: (res) => {
+                this.customers = res;
+                this.isCustomerLoading = false;
+            },
+            error: () => this.isCustomerLoading = false
+        });
         this._examinationService.mED_EXAMINATION_DROPDOWNLIST().subscribe(res => {
             this.allExaminations = res
             if (this.allExaminations && this.transactionForm.fT_EXM_ID) {

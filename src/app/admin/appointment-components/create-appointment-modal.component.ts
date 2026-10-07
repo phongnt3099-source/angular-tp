@@ -1,15 +1,18 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+﻿import { Component, EventEmitter, Injector, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { AppointmentServiceProxy, CM_CUSTOMER_ENTITY, CM_EMPLOYEE_ENTITY, CustomerServiceProxy, EmployeeServiceProxy, MED_APPOINTMENT_ENTITY } from '@shared/service-proxies/service-proxies';
 import { ModalDirective } from 'ngx-bootstrap/modal';
+import { Subject } from 'rxjs';
+import { tap, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+
 
 @Component({
     selector: 'createAppointmentModal',
     templateUrl: './create-appointment-modal.component.html',
     styleUrls: ['./create-appointment-modal.component.scss']
 })
-export class CreateAppointmentModalComponent extends AppComponentBase {
+export class CreateAppointmentModalComponent extends AppComponentBase implements OnInit{
     @ViewChild('createModal', { static: true }) modal!: ModalDirective;
     @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
 
@@ -40,6 +43,11 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
     selectedCusId = '';
     listExistingAppointments: MED_APPOINTMENT_ENTITY[] = [];
     isDisabled = false;
+    // 1. Khai báo Subject bắt sự kiện tìm kiếm
+    customerSearch$ = new Subject<string>();
+    selectedCustomerItem: CM_CUSTOMER_ENTITY | null = null; // Lưu giữ khách hàng đang chọn
+    // Khai báo biến quản lý trạng thái loading
+    isCustomerLoading = false;
 
     constructor(injector: Injector,
         private _appointmentService: AppointmentServiceProxy,
@@ -96,6 +104,25 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
             this.viewDate.getMonth() > now.getMonth()) return true;
         return false; // Còn lại là không cho lùi
     }
+    ngOnInit(): void {
+    this.customerSearch$.pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        tap(() => this.isCustomerLoading = true), // 1. Bật tín hiệu Loading ngay khi người dùng gõ phím
+        switchMap(keyword => this._customerService.cM_CUSTOMER_DROPDOWNLIST(keyword))
+    ).subscribe({
+        next: (res) => {
+            this.customers = res;
+            if (this.selectedCustomerItem && !this.customers.some(x => x.cuS_ID === this.selectedCustomerItem?.cuS_ID)) {
+                this.customers.unshift(this.selectedCustomerItem);
+            }
+            this.isCustomerLoading = false; // 2. Tắt tín hiệu Loading khi thành công
+        },
+        error: () => {
+            this.isCustomerLoading = false; // 3. Tắt tín hiệu Loading nếu bị lỗi
+        }
+    });
+}
 
     initForm() {
         const now = new Date();
@@ -163,7 +190,6 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
 
     save(): void {
         this.saving = true;
-
         if (!this.appointmentForm.hour || !this.appointmentForm.minute) {
             this.notify.error(this.l('Vui lòng chọn giờ và phút.'));
             this.saving = false;
@@ -250,6 +276,9 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
             this.listExistingAppointments = [];
         }
     }
+    onSearchCustomer(keyword: string): void {
+        this.customerSearch$.next(keyword);
+    }
 
     generateTimeOptions() {
         // Tạo mảng 24 giờ (00 - 23)
@@ -264,71 +293,71 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
     }
 
     generateCalendar() {
-    const year = this.viewDate.getFullYear();
-    const month = this.viewDate.getMonth(); // 0 = Tháng 1, 1 = Tháng 2, ..., 11 = Tháng 12
-    
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+        const year = this.viewDate.getFullYear();
+        const month = this.viewDate.getMonth(); // 0 = Tháng 1, 1 = Tháng 2, ..., 11 = Tháng 12
 
-    const selectedDateInForm = this.appointmentForm.apP_DATE;
-    
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const daysInPreviousMonth = new Date(year, month, 0).getDate();
-    
-    const dayOfWeek = new Date(year, month, 1).getDay();
-    const startingDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
-    // Mảng 12 màu Gradient phong cách Luxury cho 12 tháng (Duy nhất & Không trùng lặp)
-    const luxuryGradients = [
-        'linear-gradient(135deg, #ff4e50 0%, #f9d423 100%)', // Tháng 1: Hổ phách ấm
-        'linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)', // Tháng 2: Cyber Neon
-        'linear-gradient(135deg, #b12a5b 0%, #ff758c 100%)', // Tháng 3: Hồng Ruby
-        'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)', // Tháng 4: Xanh Ngọc Lục Bảo
-        'linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%)', // Tháng 5: Tím Hoàng Gia
-        'linear-gradient(135deg, #f12711 0%, #f5af19 100%)', // Tháng 6: Cam Hoàng Hôn
-        'linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)', // Tháng 7: Xanh Đại Dương
-        'linear-gradient(135deg, #134e5e 0%, #71b280 100%)', // Tháng 8: Xanh Rừng Già
-        'linear-gradient(135deg, #f857a6 0%, #ff5858 100%)', // Tháng 9: Đỏ San Hô
-        'linear-gradient(135deg, #ad5389 0%, #3c1053 100%)', // Tháng 10: Tím Thạch Anh
-        'linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%)', // Tháng 11: Ngân Hà
-        'linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)'  // Tháng 12: Xanh Bạc Hà
-    ];
+        const selectedDateInForm = this.appointmentForm.apP_DATE;
 
-    // Chọn màu gradient dựa trên chỉ số tháng hiện tại (Mỗi tháng 1 màu cố định sang trọng)
-    const currentMonthGradient = luxuryGradients[month];
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const daysInPreviousMonth = new Date(year, month, 0).getDate();
 
-    this.days = [];
+        const dayOfWeek = new Date(year, month, 1).getDay();
+        const startingDay = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
 
-    // Điền các ngày của tháng trước
-    for (let i = startingDay - 1; i >= 0; i--) {
-        const prevDayValue = daysInPreviousMonth - i;
-        const prevDate = new Date(year, month - 1, prevDayValue); 
+        // Mảng 12 màu Gradient phong cách Luxury cho 12 tháng (Duy nhất & Không trùng lặp)
+        const luxuryGradients = [
+            'linear-gradient(135deg, #ff4e50 0%, #f9d423 100%)', // Tháng 1: Hổ phách ấm
+            'linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)', // Tháng 2: Cyber Neon
+            'linear-gradient(135deg, #b12a5b 0%, #ff758c 100%)', // Tháng 3: Hồng Ruby
+            'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)', // Tháng 4: Xanh Ngọc Lục Bảo
+            'linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%)', // Tháng 5: Tím Hoàng Gia
+            'linear-gradient(135deg, #f12711 0%, #f5af19 100%)', // Tháng 6: Cam Hoàng Hôn
+            'linear-gradient(135deg, #00c6ff 0%, #0072ff 100%)', // Tháng 7: Xanh Đại Dương
+            'linear-gradient(135deg, #134e5e 0%, #71b280 100%)', // Tháng 8: Xanh Rừng Già
+            'linear-gradient(135deg, #f857a6 0%, #ff5858 100%)', // Tháng 9: Đỏ San Hô
+            'linear-gradient(135deg, #ad5389 0%, #3c1053 100%)', // Tháng 10: Tím Thạch Anh
+            'linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%)', // Tháng 11: Ngân Hà
+            'linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)'  // Tháng 12: Xanh Bạc Hà
+        ];
 
-        this.days.push({
-            value: prevDayValue,
-            date: prevDate,
-            isActive: false,
-            isDisable: true,
-            isFirstDayOfMonth: false,
-            monthGradient: ''
-        });
+        // Chọn màu gradient dựa trên chỉ số tháng hiện tại (Mỗi tháng 1 màu cố định sang trọng)
+        const currentMonthGradient = luxuryGradients[month];
+
+        this.days = [];
+
+        // Điền các ngày của tháng trước
+        for (let i = startingDay - 1; i >= 0; i--) {
+            const prevDayValue = daysInPreviousMonth - i;
+            const prevDate = new Date(year, month - 1, prevDayValue);
+
+            this.days.push({
+                value: prevDayValue,
+                date: prevDate,
+                isActive: false,
+                isDisable: true,
+                isFirstDayOfMonth: false,
+                monthGradient: ''
+            });
+        }
+
+        // Thêm các ngày trong tháng hiện tại
+        for (let i = 1; i <= daysInMonth; i++) {
+            const dateToCheck = new Date(year, month, i);
+            const dateString = `${year}-${(month + 1).toString().padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
+
+            this.days.push({
+                value: i,
+                date: dateToCheck,
+                isActive: dateString === selectedDateInForm,
+                isDisable: dateToCheck < today,
+                isFirstDayOfMonth: i === 1,
+                monthGradient: currentMonthGradient // Gán màu vào đây
+            });
+        }
     }
-
-    // Thêm các ngày trong tháng hiện tại
-    for (let i = 1; i <= daysInMonth; i++) {
-        const dateToCheck = new Date(year, month, i);
-        const dateString = `${year}-${(month + 1).toString().padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
-        
-        this.days.push({
-            value: i,
-            date: dateToCheck,
-            isActive: dateString === selectedDateInForm,
-            isDisable: dateToCheck < today,
-            isFirstDayOfMonth: i === 1,
-            monthGradient: currentMonthGradient // Gán màu vào đây
-        });
-    }
-}
 
     // Cập nhật hàm chọn ngày để chặn click vào ngày đã disable
     selectDate(day: any) {
@@ -488,14 +517,15 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
     private loadDropdowns(id?: string): void {
         if (id) {
             this._customerService.cM_CUSTOMER_GetById(id).subscribe(res => {
-                this.customers[0] = res;
-                this.selectedCusId = this.customers[0].cuS_ID;
+                this.selectedCustomerItem = res;
+                this.customers = [res];
+                this.selectedCusId = res.cuS_ID|| '';
             });
         }
         else {
-            this._customerService.cM_CUSTOMER_DROPDOWNLIST().subscribe(res => this.customers = res);
+            this._customerService.cM_CUSTOMER_DROPDOWNLIST('').subscribe(res => this.customers = res);
         }
-        this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('BS').subscribe(res => {
+        this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('Bác Sĩ').subscribe(res => {
             this.listDoctors = res;
             if (!this.selectedDoctor) {
                 this.selectedDoctor = this.listDoctors.length > 0
@@ -506,7 +536,7 @@ export class CreateAppointmentModalComponent extends AppComponentBase {
             }
             this.loadExistingAppointments(this.selectedDoctor);
         });
-        this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('PT').subscribe(res => this.listAssistants = res);
+        this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('Điều Dưỡng').subscribe(res => this.listAssistants = res);
     }
 }
 

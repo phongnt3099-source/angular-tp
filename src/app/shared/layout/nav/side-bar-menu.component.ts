@@ -26,7 +26,7 @@ import { MenuComponent, DrawerComponent, ToggleComponent, ScrollComponent } from
 })
 export class SideBarMenuComponent extends AppComponentBase implements OnInit, AfterViewInit {
     @Input() iconMenu = false;
-    @Input() menuClass = 'menu menu-column menu-rounded menu-sub-indention px-3';
+    @Input() menuClass = 'menu menu-column menu-sub-indention px-3 luxury-sidebar-menu';
 
     menu: AppMenu = null;
     currentRouteUrl = '';

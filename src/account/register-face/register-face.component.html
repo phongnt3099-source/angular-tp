@@ -1,0 +1,120 @@
+<div class="face-registration-wrapper">
+    <div class="luxury-card">
+        <!-- Header Banner Apple Face ID -->
+        <div class="card-header-banner apple-style">
+            <div class="brand-logo apple-faceid-badge">
+                <svg class="apple-faceid-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 3H5a2 2 0 0 0-2 2v2"></path>
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                    <path d="M3 17v2a2 2 0 0 0 2 2h2"></path>
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+                    <circle cx="9" cy="9" r="1" fill="currentColor"></circle>
+                    <circle cx="15" cy="9" r="1" fill="currentColor"></circle>
+                    <path d="M9 15c1.5 1 4.5 1 6 0"></path>
+                    <line x1="12" y1="11" x2="12" y2="13"></line>
+                </svg>
+                <div class="pulse-ring" *ngIf="isCameraActive && !capturedImage"></div>
+            </div>
+
+            <div class="system-tag">
+                <span class="dot"></span>
+                <span>AI Face Mesh Verification</span>
+            </div>
+
+            <h2 class="title">Thiết lập Face ID</h2>
+            <p class="subtitle">Đăng ký dữ liệu khuôn mặt để kích hoạt chấm công tự động cho tài khoản nhân sự</p>
+        </div>
+
+        <div class="card-body-content">
+            <!-- Thông báo lỗi đường link / Token -->
+            <div class="alert-box" *ngIf="cameraError">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div class="alert-text">
+                    <strong>Thông báo lỗi:</strong>
+                    <span>{{ cameraError }}</span>
+                </div>
+            </div>
+
+            <!-- Khu vực Quét Sinh Trắc Học -->
+            <div *ngIf="!cameraError" class="scanner-container">
+                <div class="scanner-viewfinder" [class.captured]="capturedImage">
+                    <!-- Luồng Camera thời gian thực -->
+                    <video 
+                        #videoPlayer 
+                        playsinline 
+                        webkit-playsinline 
+                        autoplay 
+                        muted 
+                        [style.transform]="videoTransformStyle"
+                        [hidden]="capturedImage || !isCameraActive">
+                    </video>
+
+                    <!-- Ảnh Chân Dung Xem Lại khi quét xong 100% -->
+                    <img *ngIf="capturedImage" [src]="capturedImage" class="preview-img" alt="Chân dung khuôn mặt" />
+
+                    <!-- Hiệu ứng quét Laser & Lưới Sinh Trắc Học -->
+                    <div class="biometric-circle" [class.scanning]="isScanningBiometrics && !capturedImage">
+                        <div class="laser-scanner" *ngIf="isScanningBiometrics && !capturedImage"></div>
+                    </div>
+
+                    <!-- Vòng tròn tiến trình SVG % bao quanh khung tròn -->
+                    <svg *ngIf="!capturedImage && isCameraActive" class="progress-ring" viewBox="0 0 100 100">
+                        <circle class="progress-ring-bg" cx="50" cy="50" r="46"></circle>
+                        <circle class="progress-ring-fill" cx="50" cy="50" r="46"
+                            [style.strokeDashoffset]="289.02 - (289.02 * scanProgress) / 100">
+                        </circle>
+                    </svg>
+
+                    <!-- Badge hiển thị % tiến trình -->
+                    <div *ngIf="!capturedImage && isCameraActive" class="progress-floating-pill">
+                        <span>{{ scanProgress }}%</span>
+                    </div>
+                </div>
+
+                <!-- Canvas ẩn trích xuất ảnh và xử lý dữ liệu -->
+                <canvas #canvasElement style="display: none;"></canvas>
+
+                <!-- Dòng chỉ dẫn tương tác trực tiếp theo góc nhìn/cự ly -->
+                <div class="guideline-box" *ngIf="!capturedImage">
+                    <div class="status-indicator">
+                        <i class="fas fa-circle-notch fa-spin" *ngIf="isModelLoading || (scanProgress > 0 && scanProgress < 100)"></i>
+                        <i class="fas fa-check-circle" *ngIf="scanProgress === 100"></i>
+                        <span>{{ scanStepText }}</span>
+                    </div>
+
+                    <div class="linear-progress-bar" *ngIf="isCameraActive">
+                        <div class="bar-fill" [style.width.%]="scanProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cụm nút bấm chuẩn Apple: Chỉ hiện khi Human quét đạt 100% -->
+            <div *ngIf="!cameraError && capturedImage" class="apple-actions-container">
+                <button 
+                    type="button" 
+                    class="apple-btn apple-btn-secondary" 
+                    [disabled]="isSubmitting"
+                    (click)="retakePhoto()">
+                    <i class="fas fa-redo-alt"></i>
+                    <span>Quét lại</span>
+                </button>
+
+                <button 
+                    type="button" 
+                    class="apple-btn apple-btn-primary" 
+                    [disabled]="isSubmitting"
+                    (click)="submitFaceRegistration()">
+                    <i class="fas fa-check" *ngIf="!isSubmitting"></i>
+                    <i class="fas fa-circle-notch fa-spin" *ngIf="isSubmitting"></i>
+                    <span>Xác nhận Face ID</span>
+                </button>
+            </div>
+
+            <!-- Footer Badge -->
+            <div class="security-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Mã hóa bảo mật Onnx 512-bit Bio-Vector</span>
+            </div>
+        </div>
+    </div>
+</div>

@@ -12,7 +12,7 @@ import { PasswordMeterComponent } from '@metronic/app/kt/components';
 @Component({
     templateUrl: './login.component.html',
     animations: [accountModuleAnimation()],
-    styleUrls: ['./login.component.less'],
+    styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent extends AppComponentBase implements OnInit, AfterViewInit {
     submitting = false;

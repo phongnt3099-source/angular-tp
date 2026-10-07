@@ -19,7 +19,7 @@
                         <h2 class="fw-black mb-1 ultimate-header-name">{{ inputModel.cuS_NAME }}</h2>
                         <div class="mt-1">
                             <span class="ultimate-customer-code-badge animate__animated animate__fadeIn">
-                                <span class="code-label">Mã KH:</span>
+                                <span class="code-label">{{ 'Mã KH:' | localize }}</span>
                                 <strong class="code-value">{{ inputModel.cuS_CODE }}</strong>
                             </span>
                         </div>
@@ -29,36 +29,55 @@
                 <div
                     class="d-flex flex-wrap gap-2.5 justify-content-end align-items-center w-sm-100 action-zone-luxury"
                 >
-                    <button class="btn btn-luxury-action btn-luxury-delete" (click)="deleteCustomer()">
+                    <button
+                        *ngIf="isGranted('Pages.Common.Customer.Delete')"
+                        class="btn btn-luxury-action btn-luxury-delete"
+                        (click)="deleteCustomer()"
+                    >
                         <div class="btn-luxury-icon-wrapper">
                             <i class="fas fa-trash-alt"></i>
                         </div>
-                        <span class="d-none d-md-inline btn-luxury-text">Xoá</span>
+                        <span class="d-none d-md-inline btn-luxury-text">{{ 'Xoá' | localize }}</span>
                     </button>
 
-                    <button class="btn btn-luxury-action btn-luxury-edit" (click)="editCustomer()">
+                    <button
+                        *ngIf="isGranted('Pages.Common.Customer.Update')"
+                        class="btn btn-luxury-action btn-luxury-edit"
+                        (click)="editCustomer()"
+                    >
                         <div class="btn-luxury-icon-wrapper">
                             <i class="fas fa-edit"></i>
                         </div>
-                        <span class="d-none d-md-inline btn-luxury-text">Sửa</span>
+                        <span class="d-none d-md-inline btn-luxury-text">{{ 'Sửa' | localize }}</span>
                     </button>
 
-                    <button class="btn btn-luxury-action btn-luxury-print">
+                    <button
+                        *ngIf="isGranted('Pages.Common.Customer.Print')"
+                        class="btn btn-luxury-action btn-luxury-print"
+                    >
                         <div class="btn-luxury-icon-wrapper">
                             <i class="fas fa-print"></i>
                         </div>
-                        <span class="d-none d-md-inline btn-luxury-text">In hồ sơ</span>
+                        <span class="d-none d-md-inline btn-luxury-text">{{ 'In hồ sơ' | localize }}</span>
                     </button>
 
-                    <div class="btn-group luxury-dropdown-wrapper" dropdown>
+                    <div
+                        *ngIf="
+                            isGranted('Pages.Medical.Examination.Create') ||
+                            isGranted('Pages.Medical.Appointment.Create') ||
+                            isGranted('Pages.Finance.Transaction.Create')
+                        "
+                        class="btn-group luxury-dropdown-wrapper"
+                        dropdown
+                    >
                         <button
                             dropdownToggle
                             class="btn btn-luxury-primary dropdown-toggle d-flex align-items-center gap-2"
                         >
                             <i class="fas fa-plus-circle main-add-icon text-white"></i>
                             <span class="btn-primary-text">
-                                Thêm
-                                <span class="d-none d-md-inline">điều trị</span>
+                                {{ 'Thêm' | localize }}
+                                <span class="d-none d-md-inline">{{ 'điều trị' | localize }}</span>
                             </span>
                             <i class="fas fa-chevron-down ms-1 dropdown-arrow-icon"></i>
                         </button>
@@ -70,19 +89,21 @@
                             role="menu"
                             aria-labelledby="button-treatment"
                         >
-                            <li role="menuitem">
+                            <!-- 1. Thêm điều trị mới -->
+                            <li *ngIf="isGranted('Pages.Medical.Examination.Create')" role="menuitem">
                                 <a class="dropdown-item luxury-menu-item" href="javascript:;" (click)="addTreatment()">
                                     <div class="menu-icon-box bg-soft-primary">
                                         <i class="fas fa-stethoscope text-primary"></i>
                                     </div>
                                     <div class="menu-text-box">
-                                        <span class="menu-item-title">Thêm điều trị mới</span>
-                                        <span class="menu-item-desc">Khởi tạo bệnh án và dịch vụ</span>
+                                        <span class="menu-item-title">{{ 'Thêm điều trị mới' | localize }}</span>
+                                        <span class="menu-item-desc">{{ 'Khởi tạo bệnh án và dịch vụ' | localize }}</span>
                                     </div>
                                 </a>
                             </li>
 
-                            <li role="menuitem">
+                            <!-- 2. Thêm lịch hẹn -->
+                            <li *ngIf="isGranted('Pages.Medical.Appointment.Create')" role="menuitem">
                                 <a
                                     class="dropdown-item luxury-menu-item"
                                     href="javascript:;"
@@ -92,34 +113,40 @@
                                         <i class="fas fa-calendar-plus text-success"></i>
                                     </div>
                                     <div class="menu-text-box">
-                                        <span class="menu-item-title">Thêm lịch hẹn</span>
-                                        <span class="menu-item-desc">Đặt giờ tái khám cho khách</span>
+                                        <span class="menu-item-title">{{ 'Thêm lịch hẹn' | localize }}</span>
+                                        <span class="menu-item-desc">{{ 'Đặt giờ tái khám cho khách' | localize }}</span>
                                     </div>
                                 </a>
                             </li>
 
-                            <li role="menuitem">
+                            <!-- 3. Tải lên phim X-Quang (Cùng nhóm quyền chỉnh sửa Hồ sơ điều trị) -->
+                            <li *ngIf="isGranted('Pages.Medical.Examination.Update')" role="menuitem">
                                 <a class="dropdown-item luxury-menu-item" href="javascript:;">
                                     <div class="menu-icon-box bg-soft-secondary">
                                         <i class="fas fa-x-ray text-secondary"></i>
                                     </div>
                                     <div class="menu-text-box">
-                                        <span class="menu-item-title">Tải lên phim X-Quang</span>
-                                        <span class="menu-item-desc">Lưu trữ dữ liệu hình ảnh</span>
+                                        <span class="menu-item-title">{{ 'Tải lên phim X-Quang' | localize }}</span>
+                                        <span class="menu-item-desc">{{ 'Lưu trữ dữ liệu hình ảnh' | localize }}</span>
                                     </div>
                                 </a>
                             </li>
 
-                            <li class="divider dropdown-divider my-2 mx-3"></li>
+                            <!-- Đường gạch ngang phân cách (Chỉ hiện khi có quyền Thu chi / Xuất hóa đơn) -->
+                            <li
+                                *ngIf="isGranted('Pages.Finance.Transaction.Create')"
+                                class="divider dropdown-divider my-2 mx-3"
+                            ></li>
 
-                            <li role="menuitem">
+                            <!-- 4. Xuất hóa đơn -->
+                            <li *ngIf="isGranted('Pages.Finance.Transaction.Create')" role="menuitem">
                                 <a class="dropdown-item luxury-menu-item item-danger" href="javascript:;">
                                     <div class="menu-icon-box bg-soft-danger">
                                         <i class="fas fa-file-invoice-dollar text-danger"></i>
                                     </div>
                                     <div class="menu-text-box">
-                                        <span class="menu-item-title text-danger">Xuất hóa đơn</span>
-                                        <span class="menu-item-desc">Thanh toán & in phiếu thu</span>
+                                        <span class="menu-item-title text-danger">{{ 'Xuất hóa đơn' | localize }}</span>
+                                        <span class="menu-item-desc">{{ 'Thanh toán & in phiếu thu' | localize }}</span>
                                     </div>
                                 </a>
                             </li>
@@ -136,16 +163,18 @@
                     <div class="card-inner d-flex flex-column justify-content-between h-100">
                         <div class="card-top">
                             <span class="luxury-badge badge-visit">
-                                <span class="badge-icon-box"><i class="fas fa-notes-medical text-icon-indigo"></i></span>
-                                <span class="badge-text">Lượt khám</span>
+                                <span class="badge-icon-box">
+                                    <i class="fas fa-notes-medical text-icon-indigo"></i>
+                                </span>
+                                <span class="badge-text">{{ 'Lượt khám' | localize }}</span>
                             </span>
                         </div>
                         <div class="card-bottom mt-3">
                             <div class="super-luxury-value text-indigo">
                                 {{ inputModel.exM_COUNT || 0 }}
-                                <span class="super-luxury-unit">lần</span>
+                                <span class="super-luxury-unit">{{ 'lần' | localize }}</span>
                             </div>
-                            <div class="super-luxury-desc text-muted mt-1">Tổng tần suất tái khám</div>
+                            <div class="super-luxury-desc text-muted mt-1">{{ 'Tổng tần suất tái khám' | localize }}</div>
                         </div>
                     </div>
                 </div>
@@ -158,7 +187,7 @@
                         <div class="card-top">
                             <span class="luxury-badge badge-finance">
                                 <span class="badge-icon-box"><i class="fas fa-wallet text-icon-emerald"></i></span>
-                                <span class="badge-text">Tổng quan tài chính</span>
+                                <span class="badge-text">{{ 'Tổng quan tài chính' | localize }}</span>
                             </span>
                         </div>
 
@@ -169,7 +198,7 @@
                             <div class="finance-sub-vault vault-paid">
                                 <span class="vault-lbl">
                                     <span class="dot-indicator bg-emerald"></span>
-                                    Đã trả
+                                    {{ 'Đã trả' | localize }}
                                 </span>
                                 <div class="vault-value text-emerald">
                                     {{ inputModel.totaL_PAID || 0 | number: '1.0-0' : 'vi-VN' }}
@@ -181,7 +210,7 @@
                             <div class="finance-sub-vault vault-debt">
                                 <span class="vault-lbl">
                                     <span class="dot-indicator bg-crimson"></span>
-                                    Còn nợ
+                                    {{ 'Còn nợ' | localize }}
                                 </span>
                                 <div class="vault-value text-crimson">
                                     {{ inputModel.remaininG_DEBT || 0 | number: '1.0-0' : 'vi-VN' }}
@@ -200,13 +229,13 @@
                         <!-- Header Nhãn đa sắc chuẩn Luxury Hệ thống -->
                         <div class="card-top mb-3">
                             <span class="luxury-badge badge-finance">
-                                <span class="badge-icon-box"><i class="fas fa-folder-open  text-icon-cyan"></i></span>
-                                <span class="badge-text">Hồ sơ điều trị</span>
+                                <span class="badge-icon-box"><i class="fas fa-folder-open text-icon-cyan"></i></span>
+                                <span class="badge-text">{{ 'Hồ sơ điều trị' | localize }}</span>
                             </span>
                         </div>
 
-                        <!-- Khung lưới chứa mã hồ sơ xếp hàng tăm tắp -->
-                        <div class="luxury-profile-grid mt-1">
+                        <!-- TH1: CÓ QUYỀN TRUY CẬP -> HIỂN THỊ DANH SÁCH -->
+                        <div *ngIf="isGranted('Pages.Medical.Examination')" class="luxury-profile-grid mt-1">
                             <div
                                 *ngFor="let item of treatmentList | slice: 0 : 8"
                                 class="position-relative grid-item-wrapper"
@@ -214,26 +243,43 @@
                                 <span
                                     class="luxury-code-pill cursor-pointer has-tooltip"
                                     [ngClass]="getStatusClass(item.exM_STATUS)"
-                                    (click)="viewTreatmentDetail(item.exM_ID)"
+                                    (click)="viewExaminationDetail(item.exM_ID)"
                                 >
                                     <!-- Chấm trạng thái nhỏ phát sáng tinh xảo -->
                                     <span class="luxury-status-dot" [ngClass]="item.exM_STATUS"></span>
                                     <span class="code-text">{{ item.exM_CODE }}</span>
                                 </span>
 
-                                <!-- Cấu trúc phẳng mới: Bọc kín text, tự phình chiều cao hộp đen, chống tràn -->
+                                <!-- Cấu trúc tooltip -->
                                 <div class="luxury-tooltip">
                                     <div class="tooltip-header">
                                         {{ item.serviceName || 'Khám điều trị' }}
                                     </div>
                                     <div class="tooltip-footer">
                                         <span class="tooltip-date">
-                                            <i class="far fa-calendar-alt me-1  text-white"></i>
+                                            <i class="far fa-calendar-alt me-1 text-white"></i>
                                             {{ item.exM_DATE | date: 'dd/MM/yyyy' }}
                                         </span>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Hiển thị khi không có dữ liệu -->
+                            <div *ngIf="treatmentList?.length === 0" class="text-muted small py-2">
+                                {{ 'Chưa có hồ sơ điều trị' | localize }}
+                            </div>
+                        </div>
+
+                        <!-- TH2: KHÔNG CÓ QUYỀN TRUY CẬP -> HIỂN THỊ THÔNG BÁO KHÓA -->
+                        <!-- KHÔNG CÓ QUYỀN TRUY CẬP -> HIỂN THỊ THÔNG BÁO KHÓA -->
+                        <div
+                            *ngIf="!isGranted('Pages.Medical.Examination')"
+                            class="no-permission-card d-flex flex-column align-items-center justify-content-center text-center w-100 my-auto py-4"
+                        >
+                            <div class="lock-icon-wrapper mb-2">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <span class="no-permission-text">{{ 'Bạn không có quyền xem hồ sơ điều trị' | localize }}</span>
                         </div>
                     </div>
                 </div>
@@ -241,7 +287,9 @@
 
             <!-- Cột 4: Lịch hẹn tới (Nền tối nhám hoặc Thạch anh sâu) -->
             <div class="col-md-3">
+                <!-- 1. TRƯỜNG HỢP CÓ QUYỀN TRUY CẬP -->
                 <div
+                    *ngIf="isGranted('Pages.Medical.Appointment')"
                     class="glass-stat-card h-100 cursor-pointer overflow-hidden card-appointment"
                     [ngClass]="inputModel.sloT_NAME ? 'has-schedule' : 'no-schedule'"
                     (click)="addAppointment(inputModel.apP_ID)"
@@ -254,7 +302,7 @@
                             <div class="card-top">
                                 <span class="luxury-badge badge-appointment-active">
                                     <span class="badge-icon-box"><i class="fas fa-bell text-icon-sapphire"></i></span>
-                                    <span class="badge-text">Lịch hẹn tới</span>
+                                    <span class="badge-text">{{ 'Lịch hẹn tới' | localize }}</span>
                                 </span>
                             </div>
                             <div class="card-bottom mt-3">
@@ -262,7 +310,7 @@
                                     {{ inputModel.sloT_NAME.split(' ')[0] }}
                                 </div>
                                 <div class="appointment-hour-pills mt-2">
-                                    <i class="far fa-clock me-1  text-white"></i>
+                                    <i class="far fa-clock me-1 text-white"></i>
                                     {{ inputModel.sloT_NAME?.split(' ').slice(1).join(' ') || '' }}
                                 </div>
                             </div>
@@ -273,15 +321,26 @@
                                 class="d-flex flex-column align-items-center justify-content-center h-100 text-center py-3 empty-trigger-zone"
                             >
                                 <div class="outer-glow-icon">
-                                    <i class="fas fa-calendar-plus  text-icon-gold"></i>
+                                    <i class="fas fa-calendar-plus text-icon-gold"></i>
                                 </div>
                                 <span class="mt-2.5 d-block text-gold fw-black tracking-wider small">
-                                    THÊM LỊCH HẸN
+                                    {{ 'THÊM LỊCH HẸN' | localize }}
                                 </span>
-                                <span class="text-gold-muted micro-text mt-0.5">Bệnh nhân chưa có lịch tái khám</span>
+                                <span class="text-gold-muted micro-text mt-0.5">{{ 'Bệnh nhân chưa có lịch tái khám' | localize }}</span>
                             </div>
                         </ng-template>
                     </div>
+                </div>
+
+                <!-- 2. TRƯỜNG HỢP KHÔNG CÓ QUYỀN TRUY CẬP -->
+                <div
+                    *ngIf="!isGranted('Pages.Medical.Appointment')"
+                    class="glass-stat-card h-100 overflow-hidden card-appointment no-permission-card d-flex flex-column align-items-center justify-content-center text-center p-4"
+                >
+                    <div class="lock-icon-wrapper mb-2">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <span class="no-permission-text">{{ 'Bạn không có quyền xem lịch hẹn' | localize }}</span>
                 </div>
             </div>
         </div>
@@ -292,7 +351,7 @@
                     <div class="card-header bg-white py-4 header-border-ultimate">
                         <h5 class="mb-0 fw-extrabold d-flex align-items-center ultimate-title">
                             <i class="fas fa-id-card me-2.5 text-indigo-ultimate"></i>
-                            Thông Tin Hành Chính
+                            {{ 'Thông Tin Hành Chính' | localize }}
                         </h5>
                     </div>
 
@@ -303,12 +362,12 @@
                             >
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">Ngày sinh / Tuổi</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Ngày sinh / Tuổi' | localize }}</span>
                                     </div>
                                 </div>
                                 <div class="ultimate-admin-value-zone fw-bold text-slate-dark text-end">
                                     {{ inputModel.cuS_DOB | date: 'dd/MM/yyyy' }}
-                                    <span class="ultimate-age-pill ms-3">{{ inputModel.age }} tuổi</span>
+                                    <span class="ultimate-age-pill ms-3">{{ inputModel.age }} {{ 'tuổi' | localize }}</span>
                                 </div>
                             </div>
 
@@ -317,7 +376,7 @@
                             >
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">Giới tính</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Giới tính' | localize }}</span>
                                     </div>
                                 </div>
                                 <div
@@ -333,10 +392,10 @@
                                     >
                                         {{
                                             inputModel.cuS_GENDER === 1
-                                                ? 'Nam'
+                                                ? ('Nam' | localize)
                                                 : inputModel.cuS_GENDER === 2
-                                                  ? 'Nữ'
-                                                  : 'Khác'
+                                                  ? ('Nữ' | localize)
+                                                  : ('Khác' | localize)
                                         }}
                                     </span>
                                 </div>
@@ -347,7 +406,7 @@
                             >
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">Số điện thoại</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Số điện thoại' | localize }}</span>
                                     </div>
                                 </div>
 
@@ -381,13 +440,13 @@
                             >
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0 me-3">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-slate">Địa chỉ</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Địa chỉ' | localize }}</span>
                                     </div>
                                 </div>
                                 <div
                                     class="ultimate-admin-value-zone text-slate-deep fw-bold text-end ultimate-address-multiline"
                                 >
-                                    {{ inputModel.cuS_ADDRESS_FULL || 'Chưa cập nhật địa chỉ' }}
+                                    {{ inputModel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}
                                 </div>
                             </div>
 
@@ -403,7 +462,7 @@
                                                 inputModel.cuS_MEDICAL_HISTORY ? 'tag-admin-rose' : 'tag-admin-slate'
                                             "
                                         >
-                                            Tiền sử bệnh
+                                            {{ 'Tiền sử bệnh' | localize }}
                                         </span>
                                     </div>
                                 </div>
@@ -416,7 +475,7 @@
                                         class="fas fa-heart-beat me-2 ultimate-pulse-animation"
                                         *ngIf="inputModel.cuS_MEDICAL_HISTORY"
                                     ></i>
-                                    {{ inputModel.cuS_MEDICAL_HISTORY || 'Không ghi nhận bệnh lý' }}
+                                    {{ inputModel.cuS_MEDICAL_HISTORY || ('Không ghi nhận bệnh lý' | localize) }}
                                 </div>
                             </div>
                         </div>
@@ -428,7 +487,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-4 px-1">
                                 <div class="ultimate-rel-header">
                                     <i class="ultimate-dot-pulse me-2.5"></i>
-                                    Liên hệ / Gia đình
+                                    {{ 'Liên hệ / Gia đình' | localize }}
                                 </div>
                                 <span class="ultimate-counter">{{ inputModel.relationList.length }}</span>
                             </div>
@@ -438,7 +497,7 @@
                                     class="ultimate-rel-row-item d-flex align-items-center justify-content-between p-3 mb-2"
                                     *ngFor="let rel of inputModel.relationList"
                                     (click)="navigateToCustomer(rel.relateD_CUS_ID)"
-                                    title="Mở chi tiết {{ rel.cuS_NAME_TEMP }}"
+                                    title="{{ 'Mở chi tiết' | localize }} {{ rel.cuS_NAME_TEMP }}"
                                 >
                                     <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                         <div class="ultimate-monogram-circle">
@@ -451,7 +510,7 @@
                                                     {{ rel.cuS_NAME_TEMP }}
                                                 </span>
                                                 <span class="ultimate-age-pill-mini" *ngIf="rel.age">
-                                                    {{ rel.age }} tuổi
+                                                    {{ rel.age }} {{ 'tuổi' | localize }}
                                                 </span>
                                             </div>
                                             <span class="ultimate-rel-code mt-1">{{ rel.cuS_CODE }}</span>
@@ -510,11 +569,11 @@
                             <span class="text-indigo-ultimate-icon icon-cyan-glow">
                                 <i class="fas fa-edit"></i>
                             </span>
-                            <span class="text-uppercase tracking-wider text-slate-dark">Ghi chú & Chỉ định</span>
+                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Ghi chú & Chỉ định' | localize }}</span>
                         </h5>
                         <span class="ultimate-counter-badge badge-cyan" *ngIf="noteList?.length">
                             <span class="counter-num">{{ noteList.length }}</span>
-                            <span class="counter-lbl">Bản ghi</span>
+                            <span class="counter-lbl">{{ 'Bản ghi' | localize }}</span>
                         </span>
                     </div>
 
@@ -525,7 +584,7 @@
                                     class="form-control luxury-textarea p-3"
                                     rows="3"
                                     [(ngModel)]="newNoteContent"
-                                    placeholder="Nhập nội dung ghi chú hoặc chỉ định điều trị mới tại đây..."
+                                    placeholder="{{ 'Nhập nội dung ghi chú hoặc chỉ định điều trị mới tại đây...' | localize }}"
                                 ></textarea>
                                 <div class="textarea-focus-line"></div>
                             </div>
@@ -533,18 +592,21 @@
                             <div class="d-flex justify-content-between align-items-center mt-3">
                                 <small class="luxury-timestamp">
                                     <i class="fas fa-user-md me-1.5 text-cyan-luxury"></i>
-                                    Bác sĩ:
+                                    {{ 'Bác sĩ:' | localize }}
                                     <strong class="text-slate-dark">
-                                        {{ this.appSession.user.userName || 'Đang đăng nhập' }}
+                                        {{ this.appSession.user.userName || ('Đang đăng nhập' | localize) }}
                                     </strong>
                                 </small>
 
                                 <button
+                                    *ngIf="
+                                        isGranted('Pages.Common.Customer.Create')
+                                    "
                                     class="btn btn-luxury-cyan d-flex align-items-center gap-2"
                                     (click)="saveNewNote()"
                                 >
                                     <i class="fas fa-save text-white"></i>
-                                    <span>LƯU NỘI DUNG</span>
+                                    <span>{{ 'LƯU NỘI DUNG' | localize }}</span>
                                 </button>
                             </div>
                         </div>
@@ -574,9 +636,12 @@
 
                                 <div class="luxury-note-actions">
                                     <button
+                                        *ngIf="
+                                            isGranted('Pages.Common.Customer.Delete')
+                                        "
                                         class="btn-action-mini text-danger"
                                         (click)="deleteNote(note.notE_ID)"
-                                        title="Xóa ghi chú"
+                                        title="{{ 'Xóa ghi chú' | localize }}"
                                     >
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
@@ -590,7 +655,7 @@
                                     <i class="fas fa-comment-medical fa-2x text-slate-300"></i>
                                 </div>
                                 <p class="text-slate-deep fw-bold mb-0 small">
-                                    Chưa có ghi chú lịch sử nào cho khách hàng này.
+                                    {{ 'Chưa có ghi chú lịch sử nào cho khách hàng này.' | localize }}
                                 </p>
                             </div>
                         </ng-template>
@@ -603,12 +668,12 @@
                             <span class="text-indigo-ultimate-icon">
                                 <i class="fas fa-history"></i>
                             </span>
-                            <span class="text-uppercase tracking-wider text-slate-dark">Nhật ký điều trị</span>
+                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Nhật ký điều trị' | localize }}</span>
                         </h5>
 
                         <span class="ultimate-counter-badge" *ngIf="timelineModel?.length">
                             <span class="counter-num">{{ timelineModel.length }}</span>
-                            <span class="counter-lbl">Đợt</span>
+                            <span class="counter-lbl">{{ 'Đợt' | localize }}</span>
                         </span>
                     </div>
 
@@ -619,7 +684,7 @@
                                 *ngFor="let item of timelineModel"
                                 (click)="viewExaminationDetail(item.exM_ID)"
                                 style="cursor: pointer"
-                                title="Bấm để mở tab chi tiết phiếu khám"
+                                title="{{ 'Bấm để mở tab chi tiết phiếu khám' | localize }}"
                             >
                                 <div class="ultimate-aura-dot"></div>
 
@@ -627,7 +692,7 @@
                                     <div class="d-flex justify-content-between align-items-start gap-3">
                                         <div class="d-flex flex-column gap-1">
                                             <h6 class="fw-black text-slate-dark fs-5 mb-0 ultimate-leading">
-                                                {{ item.diagnosis || 'Khám & Điều trị Tổng quát' }}
+                                                {{ item.diagnosis || ('Khám & Điều trị Tổng quát' | localize) }}
                                             </h6>
 
                                             <div class="mt-1">
@@ -644,12 +709,12 @@
                                                     <span class="status-text-core">
                                                         {{
                                                             item.examinationStatus == 0
-                                                                ? 'Chờ khám'
+                                                                ? ('Chờ khám' | localize)
                                                                 : item.examinationStatus == 1
-                                                                  ? 'Đang điều trị'
+                                                                  ? ('Đang điều trị' | localize)
                                                                   : item.examinationStatus == 2
-                                                                    ? 'Hoàn thành'
-                                                                    : 'Hủy'
+                                                                    ? ('Hoàn thành' | localize)
+                                                                    : ('Hủy' | localize)
                                                         }}
                                                     </span>
                                                 </span>
@@ -674,7 +739,7 @@
                                     >
                                         <div class="ultimate-doctor-pill-luxury">
                                             <i class="fas fa-user-md me-2 text-indigo-ultimate"></i>
-                                            <span class="text-slate-deep fw-bold">Bác sĩ:</span>
+                                            <span class="text-slate-deep fw-bold">{{ 'Bác sĩ:' | localize }}</span>
                                             <span class="text-slate-dark fw-black ms-1">{{ item.mainDoctorName }}</span>
                                         </div>
                                     </div>
@@ -688,7 +753,7 @@
                                     <i class="fas fa-folder-open fa-3x text-slate-300"></i>
                                 </div>
                                 <p class="text-slate-deep fw-bold mb-0">
-                                    Chưa có dữ liệu nhật ký điều trị cho khách hàng này.
+                                    {{ 'Chưa có dữ liệu nhật ký điều trị cho khách hàng này.' | localize }}
                                 </p>
                             </div>
                         </ng-template>

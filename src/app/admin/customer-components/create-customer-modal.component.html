@@ -43,7 +43,7 @@
                         type="button"
                         class="btn-close btn-close-white shadow-none"
                         (click)="close()"
-                        aria-label="Close"
+                        [attr.aria-label]="'Close' | localize"
                     ></button>
                 </div>
 
@@ -158,7 +158,7 @@
                                     type="button"
                                     class="btn btn-case-action"
                                     (click)="changeTextCase('ABC')"
-                                    title="VIẾT HOA TOÀN BỘ"
+                                    title="{{ 'VIẾT HOA TOÀN BỘ' | localize }}"
                                 >
                                     ABC
                                 </button>
@@ -166,7 +166,7 @@
                                     type="button"
                                     class="btn btn-case-action"
                                     (click)="changeTextCase('Abc')"
-                                    title="Viết Hoa Chữ Đầu"
+                                    title="{{ 'Viết Hoa Chữ Đầu' | localize }}"
                                 >
                                     Abc
                                 </button>
@@ -174,7 +174,7 @@
                                     type="button"
                                     class="btn btn-case-action"
                                     (click)="changeTextCase('abc')"
-                                    title="viết thường toàn bộ"
+                                    title="{{ 'viết thường toàn bộ' | localize }}"
                                 >
                                     abc
                                 </button>
@@ -200,7 +200,7 @@
                                     name="PhoneOwner"
                                     class="owner-inline-input"
                                     [(ngModel)]="customer.cuS_PHONE_OWNER"
-                                    placeholder="Tôi"
+                                    placeholder="{{ 'Tôi' | localize }}"
                                     (blur)="formatPhoneOwnerOnBlur()"
                                     [style.width.ch]="
                                         customer.cuS_PHONE_OWNER ? customer.cuS_PHONE_OWNER.length + 1 : 4
@@ -215,7 +215,7 @@
                                 type="text"
                                 name="Phone"
                                 class="phone-inline-input"
-                                placeholder="Nhập số điện thoại..."
+                                placeholder="{{ 'Nhập số điện thoại...' | localize }}"
                                 [(ngModel)]="customer.cuS_PHONE"
                                 required
                                 pattern="^(0[35789])[0-9]{8}$"
@@ -226,7 +226,7 @@
                                 type="button"
                                 class="btn-combo-action-modern"
                                 (click)="openSelectCustomerModal()"
-                                title="Chọn khách hàng liên quan thủ công"
+                                title="{{ 'Chọn khách hàng liên quan thủ công' | localize }}"
                             >
                                 <i class="fas fa-user-plus"></i>
                             </button>
@@ -261,21 +261,21 @@
                                                 
                                                 <span class="gender-badge-luxury" [ngClass]="{ 'male': rel.cuS_GENDER === 1, 'female': rel.cuS_GENDER === 2 }">
                                                     <i class="fas" [ngClass]="{ 'fa-mars': rel.cuS_GENDER === 1, 'fa-venus': rel.cuS_GENDER === 2 }"></i>
-                                                    {{ rel.cuS_GENDER === 1 ? 'Nam' : 'Nữ' }}
+                                                    {{ rel.cuS_GENDER === 1 ? ('Nam' | localize) : ('Nữ' | localize) }}
                                                 </span>
 
                                                 <span *ngIf="rel.age" class="rel-cus-age">
-                                                    <i class="fas fa-cake-candles me-1"></i> {{ rel.age }} tuổi
+                                                    <i class="fas fa-cake-candles me-1"></i> {{ rel.age }} {{ 'tuổi' | localize }}
                                                 </span>
 
                                                 <span *ngIf="rel.isFamilyMember" class="badge-has-family">
-                                                    <i class="fas fa-home me-1"></i> Hộ: {{ rel.familY_ID }}
+                                                    <i class="fas fa-home me-1"></i> {{ 'Hộ:' | localize }} {{ rel.familY_ID }}
                                                 </span>
                                             </div>
                                             <span class="rel-cus-sub">
                                                 <i class="fas fa-id-card-alt me-1"></i> {{ rel.cuS_CODE }}
                                                 <span class="mx-2 text-muted">|</span>
-                                                <i class="fas fa-map-marker-alt me-1"></i> {{ rel.cuS_ADDRESS_FULL || 'Chưa cập nhật địa chỉ' }}
+                                                <i class="fas fa-map-marker-alt me-1"></i> {{ rel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}
                                             </span>
                                         </div>
                                     </div>
@@ -325,12 +325,12 @@
 
                             <div class="family-cluster-zone mt-3 p-3" *ngIf="customer.familY_ID || (customer.relationList && customer.relationList.length > 0)">
                                 <div class="cluster-header mb-2 text-muted fw-bold">
-                                    <i class="fas fa-network-wired me-1"></i> Cấu trúc cây quan hệ hiện tại của phiếu:
+                                    <i class="fas fa-network-wired me-1"></i> {{ 'Cấu trúc cây quan hệ hiện tại của phiếu:' | localize }}
                                 </div>
                                 <div class="d-flex flex-wrap gap-2">
                                     <div class="badge-luxury-self">
                                         <i class="fas fa-star text-warning me-1"></i>
-                                        <span>Chủ hộ: {{ customer.cuS_NAME }} (Bản thân)</span>
+                                        <span>{{ 'Chủ hộ:' | localize }} {{ customer.cuS_NAME }} ({{ 'Bản thân' | localize }})</span>
                                     </div>
 
                                     <div *ngFor="let connected of customer.relationList" class="badge-luxury-connected animate__animated animate__bounceIn">
@@ -352,7 +352,7 @@
 
                     <div class="col-md-6 mb-5" >
                         <label class="form-label required" for="DOB">{{ 'Ngày sinh:' | localize }}</label>
-                        <input
+                        <!-- <input
                             type="date"
                             id="DOB"
                             name="DOB"
@@ -361,7 +361,16 @@
                             (ngModelChange)="customer.cuS_DOB = $event"
                             [required]="true"
                             class="form-control luxury-text-input"
-                        />
+                        /> -->
+                        <date-picker
+                            id="DOB"
+                            name="DOB"
+                            #dobInput="ngModel"
+                            [(ngModel)]="customer.cuS_DOB"
+                            [required]="true"
+                            inputClass="form-control luxury-text-input"
+                            customClass="date-pill-style"
+                        ></date-picker>
                         
                         <validation-messages [formCtrl]="dobInput"></validation-messages>
                     </div>
@@ -477,7 +486,7 @@
                                     {{ 'Tiền sử bệnh' | localize }}
                                     <i
                                         class="fas fa-info-circle ms-1 text-info"
-                                        title="Vui lòng chọn các tình trạng bệnh lý hiện có"
+                                        title="{{ 'Vui lòng chọn các tình trạng bệnh lý hiện có' | localize }}"
                                     ></i>
                                 </label>
 
@@ -491,7 +500,7 @@
                                                 id="hp"
                                                 [(ngModel)]="customer.isHuyetAp"
                                             />
-                                            <span class="checkbox-text-label">Huyết Áp</span>
+                                            <span class="checkbox-text-label">{{ 'Huyết Áp' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dk">
@@ -502,7 +511,7 @@
                                                 id="dk"
                                                 [(ngModel)]="customer.isDongKinh"
                                             />
-                                            <span class="checkbox-text-label">Động kinh</span>
+                                            <span class="checkbox-text-label">{{ 'Động kinh' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="mkd">
@@ -513,7 +522,7 @@
                                                 id="mkd"
                                                 [(ngModel)]="customer.isMauKhongDong"
                                             />
-                                            <span class="checkbox-text-label">Máu không đông</span>
+                                            <span class="checkbox-text-label">{{ 'Máu không đông' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="bt">
@@ -524,7 +533,7 @@
                                                 id="bt"
                                                 [(ngModel)]="customer.isBenhTim"
                                             />
-                                            <span class="checkbox-text-label">Bệnh Tim</span>
+                                            <span class="checkbox-text-label">{{ 'Bệnh Tim' | localize }}</span>
                                         </label>
                                     </div>
 
@@ -537,7 +546,7 @@
                                                 id="dt1"
                                                 [(ngModel)]="customer.isTieuDuongType1"
                                             />
-                                            <span class="checkbox-text-label">Đái tháo đường type 1</span>
+                                            <span class="checkbox-text-label">{{ 'Đái tháo đường type 1' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dt2">
@@ -548,7 +557,7 @@
                                                 id="dt2"
                                                 [(ngModel)]="customer.isTieuDuongType2"
                                             />
-                                            <span class="checkbox-text-label">Đái tháo đường type 2</span>
+                                            <span class="checkbox-text-label">{{ 'Đái tháo đường type 2' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="du">
@@ -559,7 +568,7 @@
                                                 id="du"
                                                 [(ngModel)]="customer.isDiUng"
                                             />
-                                            <span class="checkbox-text-label">Dị ứng</span>
+                                            <span class="checkbox-text-label">{{ 'Dị ứng' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="spv">
@@ -570,7 +579,7 @@
                                                 id="spv"
                                                 [(ngModel)]="customer.isSocPhanVe"
                                             />
-                                            <span class="checkbox-text-label">Sốc phản vệ</span>
+                                            <span class="checkbox-text-label">{{ 'Sốc phản vệ' | localize }}</span>
                                         </label>
                                     </div>
 
@@ -583,7 +592,7 @@
                                                 id="stent"
                                                 [(ngModel)]="customer.isStentVanh"
                                             />
-                                            <span class="checkbox-text-label">Đặt stent ĐM vành</span>
+                                            <span class="checkbox-text-label">{{ 'Đặt stent ĐM vành' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dq">
@@ -594,7 +603,7 @@
                                                 id="dq"
                                                 [(ngModel)]="customer.isDotQuy"
                                             />
-                                            <span class="checkbox-text-label">Đột qụy</span>
+                                            <span class="checkbox-text-label">{{ 'Đột qụy' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="lx">
@@ -605,17 +614,17 @@
                                                 id="lx"
                                                 [(ngModel)]="customer.isLoangXuong"
                                             />
-                                            <span class="checkbox-text-label">Loãng xương</span>
+                                            <span class="checkbox-text-label">{{ 'Loãng xương' | localize }}</span>
                                         </label>
 
                                         <div class="other-medical d-flex align-items-center mt-1">
-                                            <span class="small text-muted me-2">Khác:</span>
+                                            <span class="small text-muted me-2">{{ 'Khác:' | localize }}</span>
                                             <input
                                                 type="text"
                                                 class="form-control form-control-sm border-0 border-bottom bg-transparent"
                                                 name="cuS_MEDICAL_HISTORY_NOTES"
                                                 [(ngModel)]="customer.cuS_MEDICAL_HISTORY_NOTES"
-                                                placeholder="..."
+                                                placeholder="{{ '...' | localize }}"
                                             />
                                         </div>
                                     </div>
@@ -632,7 +641,7 @@
                                         rows="2"
                                         name="notes"
                                         [(ngModel)]="customer.notes"
-                                        placeholder="Ví dụ: Dị ứng thuốc tê, sợ kim tiêm..."
+                                        placeholder="{{ 'Ví dụ: Dị ứng thuốc tê, sợ kim tiêm...' | localize }}"
                                     ></textarea>
                                 </div>
                             </div>
@@ -659,7 +668,7 @@
                         <span>{{ 'Save' | localize }}</span>
                     </button> -->
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="close()">
-                        HỦY BỎ
+                        {{ 'HỦY BỎ' | localize }}
                     </button>
                     <!-- [disabled]="!appointmentForm.valid || saving" -->
                     <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold shadow">

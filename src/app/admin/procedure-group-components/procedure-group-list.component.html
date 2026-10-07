@@ -1,9 +1,9 @@
 <div [@routerTransition]>
     <app-header
-        [title]="'Danh sách Nhóm thủ thuật'"
-        [buttonText]="'Thêm mới'"
+        [title]="'Danh sách Nhóm thủ thuật' | localize"
+        [buttonText]="'Thêm mới' | localize"
         class="d-block mb-5"
-        [permission]="'Pages.Tenants.Create' | permission"
+        [permission]="'Pages.Common.Service.Create' | permission"
         (addClicked)="addNewRow()"
     ></app-header>
     <div class="luxury-container">
@@ -16,17 +16,17 @@
                         type="text"
                         [(ngModel)]="filterName"
                         (input)="applyFilter()"
-                        placeholder="Tìm kiếm nhanh tên nhóm thủ thuật..."
+                        [placeholder]="'Tìm kiếm nhanh tên nhóm thủ thuật...' | localize"
                         class="input-search"
                     />
                 </div>
 
                 <div class="search-status-group">
-                    <span class="status-label">Trạng thái danh mục</span>
+                    <span class="status-label">{{ 'Trạng thái danh mục' | localize }}</span>
                     <select [(ngModel)]="filterStatus" (change)="applyFilter()" class="select-luxury">
-                        <option value="ALL">Tất cả trạng thái</option>
-                        <option value="ACTIVE">Đang hoạt động</option>
-                        <option value="INACTIVE">Đã ẩn (Tạm dừng)</option>
+                        <option value="ALL">{{ 'Tất cả trạng thái' | localize }}</option>
+                        <option value="ACTIVE">{{ 'Đang hoạt động' | localize }}</option>
+                        <option value="INACTIVE">{{ 'Đã ẩn (Tạm dừng)' | localize }}</option>
                     </select>
                 </div>
             </div>
@@ -40,11 +40,11 @@
                      [paginator]="false">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th style="width: 90px" class="text-center">STT</th>
-                        <th>Tên nhóm thủ thuật</th>
-                        <th style="width: 250px" class="text-center">Số lượng liên kết</th>
-                        <th style="width: 200px" class="text-center">Trạng thái hiển thị</th>
-                        <th style="width: 180px" class="text-center">Thao tác</th>
+                        <th style="width: 90px" class="text-center">{{ 'STT' | localize }}</th>
+                        <th>{{ 'Tên nhóm thủ thuật' | localize }}</th>
+                        <th style="width: 250px" class="text-center">{{ 'Số lượng liên kết' | localize }}</th>
+                        <th style="width: 200px" class="text-center">{{ 'Trạng thái hiển thị' | localize }}</th>
+                        <th style="width: 180px" class="text-center">{{ 'Thao tác' | localize }}</th>
                     </tr>
                 </ng-template>
 
@@ -56,13 +56,13 @@
 
                         <td class="cell-main-title">
                             <div *ngIf="editingRow !== record" class="text-dark-bold">
-                                {{ record.sT_NAME || 'CHƯA ĐẶT TÊN' }}
+                                {{ record.sT_NAME || ('CHƯA ĐẶT TÊN' | localize) }}
                             </div>
                             <div *ngIf="editingRow === record" class="input-luxury-wrapper">
                                 <input
                                     type="text"
                                     [(ngModel)]="tempRecord.sT_NAME"
-                                    placeholder="Nhập tên nhóm thủ thuật..."
+                                    [placeholder]="'Nhập tên nhóm thủ thuật...' | localize"
                                     class="input-luxury"
                                     autofocus
                                 />
@@ -72,7 +72,7 @@
                         <td class="text-center">
                             <span class="count-badge" [class.count-zero]="record.totaL_PROCEDURES === 0">
                                 <i class="fas fa-layer-group me-1"></i>
-                                {{ record.totaL_PROCEDURES }} thủ thuật con
+                                {{ record.totaL_PROCEDURES }} {{ 'thủ thuật con' | localize }}
                             </span>
                         </td>
 
@@ -86,13 +86,13 @@
                                 <i class="fa-solid me-1.5" 
                                 [ngClass]="record.isactive ? 'fa-circle-check status-active-breath' : 'fa-eye-slash text-muted'"></i>
                                 
-                                <span class="status-text-label">{{ record.isactive ? 'ĐANG HIỂN THỊ' : 'ẨN TOÀN BỘ' }}</span>
+                                <span class="status-text-label">{{ record.isactive ? ('ĐANG HIỂN THỊ' | localize) : ('ẨN TOÀN BỘ' | localize) }}</span>
                             </button>
                         </td>
 
                         <td class="text-center">
                             <div *ngIf="editingRow !== record" class="action-buttons">
-                                <button class="btn-action-luxury edit" title="Sửa dòng" (click)="edit(record)">
+                                <button class="btn-action-luxury edit" [title]="'Sửa dòng' | localize" (click)="edit(record)">
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 <button class="btn-action-luxury delete"
@@ -104,10 +104,10 @@
 
                             <div *ngIf="editingRow === record" class="action-buttons row-editing-actions">
                                 <button class="btn-action-luxury save" (click)="save(record)">
-                                    <i class="fas fa-check"></i> ĐỒNG Ý
+                                    <i class="fas fa-check"></i> {{ 'ĐỒNG Ý' | localize }}
                                 </button>
                                 <button class="btn-action-luxury cancel" (click)="cancel()">
-                                    <i class="fas fa-times"></i> HỦY
+                                    <i class="fas fa-times"></i> {{ 'HỦY' | localize }}
                                 </button>
                             </div>
                         </td>
@@ -124,12 +124,12 @@
                         <i class="fa-thin fa-folder-open art-icon-2"></i>
                     </div>
                 </div>
-                <h3>KHÔNG TÌM THẤY DỮ LIỆU PHÙ HỢP</h3>
-                <p>Hệ thống không tìm thấy thủ thuật nào khớp với bộ lọc hiện tại của bạn.</p>
+                <h3>{{ 'KHÔNG TÌM THẤY DỮ LIỆU PHÙ HỢP' | localize }}</h3>
+                <p>{{ 'Hệ thống không tìm thấy thủ thuật nào khớp với bộ lọc hiện tại của bạn.' | localize }}</p>
 
                 <button class="btn-clear-filter" (click)="filterName = ''; filterStatus = 'ALL'; applyFilter()">
                     <i class="fa-light fa-arrow-rotate-left me-2"></i>
-                    LÀM SẠCH BỘ LỌC
+                    {{ 'LÀM SẠCH BỘ LỌC' | localize }}
                 </button>
             </div>
             <div class="primeng-paging-container" style="padding-top: 15px;">
@@ -140,7 +140,7 @@
                     [totalRecords]="primengTableHelper.totalRecordsCount"
                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                     [showCurrentPageReport]="true"
-                    [currentPageReportTemplate]="'Tổng số dòng: {totalRecords}'"
+                    [currentPageReportTemplate]="'Tổng số dòng: {totalRecords}' | localize"
                 ></p-paginator>
             </div>
         </div>

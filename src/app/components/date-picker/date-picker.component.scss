@@ -2,3 +2,11 @@
   display: block !important;
   width: 100% !important;
 }
+
+::ng-deep {
+  .p-datepicker, 
+  .luxury-calendar-popover {
+    z-index: 999999 !important;
+    position: absolute !important;
+  }
+}

@@ -9,7 +9,7 @@ import { ReCaptchaV3WrapperService } from '@account/shared/recaptchav3-wrapper.s
 
 @Component({
     templateUrl: './validate-two-factor-code.component.html',
-    styleUrls: ['./validate-two-factor-code.component.less'],
+    styleUrls: ['./validate-two-factor-code.component.scss'],
     animations: [accountModuleAnimation()],
 })
 export class ValidateTwoFactorCodeComponent extends AppComponentBase implements CanActivate, OnInit, OnDestroy, AfterViewInit {

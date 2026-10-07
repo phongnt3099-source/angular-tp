@@ -1,0 +1,135 @@
+// Variables
+$gradient-main: linear-gradient(135deg, #4f46e5, #0ea5e9);
+$indigo-600: #4f46e5;
+$sky-500: #0ea5e9;
+
+// Card Trắng Ngọc Trai Kính Mờ (Glassmorphism)
+.luxury-card-light {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25),
+                0 10px 15px rgba(0, 0, 0, 0.05);
+    border-radius: 24px;
+}
+
+// Icon Badge
+.luxury-icon-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
+}
+
+// Tiêu đề Gradient
+.luxury-title-gradient {
+    background: $gradient-main;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.6rem;
+    letter-spacing: 0.5px;
+}
+
+.text-indigo-700 { color: #3730a3; }
+.text-indigo-600 { color: $indigo-600; }
+.text-indigo-500 { color: #6366f1; }
+.text-slate-700 { color: #334155; }
+.text-slate-600 { color: #475569; }
+.text-rose-600 { color: #e11d48; }
+.text-rose-500 { color: #f43f5e; }
+
+.luxury-line-divider {
+    height: 3px;
+    width: 50px;
+    background: $gradient-main;
+    border-radius: 10px;
+}
+
+// Input Sạch Sẽ & Nổi Bật
+.form-control-luxury-light {
+    background-color: rgba(248, 250, 252, 0.9) !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    border-radius: 14px !important;
+    transition: all 0.3s ease !important;
+    letter-spacing: 2px;
+
+    &::placeholder {
+        color: #94a3b8 !important;
+        letter-spacing: normal;
+    }
+
+    &:focus {
+        border-color: $sky-500 !important;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2) !important;
+        background-color: #ffffff !important;
+    }
+}
+
+// Badge Đếm Thời Gian Tụ Đếm
+.remaining-time-badge {
+    background: rgba(244, 63, 94, 0.08);
+    border: 1px solid rgba(244, 63, 94, 0.2);
+}
+
+// Checkbox Custom
+.luxury-checkbox {
+    .form-check-input {
+        background-color: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        &:checked {
+            background-color: $indigo-600;
+            border-color: $indigo-600;
+        }
+    }
+}
+
+// Nút Submit Neon Glow
+.btn-luxury-neon {
+    background: $gradient-main !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 14px;
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -5px rgba(14, 165, 233, 0.6);
+        filter: brightness(1.08);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// Animations
+.animate-pulse {
+    animation: pulse-glow 2s infinite alternate;
+}
+
+@keyframes pulse-glow {
+    0% { transform: scale(1); opacity: 0.85; }
+    100% { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 6px rgba(79, 70, 229, 0.5)); }
+}
+
+// Responsive Mobile
+@media (max-width: 575.98px) {
+    .luxury-card-light {
+        padding: 1.5rem !important;
+        border-radius: 20px;
+    }
+
+    .luxury-title-gradient {
+        font-size: 1.35rem;
+    }
+}

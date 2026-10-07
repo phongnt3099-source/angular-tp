@@ -1,0 +1,61 @@
+<div bsModal #attendanceModal="bs-modal" class="modal fade clean-face-modal" tabindex="-1" role="dialog" 
+     [config]="{ backdrop: 'static', keyboard: false }">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content clean-card">
+
+      <!-- Header tối giản: Chỉ hiển thị ca điểm danh và nút đóng -->
+      <div class="modal-header border-0 pb-0">
+        <span class="session-badge" [class.in]="checkType === 'IN'">
+          {{ checkType === 'IN' ? 'Điểm danh vào ca' : 'Điểm danh tan ca' }}
+        </span>
+        <button type="button" class="close-btn" (click)="close()" [disabled]="isProcessing" aria-label="Close">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Body: Tập trung hoàn toàn vào khung nhận diện -->
+      <div class="modal-body text-center pt-2">
+        <h4 class="user-greeting">Xin chào, {{ fullName }}</h4>
+        <p class="status-hint" [class.text-success]="isFaceValid">{{ scanStepText }}</p>
+
+        <!-- Viewport Camera -->
+        <div class="camera-viewport">
+          <video #videoElement autoplay playsinline muted class="camera-stream"></video>
+          <canvas #canvasElement style="display: none;"></canvas>
+
+          <!-- Loading / Error -->
+          <div *ngIf="!cameraReady" class="camera-placeholder">
+            <div *ngIf="!cameraError" class="spinner-border text-primary" role="status"></div>
+            <div *ngIf="cameraError" class="error-msg">
+              <i class="fa fa-exclamation-circle text-danger mb-2"></i>
+              <p>{{ cameraError }}</p>
+            </div>
+          </div>
+
+          <!-- Khung ngắm khuôn mặt tối giản (Bo tròn thanh lịch, đổi xanh lá khi hợp lệ) -->
+          <div *ngIf="cameraReady" class="face-guide-frame" [class.valid]="isFaceValid">
+            <div class="scan-bar" *ngIf="isProcessing"></div>
+          </div>
+
+          <!-- Overlay đang xử lý -->
+          <div *ngIf="isProcessing" class="processing-layer">
+            <div class="spinner-border text-white mb-2" role="status"></div>
+            <span>Đang xác thực sinh trắc học...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer: Tinh gọn, rõ ràng -->
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-clean-cancel" (click)="close()" [disabled]="isProcessing">
+          Hủy
+        </button>
+        <button type="button" class="btn btn-clean-primary" (click)="captureAndVerify()" [disabled]="!cameraReady || isProcessing">
+          <i class="fa fa-camera mr-2" *ngIf="!isProcessing"></i>
+          <span>{{ isProcessing ? 'Đang kiểm tra...' : 'Xác thực ngay' }}</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

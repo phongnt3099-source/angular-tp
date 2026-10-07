@@ -1,7 +1,7 @@
 ﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
 import { AppConsts } from '@shared/AppConsts';
 import { UrlHelper } from '@shared/helpers/UrlHelper';
-import { SubscriptionStartType } from '@shared/service-proxies/service-proxies';
+import { SubscriptionStartType,AttendanceServiceProxy,AttendanceCheckDto } from '@shared/service-proxies/service-proxies';
 import { ChatSignalrService } from 'app/shared/layout/chat/chat-signalr.service';
 import { AppComponentBase } from 'shared/common/app-component-base';
 import { SignalRHelper } from 'shared/helpers/SignalRHelper';
@@ -13,6 +13,7 @@ import { MySettingsModalComponent } from '@app/shared/layout/profile/my-settings
 import { NotificationSettingsModalComponent } from '@app/shared/layout/notifications/notification-settings-modal.component';
 import { UserNotificationHelper } from '@app/shared/layout/notifications/UserNotificationHelper';
 import { DateTimeService } from './shared/common/timing/date-time.service';
+import { FaceAttendanceModalComponent } from './shared/biometrics/face-attendance-modal/face-attendance-modal.component';
 
 import {
     ToggleComponent,
@@ -37,6 +38,7 @@ export class AppComponent extends AppComponentBase implements OnInit {
     @ViewChild('notificationSettingsModal', { static: true })
         notificationSettingsModal: NotificationSettingsModalComponent;
     @ViewChild('chatBarComponent') chatBarComponent;
+   @ViewChild('faceAttendanceModal', { static: true }) faceAttendanceModal: FaceAttendanceModalComponent;
 
     subscriptionStartType = SubscriptionStartType;
     theme: string;
@@ -49,7 +51,8 @@ export class AppComponent extends AppComponentBase implements OnInit {
         injector: Injector,
         private _chatSignalrService: ChatSignalrService,
         private _userNotificationHelper: UserNotificationHelper,
-        private _dateTimeService: DateTimeService
+        private _dateTimeService: DateTimeService,
+        private _attendanceService: AttendanceServiceProxy
     ) {
         super(injector);
     }
@@ -63,10 +66,34 @@ export class AppComponent extends AppComponentBase implements OnInit {
 
         if (this.appSession.application) {
             SignalRHelper.initSignalR(() => {
-                this._chatSignalrService.init();
+                // 1. Khởi tạo chat (nếu có)
+                this._chatSignalrService?.init();
+            });
+        
+            // 2. Đặt lắng nghe sự kiện ra ngoài callback để tránh bị đăng ký trùng lặp (duplicate) khi SignalR reconnect
+            abp.event.on('abp.notifications.received', (userNotification: any) => {
+                console.log('Thông báo real-time:', userNotification);
+        
+                // Sử dụng optional chaining (?.) để tránh crash nếu cấu trúc data bị null
+                const message = userNotification?.notification?.data?.message 
+                             || userNotification?.notification?.data?.properties?.Message;
+        
+                if (message) {
+                    // Hiển thị Toastr màu vàng cảnh báo
+                    abp.notify.warn(message);
+        
+                    // Phát âm thanh giọng đọc tiếng Việt
+                    try {
+                        const audio = new Audio('assets/sounds/thienphuc-notify.mp3');
+                        audio.play().catch(e => console.warn('Cần tương tác trang web để phát âm thanh:', e));
+                    } catch (e) {
+                        console.error('Lỗi phát âm thanh:', e);
+                    }
+                }
             });
         }
-
+        
+        this.checkStartupAttendance();
         this.pluginsInitialization();
     }
 
@@ -149,5 +176,32 @@ export class AppComponent extends AppComponentBase implements OnInit {
 
     onMySettingsModalSaved(): void {
         abp.event.trigger('app.onMySettingsModalSaved');
+    }
+    private checkStartupAttendance(): void {
+        // 1. Kiểm tra cờ trong phiên làm việc để tránh gọi API không cần thiết
+        if (sessionStorage.getItem('ATTENDANCE_CHECKED_TODAY') === 'true') {
+            return;
+        }
+
+        // 2. Gọi Stored Procedure gom chung từ backend
+        this._attendanceService.getTodayAttendanceStatus().subscribe({
+            next: (result: AttendanceCheckDto) => {
+                if (result.hasCheckedInToday) {
+                    sessionStorage.setItem('ATTENDANCE_CHECKED_TODAY', 'true');
+                    return;
+                }
+
+                // Nếu là đối tượng bắt buộc chấm công và chưa check-in
+                if (result.isAttendanceRequired) {
+                    this.faceAttendanceModal.show({
+                        checkType: 'IN',
+                        fullName: result.fullName
+                    });
+                }
+            },
+            error: (err: any) => {
+                console.warn('Lỗi kiểm tra trạng thái điểm danh:', err);
+            }
+        });
     }
 }

@@ -116,42 +116,42 @@ export class AppNavigationService {
                     )
                 ]
             ),
-            // new AppMenuItem(
-            //     'DemoUiComponents',
-            //     'Pages.DemoUiComponents',
-            //     'flaticon-shapes',
-            //     '/app/admin/demo-ui-components'
-            // ),
             new AppMenuItem(
                 'Lịch hẹn',
-                '',
+                'Pages.Medical.Appointment',
                 'fas fa-calendar-alt',
                 '/app/admin/appointment-list'
             ),
             new AppMenuItem(
                 'Khách Hàng',
-                '',
+                'Pages.Common.Customer',
                 'fas fa-users',
                 '/app/admin/customer-list'
             ),
             new AppMenuItem(
                 'Khám & điều trị',
-                '',
+                'Pages.Medical.Examination',
                 'fas fa-notes-medical',
                 '/app/admin/examination'
             ),
             new AppMenuItem(
                 'Thu & Chi',
-                '',
+                'Pages.Finance.Transaction',
                 'fas fa-chart-line',
                 '/app/admin/transaction'
             ),
             new AppMenuItem(
                 'Nhân sự',
-                '',
+                'Pages.Common.Employee',
                 'fas fa-users',
                 '/app/admin/employee'
             ),
+            new AppMenuItem(
+                        'Cấu hình chấm công',
+                        'Pages.Common.Holiday',
+                        'fas fa-clock',
+                        '/app/admin/attendance/attendance-config'
+                    ),
             new AppMenuItem(
                 'Thiết lập',
                 '',
@@ -161,13 +161,13 @@ export class AppNavigationService {
                 [
                     new AppMenuItem(
                         'Nhóm thủ thuật',
-                        '',
+                        'Pages.Common.ServiceType',
                         'fas fa-layer-group',
                         '/app/admin/procedure-group'
                     ),
                     new AppMenuItem(
                         'Thủ thuật',
-                        '',
+                        'Pages.Common.Service',
                         'fas fa-file-medical-alt',
                         '/app/admin/procedure'
                     ),

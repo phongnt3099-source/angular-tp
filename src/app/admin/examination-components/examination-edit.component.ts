@@ -11,7 +11,6 @@ import { ActivatedRoute, Router } from '@node_modules/@angular/router';
 import { CreateAppointmentModalComponent } from '../appointment-components/create-appointment-modal.component';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { HostListener } from '@angular/core';
-import { it } from 'node:test';
 import { CreateTransactionModalComponent } from '../transaction-components/create-transaction-modal.component';
 import { NotifyService } from '@node_modules/abp-ng2-module';
 import { DateTime } from 'luxon';
@@ -137,107 +136,110 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       this.getTypeService();
       this.getService();
       this.getDoctor();
-      this.OnSetCreateDT();
+      this.onSetCreateDT();
     }
     else if (this.id.startsWith('EXM')) {
-      this.saving = true;
-      // Kích hoạt load trước các danh mục bổ trợ độc lập
-      this.getTypeService();
-      this.getDoctor();
-
-      forkJoin({
-        services: this._serviceService.cM_SERVICES_GetByType('', ''),
-        examinationResult: this._examinationService.mED_EXAMINATION_GetById(this.id)
-      })
-        .pipe(finalize(() => (this.saving = false)))
-        .subscribe({
-          next: (res) => {
-            // 1. Gán danh mục dịch vụ vào cache trước để sẵn sàng tra cứu
-            this.cachedServices = res.services || [];
-            this.alertVisible = true;
-
-            const result = res.examinationResult;
-            if (!result) return;
-
-            // 2. Gán thông tin phiếu khám tổng quan
-            this.examination = result;
-            if (this.examination.exM_DATE) {
-              const parsedDate = new Date(this.examination.exM_DATE);
-              if (!isNaN(parsedDate.getTime())) {
-                this.invoiceCreationDate = parsedDate.toISOString().split('T')[0];
-              }
-            }
-
-            // 3. Tiến hành map mảng dịch vụ chi tiết (Bảo đảm cachedServices đã có data 100%)
-            this.treatmentDetails = (result.treatmentDetails || []).map((dt: any) => {
-              const unitPrice = Number(dt.tD_UNIT_PRICE  || 0);
-              const qty = Number(dt.tD_QUANTITY  || 1);
-              const discountAmt = Number(dt.tD_DISCOUNT_AMOUNT  || 0);
-              const finalPrice = Number(dt.tD_FINAL_PRICE  || 0);
-              const status = dt.tD_STATUS !== undefined ? dt.tD_STATUS : 0;
-
-              const srvId = dt.tD_SRV_ID || '';
-              const cached = this.cachedServices?.find(s => s.srV_ID === srvId);
-
-              const discountPerUnit = qty > 0 ? Math.round(discountAmt / qty) : 0;
-              const finalPricePerUnit = unitPrice - discountPerUnit;
-
-              const row = new MED_TREATMENT_DETAIL_ENTITY() as ExtendedTreatmentDetail;
-
-              row.tD_ID = dt.tD_ID;
-              row.tD_EXM_ID = dt.tD_EXM_ID || this.examination.exM_ID;
-              row.tD_SRV_ID = srvId;
-              row.tD_TOOTH_NUMBER = dt.tD_TOOTH_NUMBER || dt.TD_TOOTH_NUMBER || '';
-              row.tD_QUANTITY = qty;
-              row.tD_UNIT_PRICE = unitPrice;
-              row.tD_DISCOUNT_AMOUNT = discountAmt;
-              row.tD_FINAL_PRICE = finalPrice;
-              row.tD_STATUS = +status;
-              row.tD_ASSIGNED_DOCTOR_ID = dt.tD_ASSIGNED_DOCTOR_ID ;
-              row.tD_WARRANTY_EXPIRED_DATE = dt.tD_WARRANTY_EXPIRED_DATE || '';
-              row.tD_WARRANTY_START_DATE = dt.tD_WARRANTY_START_DATE  || '';
-
-              // Biện luận trạng thái hiển thị tích bảo hành dựa trên mốc ngày hoặc cấu hình gốc
-              if (row.tD_STATUS === 2) {
-                if (row.tD_WARRANTY_START_DATE && row.tD_WARRANTY_EXPIRED_DATE) {
-                  row.tD_HAS_WARRANTY = row.tD_WARRANTY_START_DATE !== row.tD_WARRANTY_EXPIRED_DATE;
-                } else {
-                  row.tD_HAS_WARRANTY = false;
-                }
-              } else {
-                row.tD_HAS_WARRANTY = cached ? (cached.haS_WARRANTY || false) : false;
-              }
-
-              row.srV_NAME = cached ? cached.srV_NAME : (dt.srV_NAME || 'Dịch vụ chỉ định');
-              row.discountType = dt.discountType || 'VND';
-              row.discountValue = Number(dt.discountValue || 0);
-              row.tD_FINAL_PRICE_PER_UNIT = finalPricePerUnit;
-              row.showDiscountPanel = false;
-              row.displayPrice = unitPrice.toLocaleString('en-US');
-
-              return row;
-            });
-
-            // 4. Bóc tách ngược phần "Giảm giá thêm" ở đáy hóa đơn
-            const totalRowDiscount = this.treatmentDetails.reduce((sum, item) => sum + Number(item.tD_DISCOUNT_AMOUNT || 0), 0);
-            const totalInvoiceDiscount = Number(this.examination.exM_TOTAL_DISCOUNT || 0);
-            this.globalDiscountValue = (totalInvoiceDiscount - totalRowDiscount) > 0 ? (totalInvoiceDiscount - totalRowDiscount) : 0;
-            this.globalDiscountType = 'VND';
-
-            // 5. Đồng bộ thông tin phụ liên quan
-            this.selectedDoctor = this.examination.exM_DOCTOR_ID;
-            this.getCustomer(this.examination.exM_PATIENT_ID);
-            this.getPaymentLogs();
-            this.calculateInvoice();
-          },
-          error: () => {
-            this.notify.error("Lỗi tải dữ liệu phiếu khám");
-          }
-        });
+      this.loadExaminationData(this.id);
     }
     else {
       this.notify.error("Không tồn tại ID");
     }
+  }
+  loadExaminationData(id: string): void {
+    this.saving = true;
+    // Kích hoạt load trước các danh mục bổ trợ độc lập
+    this.getTypeService();
+    this.getDoctor();
+
+    forkJoin({
+      services: this._serviceService.cM_SERVICES_GetByType('', ''),
+      examinationResult: this._examinationService.mED_EXAMINATION_GetById(id)
+    })
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (res) => {
+          // 1. Gán danh mục dịch vụ vào cache trước để sẵn sàng tra cứu
+          this.cachedServices = res.services || [];
+          this.alertVisible = true;
+
+          const result = res.examinationResult;
+          if (!result) return;
+
+          // 2. Gán thông tin phiếu khám tổng quan
+          this.examination = result;
+          if (this.examination.exM_DATE) {
+            const parsedDate = new Date(this.examination.exM_DATE);
+            if (!isNaN(parsedDate.getTime())) {
+              this.invoiceCreationDate = parsedDate.toISOString().split('T')[0];
+            }
+          }
+
+          // 3. Tiến hành map mảng dịch vụ chi tiết (Bảo đảm cachedServices đã có data 100%)
+          this.treatmentDetails = (result.treatmentDetails || []).map((dt: any) => {
+            const unitPrice = Number(dt.tD_UNIT_PRICE || 0);
+            const qty = Number(dt.tD_QUANTITY || 1);
+            const discountAmt = Number(dt.tD_DISCOUNT_AMOUNT || 0);
+            const finalPrice = Number(dt.tD_FINAL_PRICE || 0);
+            const status = dt.tD_STATUS !== undefined ? dt.tD_STATUS : 0;
+
+            const srvId = dt.tD_SRV_ID || '';
+            const cached = this.cachedServices?.find(s => s.srV_ID === srvId);
+
+            const discountPerUnit = qty > 0 ? Math.round(discountAmt / qty) : 0;
+            const finalPricePerUnit = unitPrice - discountPerUnit;
+
+            const row = new MED_TREATMENT_DETAIL_ENTITY() as ExtendedTreatmentDetail;
+
+            row.tD_ID = dt.tD_ID;
+            row.tD_EXM_ID = dt.tD_EXM_ID || this.examination.exM_ID;
+            row.tD_SRV_ID = srvId;
+            row.tD_TOOTH_NUMBER = dt.tD_TOOTH_NUMBER || dt.TD_TOOTH_NUMBER || '';
+            row.tD_QUANTITY = qty;
+            row.tD_UNIT_PRICE = unitPrice;
+            row.tD_DISCOUNT_AMOUNT = discountAmt;
+            row.tD_FINAL_PRICE = finalPrice;
+            row.tD_STATUS = +status;
+            row.tD_ASSIGNED_DOCTOR_ID = dt.tD_ASSIGNED_DOCTOR_ID;
+            row.tD_WARRANTY_EXPIRED_DATE = dt.tD_WARRANTY_EXPIRED_DATE || '';
+            row.tD_WARRANTY_START_DATE = dt.tD_WARRANTY_START_DATE || '';
+
+            // Biện luận trạng thái hiển thị tích bảo hành dựa trên mốc ngày hoặc cấu hình gốc
+            if (row.tD_STATUS === 2) {
+              if (row.tD_WARRANTY_START_DATE && row.tD_WARRANTY_EXPIRED_DATE) {
+                row.tD_HAS_WARRANTY = row.tD_WARRANTY_START_DATE !== row.tD_WARRANTY_EXPIRED_DATE;
+              } else {
+                row.tD_HAS_WARRANTY = false;
+              }
+            } else {
+              row.tD_HAS_WARRANTY = cached ? (cached.haS_WARRANTY || false) : false;
+            }
+
+            row.srV_NAME = cached ? cached.srV_NAME : (dt.srV_NAME || 'Dịch vụ chỉ định');
+            row.discountType = dt.discountType || 'VND';
+            row.discountValue = Number(dt.discountValue || 0);
+            row.tD_FINAL_PRICE_PER_UNIT = finalPricePerUnit;
+            row.showDiscountPanel = false;
+            row.displayPrice = unitPrice.toLocaleString('en-US');
+
+            return row;
+          });
+
+          // 4. Bóc tách ngược phần "Giảm giá thêm" ở đáy hóa đơn
+          const totalRowDiscount = this.treatmentDetails.reduce((sum, item) => sum + Number(item.tD_DISCOUNT_AMOUNT || 0), 0);
+          const totalInvoiceDiscount = Number(this.examination.exM_TOTAL_DISCOUNT || 0);
+          this.globalDiscountValue = (totalInvoiceDiscount - totalRowDiscount) > 0 ? (totalInvoiceDiscount - totalRowDiscount) : 0;
+          this.globalDiscountType = 'VND';
+
+          // 5. Đồng bộ thông tin phụ liên quan
+          this.selectedDoctor = this.examination.exM_DOCTOR_ID;
+          this.getCustomer(this.examination.exM_PATIENT_ID);
+          this.getPaymentLogs();
+          this.calculateInvoice();
+        },
+        error: () => {
+          this.notify.error("Lỗi tải dữ liệu phiếu khám");
+        }
+      });
   }
   openServiceModal(): void {
     this.isServiceModalOpen = true;
@@ -605,6 +607,10 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
             if (result.result == '0') {
               this.examination.exM_CODE = result.ids;
               this.examination.exM_ID = result.id;
+              if(this.examination.exM_ID) {
+                this.loadExaminationData(this.examination.exM_ID);
+              }
+              
               this.notify.success(this.l('Thêm mới phiếu điều trị thành công'));
             }
             else {
@@ -691,7 +697,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       });
   }
   getDoctor(): void {
-    this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('BS').subscribe(res => {
+    this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('Bác Sĩ').subscribe(res => {
       this.listDoctors = res;
       if (!this.selectedDoctor) {
         this.selectedDoctor = this.examination.exM_DOCTOR_ID = this.listDoctors.length > 0
@@ -858,7 +864,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       item.showDiscountPanel = !item.showDiscountPanel;
     }
   }
-  OnSetCreateDT(): void {
+  onSetCreateDT(): void {
     const today = new Date();
     this.maxCurrentDate = today.toISOString().split('T')[0];
 

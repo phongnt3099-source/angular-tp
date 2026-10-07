@@ -242,10 +242,12 @@ $gold-hover: #d4af37;
             justify-content: space-between !important;
             align-items: center !important;
             background: #f8fafc;
-            padding: 14px 16px;
+            padding: 12px 14px;
             border-radius: 6px;
             border: 1px solid #e8ebf0;
             cursor: pointer;
+            height: 100%;
+            transition: all 0.2s ease;
 
             .toggle-info {
               display: flex;
@@ -254,14 +256,14 @@ $gold-hover: #d4af37;
               flex: 1;
               
               .toggle-title {
-                font-size: 0.72rem;
+                font-size: 0.78rem;
                 font-weight: 800;
                 color: #000000;
                 letter-spacing: 0.5px;
               }
               small {
                 color: #777;
-                font-size: 0.68rem;
+                font-size: 0.72rem;
                 margin-top: 2px;
               }
             }

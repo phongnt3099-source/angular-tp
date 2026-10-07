@@ -1,4 +1,4 @@
-<div class="luxury-date-wrapper">
+<div class="luxury-date-wrapper" [ngClass]="customClass">
    <p-calendar 
     [(ngModel)]="innerValue"
     dateFormat="dd/mm/yy"
@@ -8,13 +8,16 @@
     [placeholder]="placeholder"
     [disabled]="disabled"
     [required]="required"
-    [inputStyleClass]="inputClass"
     [maxDate]="maxDate"
-    styleClass="luxury-prime-calendar"
+    
+    [inputStyleClass]="inputClass"
+    styleClass="luxury-prime-calendar w-100"
     panelStyleClass="luxury-calendar-popover"
     appendTo="body"
-    (onSelect)="onDateSelect()"
+    (onSelect)="onDateSelect($event)"
+    (ngModelChange)="onModelChange($event)"
     (onBlur)="onInputBlur()"
     (onClear)="onClearClick()"
+    (input)="onKeyInput($event)"
 ></p-calendar>
 </div>

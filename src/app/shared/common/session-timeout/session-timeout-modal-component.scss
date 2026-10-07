@@ -1,0 +1,105 @@
+// Variables
+$gradient-main: linear-gradient(135deg, #4f46e5, #0ea5e9);
+$indigo-600: #4f46e5;
+$sky-500: #0ea5e9;
+
+.luxury-modal-root {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.25);
+}
+
+// Khung Card Glassmorphism Sáng (Bright Pearl)
+.luxury-modal-card-light {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25),
+                0 0 30px rgba(79, 70, 229, 0.15);
+}
+
+.luxury-card-glow-light {
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.2) 0%, rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+}
+
+.text-indigo-600 { color: $indigo-600; }
+.text-slate-700 { color: #334155; }
+.text-slate-500 { color: #64748b; }
+
+.luxury-title-gradient-light {
+    background: $gradient-main;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.25rem;
+}
+
+// Badge chứa icon
+.luxury-icon-badge-light {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(79, 70, 229, 0.1);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// Vòng tròn đếm ngược số
+.countdown-circle-wrapper-light {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid rgba(14, 165, 233, 0.3);
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.2);
+
+    .countdown-number-light {
+        font-size: 2.2rem;
+        line-height: 1;
+        background: $gradient-main;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+// Thanh Tiến Trình (Progress Bar dùng Gradient-Main)
+.luxury-progress-track-light {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    height: 16px;
+    overflow: hidden;
+}
+
+.luxury-progress-bar-light {
+    height: 100%;
+    background: $gradient-main;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    transition: width 0.4s ease-in-out;
+    position: relative;
+}
+
+.pulse-dot-light {
+    width: 6px;
+    height: 6px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+}
+
+// Hiệu ứng nhấp nháy icon
+.animate-pulse {
+    animation: pulse-glow 1.5s infinite alternate;
+}
+
+@keyframes pulse-glow {
+    0% { transform: scale(1); opacity: 0.85; }
+    100% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 6px rgba(79, 70, 229, 0.6)); }
+}

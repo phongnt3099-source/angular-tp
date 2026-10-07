@@ -44,7 +44,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
     }
     deleteCustomer(): void {
         this.message.confirm(
-            'Bạn có chắc chắn muốn xóa lịch hẹn này không?',
+            'Bạn có chắc chắn muốn xóa khách hàng này không?',
             'Xác nhận xóa',
             (isConfirmed) => {
                 if (isConfirmed) {
@@ -91,15 +91,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         // 3. Mở ở tab mới
         window.open(zaloUrl, '_blank');
     }
-    viewExaminationDetail(exmId: string | undefined): void {
-        if (!exmId) return;
-
-        // Tạo đường dẫn tuyệt đối dẫn đến màn chỉnh sửa phiếu khám
-        const url = `${window.location.origin}/app/admin/examination-edit/${exmId}`;
-
-        // Mở liên kết trên một Tab trình duyệt hoàn toàn mới
-        window.open(url, '_blank');
-    }
+   
     getCustomer(): void {
         this._customerService
             .cM_CUSTOMER_GetById(this.inputModel.cuS_ID)
@@ -124,10 +116,23 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         this._router.navigate(['/app/admin/examination-edit/', this.inputModel.cuS_ID]);
     }
     addAppointment(Id?: string): void {
+        if (!this.isGranted('Pages.Medical.Appointment.Create') && !this.isGranted('Pages.Medical.Appointment')) {
+            return;
+        }
         this.createAppointmentModal.show(this.inputModel.cuS_ID, Id)
     }
-    viewTreatmentDetail(exmId: string) {
-        this._router.navigate(['/app/admin/examination-edit/', exmId]);
+    viewExaminationDetail(exmId: string | undefined): void {
+        if (!exmId) return;
+
+        if (!this.isGranted('Pages.Medical.Examination.Update')) {
+            return;
+        }
+
+        // Tạo đường dẫn tuyệt đối dẫn đến màn chỉnh sửa phiếu khám
+        const url = `${window.location.origin}/app/admin/examination-edit/${exmId}`;
+
+        // Mở liên kết trên một Tab trình duyệt hoàn toàn mới
+        window.open(url, '_blank');
     }
     editCustomer(): void {
         this.createCustomerModal.show(this.inputModel.cuS_ID);
@@ -144,6 +149,9 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         }
     }
     getExaminations(): void {
+        if (!this.isGranted('Pages.Medical.Examination')) {
+            return;
+        }
         const searchParam = new MED_EXAMINATION_ENTITY();
         searchParam.skipCount = 0;
         searchParam.maxResultCount = 4;
@@ -192,10 +200,10 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         }
 
         let payload: CM_CUSTOMER_NOTE_ENTITY = new CM_CUSTOMER_NOTE_ENTITY();
-            payload.cuS_ID = this.inputModel.cuS_ID;
-            payload.notE_CONTENT = this.newNoteContent.trim();
-            payload.makeR_ID = this.appSession.user.userName;
-            payload.updatE_ID = this.appSession.user.userName;
+        payload.cuS_ID = this.inputModel.cuS_ID;
+        payload.notE_CONTENT = this.newNoteContent.trim();
+        payload.makeR_ID = this.appSession.user.userName;
+        payload.updatE_ID = this.appSession.user.userName;
 
         this._customerNoteService.cM_CUSTOMER_NOTE_Ins(payload).subscribe({
             next: (res: any) => {
@@ -224,7 +232,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         if (!noteId) return;
 
         if (confirm('Bạn có chắc chắn muốn xóa bản ghi chú/chỉ định này không?')) {
-            this._customerNoteService.cM_CUSTOMER_NOTE_Del(noteId.toString(),  this.appSession.user.userName).subscribe({
+            this._customerNoteService.cM_CUSTOMER_NOTE_Del(noteId.toString(), this.appSession.user.userName).subscribe({
                 next: (res: any) => {
                     if (res && res.result === '0') {
                         this.notify.success('Đã xóa ghi chú thành công.', 'Thành Công');

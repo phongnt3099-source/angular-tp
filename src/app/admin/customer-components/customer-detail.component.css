@@ -1540,3 +1540,32 @@ textarea.form-control:focus {
 .card-finance {
     overflow: hidden !important;
 }
+.no-permission-card {
+    background: rgba(243, 244, 246, 0.5);
+    border: 1px dashed rgba(209, 213, 219, 0.8);
+    border-radius: 12px;
+    padding: 20px 12px;
+}
+
+.lock-icon-wrapper {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.04);
+
+    i {
+        font-size: 16px;
+        color: #94a3b8; /* Màu xám bạc sang trọng */
+    }
+}
+
+.no-permission-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
+    margin-top: 4px;
+}

@@ -1,0 +1,157 @@
+<!-- Header Giao diện cao cấp (Thiên Phúc Dental) -->
+<div class="dental-header-v3">
+  <div class="container-fluid px-3 px-md-4 py-3 py-md-4">
+    <div class="glass-master-card d-flex flex-column flex-lg-row justify-content-between align-items-lg-center p-3 p-md-4 gap-3">
+      
+      <!-- Nhóm thương hiệu & Tiêu đề -->
+      <div class="brand-group">
+        <h2 class="brand-text m-0">Thiên Phúc Dental</h2>
+        <div class="d-flex align-items-center mt-1">
+          <p class="brand-desc mb-0 ms-2">Bảng Chấm Công Tháng {{ currentMonth }}/{{ currentYear }}</p>
+        </div>
+      </div>
+
+      <!-- Nhóm công cụ: Thống kê, Điều hướng tháng & Nút tạo đơn -->
+      <div class="header-tools-group d-flex flex-wrap align-items-center gap-3">
+        
+        <!-- Cụm pill thống kê & điều hướng -->
+        <div class="tools-pill-container d-flex align-items-center gap-2 flex-wrap">
+          <div class="stat-pill">
+            <span class="dot blue"></span>
+            <span>Phép còn lại: <b>{{ remainingLeave }} ngày</b></span>
+          </div>
+          
+          <div class="stat-pill">
+            <span class="dot green"></span>
+            <span>Công thực tế: <b>{{ actualWorkDays }}</b></span>
+          </div>
+
+          <div class="vertical-divider d-none d-xl-block"></div>
+
+          <!-- Bộ điều hướng tháng -->
+          <div class="calendar-nav-pill">
+            <button class="nav-arrow-btn" (click)="changeMonth(-1)" title="Tháng trước">◀</button>
+            <button class="nav-today-btn" (click)="goToToday()">Hôm nay</button>
+            <button class="nav-arrow-btn" (click)="changeMonth(1)" title="Tháng sau">▶</button>
+          </div>
+        </div>
+
+        <!-- Nút Tạo đơn mới -->
+        <button class="btn-create-request" (click)="openCreateRequestModal()">
+          <span class="icon-plus"></span>
+          <span class="text-btn">Tạo đơn mới</span>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Nội dung chính: Lịch tháng & Chấm công -->
+<div class="attendance-container px-3 px-md-4 py-4">
+  <div class="calendar-card">
+    <!-- Tiêu đề các ngày trong tuần -->
+    <div class="weekdays-grid">
+      <div class="weekday">Thứ Hai</div>
+      <div class="weekday">Thứ Ba</div>
+      <div class="weekday">Thứ Tư</div>
+      <div class="weekday">Thứ Năm</div>
+      <div class="weekday">Thứ Sáu</div>
+      <div class="weekday weekend">Thứ Bảy</div>
+      <div class="weekday weekend">Chủ Nhật</div>
+    </div>
+
+    <!-- Lưới các ô ngày trong tháng -->
+    <div class="days-grid">
+      <div 
+        *ngFor="let day of calendarDays" 
+        class="day-cell"
+        [ngClass]="{
+          'other-month': !day.isCurrentMonth,
+          'has-issue': day.status === 'missing',
+          'is-today': day.isToday
+        }"
+        (click)="selectDay(day)">
+        
+        <div class="cell-header">
+          <span class="day-num" [ngClass]="{'today-badge': day.isToday}">{{ day.date }}</span>
+          <span class="status-indicator" [ngClass]="day.statusDotClass"></span>
+        </div>
+
+        <div class="cell-body" *ngIf="day.isCurrentMonth">
+          <!-- Trạng thái đi làm bình thường / đi trễ -->
+          <div class="shift-info" *ngIf="day.status === 'normal' || day.status === 'late'">
+            <div class="time-row"><span class="label">In</span> <span class="val">{{ day.checkIn || '--:--' }}</span></div>
+            <div class="time-row"><span class="label">Out</span> <span class="val">{{ day.checkOut || '--:--' }}</span></div>
+          </div>
+
+          <!-- Trạng thái quên chấm công -->
+          <div class="alert-box" *ngIf="day.status === 'missing'">
+            <span class="alert-text">Thiếu Check-out</span>
+            <button class="btn-inline-action" (click)="$event.stopPropagation(); openResolveModal(day)">
+              Giải trình
+            </button>
+          </div>
+
+          <!-- Trạng thái nghỉ phép -->
+          <div class="badge-status leave" *ngIf="day.status === 'leave'">
+            <svg class="badge-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+            <span>{{ day.leaveType || 'Nghỉ phép' }}</span>
+          </div>
+
+          <!-- Trạng thái công tác -->
+          <div class="badge-status business" *ngIf="day.status === 'business'">
+            <svg class="badge-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <span>Công tác</span>
+          </div>
+        </div>
+
+        <!-- Tag nhỏ trạng thái phía dưới -->
+        <div class="cell-footer" *ngIf="day.tagText && day.isCurrentMonth">
+          <span class="mini-tag" [ngClass]="day.tagClass">{{ day.tagText }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tạo Đơn / Giải trình -->
+<div class="modal-backdrop" *ngIf="isModalOpen" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ modalTitle }}</h3>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="requestForm">
+        <div class="form-field">
+          <label>Loại đơn kiến nghị</label>
+          <select class="form-input" formControlName="type">
+            <option value="leave">Đơn nghỉ phép (Còn {{ remainingLeave }} ngày)</option>
+            <option value="business">Đơn công tác</option>
+            <option value="missing">Đơn cập nhật ngày công (Quên chấm công)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Từ ngày</label>
+            <input type="date" class="form-input" formControlName="startDate">
+          </div>
+          <div class="form-field">
+            <label>Đến ngày</label>
+            <input type="date" class="form-input" formControlName="endDate">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Lý do chi tiết</label>
+          <textarea class="form-input textarea" rows="3" formControlName="reason" placeholder="Nhập lý do gửi cấp quản lý..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeModal()">Hủy bỏ</button>
+      <button class="btn-primary" (click)="submitRequest()">Gửi phê duyệt</button>
+    </div>
+  </div>
+</div>

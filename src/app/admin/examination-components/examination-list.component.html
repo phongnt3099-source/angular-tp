@@ -1,8 +1,7 @@
 <div class="treatment-list-wrapper" [@routerTransition]>
     <app-header
-        [title]="'Quản Lý Hồ Sơ Điều Trị'"
-        [buttonText]="'Tạo phiếu điều trị mới'"
-        (addClicked)="createNewTreatment()"
+        [title]="'Quản Lý Hồ Sơ Điều Trị' | localize"
+        [buttonText]="'Tạo phiếu điều trị mới' | localize"
     ></app-header>
 
     <div class="container-fluid content-body mt-4">
@@ -13,7 +12,7 @@
                         <i class="fa-solid fa-hourglass-half"></i>
                     </div>
                     <div class="luxury-kpi-body">
-                        <div class="luxury-kpi-title">Hồ sơ mới (Chờ khám)</div>
+                        <div class="luxury-kpi-title">{{ 'Hồ sơ mới (Chờ khám)' | localize }}</div>
                         <div class="luxury-kpi-number">
                             <ng-container *ngIf="!statsLoading; else loadingTemplate">
                                 {{ statusData?.counT_NEW || 0 }}
@@ -30,7 +29,7 @@
                         <i class="fa-solid fa-user-doctor"></i>
                     </div>
                     <div class="luxury-kpi-body">
-                        <div class="luxury-kpi-title">Đang tiến hành điều trị</div>
+                        <div class="luxury-kpi-title">{{ 'Đang tiến hành điều trị' | localize }}</div>
                         <div class="luxury-kpi-number">
                             <ng-container *ngIf="!statsLoading; else loadingTemplate">
                                 {{ statusData?.counT_DOING || 0 }}
@@ -50,7 +49,7 @@
                         <i class="fa-solid fa-shield-heart"></i>
                     </div>
                     <div class="luxury-kpi-body">
-                        <div class="luxury-kpi-title">Điều trị hoàn thành</div>
+                        <div class="luxury-kpi-title">{{ 'Điều trị hoàn thành' | localize }}</div>
                         <div class="luxury-kpi-number">
                             <ng-container *ngIf="!statsLoading; else loadingTemplate">
                                 {{ statusData?.counT_COMPLETE || 0 }}
@@ -67,7 +66,7 @@
                         <i class="fa-solid fa-folder-minus"></i>
                     </div>
                     <div class="luxury-kpi-body">
-                        <div class="luxury-kpi-title">Hồ sơ đã hủy bỏ</div>
+                        <div class="luxury-kpi-title">{{ 'Hồ sơ đã hủy bỏ' | localize }}</div>
                         <div class="luxury-kpi-number">
                             <ng-container *ngIf="!statsLoading; else loadingTemplate">
                                 {{ statusData?.counT_CANCEL || 0 }}
@@ -87,11 +86,11 @@
             <div class="d-flex justify-content-between align-items-center mb-3 px-1 border-bottom pb-2">
                 <span class="fw-bold text-dark small-label-heading">
                     <i class="fa-solid fa-filter text-indigo me-1"></i>
-                    Bộ lọc tìm kiếm nâng cao
+                    {{ 'Bộ lọc tìm kiếm nâng cao' | localize }}
                 </span>
                 <span class="badge bg-indigo-light text-indigo fw-bold" style="font-size: 11px">
                     <i class="fa-solid fa-calendar-day me-1"></i>
-                    Hệ thống tự động lọc dữ liệu 7 ngày gần nhất
+                    {{ 'Hệ thống tự động lọc dữ liệu 7 ngày gần nhất' | localize }}
                 </span>
             </div>
 
@@ -99,14 +98,14 @@
                 <div class="col-xl-4 col-md-5">
                     <label class="form-filter-label">
                         <i class="fa-solid fa-keyboard me-1 text-indigo"></i>
-                        Từ khóa tìm kiếm
+                        {{ 'Từ khóa tìm kiếm' | localize }}
                     </label>
                     <div class="premium-input-group">
                         <span class="input-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
                         <input
                             type="text"
                             class="form-control-premium-sm"
-                            placeholder="Mã phiếu, tên khách hàng, SĐT..."
+                            [placeholder]="'Mã phiếu, tên khách hàng, SĐT...' | localize"
                             [(ngModel)]="filterInput.searcH_KEYWORD"
                             (keyup.enter)="refreshList()"
                         />
@@ -116,21 +115,21 @@
                 <div class="col-xl-2 col-md-3">
                     <label class="form-filter-label">
                         <i class="fa-solid fa-circle-info me-1 text-indigo"></i>
-                        Trạng thái phiếu
+                        {{ 'Trạng thái phiếu' | localize }}
                     </label>
                     <select class="form-select-premium" [(ngModel)]="filterInput.exM_STATUS" (change)="refreshList()">
-                        <option [ngValue]="255" selected>Tất cả trạng thái</option>
-                        <option [ngValue]="0">Chờ khám</option>
-                        <option [ngValue]="1">Đang điều trị</option>
-                        <option [ngValue]="2">Hoàn thành</option>
-                        <option [ngValue]="3">Đã hủy</option>
+                        <option [ngValue]="255" selected>{{ 'Tất cả trạng thái' | localize }}</option>
+                        <option [ngValue]="0">{{ 'Chờ khám' | localize }}</option>
+                        <option [ngValue]="1">{{ 'Đang điều trị' | localize }}</option>
+                        <option [ngValue]="2">{{ 'Hoàn thành' | localize }}</option>
+                        <option [ngValue]="3">{{ 'Đã hủy' | localize }}</option>
                     </select>
                 </div>
 
                 <div class="col-xl-2 col-md-2">
                     <label class="form-filter-label">
                         <i class="fa-solid fa-calendar-minus me-1 text-indigo"></i>
-                        Từ ngày tạo
+                        {{ 'Từ ngày tạo' | localize }}
                     </label>
                     <date-picker
                         id="FromDate"
@@ -138,14 +137,14 @@
                         #fromDateInput="ngModel"
                         [(ngModel)]="filterInput.froM_DATE"
                         inputClass="form-control form-control-premium-sm"
-                        (ngModelChange)="refreshList()"
+                        (keyup.enter)="refreshList()"
                     ></date-picker>
                 </div>
 
                 <div class="col-xl-2 col-md-2">
                     <label class="form-filter-label">
                         <i class="fa-solid fa-calendar-plus me-1 text-indigo"></i>
-                        Đến ngày tạo
+                        {{ 'Đến ngày tạo' | localize }}
                     </label>
                     <date-picker
                         id="ToDate"
@@ -153,7 +152,7 @@
                         #toDateInput="ngModel"
                         [(ngModel)]="filterInput.tO_DATE"
                         inputClass="form-control form-control-premium-sm"
-                        (ngModelChange)="refreshList()"
+                        (keyup.enter)="refreshList()"
                     ></date-picker>
                 </div>
 
@@ -163,7 +162,7 @@
                         (click)="refreshList()"
                     >
                         <i class="fa-solid fa-sliders me-2 text-white"></i>
-                        Áp dụng lọc
+                        {{ 'Áp dụng lọc' | localize }}
                     </button>
                 </div>
             </div>
@@ -185,18 +184,18 @@
                     <ng-template pTemplate="header">
                         <tr>
                             <th class="center">
-                                <span style="width: 40px">{{ l('STT') }}</span>
+                                <span style="width: 40px">{{ 'STT' | localize }}</span>
                             </th>
-                            <th style="width: 17%; text-align: center">Mã phiếu</th>
-                            <th style="width: 20%; text-align: center">Bệnh nhân / Liên hệ</th>
-                            <th style="width: 16%; text-align: center">Ngày điều trị</th>
-                            <th style="width: 12%; text-align: center" class="text-end">Tổng chi phí</th>
-                            <th style="width: 12%; text-align: center" class="text-end">Đã trả</th>
+                            <th style="width: 17%; text-align: center">{{ 'Mã phiếu' | localize }}</th>
+                            <th style="width: 20%; text-align: center">{{ 'Bệnh nhân / Liên hệ' | localize }}</th>
+                            <th style="width: 16%; text-align: center">{{ 'Ngày điều trị' | localize }}</th>
+                            <th style="width: 12%; text-align: center" class="text-end">{{ 'Tổng chi phí' | localize }}</th>
+                            <th style="width: 12%; text-align: center" class="text-end">{{ 'Đã trả' | localize }}</th>
                             <th style="width: 12%; text-align: center" class="text-end text-indigo">
-                                Còn lại (Chưa thu)
+                                {{ 'Còn lại (Chưa thu)' | localize }}
                             </th>
-                            <th style="width: 11%; text-align: center" class="text-center">Trạng thái</th>
-                            <th style="width: 8%; text-align: center" class="text-center">Thao tác</th>
+                            <th style="width: 11%; text-align: center" class="text-center">{{ 'Trạng thái' | localize }}</th>
+                            <th style="width: 8%; text-align: center" class="text-center">{{ 'Thao tác' | localize }}</th>
                         </tr>
                     </ng-template>
 
@@ -238,14 +237,14 @@
                             >
                                 <span *ngIf="record.totaL_PAID > 0">{{ record.totaL_PAID | number: '1.0-0' }}đ</span>
 
-                                <span *ngIf="record.totaL_PAID <= 0" class="text-danger">Chưa trả</span>
+                                <span *ngIf="record.totaL_PAID <= 0" class="text-danger">{{ 'Chưa trả' | localize }}</span>
                             </td>
                             <td style="text-align: center" class="text-end">
                                 <span *ngIf="remainingAmount(record) > 0" class="text-danger font-weight-bold">
                                     {{ remainingAmount(record) | number: '1.0-0' }}đ
                                 </span>
 
-                                <span *ngIf="remainingAmount(record) <= 0" class="text-success">Đã thu đủ</span>
+                                <span *ngIf="remainingAmount(record) <= 0" class="text-success">{{ 'Đã thu đủ' | localize }}</span>
                             </td>
                             <td style="text-align: center" class="text-center">
                                 <span [class]="getStatusClass(record.exM_STATUS)">
@@ -256,15 +255,17 @@
                             <td style="text-align: center" class="text-center" (click)="$event.stopPropagation()">
                                 <div class="d-flex justify-content-center gap-1">
                                     <button
+                                        *ngIf="isGranted('Pages.Medical.Examination.Update')"
                                         class="btn-action-table edit"
-                                        title="Sửa hồ sơ"
+                                        [title]="'Sửa hồ sơ' | localize"
                                         (click)="viewDetail(record.exM_ID)"
                                     >
                                         <i class="fa-regular fa-pen-to-square"></i>
                                     </button>
                                     <button
+                                        *ngIf="isGranted('Pages.Medical.Examination.Delete')"
                                         class="btn-action-table delete"
-                                        title="Xoá trực tiếp"
+                                        [title]="'Xoá trực tiếp' | localize"
                                         (click)="deleteDirectly(record)"
                                     >
                                         <i class="fa-regular fa-trash-can"></i>
@@ -281,9 +282,9 @@
                 >
                     <div class="empty-state-container">
                         <i class="fa-solid fa-receipt fs-1 mb-3 opacity-25 text-indigo"></i>
-                        <p class="fw-bold text-secondary mb-1">Không tìm thấy phiếu điều trị</p>
+                        <p class="fw-bold text-secondary mb-1">{{ 'Không tìm thấy phiếu điều trị' | localize }}</p>
                         <span class="small text-muted">
-                            Vui lòng thay đổi từ khóa hoặc bộ lọc thời gian để tìm lại.
+                            {{ 'Vui lòng thay đổi từ khóa hoặc bộ lọc thời gian để tìm lại.' | localize }}
                         </span>
                     </div>
                 </div>
@@ -291,7 +292,7 @@
 
             <div class="card-footer-premium d-flex justify-content-between align-items-center py-3 px-4">
                 <div class="text-pagination-info small text-muted fw-bold">
-                    Hiển thị từ
+                    {{ 'Hiển thị từ' | localize }}
                     <strong>{{ primengTableHelper.totalRecordsCount == 0 ? 0 : dataTable.first + 1 }}</strong>
                     -
                     <strong>
@@ -301,9 +302,9 @@
                                 : dataTable.first + dataTable.rows
                         }}
                     </strong>
-                    trên tổng số
+                    {{ 'trên tổng số' | localize }}
                     <strong>{{ primengTableHelper.totalRecordsCount }}</strong>
-                    hồ sơ.
+                    {{ 'hồ sơ.' | localize }}
                 </div>
                 <p-paginator
                     #paginator

@@ -24,9 +24,9 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
     @Input() placeholder: string = 'Chọn ngày sinh (DD/MM/YYYY)';
     @Input() required: boolean = false;
     @Input() disabled: boolean = false;
-    
     // NHẬN DÙNG CHUNG CLASS TỪ BÊN NGOÀI TRUYỀN VÀO
     @Input() inputClass: string = 'form-control'; 
+    @Input() customClass: string = '';
     @Input() maxDate: Date | null = null;
 
     innerValue: any;
@@ -48,8 +48,16 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
     onChange: any = () => {};
     onTouched: any = () => {};
 
-    writeValue(value: any): void {
+   writeValue(value: any): void {
         if (value) {
+            // Nếu truyền từ ngoài vào là string "YYYY-MM-DD", chuyển về Date cho p-calendar hiểu
+            if (typeof value === 'string') {
+                const parts = value.split('-');
+                if (parts.length === 3) {
+                    this.innerValue = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                    return;
+                }
+            }
             if (typeof value.toDate === 'function') {
                 value = value.toDate();
             }
@@ -71,35 +79,88 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
         this.disabled = isDisabled;
     }
 
-    onDateSelect() {
-        this.onChange(this.innerValue);
+    onModelChange(value: any) {
+        this.innerValue = value;
+        // Trả về chuỗi YYYY-MM-DD ra bên ngoài form
+        this.onChange(this.formatDateOutput(value));
+        this.onTouched();
+    }
+
+    onDateSelect(event: any) {
+        this.innerValue = event;
+        this.onChange(this.formatDateOutput(this.innerValue));
         this.onTouched();
     }
     onInputChange(event: Event) {
         const inputElement = event.target as HTMLInputElement;
         const inputValue = inputElement.value;
         
-        // Nếu ô nhập bị xóa trống
         if (!inputValue) {
             this.innerValue = null;
             this.onChange(null);
             return;
         }
 
-        // Tự động cập nhật nếu chuỗi nhập vào chuyển đổi thành ngày hợp lệ
-        // (PrimeNG p-calendar sẽ tự parse chuỗi dạng dd/mm/yy dựa vào dateFormat)
         setTimeout(() => {
-            this.onChange(this.innerValue);
+            this.onChange(this.formatDateOutput(this.innerValue));
+            this.onTouched();
         });
     }
     onInputBlur() {
-        // Cập nhật lại giá trị cuối cùng và đánh dấu form đã touched
-        this.onChange(this.innerValue);
+        // Cập nhật lại giá trị cuối cùng theo định dạng chuẩn và đánh dấu form đã touched
+        this.onChange(this.formatDateOutput(this.innerValue));
         this.onTouched();
     }
     onClearClick() {
         this.innerValue = null;
         this.onChange(null);
         this.onTouched();
+    }
+    onKeyInput(event: any) {
+        const inputElement = event.target as HTMLInputElement;
+        let value = inputElement.value.replace(/\D/g, ''); 
+
+        if (value.length > 8) {
+            value = value.substring(0, 8); 
+        }
+
+        let formattedValue = '';
+        if (value.length > 0) {
+            formattedValue = value.substring(0, 2);
+            if (value.length >= 3) {
+                formattedValue += '/' + value.substring(2, 4);
+            }
+            if (value.length >= 5) {
+                formattedValue += '/' + value.substring(4, 8);
+            }
+        }
+
+        inputElement.value = formattedValue;
+
+        if (value.length === 8) {
+            const day = parseInt(value.substring(0, 2), 10);
+            const month = parseInt(value.substring(2, 4), 10) - 1; 
+            const year = parseInt(value.substring(4, 8), 10);
+
+            const parsedDate = new Date(year, month, day);
+            if (parsedDate.getFullYear() === year && parsedDate.getMonth() === month && parsedDate.getDate() === day) {
+                this.innerValue = parsedDate;
+                this.onChange(this.formatDateOutput(this.innerValue));
+            }
+        } else if (value.length === 0) {
+            this.innerValue = null;
+            this.onChange(null);
+        }
+    }
+   private formatDateOutput(date: any): string | null {
+        if (!date) return null;
+        const d = new Date(date);
+        if (isNaN(d.getTime())) return null;
+
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        
+        return `${year}-${month}-${day}`;
     }
 }

@@ -1,7 +1,7 @@
 ﻿import { CommonModule } from '@angular/common';
 import { APP_INITIALIZER, Injector, LOCALE_ID, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule, HttpClientJsonpModule } from '@angular/common/http';
+import { HttpClientModule, HttpClientJsonpModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ChatSignalrService } from '@app/shared/layout/chat/chat-signalr.service';
 import { LinkAccountModalComponent } from '@app/shared/layout/link-account-modal.component';
 import { LinkedAccountsModalComponent } from '@app/shared/layout/linked-accounts-modal.component';
@@ -98,6 +98,8 @@ import { AddFromDifferentTenantModalComponent } from './shared/layout/chat/add-f
 import { FriendsLookupTableComponent } from './shared/layout/chat/friends-lookup-table.component';
 import { registerLocaleData } from '@angular/common';
 import localeVi from '@angular/common/locales/vi';
+import { BiometricsModule } from './shared/biometrics/biometrics.module';
+import { AttendanceServiceProxy } from '@shared/service-proxies/service-proxies';
 
 registerLocaleData(localeVi);
 
@@ -172,6 +174,7 @@ registerLocaleData(localeVi);
         LinkedAccountService,
         UserNotificationHelper,
         ChatSignalrService,
+        AttendanceServiceProxy,
         {
             provide: APP_INITIALIZER,
             useFactory: appInitializerFactory,
@@ -206,7 +209,8 @@ registerLocaleData(localeVi);
         NgxSpinnerModule,
         AppBsModalModule,
         SubheaderModule,
-        ChangeProfilePictureModalModule
+        ChangeProfilePictureModalModule,
+        BiometricsModule
     ]
 })
 export class AppModule { }

@@ -1,48 +1,54 @@
 <div [@routerTransition]>
     <app-header
-        [title]="'Tạo/Chỉnh sửa Phiếu Khám'"
-        [buttonText]="'Lưu phiếu khám'"
-        [permission]="'Pages.Tenants.Create' | permission"
+        [title]="'Tạo/Chỉnh sửa Phiếu Khám' | localize"
+        [buttonText]="'Lưu phiếu khám' | localize"
+        [permission]="'Pages.Medical.Examination.Create' | permission"
         (addClicked)="onSaveExamination()"
-        [showPrint]="true"
-        (printClicked)="printExamination()">
-    ></app-header>
+        [showPrint]="'Pages.Medical.Examination.Print' | permission"
+        (printClicked)="printExamination()"
+    >
+        >
+    </app-header>
     <div class="clinical-dashboard">
         <div class="main-content">
             <div class="card shadow-sm mb-4">
                 <div class="card-header text-white">
                     <h5 class="mb-0 text-dark fw-bold">
                         <i class="fa-solid fa-stethoscope text-indigo me-2"></i>
-                        Thông Tin Khám Bệnh
+                        {{ 'Thông Tin Khám Bệnh' | localize }}
                     </h5>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label fw-bold">Lý do đến khám (Chief Complaint)</label>
+                            <label class="form-label fw-bold">
+                                {{ 'Lý do đến khám (Chief Complaint)' | localize }}
+                            </label>
                             <textarea
                                 class="form-style"
                                 [(ngModel)]="examination.exM_CHIEF_COMPLAINT"
                                 rows="2"
-                                placeholder="Ví dụ: Đau nhức vùng răng hàm dưới bên phải..."
+                                placeholder="{{ 'Ví dụ: Đau nhức vùng răng hàm dưới bên phải...' | localize }}"
                             ></textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Dấu hiệu lâm sàng (Clinical Signs)</label>
+                            <label class="form-label fw-bold">
+                                {{ 'Dấu hiệu lâm sàng (Clinical Signs)' | localize }}
+                            </label>
                             <textarea
                                 class="form-style"
                                 [(ngModel)]="examination.exM_CLINICAL_SIGNS"
                                 rows="3"
-                                placeholder="- Nướu sưng đỏ vùng R48&#10;- Lung lay độ 1..."
+                                placeholder="{{ '- Nướu sưng đỏ vùng R48&#10;- Lung lay độ 1...' | localize }}"
                             ></textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Chẩn đoán (Diagnosis)</label>
+                            <label class="form-label fw-bold">{{ 'Chẩn đoán (Diagnosis)' | localize }}</label>
                             <textarea
                                 class="form-style"
                                 [(ngModel)]="examination.exM_DIAGNOSIS"
                                 rows="3"
-                                placeholder="Ví dụ: Viêm quanh thân răng R48 biến chứng..."
+                                placeholder="{{ 'Ví dụ: Viêm quanh thân răng R48 biến chứng...' | localize }}"
                             ></textarea>
                         </div>
                     </div>
@@ -57,13 +63,13 @@
                 >
                     <h5 class="header-title-premium mb-0 fw-bold">
                         <span class="icon-orb"><i class="fa-solid fa-calculator"></i></span>
-                        Chỉ Định Điều Trị
+                        {{ 'Chỉ Định Điều Trị' | localize }}
                     </h5>
 
                     <div class="search-box-container">
                         <button type="button" class="btn btn-luxury-action" (click)="openServiceModal()">
                             <i class="fa-solid fa-layer-group me-2 icon-action-gold"></i>
-                            Chọn dịch vụ từ danh mục
+                            {{ 'Chọn dịch vụ từ danh mục' | localize }}
                         </button>
                     </div>
                 </div>
@@ -74,14 +80,14 @@
                         <table class="table luxury-table align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th style="width: 25%">Dịch vụ / Vị trí Răng</th>
-                                    <th style="width: 7%" class="text-center">SL</th>
-                                    <th style="width: 15%" class="text-end">Đơn giá</th>
-                                    <th style="width: 15%" class="text-end">Giá sau giảm</th>
-                                    <th style="width: 13%">Trạng thái</th>
-                                    <th style="width: 12%">Bảo hành</th>
-                                    <th style="width: 10%" class="text-end">Thành tiền</th>
-                                    <th style="width: 3%" class="text-center"></th>
+                                    <th style="width: 26%">{{ 'Dịch vụ / Vị trí Răng' | localize }}</th>
+                                    <th style="width: 6%" class="text-center">{{ 'SL' | localize }}</th>
+                                    <th style="width: 14%" class="text-end">{{ 'Đơn giá' | localize }}</th>
+                                    <th style="width: 14%" class="text-end">{{ 'Giá sau giảm' | localize }}</th>
+                                    <th style="width: 12%">{{ 'Trạng thái' | localize }}</th>
+                                    <th style="width: 11%">{{ 'Bảo hành' | localize }}</th>
+                                    <th style="width: 12%" class="text-end">{{ 'Thành tiền' | localize }}</th>
+                                    <th style="width: 5%" class="text-center"></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -96,14 +102,14 @@
                                             {{ item.srV_NAME }}
                                         </div>
                                         <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                            <span class="small-tag-label">Răng (FDI):</span>
+                                            <span class="small-tag-label">{{ 'Răng (FDI):' | localize }}</span>
                                             <span
                                                 class="badge premium-tooth-badge"
                                                 [class.cursor-pointer]="+item.tD_STATUS === 0"
                                                 [class.disabled-badge]="+item.tD_STATUS !== 0"
                                                 (click)="+item.tD_STATUS === 0 && openToothChart(item)"
                                             >
-                                                {{ item.tD_TOOTH_NUMBER || 'Chưa chọn' }}
+                                                {{ item.tD_TOOTH_NUMBER || ('Chưa chọn' | localize) }}
                                                 <i
                                                     class="fa-solid fa-pen-to-square ms-1 small text-muted"
                                                     *ngIf="+item.tD_STATUS === 0"
@@ -170,7 +176,7 @@
                                                         ? '-' +
                                                           (item.discountValue | number) +
                                                           (item.discountType === 'PERCENT' ? '%' : 'đ/Răng')
-                                                        : 'Giảm giá'
+                                                        : ('Giảm giá' | localize)
                                                 }}
                                             </button>
 
@@ -244,10 +250,10 @@
                                             [class.status-done]="+item.tD_STATUS === 2"
                                             [class.status-stop]="+item.tD_STATUS === 3"
                                         >
-                                            <option [value]="0">Chưa điều trị</option>
-                                            <option [value]="1">Đang điều trị</option>
-                                            <option [value]="2">Hoàn tất</option>
-                                            <option [value]="3">Ngưng điều trị</option>
+                                            <option [value]="0">{{ 'Chưa điều trị' | localize }}</option>
+                                            <option [value]="1">{{ 'Đang điều trị' | localize }}</option>
+                                            <option [value]="2">{{ 'Hoàn tất' | localize }}</option>
+                                            <option [value]="3">{{ 'Ngưng điều trị' | localize }}</option>
                                         </select>
                                     </td>
 
@@ -261,7 +267,7 @@
                                                 </span>
                                                 <div class="expired-date-picker-wrapper">
                                                     <small class="text-muted d-block expired-date-text text-nowrap">
-                                                        Hạn:
+                                                        {{ 'Hạn:' | localize }}
                                                         <strong class="text-indigo editable-date">
                                                             {{ item.tD_WARRANTY_EXPIRED_DATE | date: 'dd/MM/yyyy' }}
                                                             <i
@@ -279,7 +285,7 @@
                                             </ng-container>
                                             <ng-template #statusNotDone>
                                                 <span class="badge bg-premium-info-light text-nowrap py-1">
-                                                    Kích hoạt khi xong
+                                                    {{ 'Kích hoạt khi xong' | localize }}
                                                 </span>
                                             </ng-template>
                                         </div>
@@ -315,7 +321,7 @@
                         <div class="row justify-content-end">
                             <div class="col-md-6 col-lg-5 col-xl-4">
                                 <div class="billing-line">
-                                    <span class="billing-label">Tổng chưa giảm:</span>
+                                    <span class="billing-label">{{ 'Tổng chưa giảm:' | localize }}</span>
                                     <span class="billing-value text-dark fs-5 fw-bold">
                                         {{ totalRawBeforeDiscount | number }}
                                         <span class="billing-unit">đ</span>
@@ -323,7 +329,7 @@
                                 </div>
 
                                 <div class="billing-line align-items-center">
-                                    <span class="billing-label">Giảm giá thêm:</span>
+                                    <span class="billing-label">{{ 'Giảm giá thêm:' | localize }}</span>
                                     <div class="input-group luxury-input-group">
                                         <input
                                             type="text"
@@ -345,7 +351,7 @@
                                 </div>
 
                                 <div class="billing-line">
-                                    <span class="billing-label">Tổng giá giảm:</span>
+                                    <span class="billing-label">{{ 'Tổng giá giảm:' | localize }}</span>
                                     <span class="billing-value text-danger-premium fw-bold">
                                         - {{ examination.exM_TOTAL_DISCOUNT | number }}
                                         <span class="billing-unit">đ</span>
@@ -357,7 +363,7 @@
                                 <!-- Khối Tổng tiền bọc khung gọn gàng tinh tế -->
                                 <div class="grand-total-luxury-box mb-2">
                                     <div class="billing-line total-final-line m-0">
-                                        <span class="final-label">TỔNG PHẢI THU:</span>
+                                        <span class="final-label">{{ 'TỔNG PHẢI THU:' | localize }}</span>
                                         <span class="final-value-grand">
                                             {{ examination.exM_FINAL_AMOUNT | number }}
                                             <span class="final-unit">đ</span>
@@ -376,7 +382,11 @@
                                                 *ngIf="debtAmount > 0"
                                                 class="fa-solid fa-circle-exclamation me-1.5 icon-status-glow"
                                             ></i>
-                                            {{ debtAmount === 0 ? 'HOÀN TẤT THANH TOÁN' : 'DƯ NỢ CHƯA THU' }}
+                                            {{
+                                                debtAmount === 0
+                                                    ? ('HOÀN TẤT THANH TOÁN' | localize)
+                                                    : ('DƯ NỢ CHƯA THU' | localize)
+                                            }}
                                         </span>
 
                                         <span class="debt-value-grand">
@@ -443,7 +453,7 @@
                         <div class="info-group mb-3">
                             <div class="info-label">
                                 <i class="fa-solid fa-heart-pulse me-2"></i>
-                                Tiền sử bệnh lý&nbsp;
+                                {{ 'Tiền sử bệnh lý' | localize }}&nbsp;
                                 {{ patientInfo.cuS_MEDICAL_HISTORY ? '' : '-' }}
                             </div>
                             <div class="info-value text-dark fw-semibold">{{ patientInfo.cuS_MEDICAL_HISTORY }}</div>
@@ -464,7 +474,7 @@
                                         *ngIf="examination?.exM_CODE"
                                     >
                                         <span class="pulse-dot bg-indigo"></span>
-                                        <span class="label-title">MÃ PHIẾU:</span>
+                                        <span class="label-title">{{ 'MÃ PHIẾU:' | localize }}</span>
                                         <strong class="code-text">{{ examination?.exM_CODE }}</strong>
                                     </span>
 
@@ -474,7 +484,9 @@
                                     >
                                         <span class="pulse-dot bg-emerald"></span>
                                         <i class="fa-solid fa-sparkles text-emerald small"></i>
-                                        <strong class="code-text text-uppercase">Phiếu tạo mới</strong>
+                                        <strong class="code-text text-uppercase">
+                                            {{ 'Phiếu tạo mới' | localize }}
+                                        </strong>
                                     </span>
                                 </div>
                             </div>
@@ -485,7 +497,7 @@
                                         class="clinic-date-label text-uppercase fw-bold mb-0 d-flex align-items-center"
                                     >
                                         <i class="fa-solid fa-calendar-check me-2 text-primary fs-5"></i>
-                                        Ngày tạo phiếu khám
+                                        {{ 'Ngày tạo phiếu khám' | localize }}
                                     </label>
                                 </div>
 
@@ -504,12 +516,12 @@
                                                 {{
                                                     invoiceCreationDate
                                                         ? (invoiceCreationDate | date: 'dd/MM/yyyy')
-                                                        : 'Chưa chọn ngày'
+                                                        : ('Chưa chọn ngày' | localize)
                                                 }}
                                             </div>
                                             <div class="clinic-date-subtext text-muted small">
                                                 <i class="fa-solid fa-sliders me-1"></i>
-                                                Điều chỉnh ngày tự do
+                                                {{ 'Điều chỉnh ngày tự do' | localize }}
                                             </div>
                                         </div>
                                     </div>
@@ -521,7 +533,7 @@
                                             [disabled]="!!examination?.exM_CODE"
                                         >
                                             <i class="fa-solid fa-arrow-rotate-left text-secondary"></i>
-                                            Tạo lùi ngày
+                                            {{ 'Tạo lùi ngày' | localize }}
                                         </button>
 
                                         <input
@@ -556,7 +568,7 @@
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <label class="clinic-date-label text-uppercase fw-bold mb-0 d-flex align-items-center">
                                     <i class="fas fa-user-md me-2 text-primary fs-5"></i>
-                                    Bác sĩ điều trị chính
+                                    {{ 'Bác sĩ điều trị chính' | localize }}
                                 </label>
                             </div>
 
@@ -595,8 +607,9 @@
                                                         [dataList]="listDoctors"
                                                         labelField="emP_NAME"
                                                         valueField="emP_ID"
-                                                        placeholder="Chọn bác sĩ điều trị..."
+                                                        [placeholder]="'Chọn bác sĩ điều trị...' | localize"
                                                         [(selectedValue)]="selectedDoctor"
+                                                        customClass="dropdown-up"
                                                     ></app-dropdown>
                                                 </div>
                                             </div>
@@ -604,7 +617,7 @@
 
                                         <div class="clinic-doctor-subtext text-muted small mt-1">
                                             <i class="fa-solid fa-star text-warning me-1"></i>
-                                            Quản lý ca bệnh & Chỉ định điều trị
+                                            {{ 'Quản lý ca bệnh & Chỉ định điều trị' | localize }}
                                         </div>
                                     </div>
                                 </div>
@@ -623,26 +636,26 @@
                     <div class="payment-card-header d-flex justify-content-between align-items-center">
                         <span>
                             <i class="fa-solid fa-vault me-2"></i>
-                            Trạng Thái Thanh Toán
+                            {{ 'Trạng Thái Thanh Toán' | localize }}
                         </span>
                         <span class="badge" [class.badge-paid]="debtAmount === 0" [class.badge-debt]="debtAmount > 0">
-                            {{ debtAmount === 0 ? 'Đã Tất Toán' : 'Còn Dư Nợ' }}
+                            {{ debtAmount === 0 ? ('Đã Tất Toán' | localize) : ('Còn Dư Nợ' | localize) }}
                         </span>
                     </div>
 
                     <div class="payment-card-body p-4">
                         <div class="financial-row">
-                            <div class="fin-label">Tổng chi phí chỉ định</div>
+                            <div class="fin-label">{{ 'Tổng chi phí chỉ định' | localize }}</div>
                             <div class="fin-value total">{{ examination.exM_FINAL_AMOUNT | number: '1.0-0' }} ₫</div>
                         </div>
 
                         <div class="financial-row">
-                            <div class="fin-label">Thực tế đã thu</div>
+                            <div class="fin-label">{{ 'Thực tế đã thu' | localize }}</div>
                             <div class="fin-value paid">{{ examination.totaL_PAID | number: '1.0-0' }} ₫</div>
                         </div>
 
                         <div class="financial-row highlight-debt">
-                            <div class="fin-label">Dư nợ hiện tại</div>
+                            <div class="fin-label">{{ 'Dư nợ hiện tại' | localize }}</div>
                             <div class="fin-value debt">
                                 {{ examination.exM_FINAL_AMOUNT - examination.totaL_PAID | number: '1.0-0' }} ₫
                             </div>
@@ -652,7 +665,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <label class="history-title mb-0">
                                     <i class="fa-solid fa-clock-rotate-left me-1"></i>
-                                    Nhật ký thu tiền
+                                    {{ 'Nhật ký thu tiền' | localize }}
                                 </label>
 
                                 <button
@@ -666,7 +679,7 @@
                                         class="fa-solid"
                                         [ngClass]="isAdminBypass ? 'fa-lock-open' : 'fa-shield-halved'"
                                     ></i>
-                                    {{ isAdminBypass ? 'Đóng quyền Admin' : 'Quyền Admin' }}
+                                    {{ isAdminBypass ? ('Đóng quyền Admin' | localize) : ('Quyền Admin' | localize) }}
                                 </button>
                             </div>
 
@@ -724,13 +737,13 @@
                                             *ngIf="log.fT_TYPE === 1"
                                             class="badge bg-light-success text-success scale-xs"
                                         >
-                                            Thu tiền
+                                            {{ 'Thu tiền' | localize }}
                                         </span>
                                         <span
                                             *ngIf="log.fT_TYPE === 2"
                                             class="badge bg-light-danger text-danger scale-xs"
                                         >
-                                            Chi/Hoàn trả
+                                            {{ 'Chi/Hoàn trả' | localize }}
                                         </span>
 
                                         <span
@@ -738,7 +751,7 @@
                                             class="badge rounded-pill bg-light-primary text-primary"
                                             style="font-size: 0.75rem; padding: 2px 6px; margin-left: 5px"
                                         >
-                                            New
+                                            {{ 'New' | localize }}
                                         </span>
                                     </div>
 
@@ -782,7 +795,7 @@
                                 <div
                                     class="text-muted small text-center py-2 bg-light-soft rounded-3 border border-dashed"
                                 >
-                                    Chưa có giao dịch thanh toán nào được ghi nhận.
+                                    {{ 'Chưa có giao dịch thanh toán nào được ghi nhận.' | localize }}
                                 </div>
                             </ng-template>
                         </div>
@@ -802,7 +815,7 @@
 
                                 <div class="btn-ultimate-content">
                                     <i class="fa-solid fa-file-invoice-dollar"></i>
-                                    <span>Tiến hành lập phiếu thu tiền</span>
+                                    <span>{{ 'Tiến hành lập phiếu thu tiền' | localize }}</span>
                                 </div>
                             </button>
                         </div>
@@ -826,7 +839,7 @@
                         type="button"
                         class="btn-close btn-close-white shadow-none"
                         (click)="closeServiceModal()"
-                        aria-label="Close"
+                        [attr.aria-label]="'Close' | localize"
                     ></button>
                 </div>
 
@@ -839,7 +852,7 @@
                                 (click)="selectModalType(null)"
                             >
                                 <i class="fa-solid fa-border-all me-2"></i>
-                                Tất cả danh mục
+                                {{ 'Tất cả danh mục' | localize }}
                             </li>
                             <li
                                 *ngFor="let type of serviceTypes"
@@ -859,7 +872,7 @@
                             <input
                                 type="text"
                                 class="form-control modal-search-input"
-                                placeholder="Tìm nhanh theo tên dịch vụ hoặc mã viết tắt..."
+                                placeholder="{{ 'Tìm nhanh theo tên dịch vụ hoặc mã viết tắt...' | localize }}"
                                 [(ngModel)]="modalSearchKeyword"
                                 (input)="filterModalServices()"
                             />
@@ -869,11 +882,11 @@
                             <table class="table table-hover align-middle border">
                                 <thead class="table-light sticky-top">
                                     <tr>
-                                        <th style="width: 8%" class="text-center">Chọn</th>
-                                        <th style="width: 12%">Mã</th>
-                                        <th style="width: 42%">Tên dịch vụ</th>
-                                        <th style="width: 18%">Bảo hành</th>
-                                        <th style="width: 20%" class="text-end">Đơn giá gốc</th>
+                                        <th style="width: 8%" class="text-center">{{ 'Chọn' | localize }}</th>
+                                        <th style="width: 12%">{{ 'Mã' | localize }}</th>
+                                        <th style="width: 42%">{{ 'Tên dịch vụ' | localize }}</th>
+                                        <th style="width: 18%">{{ 'Bảo hành' | localize }}</th>
+                                        <th style="width: 20%" class="text-end">{{ 'Đơn giá gốc' | localize }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -923,7 +936,7 @@
                                     </tr>
                                     <tr *ngIf="filteredModalServices.length === 0">
                                         <td colspan="4" class="text-center py-5 text-muted">
-                                            Không tìm thấy dịch vụ nào phù hợp với bộ lọc.
+                                            {{ 'Không tìm thấy dịch vụ nào phù hợp với bộ lọc.' | localize }}
                                         </td>
                                     </tr>
                                 </tbody>
@@ -934,19 +947,21 @@
 
                 <div class="modal-footer bg-light p-3 d-flex justify-content-between align-items-center">
                     <div class="text-dark">
-                        Đang chọn:
+                        {{ 'Đang chọn:' | localize }}
                         <strong class="text-indigo fs-5">{{ temporarySelectedServices.length }}</strong>
-                        dịch vụ
+                        {{ 'dịch vụ' | localize }}
                     </div>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-outline-secondary px-4" (click)="closeServiceModal()">Hủy</button>
+                        <button class="btn btn-outline-secondary px-4" (click)="closeServiceModal()">
+                            {{ 'Hủy' | localize }}
+                        </button>
                         <button
                             class="btn btn-gradient px-5 text-white fw-bold"
                             [disabled]="temporarySelectedServices.length === 0"
                             (click)="applySelectedServices()"
                         >
                             <i class="fa-solid fa-plus me-2"></i>
-                            Thêm vào phiếu khám
+                            {{ 'Thêm vào phiếu khám' | localize }}
                         </button>
                     </div>
                 </div>
@@ -970,7 +985,7 @@
                         type="button"
                         class="btn-close btn-close-white shadow-none"
                         (click)="closeToothChart()"
-                        aria-label="Close"
+                        [attr.aria-label]="'Close' | localize"
                     ></button>
                 </div>
 
@@ -982,14 +997,14 @@
                                 [class.active]="toothType === 'ADULT'"
                                 (click)="toothType = 'ADULT'"
                             >
-                                Răng Người Lớn
+                                {{ 'Răng Người Lớn' | localize }}
                             </button>
                             <button
                                 class="toggle-btn"
                                 [class.active]="toothType === 'CHILD'"
                                 (click)="toothType = 'CHILD'"
                             >
-                                Răng Trẻ Em (Sữa)
+                                {{ 'Răng Trẻ Em (Sữa)' | localize }}
                             </button>
                         </div>
                     </div>
@@ -1097,12 +1112,12 @@
                     </div>
 
                     <div class="selected-summary-box mt-4 p-3 bg-light rounded d-flex align-items-center">
-                        <span class="text-muted fw-bold me-2">Vị trí răng chỉ định:</span>
+                        <span class="text-muted fw-bold me-2">{{ 'Vị trí răng chỉ định:' | localize }}</span>
                         <span class="fw-bold text-indigo fs-5" *ngIf="selectedRowForTooth?.tD_TOOTH_NUMBER">
                             {{ selectedRowForTooth?.tD_TOOTH_NUMBER }}
                         </span>
                         <span class="text-secondary small italic" *ngIf="!selectedRowForTooth?.tD_TOOTH_NUMBER">
-                            Chưa chọn vị trí răng
+                            {{ 'Chưa chọn vị trí răng' | localize }}
                         </span>
                     </div>
                 </div>
@@ -1111,21 +1126,23 @@
                     <div class="quick-select-btns d-flex gap-2 me-auto">
                         <button class="btn btn-sm btn-outline-primary fw-bold" (click)="selectUpperJaw()">
                             <i class="fa-solid fa-arrow-up me-1"></i>
-                            Chọn hàm trên
+                            {{ 'Chọn hàm trên' | localize }}
                         </button>
                         <button class="btn btn-sm btn-outline-primary fw-bold" (click)="selectLowerJaw()">
                             <i class="fa-solid fa-arrow-down me-1"></i>
-                            Chọn hàm dưới
+                            {{ 'Chọn hàm dưới' | localize }}
                         </button>
                         <button class="btn btn-sm btn-primary fw-bold" (click)="selectAllTeeth()">
                             <i class="fa-solid fa-check-double me-1"></i>
-                            Chọn tất cả
+                            {{ 'Chọn tất cả' | localize }}
                         </button>
                     </div>
 
-                    <button class="btn btn-outline-secondary px-4" (click)="clearSelectedTeeth()">Xóa tất cả</button>
+                    <button class="btn btn-outline-secondary px-4" (click)="clearSelectedTeeth()">
+                        {{ 'Xóa tất cả' | localize }}
+                    </button>
                     <button class="btn btn-gradient px-5 text-white fw-bold" (click)="closeToothChart()">
-                        Áp dụng
+                        {{ 'Áp dụng' | localize }}
                     </button>
                 </div>
             </div>
@@ -1138,8 +1155,8 @@
                 class="fa-solid fa-tooth text-indigo position-absolute top-50 start-50 translate-middle fs-4 dynamic-pulse"
             ></i>
         </div>
-        <h5 class="fw-bold text-dark mb-1">Đang lưu/Tải dữ liệu phiếu khám...</h5>
-        <p class="text-secondary small mb-0">Vui lòng không đóng trình duyệt hoặc tải lại trang</p>
+        <h5 class="fw-bold text-dark mb-1">{{ 'Đang lưu/Tải dữ liệu phiếu khám...' | localize }}</h5>
+        <p class="text-secondary small mb-0">{{ 'Vui lòng không đóng trình duyệt hoặc tải lại trang' | localize }}</p>
     </div>
 </div>
 <createTransactionModal #createTransactionModal (modalSave)="loadData()"></createTransactionModal>

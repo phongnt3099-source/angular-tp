@@ -9,6 +9,7 @@ import { UrlHelper } from '@shared/helpers/UrlHelper';
 @Component({
     selector: 'session-timeout-modal',
     templateUrl: './session-timeout-modal.component.html',
+    styleUrls: ['./session-timeout-modal-component.scss'],
 })
 export class SessionTimeoutModalComponent extends AppComponentBase implements OnDestroy {
     @ViewChild('modal', { static: true }) modal: ModalDirective;

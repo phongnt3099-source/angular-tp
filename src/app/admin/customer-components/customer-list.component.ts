@@ -35,6 +35,9 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
     this.alertVisible = false;
   }
   viewDetail(record: CM_CUSTOMER_ENTITY): void {
+    if (!this.isGranted('Pages.Common.Customer.ViewDetail')) {
+      return;
+    }
     this._router.navigate(['/app/admin/customer-detail', record.cuS_ID]);
   }
   getCustomer(event?: any): void {

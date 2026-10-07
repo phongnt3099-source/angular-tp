@@ -1,0 +1,48 @@
+<div bsModal #approverModal="bs-modal" class="modal fade" tabindex="-1" role="dialog"
+     [config]="{ backdrop: 'static' }">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Chọn người duyệt</h5>
+        <button class="btn-close" (click)="modal.hide()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- SEARCH -->
+        <div class="search-box">
+          <i class="fa fa-search"></i>
+          <input type="text"
+                 placeholder="Tìm theo tên, mã NV, SĐT..."
+                 [(ngModel)]="keyword"
+                 (input)="onSearchInput()" />
+        </div>
+
+        <!-- LIST -->
+        <div class="approver-list" *ngIf="!isLoading">
+          <div class="approver-item" *ngFor="let a of approverList" (click)="select(a)">
+            <div class="avatar">{{ getInitials(a.EMP_NAME) }}</div>
+            <div class="info">
+              <div class="name">{{ a.EMP_NAME }}</div>
+              <div class="sub">
+                <span *ngIf="a.ROLE_NAMES">{{ a.ROLE_NAMES }}</span>
+                <span *ngIf="a.EMP_PHONE"> • {{ a.EMP_PHONE }}</span>
+              </div>
+            </div>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+
+          <div class="empty" *ngIf="approverList.length === 0">
+            <i class="fa fa-user-slash"></i>
+            <p>Không tìm thấy người duyệt phù hợp</p>
+          </div>
+        </div>
+
+        <!-- LOADING -->
+        <div class="loading" *ngIf="isLoading">
+          <i class="fa fa-spinner fa-spin"></i>
+          <p>Đang tải...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

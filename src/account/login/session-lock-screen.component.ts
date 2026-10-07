@@ -9,7 +9,7 @@ import { ReCaptchaV3WrapperService } from '@account/shared/recaptchav3-wrapper.s
 @Component({
     selector: 'app-session-lock-screen',
     templateUrl: './session-lock-screen.component.html',
-    styleUrls: ['session-lock-screen.component.less'],
+    styleUrls: ['session-lock-screen.component.scss'],
     animations: [accountModuleAnimation()],
 })
 export class SessionLockScreenComponent extends AppComponentBase implements AfterViewInit {

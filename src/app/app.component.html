@@ -28,9 +28,11 @@
 <notificationSettingsModal #notificationSettingsModal></notificationSettingsModal>
 
 <addFriendModal #addFriendModal></addFriendModal>
-<chat-bar #chatBarComponent *ngIf="!installationMode" [addFriendModal]="addFriendModal"></chat-bar>
+<!-- <chat-bar #chatBarComponent *ngIf="!installationMode" [addFriendModal]="addFriendModal"></chat-bar> -->
 <theme-selection-panel
     #themeSelectionPanelComponent
     *ngIf="!installationMode && isQuickThemeSelectEnabled"
 ></theme-selection-panel>
 <session-timeout #sessionTimeout *ngIf="IsSessionTimeOutEnabled"></session-timeout>
+<face-attendance-modal #faceAttendanceModal></face-attendance-modal>
+

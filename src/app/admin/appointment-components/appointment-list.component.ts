@@ -311,7 +311,10 @@ export class AppointmentComponentsComponent extends AppComponentBase implements 
 
 // Hàm xử lý mở Modal
   openEditModal(event: any) {
-    console.log(event);
+    if (!this.isGranted('Pages.Medical.Appointment.Update')) {
+      return;
+    }
+
     this.createAppointmentModal.show('' ,event.id??event.apP_ID)
   }
   
@@ -669,6 +672,9 @@ calculateEndTime(date: string, time: string,range: number): string {
     this.calendarComponent.getApi().next();
   }
   openAddModal(): void{
+    if (!this.isGranted('Pages.Medical.Appointment.Create')) {
+      return;
+    }
     this.createAppointmentModal.show('','');
   }
   handleEventDrop(info: any) {

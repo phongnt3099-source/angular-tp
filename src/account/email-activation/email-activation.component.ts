@@ -7,6 +7,7 @@ import { finalize } from 'rxjs/operators';
 
 @Component({
     templateUrl: './email-activation.component.html',
+    styleUrls: ['./email-activation.component.scss'],
     animations: [accountModuleAnimation()],
 })
 export class EmailActivationComponent extends AppComponentBase {

@@ -1,10 +1,10 @@
 <div [@routerTransition] class="super-luxury-container">
     <div class="main-data-layout" [class.drawer-expanded]="isDrawerOpen">
         <app-header
-            [title]="'Danh sách thủ thuật'"
+            [title]="'Danh sách thủ thuật' | localize"
             class="d-block mb-5"
-            [buttonText]="'Thêm mới'"
-            [permission]="'Pages.Tenants.Create' | permission"
+            [buttonText]="'Thêm mới' | localize"
+            [permission]="'Pages.Common.Service.Create' | permission"
             (addClicked)="openCreateDrawer()"
         ></app-header>
 
@@ -17,14 +17,14 @@
                         [(ngModel)]="filterName"
                         (keyup.enter)="applyFilter()"
                         (blur)="applyFilter()"
-                        placeholder="Tìm theo tên dịch vụ, mã thủ thuật..."
+                        [placeholder]="'Tìm theo tên dịch vụ, mã thủ thuật...' | localize"
                         class="input-luxury"
                     />
                 </div>
                 <div class="search-select-wrapper">
-                    <span class="label">Nhóm thủ thuật:</span>
+                    <span class="label">{{ 'Nhóm thủ thuật:' | localize }}</span>
                     <select [(ngModel)]="filterTypeCode" (change)="applyFilter()" class="select-luxury">
-                        <option value="">TẤT CẢ DANH MỤC</option>
+                        <option value="">{{ 'TẤT CẢ DANH MỤC' | localize }}</option>
                         <option *ngFor="let type of serviceTypes" [value]="type.sT_NAME">{{ type.sT_NAME }}</option>
                     </select>
                 </div>
@@ -41,16 +41,16 @@
             >
                 <ng-template pTemplate="header">
                     <tr>
-                        <th style="width: 80px" class="text-center">STT</th>
-                        <th style="width: 140px">Mã thủ thuật</th>
-                        <th>Tên dịch vụ nha khoa</th>
-                        <th style="width: 160px">Phân hệ danh mục</th>
-                        <th style="width: 110px">Đơn vị</th>
-                        <th style="width: 160px" class="text-end">Chi phí sàn</th>
-                        <th style="width: 160px" class="text-end">Chi phí trần</th>
-                        <th style="width: 140px" class="text-center">Bảo hành</th>
-                        <th style="width: 180px" class="text-center">Trạng thái</th>
-                        <th style="width: 130px" class="text-center">Thao tác</th>
+                        <th style="width: 80px" class="text-center">{{ 'STT' | localize }}</th>
+                        <th style="width: 140px">{{ 'Mã thủ thuật' | localize }}</th>
+                        <th>{{ 'Tên dịch vụ nha khoa' | localize }}</th>
+                        <th style="width: 160px">{{ 'Phân hệ danh mục' | localize }}</th>
+                        <th style="width: 110px">{{ 'Đơn vị' | localize }}</th>
+                        <th style="width: 160px" class="text-end">{{ 'Chi phí sàn' | localize }}</th>
+                        <th style="width: 160px" class="text-end">{{ 'Chi phí trần' | localize }}</th>
+                        <th style="width: 140px" class="text-center">{{ 'Bảo hành' | localize }}</th>
+                        <th style="width: 180px" class="text-center">{{ 'Trạng thái' | localize }}</th>
+                        <th style="width: 130px" class="text-center">{{ 'Thao tác' | localize }}</th>
                     </tr>
                 </ng-template>
 
@@ -66,7 +66,7 @@
 
                         <td class="fw-bold text-dark">
                             <i class="fas fa-fingerprint me-2 text-muted" style="font-size: 0.85rem"></i>
-                            {{ record.srV_CODE || '---' }}
+                            {{ record.srV_CODE || ('---' | localize) }}
                         </td>
 
                         <td>
@@ -78,11 +78,11 @@
                         </td>
 
                         <td>
-                            <span class="text-dark fw-semibold">{{ record.servicE_TYPE_NAME || '---' }}</span>
+                            <span class="text-dark fw-semibold">{{ record.servicE_TYPE_NAME || ('---' | localize) }}</span>
                         </td>
 
                         <td>
-                            <span class="badge-unit">{{ record.srV_UNIT || 'Lần' }}</span>
+                            <span class="badge-unit">{{ record.srV_UNIT || ('Lần' | localize) }}</span>
                         </td>
 
                         <td class="text-end fw-bold text-dark">{{ record.srV_PRICE | number: '1.0-0' }}đ</td>
@@ -90,7 +90,7 @@
                         <td class="text-end fw-bold text-dark">
                             <span *ngIf="record.srV_PRICE_TO">{{ record.srV_PRICE_TO | number: '1.0-0' }}đ</span>
                             <span *ngIf="!record.srV_PRICE_TO" class="text-muted fw-normal" style="font-size: 0.9rem">
-                                Cố định
+                                {{ 'Cố định' | localize }}
                             </span>
                         </td>
 
@@ -115,16 +115,16 @@
                                 <i class="fa-solid me-1.5" 
                                 [ngClass]="record.isactive ? 'fa-circle-check status-active-breath' : 'fa-eye-slash text-muted'"></i>
                                 
-                                <span class="status-text-label">{{ record.isactive ? 'ĐANG HIỂN THỊ' : 'ĐÃ ẨN' }}</span>
+                                <span class="status-text-label">{{ record.isactive ? ('ĐANG HIỂN THỊ' | localize) : ('ĐÃ ẨN' | localize) }}</span>
                             </button>
                         </td>
 
                         <td class="text-center">
                             <div class="action-icons-group">
-                                <button class="btn-icon edit" title="Sửa thông tin" (click)="openEditDrawer(record)">
+                                <button class="btn-icon edit" [title]="'Sửa thông tin' | localize" (click)="openEditDrawer(record)">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button class="btn-icon delete" title="Xóa dữ liệu" (click)="delete(record)">
+                                <button class="btn-icon delete" [title]="'Xóa dữ liệu' | localize" (click)="delete(record)">
                                     <i class="fas fa-trash-alt"></i>
                                 </button>
                             </div>
@@ -142,12 +142,12 @@
                         <i class="fa-thin fa-folder-open art-icon-2"></i>
                     </div>
                 </div>
-                <h3>KHÔNG TÌM THẤY DỮ LIỆU PHÙ HỢP</h3>
-                <p>Hệ thống không tìm thấy thủ thuật nào khớp với bộ lọc hiện tại của bạn.</p>
+                <h3>{{ 'KHÔNG TÌM THẤY DỮ LIỆU PHÙ HỢP' | localize }}</h3>
+                <p>{{ 'Hệ thống không tìm thấy thủ thuật nào khớp với bộ lọc hiện tại của bạn.' | localize }}</p>
 
                 <button class="btn-clear-filter" (click)="filterName = ''; filterTypeCode = ''; applyFilter()">
                     <i class="fa-light fa-arrow-rotate-left me-2"></i>
-                    LÀM SẠCH BỘ LỌC
+                    {{ 'LÀM SẠCH BỘ LỌC' | localize }}
                 </button>
             </div>
 
@@ -159,7 +159,7 @@
                     [totalRecords]="primengTableHelper.totalRecordsCount"
                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                     [showCurrentPageReport]="true"
-                    [currentPageReportTemplate]="'Tổng: {totalRecords}'"
+                    [currentPageReportTemplate]="'Tổng: {totalRecords}' | localize"
                 ></p-paginator>
             </div>
 
@@ -170,8 +170,8 @@
     <div class="premium-form-drawer" [class.open]="isDrawerOpen" *ngIf="isDrawerOpen">
         <div class="drawer-header">
             <div class="drawer-brand">
-                <h3>{{ isAddingNew ? 'THÊM MỚI THỦ THUẬT' : 'CẬP NHẬT THỦ THUẬT' }}</h3>
-                <small>Hệ thống thiết lập thông số dịch vụ kỹ thuật lâm sàng</small>
+                <h3>{{ isAddingNew ? ('THÊM MỚI THỦ THUẬT' | localize) : ('CẬP NHẬT THỦ THUẬT' | localize) }}</h3>
+                <small>{{ 'Hệ thống thiết lập thông số dịch vụ kỹ thuật lâm sàng' | localize }}</small>
             </div>
             <button class="btn-close-drawer" (click)="closeDrawer()"><i class="fas fa-times"></i></button>
         </div>
@@ -179,92 +179,93 @@
         <div class="drawer-body">
             <div class="form-grid-luxury">
                 <div class="field-item span-12">
-                    <label>TÊN THỦ THUẬT / DỊCH VỤ *</label>
+                    <label>{{ 'TÊN THỦ THUẬT / DỊCH VỤ *' | localize }}</label>
                     <input
                         type="text"
                         [(ngModel)]="tempRecord.srV_NAME"
                         class="drawer-input-luxury"
-                        placeholder="Ví dụ: Cấy ghép Implant đơn lẻ..."
+                        [placeholder]="'Ví dụ: Cấy ghép Implant đơn lẻ...' | localize"
                     />
                 </div>
 
                 <div class="field-item span-6">
-                    <label>DANH MỤC NHÓM *</label>
+                    <label>{{ 'DANH MỤC NHÓM *' | localize }}</label>
                     <select [(ngModel)]="tempRecord.servicE_TYPE_NAME" class="drawer-input-luxury">
-                        <option [value]="undefined">Chọn nhóm thủ thuật</option>
+                        <option [value]="undefined">{{ 'Chọn nhóm thủ thuật' | localize }}</option>
                         <option *ngFor="let type of serviceTypes" [value]="type.sT_NAME">{{ type.sT_NAME }}</option>
                     </select>
                 </div>
 
                 <div class="field-item span-6">
-                    <label>MÃ THỦ THUẬT NỘI BỘ</label>
+                    <label>{{ 'MÃ THỦ THUẬT NỘI BỘ' | localize }}</label>
                     <input
                         type="text"
                         [(ngModel)]="tempRecord.srV_CODE"
                         class="drawer-input-luxury"
-                        placeholder="Tự sinh nếu để trống..."
+                        [placeholder]="'Tự sinh nếu để trống...' | localize"
                     />
                 </div>
 
                 <div class="field-item span-6">
-                    <label>CHI PHÍ TIÊU CHUẨN (MỨC SÀN) *</label>
+                    <label>{{ 'CHI PHÍ TIÊU CHUẨN (MỨC SÀN) *' | localize }}</label>
                     <input
                         type="text"
                         [ngModel]="formatCurrencyValue(tempRecord.srV_PRICE)"
                         (input)="tempRecord.srV_PRICE = parseCurrencyValue($event)"
                         class="drawer-input-luxury text-end fw-bold"
-                        placeholder="0"
+                        [placeholder]="'0' | localize"
                     />
                 </div>
 
                 <div class="field-item span-6">
-                    <label>CHI PHÍ PHÁT SINH TỐI ĐA (MỨC TRẦN)</label>
+                    <label>{{ 'CHI PHÍ PHÁT SINH TỐI ĐA (MỨC TRẦN)' | localize }}</label>
                     <input
                         type="text"
                         [ngModel]="formatCurrencyValue(tempRecord.srV_PRICE_TO)"
                         (input)="tempRecord.srV_PRICE_TO = parseCurrencyValue($event)"
                         class="drawer-input-luxury text-end fw-bold"
-                        placeholder="Để trống nếu giá cố định..."
+                        [placeholder]="'Để trống nếu giá cố định...' | localize"
                     />
                 </div>
 
                 <div class="field-item span-4">
-                    <label>ĐƠN VỊ TÍNH</label>
+                    <label>{{ 'ĐƠN VỊ TÍNH' | localize }}</label>
                     <input
                         type="text"
                         [(ngModel)]="tempRecord.srV_UNIT"
                         class="drawer-input-luxury"
-                        placeholder="Răng, Lần, Liệu trình..."
+                        [placeholder]="'Răng, Lần, Liệu trình...' | localize"
                     />
                 </div>
 
                 <div class="field-item span-4">
-                    <label>THUẾ SUẤT VAT (%)</label>
+                    <label>{{ 'THUẾ SUẤT VAT (%)' | localize }}</label>
                     <input
                         type="number"
                         [(ngModel)]="tempRecord.taX_RATE"
                         class="drawer-input-luxury"
-                        placeholder="0%, 8%, 10%..."
+                        [placeholder]="'0%, 8%, 10%...' | localize"
                     />
                 </div>
 
                 <div class="field-item span-4">
-                    <label>TÊN LOẠI THUẾ (VAT)</label>
+                    <label>{{ 'TÊN LOẠI THUẾ (VAT)' | localize }}</label>
                     <input
                         type="text"
                         [(ngModel)]="tempRecord.vaT_NAME"
                         class="drawer-input-luxury"
-                        placeholder="Thuế GTGT..."
+                        [placeholder]="'Thuế GTGT...' | localize"
                     />
                 </div>
 
+               <!-- 1. Giá đã bao gồm VAT -->
                 <div
-                    class="field-item span-6 toggle-block-luxury clickable-toggle"
+                    class="field-item span-12 toggle-block-luxury clickable-toggle"
                     (click)="tempRecord.pricE_INCLUDES_VAT = !tempRecord.pricE_INCLUDES_VAT"
                 >
                     <div class="toggle-info">
-                        <span class="toggle-title">GIÁ ĐÃ BAO GỒM VAT</span>
-                        <small>Giá niêm yết xuất hóa đơn trực tiếp</small>
+                        <span class="toggle-title">{{ 'GIÁ ĐÃ BAO GỒM VAT' | localize }}</span>
+                        <small>{{ 'Giá niêm yết xuất hóa đơn trực tiếp' | localize }}</small>
                     </div>
                     <div class="switch-control-area">
                         <p-inputSwitch
@@ -274,13 +275,14 @@
                     </div>
                 </div>
 
+                <!-- 2. Chế độ bảo hành -->
                 <div
-                    class="field-item span-6 toggle-block-luxury clickable-toggle"
+                    class="field-item span-12 toggle-block-luxury clickable-toggle"
                     (click)="tempRecord.haS_WARRANTY = !tempRecord.haS_WARRANTY"
                 >
                     <div class="toggle-info">
-                        <span class="toggle-title">CHẾ ĐỘ BẢO HÀNH</span>
-                        <small>Kích hoạt thẻ bảo hành điện tử</small>
+                        <span class="toggle-title">{{ 'CHẾ ĐỘ BẢO HÀNH' | localize }}</span>
+                        <small>{{ 'Kích hoạt thẻ bảo hành điện tử' | localize }}</small>
                     </div>
                     <div class="switch-control-area">
                         <p-inputSwitch
@@ -290,18 +292,36 @@
                     </div>
                 </div>
 
+                <!-- Ô nhập số tháng bảo hành (Chỉ hiện khi bật chế độ bảo hành) -->
                 <div class="field-item span-12" *ngIf="tempRecord.haS_WARRANTY">
-                    <label>THỜI GIAN BẢO HÀNH (THÁNG)</label>
+                    <label>{{ 'THỜI GIAN BẢO HÀNH (THÁNG)' | localize }}</label>
                     <input
                         type="number"
                         [(ngModel)]="tempRecord.warrantY_PERIOD"
                         class="drawer-input-luxury"
-                        placeholder="Nhập số tháng bảo hành..."
+                        [placeholder]="'Nhập số tháng bảo hành...' | localize"
                     />
                 </div>
 
+                <!-- 3. Được phép thực hiện -->
+                <div
+                    class="field-item span-12 toggle-block-luxury clickable-toggle"
+                    (click)="tempRecord.flaG_SYS_VALID = !tempRecord.flaG_SYS_VALID"
+                >
+                    <div class="toggle-info">
+                        <span class="toggle-title">{{ 'ĐƯỢC PHÉP THỰC HIỆN' | localize }}</span>
+                        <small>{{ 'Cho phép hiển thị để chỉ định lâm sàng' | localize }}</small>
+                    </div>
+                    <div class="switch-control-area">
+                        <p-inputSwitch
+                            [(ngModel)]="tempRecord.flaG_SYS_VALID"
+                            (click)="$event.stopPropagation()"
+                        ></p-inputSwitch>
+                    </div>
+                </div>
+
                 <div class="field-item span-12">
-                    <label>GHI CHÚ KỸ THUẬT / MÔ TẢ LÂM SÀNG</label>
+                    <label>{{ 'GHI CHÚ KỸ THUẬT / MÔ TẢ LÂM SÀNG' | localize }}</label>
                     <textarea
                         rows="4"
                         [(ngModel)]="tempRecord.srV_NOTE"
@@ -312,8 +332,8 @@
         </div>
 
         <div class="drawer-footer">
-            <button class="btn-footer cancel" (click)="closeDrawer()">HỦY BỎ</button>
-            <button class="btn-footer confirm" (click)="save()">LƯU THÔNG TIN</button>
+            <button class="btn-footer cancel" (click)="closeDrawer()">{{ 'HỦY BỎ' | localize }}</button>
+            <button class="btn-footer confirm" (click)="save()">{{ 'LƯU THÔNG TIN' | localize }}</button>
         </div>
     </div>
 </div>

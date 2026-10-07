@@ -1,0 +1,378 @@
+<div [@routerTransition] class="request-approval-container">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="icon-box">
+        <i class="fa-solid fa-inbox"></i>
+      </div>
+      <div>
+        <h2 class="title">Đơn chờ tôi duyệt</h2>
+        <p class="subtitle">
+          Có <b>{{ pendingRequests.length }}</b> đơn đang chờ bạn xử lý
+        </p>
+      </div>
+    </div>
+
+    <button class="btn-refresh" (click)="loadPendingRequests()" [disabled]="isLoading">
+      <i class="fa-solid fa-rotate-right" [class.fa-spin]="isLoading"></i>
+      <span>Làm mới</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       LOADING
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="loading-box" *ngIf="isLoading">
+    <i class="fa-solid fa-spinner fa-spin"></i>
+    <p>Đang tải danh sách đơn...</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       EMPTY STATE
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="empty-box" *ngIf="!isLoading && pendingRequests.length === 0">
+    <i class="fa-solid fa-circle-check"></i>
+    <h4>Tuyệt vời! Không có đơn nào chờ duyệt</h4>
+    <p>Bạn đã xử lý hết tất cả đơn. Quay lại sau khi có đơn mới.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       REQUEST LIST
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="request-list" *ngIf="!isLoading && pendingRequests.length > 0">
+
+    <div class="request-card"
+         *ngFor="let req of pendingRequests; trackBy: trackByRequestId"
+         [ngClass]="getUrgencyClass(req.HOURS_PENDING)">
+
+      <!-- ═══════════════════════════════════════════════════════
+           CARD HEADER — Nhân viên + Loại đơn
+           ═══════════════════════════════════════════════════════ -->
+      <div class="card-header">
+
+        <!-- Nhân viên -->
+        <div class="employee-info">
+          <div class="avatar">
+            {{ getInitials(req.EMP_NAME) }}
+          </div>
+          <div class="employee-detail">
+            <div class="name">{{ req.EMP_NAME }}</div>
+            <div class="meta">
+              <span *ngIf="req.EMP_PHONE">
+                <i class="fa-solid fa-phone"></i>
+                {{ req.EMP_PHONE }}
+              </span>
+              <span class="emp-id">#{{ req.EMP_ID }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loại đơn -->
+        <div class="request-type-badge" [ngClass]="getRequestTypeClass(req.REQUEST_TYPE)">
+          <i class="fa-solid" [ngClass]="getRequestTypeIcon(req.REQUEST_TYPE)"></i>
+          <span>{{ getRequestTypeLabel(req.REQUEST_TYPE) }}</span>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           CARD BODY — Chi tiết đơn
+           ═══════════════════════════════════════════════════════ -->
+      <div class="card-body">
+
+        <!-- Thời gian -->
+        <div class="info-row">
+          <div class="info-icon">
+            <i class="fa-solid fa-calendar-days"></i>
+          </div>
+          <div class="info-content">
+            <div class="label">Thời gian</div>
+            <div class="value">
+              {{ formatTimeRange(req) }}
+              <span class="days-badge" *ngIf="req.TOTAL_DAYS">
+                {{ req.TOTAL_DAYS }} ngày
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lý do -->
+        <div class="info-row" *ngIf="req.REASON">
+          <div class="info-icon">
+            <i class="fa-solid fa-comment-dots"></i>
+          </div>
+          <div class="info-content">
+            <div class="label">Lý do</div>
+            <div class="value reason">{{ req.REASON }}</div>
+          </div>
+        </div>
+
+        <!-- Cập nhật công — giờ In/Out -->
+        <div class="info-row"
+             *ngIf="req.FIX_DATE && (req.FIX_CHECK_IN || req.FIX_CHECK_OUT)">
+          <div class="info-icon">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div class="info-content">
+            <div class="label">Giờ cần cập nhật</div>
+            <div class="value">
+              <span class="time-chip">In: <b>{{ req.FIX_CHECK_IN || '—' }}</b></span>
+              <span class="time-chip">Out: <b>{{ req.FIX_CHECK_OUT || '—' }}</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attachment -->
+        <div class="info-row" *ngIf="req.ATTACHMENT_URL">
+          <div class="info-icon">
+            <i class="fa-solid fa-paperclip"></i>
+          </div>
+          <div class="info-content">
+            <div class="label">Tệp đính kèm</div>
+            <a [href]="req.ATTACHMENT_URL" target="_blank" class="attachment-link">
+              <i class="fa-solid fa-file"></i> Xem tệp
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           CARD FOOTER — Thời gian gửi + Actions
+           ═══════════════════════════════════════════════════════ -->
+      <div class="card-footer">
+
+        <!-- Thời gian gửi + cảnh báo -->
+        <div class="meta-info">
+          <span class="created-at">
+            <i class="fa-regular fa-clock"></i>
+            Gửi {{ formatDateTime(req.CREATED_DT) }}
+          </span>
+          <span class="pending-time"
+                *ngIf="req.HOURS_PENDING !== null"
+                [ngClass]="getUrgencyClass(req.HOURS_PENDING)">
+            <i class="fa-solid fa-hourglass-half"></i>
+            {{ formatHoursPending(req.HOURS_PENDING) }}
+          </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button class="btn-detail" (click)="openDetailModal(req)">
+            <i class="fa-solid fa-eye"></i>
+            Chi tiết
+          </button>
+
+          <button class="btn-reject"
+                  (click)="openRejectModal(req)"
+                  [disabled]="isSubmitting">
+            <i class="fa-solid fa-xmark"></i>
+            Từ chối
+          </button>
+
+          <button class="btn-approve"
+                  (click)="approveRequest(req)"
+                  [disabled]="isSubmitting">
+            <i class="fa-solid fa-check"></i>
+            Duyệt
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL REJECT — Nhập lý do từ chối
+     ═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="isRejectModalOpen" (click)="closeRejectModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h3>
+        <i class="fa-solid fa-circle-xmark text-danger"></i>
+        Từ chối đơn
+      </h3>
+      <button class="close-btn" (click)="closeRejectModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="request-summary" *ngIf="selectedRequest">
+        <div class="summary-row">
+          <span class="label">Nhân viên:</span>
+          <span class="value">{{ selectedRequest.EMP_NAME }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Loại đơn:</span>
+          <span class="value">{{ getRequestTypeLabel(selectedRequest.REQUEST_TYPE) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">Thời gian:</span>
+          <span class="value">{{ formatTimeRange(selectedRequest) }}</span>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>
+          Lý do từ chối <span class="req">*</span>
+        </label>
+        <textarea class="form-textarea"
+                  [(ngModel)]="rejectReason"
+                  rows="4"
+                  placeholder="VD: Trùng lịch với nhân viên khác, vui lòng chọn ngày khác..."></textarea>
+        <small class="hint">
+          Lý do này sẽ được gửi đến nhân viên để họ biết.
+        </small>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeRejectModal()" [disabled]="isSubmitting">
+        Hủy
+      </button>
+      <button class="btn-danger" (click)="confirmReject()" [disabled]="isSubmitting">
+        <i class="fa-solid fa-check" *ngIf="!isSubmitting"></i>
+        <i class="fa-solid fa-spinner fa-spin" *ngIf="isSubmitting"></i>
+        {{ isSubmitting ? 'Đang xử lý...' : 'Xác nhận từ chối' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL DETAIL — Chi tiết đơn
+     ═══════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" *ngIf="isDetailModalOpen" (click)="closeDetailModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h3>
+        <i class="fa-solid fa-file-lines text-primary"></i>
+        Chi tiết đơn #{{ selectedRequest?.REQUEST_ID }}
+      </h3>
+      <button class="close-btn" (click)="closeDetailModal()">✕</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedRequest">
+
+      <!-- Nhân viên -->
+      <div class="detail-section">
+        <div class="section-title">
+          <i class="fa-solid fa-user"></i>
+          Nhân viên gửi
+        </div>
+        <div class="detail-employee">
+          <div class="avatar">{{ getInitials(selectedRequest.EMP_NAME) }}</div>
+          <div>
+            <div class="name">{{ selectedRequest.EMP_NAME }}</div>
+            <div class="meta">
+              <span *ngIf="selectedRequest.EMP_PHONE">
+                <i class="fa-solid fa-phone"></i> {{ selectedRequest.EMP_PHONE }}
+              </span>
+              <span>#{{ selectedRequest.EMP_ID }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loại đơn -->
+      <div class="detail-section">
+        <div class="section-title">
+          <i class="fa-solid fa-tag"></i>
+          Loại đơn
+        </div>
+        <div class="request-type-badge large"
+             [ngClass]="getRequestTypeClass(selectedRequest.REQUEST_TYPE)">
+          <i class="fa-solid" [ngClass]="getRequestTypeIcon(selectedRequest.REQUEST_TYPE)"></i>
+          <span>{{ getRequestTypeLabel(selectedRequest.REQUEST_TYPE) }}</span>
+        </div>
+      </div>
+
+      <!-- Thời gian -->
+      <div class="detail-section">
+        <div class="section-title">
+          <i class="fa-solid fa-calendar"></i>
+          Thời gian áp dụng
+        </div>
+        <div class="detail-value">
+          {{ formatTimeRange(selectedRequest) }}
+          <span class="days-badge" *ngIf="selectedRequest.TOTAL_DAYS">
+            {{ selectedRequest.TOTAL_DAYS }} ngày
+          </span>
+        </div>
+      </div>
+
+      <!-- Lý do -->
+      <div class="detail-section" *ngIf="selectedRequest.REASON">
+        <div class="section-title">
+          <i class="fa-solid fa-comment"></i>
+          Lý do
+        </div>
+        <div class="detail-value reason-box">
+          {{ selectedRequest.REASON }}
+        </div>
+      </div>
+
+      <!-- Giờ cần fix -->
+      <div class="detail-section"
+           *ngIf="selectedRequest.FIX_DATE && (selectedRequest.FIX_CHECK_IN || selectedRequest.FIX_CHECK_OUT)">
+        <div class="section-title">
+          <i class="fa-solid fa-clock"></i>
+          Giờ cần cập nhật
+        </div>
+        <div class="detail-value">
+          <span class="time-chip">In: <b>{{ selectedRequest.FIX_CHECK_IN || '—' }}</b></span>
+          <span class="time-chip">Out: <b>{{ selectedRequest.FIX_CHECK_OUT || '—' }}</b></span>
+        </div>
+      </div>
+
+      <!-- Meta -->
+      <div class="detail-section">
+        <div class="section-title">
+          <i class="fa-solid fa-info-circle"></i>
+          Thông tin khác
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="label">Mã đơn:</span>
+            <span class="value">#{{ selectedRequest.REQUEST_ID }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Gửi lúc:</span>
+            <span class="value">{{ formatDateTime(selectedRequest.CREATED_DT) }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="label">Trạng thái:</span>
+            <span class="value">{{ getStatusLabel(selectedRequest.STATUS) }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeDetailModal()">Đóng</button>
+
+      <button class="btn-reject"
+              *ngIf="selectedRequest"
+              (click)="closeDetailModal(); openRejectModal(selectedRequest)">
+        <i class="fa-solid fa-xmark"></i> Từ chối
+      </button>
+
+      <button class="btn-approve"
+              *ngIf="selectedRequest"
+              (click)="closeDetailModal(); approveRequest(selectedRequest)">
+        <i class="fa-solid fa-check"></i> Duyệt
+      </button>
+    </div>
+
+  </div>
+</div>

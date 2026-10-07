@@ -1,35 +1,37 @@
 <div [@routerTransition]>
   <div class="dental-header-v3">
-  <div class="container-fluid px-4 py-4">
-    <div class="glass-master-card d-flex justify-content-between align-items-center p-3">
-      
-      <div class="brand-group">
-        <h2 class="brand-text m-0">Thiên Phúc Dental</h2>
-        <div class="d-flex align-items-center mt-1">
-          <p class="brand-desc mb-0 ms-2">{{ 'Quản Lý Lịch Hẹn Bệnh Nhân' }}</p>
+    <div class="container-fluid px-4 py-4">
+      <div class="glass-master-card p-3">
+        
+        <!-- Khối trái (1) -->
+        <div class="header-left-slot">
+          <div class="brand-group">
+            <h2 class="brand-text m-0">Thiên Phúc Dental</h2>
+            <div class="d-flex align-items-center mt-1">
+              <p class="brand-desc mb-0 ms-2">{{ 'Quản Lý Lịch Hẹn Bệnh Nhân' }}</p>
+            </div>
+          </div>
         </div>
+
+        <!-- Khối giữa (2): Luôn căn giữa tuyệt đối -->
+        <div class="header-center-slot">
+          <div class="view-pill-switcher">
+            <button (click)="changeView('dayGridMonth')" [class.active]="currentView === 'dayGridMonth'">{{ 'Tháng' | localize }}</button>
+            <button (click)="changeView('timeGridWeek')" [class.active]="currentView === 'timeGridWeek'">{{ 'Tuần' | localize }}</button>
+            <button (click)="changeView('timeGridDay')" [class.active]="currentView === 'timeGridDay'">{{ 'Ngày' | localize }}</button>
+          </div>
+        </div>
+
+        <!-- Khối phải (3) -->
+        <div class="header-right-slot">
+          <button class="btn-prime-add shadow" [hidden]="!isGranted('Pages.Medical.Appointment.Create')" (click)="openAddModal()">
+            <i class="fas fa-plus-circle me-2"></i>{{ 'Đặt lịch mới' }}
+          </button>
+        </div>
+
       </div>
-
-      <div class="view-pill-switcher">
-        <button (click)="changeView('dayGridMonth')" [class.active]="currentView === 'dayGridMonth'">Tháng</button>
-        <button (click)="changeView('timeGridWeek')" [class.active]="currentView === 'timeGridWeek'">Tuần</button>
-        <button (click)="changeView('timeGridDay')" [class.active]="currentView === 'timeGridDay'">Ngày</button>
-      </div>
-      <!-- <div class="today-special-corner">
-        <button (click)="goToday()" class="today-fancy-btn">
-            <i class="fas fa-calendar-check me-2"></i>Hôm nay
-        </button>
-    </div> -->
-      
-      
-
-      <button class="btn-prime-add shadow" [hidden]="!permission" (click)="openAddModal()" >
-        <i class="fas fa-plus-circle me-2"></i>{{ 'Đặt lịch mới' }}
-      </button>
-
     </div>
   </div>
-</div>
 
 <div class="container-fluid px-4 mt-4">
   <div class="calendar-card shadow-sm" [hidden]="displayMode !== 'calendar'">
@@ -38,15 +40,15 @@
         <div class="loading-overlay" *ngIf="isLoading">
             <div class="spinner-container">
                 <div class="spinner-border text-indigo" role="status"></div>
-                <span class="ms-3 fw-bold text-indigo">Đang tải lịch hẹn...</span>
+                <span class="ms-3 fw-bold text-indigo">{{ 'Đang tải lịch hẹn...' | localize }}</span>
             </div>
         </div>
 
-        <div class="cursor-area area-prev" (click)="goPrev()" title="Bấm để quay lại"></div>
+        <div class="cursor-area area-prev" (click)="goPrev()" title="{{ 'Bấm để quay lại' | localize }}"></div>
 
         <full-calendar #calendar [options]="calendarOptions"></full-calendar>
 
-        <div class="cursor-area area-next" (click)="goNext()" title="Bấm để xem tiếp"></div>
+        <div class="cursor-area area-next" (click)="goNext()" title="{{ 'Bấm để xem tiếp' | localize }}"></div>
 
     </div>
   </div>
@@ -69,7 +71,7 @@
             <p class="text-muted small mb-3"><i class="fas fa-phone-alt me-2"></i>{{ item.phone }}</p>
             
             <div class="service-info p-2 rounded mb-3">
-              <small class="d-block text-muted">Dịch vụ:</small>
+              <small class="d-block text-muted">{{ 'Dịch vụ:' | localize }}</small>
               <span class="fw-600 text-indigo">{{ item.service }}</span>
             </div>
 

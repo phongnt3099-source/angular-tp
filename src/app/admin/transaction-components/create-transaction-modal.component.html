@@ -158,6 +158,8 @@
                                         customClass="form-select-custom"
                                         required
                                         [(selectedValue)]="selectedPatient"
+                                        (onSearch)="onSearchCustomer($event)"
+                                        [loading]="isCustomerLoading"
                                     ></app-dropdown>
                                     <!-- <select
                                         name="patientId"

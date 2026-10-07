@@ -1,55 +1,83 @@
-<div class="login-form" [@routerTransition]>
-    <div class="pb-13 pt-lg-0 pt-5">
-        <h3>
-            {{ 'VerifySecurityCode' | localize }}
-        </h3>
+<!--begin::Verify Code Luxury Wrapper-->
+<div class="login-form luxury-card-light p-8 p-lg-12 rounded-3xl" [@routerTransition]>
+    
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <div class="luxury-icon-badge mx-auto mb-4">
+            <i class="fas fa-key text-indigo-600 fs-2 animate-pulse"></i>
+        </div>
+        <h2 class="luxury-title-gradient text-uppercase tracking-wider fw-bolder mb-2">
+            {{ 'Xác thực mã bảo mật' | localize }}
+        </h2>
+        <div class="luxury-line-divider mx-auto mb-4"></div>
     </div>
-    <form #twoFactorForm="ngForm" class="login-form form" method="post" (ngSubmit)="submit()">
-        <div class="mb-5">
-            <input
-                #passwordInput="ngModel"
-                autoFocus
-                [(ngModel)]="code"
-                class="form-control form-control-solid h-auto py-7 px-6 rounded-lg fs-h6"
-                type="password"
-                autocomplete="new-password"
-                placeholder="{{ 'Code' | localize }} *"
-                name="code"
-                required
-                maxlength="16"
-            />
+
+    <!-- Form -->
+    <form #twoFactorForm="ngForm" class="login-form form" method="post" (ngSubmit)="submit()" autocomplete="off">
+        
+        <!-- Input Code Field -->
+        <div class="mb-5 position-relative">
+            <label class="form-label fs-8 text-uppercase tracking-widest text-indigo-700 mb-2 fw-bold">
+                Mã xác thực
+            </label>
+            <div class="input-luxury-group position-relative d-flex align-items-center">
+                <i class="fas fa-shield-alt position-absolute start-0 ms-5 text-indigo-500 fs-5 z-index-1"></i>
+                <input
+                    #passwordInput="ngModel"
+                    autoFocus
+                    [(ngModel)]="code"
+                    class="form-control form-control-luxury-light ps-13 py-4 fs-5 text-center letter-spacing-2 fw-bold"
+                    type="password"
+                    autocomplete="new-password"
+                    placeholder="{{ 'Code' | localize }} *"
+                    name="code"
+                    required
+                    maxlength="16"
+                />
+            </div>
             <validation-messages [formCtrl]="passwordInput"></validation-messages>
         </div>
 
+        <!-- Checkbox Remember Browser -->
         <div
-            class="mb-5 mt-4"
+            class="mb-6 mt-4"
             *ngIf="s('Abp.Zero.UserManagement.TwoFactorLogin.IsRememberBrowserEnabled') === 'true'"
         >
-            <label class="form-check form-check-custom form-check-solid py-1">
+            <label class="form-check form-check-custom form-check-solid luxury-checkbox cursor-pointer mb-0">
                 <input
                     type="checkbox"
                     name="rememberClient"
                     [(ngModel)]="loginService.authenticateModel.rememberClient"
-                    class="form-check-input"
+                    class="form-check-input me-2"
                     value="true"
                 />
-                <span class="form-check-label">
-                    {{ 'RememberThisBrowser' | localize }}
+                <span class="form-check-label text-slate-700 fs-7 fw-semibold">
+                    {{ 'Nhớ tài khoản của tôi' | localize }}
                 </span>
             </label>
         </div>
 
-        <div class="pb-lg-0 pb-5">
+        <!-- Remaining Time Counter (nếu có) -->
+        <div class="mb-6 text-center" *ngIf="remainingSeconds >= 0">
+            <div class="remaining-time-badge d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill">
+                <i class="far fa-clock text-rose-500 animate-spin-slow"></i>
+                <span class="fs-7 fw-medium text-slate-600">
+                    {{ 'Thời gian còn lại' | localize }}: 
+                    <strong class="text-rose-600 fw-bold ms-1">{{ '{0} giây' | localize: remainingSeconds }}</strong>
+                </span>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-grid gap-2">
             <button
                 type="submit"
-                class="btn btn-primary fw-bolder fs-h6 px-8 py-4 my-3 me-3"
+                class="btn btn-luxury-neon py-4 fs-6 fw-bold text-uppercase tracking-wider w-100"
                 [disabled]="!twoFactorForm.form.valid"
             >
-                {{ 'Submit' | localize }}
+                <i class="fas fa-check me-2"></i>
+                <span>{{ 'Submit' | localize }}</span>
             </button>
-            <span class="remaining-time-counter ml-5" *ngIf="remainingSeconds >= 0">
-                {{ 'RemainingTime' | localize }}: {{ 'SecondShort{0}' | localize: remainingSeconds }}.
-            </span>
         </div>
     </form>
 </div>

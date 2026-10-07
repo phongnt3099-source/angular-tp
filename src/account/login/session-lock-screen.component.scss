@@ -1,0 +1,134 @@
+// Variables
+$gradient-main: linear-gradient(135deg, #4f46e5, #0ea5e9);
+$indigo-600: #4f46e5;
+$sky-500: #0ea5e9;
+
+// Card Trắng Ngọc Trai Kính Mờ (Glassmorphism)
+.luxury-card-light {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25),
+                0 10px 15px rgba(0, 0, 0, 0.05);
+    border-radius: 24px;
+}
+
+// Alert Badge Cảnh Báo Khóa
+.luxury-alert-badge {
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+}
+
+.text-indigo-700 { color: #3730a3; }
+.text-indigo-600 { color: $indigo-600; }
+.text-indigo-500 { color: #6366f1; }
+.text-slate-800 { color: #1e293b; }
+.text-slate-500 { color: #64748b; }
+
+.luxury-line-divider {
+    height: 3px;
+    width: 50px;
+    background: $gradient-main;
+    border-radius: 10px;
+}
+
+// User Avatar Luxury Style
+.luxury-avatar-wrapper {
+    width: 85px;
+    height: 85px;
+    position: relative;
+    padding: 3px;
+    background: $gradient-main;
+    border-radius: 50%;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+
+    img {
+        width: 100%;
+        height: 100%;
+        border: 2px solid #ffffff;
+    }
+}
+
+.luxury-avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f1f5f9;
+    border: 2px solid #ffffff;
+}
+
+// Input Sạch Sẽ & Nổi Bật
+.form-control-luxury-light {
+    background-color: rgba(248, 250, 252, 0.9) !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    border-radius: 14px !important;
+    transition: all 0.3s ease !important;
+    font-weight: 500;
+
+    &::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    &:focus {
+        border-color: $sky-500 !important;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2) !important;
+        background-color: #ffffff !important;
+    }
+}
+
+// Nút Đăng Nhập Neon Glow
+.btn-luxury-neon {
+    background: $gradient-main !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 14px;
+    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
+    transition: all 0.3s ease;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -5px rgba(14, 165, 233, 0.6);
+        filter: brightness(1.08);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// Checkbox Custom
+.luxury-checkbox {
+    .form-check-input {
+        background-color: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        &:checked {
+            background-color: $indigo-600;
+            border-color: $indigo-600;
+        }
+    }
+}
+
+app-session-lock-screen {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+}
+
+// Responsive Mobile
+@media (max-width: 575.98px) {
+    .luxury-card-light {
+        padding: 1.5rem !important;
+        border-radius: 20px;
+    }
+
+    .luxury-avatar-wrapper {
+        width: 70px;
+        height: 70px;
+    }
+}
