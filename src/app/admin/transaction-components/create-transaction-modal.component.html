@@ -1,57 +1,36 @@
-<div
-    bsModal
-    #createModal="bs-modal"
-    (onShown)="onShown()"
-    class="modal fade"
-    tabindex="-1"
-    role="dialog"
-    [config]="{ backdrop: 'static', keyboard: !saving }"
->
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+    [config]="{ backdrop: 'static', keyboard: !saving }">
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden">
-            <div
-                class="modal-header-custom d-flex justify-content-between align-items-center"
-                [ngClass]="{ 'bg-receipt': transactionForm.fT_TYPE === 1, 'bg-payment': transactionForm.fT_TYPE === 2 }"
-            >
+            <div class="modal-header-custom d-flex justify-content-between align-items-center"
+                [ngClass]="{ 'bg-receipt': transactionForm.fT_TYPE === 1, 'bg-payment': transactionForm.fT_TYPE === 2 }">
                 <div class="d-flex align-items-center">
                     <div class="icon-box-header me-3">
-                        <i
-                            [class]="
+                        <i [class]="
                                 transactionForm.fT_TYPE === 1
                                     ? 'fas fa-arrow-alt-circle-down text-white'
                                     : 'fas fa-arrow-alt-circle-up text-white'
-                            "
-                        ></i>
+                            "></i>
                     </div>
                     <h5 class="modal-title-custom mb-0 text-white">
                         {{ (transactionForm.fT_TYPE === 1 ? 'LẬP PHIẾU THU TIỀN' : 'LẬP PHIẾU CHI TIỀN') | localize }}
                     </h5>
                 </div>
-                <button
-                    type="button"
-                    class="btn-close btn-close-white shadow-none"
-                    (click)="close()"
-                    aria-label="Close"
-                ></button>
+                <button type="button" class="btn-close btn-close-white shadow-none" (click)="close()"
+                    aria-label="Close"></button>
             </div>
 
             <form #form="ngForm" role="form" novalidate class="form-validation" (ngSubmit)="save()" *ngIf="active">
                 <div class="modal-body p-0 bg-light-gray">
                     <!-- BỘ CHUYỂN ĐỔI LOẠI PHIẾU NHANH (TABS TRÊN CÙNG BODY) -->
                     <div class="p-4 bg-white border-b-light flex-layout gap-3">
-                        <div
-                            class="switch-luxury-card"
-                            [class.active-r]="transactionForm.fT_TYPE === 1"
-                            (click)="onTypeChange(1)"
-                        >
+                        <div class="switch-luxury-card" [class.active-r]="transactionForm.fT_TYPE === 1"
+                            (click)="onTypeChange(1)">
                             <div class="dot-status bg-success-pure"></div>
                             <span class="fw-bold fs-14">{{ 'PHIẾU THU (Dòng tiền vào)' | localize }}</span>
                         </div>
-                        <div
-                            class="switch-luxury-card"
-                            [class.active-p]="transactionForm.fT_TYPE === 2"
-                            (click)="onTypeChange(2)"
-                        >
+                        <div class="switch-luxury-card" [class.active-p]="transactionForm.fT_TYPE === 2"
+                            (click)="onTypeChange(2)">
                             <div class="dot-status bg-danger-pure"></div>
                             <span class="fw-bold fs-14">{{ 'PHIẾU CHI (Dòng tiền ra)' | localize }}</span>
                         </div>
@@ -62,36 +41,24 @@
                         <!-- CỘT TRÁI: THÔNG TIN HÀNH CHÍNH GIAO DỊCH -->
                         <div class="col-lg-7 bg-white p-4 border-e-light">
                             <div class="section-title-zone mb-4">
-                                <span
-                                    class="line-indicator"
-                                    [ngClass]="
+                                <span class="line-indicator" [ngClass]="
                                         transactionForm.fT_TYPE === 1 ? 'indicator-receipt' : 'indicator-payment'
-                                    "
-                                ></span>
+                                    "></span>
                                 <h6 class="fw-bold text-dark mb-0">{{ 'Thông tin chứng từ gốc' | localize }}</h6>
                             </div>
 
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label-custom">{{ 'Mã Phiếu' | localize }}</label>
-                                    <input
-                                        type="text"
-                                        name="transactionId"
-                                        [(ngModel)]="transactionForm.fT_ID"
-                                        disabled
-                                        class="form-control-custom disabled-input-custom font-mono"
-                                    />
+                                    <input type="text" name="transactionId" [(ngModel)]="transactionForm.fT_ID" disabled
+                                        class="form-control-custom disabled-input-custom font-mono" />
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label-custom">{{ 'Ngày Chứng Từ' | localize }}</label>
-                                    <input
-                                        type="datetime-local"
-                                        name="documentDate"
-                                        [(ngModel)]="transactionForm.documenT_DATE"
-                                        class="form-control-custom"
-                                        required
-                                    />
+                                    <input type="datetime-local" name="documentDate"
+                                        [(ngModel)]="transactionForm.documenT_DATE" class="form-control-custom"
+                                        required />
                                 </div>
 
                                 <div class="col-md-6">
@@ -107,40 +74,26 @@
                                             {{ cat.name }}
                                         </option>
                                     </select> -->
-                                    <app-dropdown
-                                        [dataList]="categories"
-                                        labelField="name"
-                                        valueField="id"
-                                        required
-                                        [(selectedValue)]="selectedCategory"
-                                    ></app-dropdown>
+                                    <app-dropdown [dataList]="categories" labelField="name" valueField="id" required
+                                        [(selectedValue)]="selectedCategory"></app-dropdown>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label-custom">{{ 'Hình thức thanh toán' | localize }}</label>
                                     <div class="d-flex gap-2">
-                                        <button
-                                            type="button"
-                                            class="btn-method flex-fill"
+                                        <button type="button" class="btn-method flex-fill"
                                             [class.active]="transactionForm.methoD_ID === 1"
-                                            (click)="transactionForm.methoD_ID = 1"
-                                        >
+                                            (click)="transactionForm.methoD_ID = 1">
                                             {{ 'Tiền mặt' | localize }}
                                         </button>
-                                        <button
-                                            type="button"
-                                            class="btn-method flex-fill"
+                                        <button type="button" class="btn-method flex-fill"
                                             [class.active]="transactionForm.methoD_ID === 2"
-                                            (click)="transactionForm.methoD_ID = 2"
-                                        >
+                                            (click)="transactionForm.methoD_ID = 2">
                                             {{ 'Chuyển khoản' | localize }}
                                         </button>
-                                        <button
-                                            type="button"
-                                            class="btn-method flex-fill"
+                                        <button type="button" class="btn-method flex-fill"
                                             [class.active]="transactionForm.methoD_ID === 3"
-                                            (click)="transactionForm.methoD_ID = 3"
-                                        >
+                                            (click)="transactionForm.methoD_ID = 3">
                                             {{ 'Khác' | localize }}
                                         </button>
                                     </div>
@@ -150,17 +103,10 @@
                                     <label class="form-label-custom">
                                         {{ 'Khách hàng / Bệnh nhân nộp tiền' | localize }}
                                     </label>
-                                    <app-dropdown
-                                        [dataList]="customers"
-                                        labelField="cuS_CODE|cuS_NAME"
-                                        disable="true"
-                                        valueField="cuS_ID"
-                                        customClass="form-select-custom"
-                                        required
-                                        [(selectedValue)]="selectedPatient"
-                                        (onSearch)="onSearchCustomer($event)"
-                                        [loading]="isCustomerLoading"
-                                    ></app-dropdown>
+                                    <app-dropdown [dataList]="customers" labelField="cuS_CODE|cuS_NAME" disable="true"
+                                        valueField="cuS_ID" customClass="form-select-custom" required
+                                        [(selectedValue)]="selectedPatient" (onSearch)="onSearchCustomer($event)"
+                                        [loading]="isCustomerLoading"></app-dropdown>
                                     <!-- <select
                                         name="patientId"
                                         [(ngModel)]="transactionForm.patienT_ID"
@@ -179,13 +125,9 @@
 
                                 <div class="col-12">
                                     <label class="form-label-custom">{{ 'Ghi chú nội dung phiếu' | localize }}</label>
-                                    <textarea
-                                        name="notes"
-                                        [(ngModel)]="transactionForm.notes"
-                                        rows="3"
+                                    <textarea name="notes" [(ngModel)]="transactionForm.notes" rows="3"
                                         class="form-control-custom textarea-custom"
-                                        placeholder="Nhập ghi chú chi tiết..."
-                                    ></textarea>
+                                        placeholder="Nhập ghi chú chi tiết..."></textarea>
                                 </div>
                             </div>
                         </div>
@@ -202,16 +144,12 @@
                                     <label class="form-label-custom">
                                         {{ 'Liên kết Phiếu khám bệnh phát sinh nợ' | localize }}
                                     </label>
-                                    <app-dropdown
-                                        [dataList]="allExaminations"
-                                        labelField="exM_CODE|patienT_NAME"
-                                        valueField="exM_ID"
-                                        disable="true"
+                                    <app-dropdown [dataList]="allExaminations" labelField="exM_CODE|patienT_NAME"
+                                        valueField="exM_ID" disable="true"
                                         customClass="form-select-custom debt-select-highlight"
                                         [placeholder]="'-- Không liên kết phiếu khám (Chi ngoài/Thu ngoài) --'"
                                         (selectedValueChange)="onExaminationChange($event)"
-                                        [(selectedValue)]="selectedExm"
-                                    ></app-dropdown>
+                                        [(selectedValue)]="selectedExm"></app-dropdown>
                                     <!-- <select
                                         name="examinationId"
                                         disabled="true"
@@ -256,16 +194,36 @@
                                         {{ 'Số tiền giao dịch đợt này' | localize }}
                                     </label>
                                     <div class="position-relative d-flex align-items-center">
-                                        <input
-                                            type="text"
-                                            name="totalAmount"
+                                        <input type="text" name="totalAmount"
                                             [value]="formatNumber(transactionForm.totaL_AMOUNT)"
-                                            (input)="onAmountInput($event)"
-                                            class="amount-giant-input"
-                                            placeholder="0"
-                                            required
-                                        />
+                                            (input)="onAmountInput($event)" class="amount-giant-input" placeholder="0"
+                                            required />
                                         <span class="currency-label-absolute fw-bold text-muted">đ</span>
+                                    </div>
+                                    <div class="quick-amount-chips mt-5"
+                                        *ngIf="transactionForm.fT_TYPE === 1 && currentDebtInfo.remainingDebt > 0">
+                                        <button type="button" class="chip-amount-btn"
+                                            [class.active]="transactionForm.totaL_AMOUNT === currentDebtInfo.remainingDebt"
+                                            (click)="applyQuickAmount(1, true)">
+                                            Tất toán 100%
+                                        </button>
+                                        <button type="button" class="chip-amount-btn"
+                                            [class.active]="isQuickRatioActive(0.5)"
+                                            (click)="applyQuickAmount(0.5, true)">
+                                            Đặt cọc 50%
+                                        </button>
+                                        <button type="button" class="chip-amount-btn"
+                                            [class.active]="isQuickRatioActive(0.3)"
+                                            (click)="applyQuickAmount(0.3, true)">
+                                            Đặt cọc 30%
+                                        </button>
+                                        <button type="button" class="chip-amount-btn chip-plan-milestone"
+                                            *ngIf="suggestedAmountFromPlan && suggestedAmountFromPlan > 0 && suggestedAmountFromPlan < currentDebtInfo.remainingDebt"
+                                            [class.active]="transactionForm.totaL_AMOUNT === suggestedAmountFromPlan"
+                                            (click)="applyQuickAmount(suggestedAmountFromPlan, false)">
+                                            <i class="fa-solid fa-route me-1"></i>Theo mốc ĐT ({{
+                                            suggestedAmountFromPlan | number }}đ)
+                                        </button>
                                     </div>
                                     <div class="text-muted fs-11 mt-2 d-flex align-items-center">
                                         <span class="pulse-dot-indicator me-1.5"></span>
@@ -282,29 +240,21 @@
                 </div>
 
                 <div class="modal-footer border-0 bg-white p-4">
-                    <button
-                        type="button"
-                        class="btn btn-light rounded-pill px-4 fw-bold text-muted shadow-none m-0"
-                        (click)="close()"
-                    >
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold text-muted shadow-none m-0"
+                        (click)="close()">
                         {{ 'HỦY BỎ' | localize }}
                     </button>
 
-                    <button
-                        type="button"
+                    <button type="button"
                         class="btn btn-outline-secondary rounded-pill px-4 fw-bold d-flex align-items-center m-0"
-                        (click)="printOnly()"
-                    >
+                        (click)="printOnly()">
                         <i class="fas fa-print me-2 text-secondary"></i>
                         {{ 'IN PHIẾU' | localize }}
                     </button>
 
-                    <button
-                        type="submit"
-                        [disabled]="!form.form.valid || saving"
+                    <button type="submit" [disabled]="!form.form.valid || saving"
                         class="btn btn-luxury-action rounded-pill px-5 fw-bold shadow text-white m-0"
-                        [ngClass]="transactionForm.fT_TYPE === 1 ? 'btn-receipt-active' : 'btn-payment-active'"
-                    >
+                        [ngClass]="transactionForm.fT_TYPE === 1 ? 'btn-receipt-active' : 'btn-payment-active'">
                         <i class="fas fa-check-circle me-2 text-white"></i>
                         {{ 'XÁC NHẬN LƯU' | localize }}
                     </button>
@@ -374,13 +324,14 @@
                 <div class="digital-signature-box">
                     <div class="sig-content">
                         <div class="sig-valid-text">Signature Valid</div>
-                        <div class="sig-info-line">Ký bởi: CÔNG TY TNHH PHÒNG KHÁM CHUYÊN KHOA RĂNG HÀM MẶT THIÊN PHÚC</div>
+                        <div class="sig-info-line">Ký bởi: CÔNG TY TNHH PHÒNG KHÁM CHUYÊN KHOA RĂNG HÀM MẶT THIÊN PHÚC
+                        </div>
                         <div class="sig-info-line">Ký ngày: {{ currentDate | date: 'dd/MM/yyyy' }}</div>
                     </div>
-                    
+
                     <div class="sig-status">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="#7CB342"/>
+                            <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" fill="#7CB342" />
                         </svg>
                     </div>
                 </div>

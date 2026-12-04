@@ -1,0 +1,544 @@
+<div class="quick-sign-wrapper">
+  <!-- Sticky Minimalist Clinical Header -->
+  <header class="clinic-top-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-logo-box">
+          <img src="assets/common/images/logo-rigo.png" alt="Nha Khoa Thiện Phúc" />
+        </div>
+        <div class="brand-copy">
+          <h5 class="brand-title mb-0">Nha Khoa Thiện Phúc</h5>
+          <div class="brand-subtitle">Hồ sơ xác nhận thủ thuật điện tử</div>
+        </div>
+      </div>
+
+      <span class="security-pill">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Bảo mật</span>
+      </span>
+    </div>
+
+    <!-- Stepper 3 bước gọn gàng -->
+    <div
+      class="header-stepper"
+      *ngIf="!isLoading && !needPinInput && !errorMessage && !isSessionCancelled && !isSignedSuccess && !isRefused && consentData"
+    >
+      <div class="stepper-track">
+        <div class="step-item" [class.is-active]="currentSignStep >= 1" [class.is-done]="currentSignStep > 1">
+          <span class="step-dot">1</span>
+          <span>Thông tin</span>
+        </div>
+        <div class="step-connector" [class.is-filled]="currentSignStep >= 2"></div>
+        <div class="step-item" [class.is-active]="currentSignStep >= 2" [class.is-done]="currentSignStep > 2">
+          <span class="step-dot">2</span>
+          <span>Cam kết</span>
+        </div>
+        <div class="step-connector" [class.is-filled]="currentSignStep >= 3"></div>
+        <div class="step-item" [class.is-active]="currentSignStep >= 3">
+          <span class="step-dot">3</span>
+          <span>Ký tên</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div class="state-center-box" *ngIf="isLoading">
+    <div class="spinner-border text-primary mb-3" role="status"></div>
+    <div class="fw-semibold text-ink mb-1">Đang tải hồ sơ xác nhận...</div>
+    <div class="small text-sub">Vui lòng đợi trong giây lát</div>
+  </div>
+
+  <!-- Form Nhập PIN Bảo Mật -->
+  <div class="quick-sign-container py-4" *ngIf="!isLoading && needPinInput">
+    <div class="clinical-card vault-card text-center smooth-enter">
+      <div class="state-icon-box indigo mx-auto mb-3">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h4 class="fw-bold text-ink mb-2">Nhập Mã PIN Xác Thực</h4>
+      <p class="text-sub mb-4 small mx-auto" style="max-width: 340px;">
+        Vui lòng nhập mã PIN gồm 6 chữ số hiển thị trên màn hình Bác sĩ để mở phiếu cam kết.
+      </p>
+
+      <div class="mb-4" [class.shake-error]="pinErrorMessage">
+        <input
+          type="tel"
+          class="form-control pin-input text-center font-monospace"
+          placeholder="••••••"
+          maxlength="8"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          [(ngModel)]="pinCode"
+          (keyup.enter)="onConfirmPin()"
+          [disabled]="isVerifyingPin"
+          autofocus
+        />
+        <div class="pin-error-text mt-2 fw-semibold" *ngIf="pinErrorMessage">
+          <i class="fa-solid fa-circle-exclamation me-1"></i>{{ pinErrorMessage }}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-primary-action w-100"
+        [disabled]="!pinCode || !pinCode.trim() || isVerifyingPin"
+        (click)="onConfirmPin()"
+      >
+        <span *ngIf="isVerifyingPin" class="spinner-border spinner-border-sm" role="status"></span>
+        <i *ngIf="!isVerifyingPin" class="fa-solid fa-unlock-keyhole"></i>
+        <span>{{ isVerifyingPin ? 'Đang kiểm tra...' : 'Mở phiếu cam kết' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Error State hoặc Phiên bị hủy bởi Bác sĩ -->
+  <div class="quick-sign-container py-4" *ngIf="!isLoading && !needPinInput && (errorMessage || isSessionCancelled)">
+    <div class="clinical-card state-card text-center smooth-enter">
+      <div class="state-icon-box error mx-auto mb-3">
+        <i [class]="isSessionCancelled ? 'fa-solid fa-ban' : 'fa-solid fa-clock-rotate-left'"></i>
+      </div>
+      <h5 class="fw-bold text-ink mb-2">{{ isSessionCancelled ? 'Phiên Ký Đã Bị Hủy' : 'Không Thể Mở Phiếu' }}</h5>
+      <p class="text-sub mb-0">{{ errorMessage }}</p>
+    </div>
+  </div>
+
+  <!-- Refused State (Bệnh nhân từ chối ký) -->
+  <div class="quick-sign-container py-4" *ngIf="isRefused">
+    <div class="clinical-card state-card text-center smooth-enter">
+      <div class="state-icon-box warn mx-auto mb-3">
+        <i class="fa-solid fa-hand"></i>
+      </div>
+      <h4 class="fw-bold text-ink mb-2">Đã Ghi Nhận Từ Chối Ký</h4>
+      <p class="text-sub mb-3">
+        Quý khách đã từ chối ký cam kết thực hiện thủ thuật này. Thông tin đã được chuyển về cho Bác sĩ điều trị.
+      </p>
+
+      <div class="receipt-box text-start mb-3" *ngIf="refusalReason">
+        <div class="receipt-row">
+          <span>Lý do</span>
+          <strong class="text-danger">{{ refusalReason }}</strong>
+        </div>
+      </div>
+
+      <div class="info-banner warn">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Quý khách vui lòng trao đổi trực tiếp với Bác sĩ nếu cần tư vấn thêm phương án khác.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signed Success Screen -->
+  <div class="quick-sign-container py-4" *ngIf="isSignedSuccess">
+    <div class="clinical-card state-card text-center smooth-enter">
+      <div class="state-icon-box success mx-auto mb-3">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h4 class="fw-bold text-ink mb-2">Ký Xác Nhận Thành Công</h4>
+      <p class="text-sub small mb-4">
+        Chữ ký điện tử của quý khách đã được lưu và đồng bộ vào hồ sơ điều trị tại phòng khám.
+      </p>
+
+      <div class="receipt-box text-start mb-3">
+        <div class="receipt-row">
+          <span>Người ký</span>
+          <strong>{{ consentData?.signerName }}</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Thủ thuật</span>
+          <strong>
+            {{ consentData?.procedureName }}
+            <span *ngIf="consentData?.toothNumber" class="text-primary-accent">(R{{ consentData?.toothNumber }})</span>
+          </strong>
+        </div>
+        <div class="receipt-row">
+          <span>Thời gian</span>
+          <strong>{{ consentData?.signedAt | date: 'dd/MM/yyyy HH:mm:ss' }}</strong>
+        </div>
+        <div class="receipt-row">
+          <span>Mã xác thực</span>
+          <code class="hash-code">{{ consentData?.integrityHash }}</code>
+        </div>
+      </div>
+
+      <div class="info-banner success">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Hồ sơ được bảo mật theo quy định y tế. Quý khách có thể đóng trang này.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Form Content (70% Mobile / 30% Tablet) -->
+  <main
+    class="quick-sign-container"
+    *ngIf="!isLoading && !errorMessage && !isSessionCancelled && !isSignedSuccess && !isRefused && consentData"
+  >
+    <!-- Document Title Header -->
+    <section class="doc-title-block mb-3 smooth-enter">
+      <div class="doc-eyebrow-row">
+        <span class="doc-eyebrow">PHIẾU ĐỒNG Ý THỰC HIỆN THỦ THUẬT</span>
+        <span class="doc-code" *ngIf="consentData.patientCode">{{ consentData.patientCode }}</span>
+      </div>
+      <h1 class="doc-heading mb-1">Xác Nhận Thông Tin &amp; Cam Kết Điều Trị</h1>
+      <p class="doc-lead mb-0">Vui lòng kiểm tra thông tin dưới đây trước khi ký xác nhận điện tử.</p>
+    </section>
+
+    <!-- I. Thông tin Khách hàng & Bác sĩ -->
+    <section class="clinical-card mb-3 smooth-enter">
+      <div class="clinical-card-header">
+        <span class="section-num">01</span>
+        <h6 class="section-title mb-0">Thông Tin Người Bệnh</h6>
+      </div>
+      <div class="clinical-card-body">
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <span class="meta-label">Họ và tên</span>
+            <strong class="meta-value primary">{{ consentData.patientName }}</strong>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Bác sĩ điều trị</span>
+            <strong class="meta-value">BS. {{ consentData.doctorName }}</strong>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Năm sinh</span>
+            <strong class="meta-value">{{ consentData.birthYear || '---' }}</strong>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Mã hồ sơ</span>
+            <strong class="meta-value text-primary-accent">{{ consentData.patientCode || '---' }}</strong>
+          </div>
+          <div class="meta-cell span-full" *ngIf="consentData.address">
+            <span class="meta-label">Địa chỉ</span>
+            <span class="meta-value">{{ consentData.address }}</span>
+          </div>
+          <div class="meta-cell span-full">
+            <span class="meta-label">Chẩn đoán</span>
+            <strong class="meta-value">{{ consentData.diagnosis }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- II. Thủ thuật dự kiến -->
+    <section class="clinical-card procedure-card mb-3 smooth-enter">
+      <div class="clinical-card-body">
+        <div class="proc-header-row">
+          <span class="proc-label">THỦ THUẬT DỰ KIẾN</span>
+          <span class="tooth-badge" *ngIf="consentData.toothNumber">
+            <i class="fa-solid fa-tooth"></i>
+            <span>Răng {{ consentData.toothNumber }}</span>
+          </span>
+        </div>
+        <h3 class="proc-title mb-2">{{ consentData.procedureName }}</h3>
+        <p class="proc-desc mb-0">{{ consentData.treatmentDescription }}</p>
+      </div>
+    </section>
+
+    <!-- III. Nguy cơ & Lưu ý chuyên môn -->
+    <section class="clinical-card mb-3 smooth-enter">
+      <div class="clinical-card-header">
+        <span class="section-num warn">02</span>
+        <h6 class="section-title mb-0">Nguy Cơ &amp; Biến Chứng Có Thể Gặp</h6>
+      </div>
+      <div class="clinical-card-body">
+        <p class="risk-intro mb-3">
+          Bác sĩ đã giải thích các nguy cơ sau trước khi thực hiện thủ thuật:
+        </p>
+        <ul class="risk-list mb-0">
+          <li *ngFor="let r of selectedRisks">
+            <span class="risk-bullet"></span>
+            <span>{{ r.description }}</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- IV. Lời cam kết y khoa -->
+    <section class="clinical-card statement-card mb-3 smooth-enter">
+      <div class="clinical-card-body statement-body">
+        <p class="mb-2">
+          Tôi hiểu rằng kết quả điều trị phụ thuộc vào tình trạng bệnh lý, cơ địa, mức độ đáp ứng điều trị và việc tuân
+          thủ hướng dẫn của bác sĩ; không thể bảo đảm tuyệt đối mọi kết quả mong muốn.
+        </p>
+        <p class="mb-0 fw-semibold text-ink">
+          Tôi xác nhận đã hiểu toàn bộ nội dung được giải thích và tự nguyện đồng ý thực hiện thủ thuật nêu trên.
+        </p>
+      </div>
+    </section>
+
+    <!-- V. Ký xác nhận điện tử -->
+    <section class="clinical-card smooth-enter">
+      <div class="clinical-card-header">
+        <span class="section-num">03</span>
+        <h6 class="section-title mb-0">Xác Nhận &amp; Chữ Ký Điện Tử</h6>
+      </div>
+
+      <div class="clinical-card-body">
+        <!-- Tư cách người ký -->
+        <div class="mb-3">
+          <label class="field-label mb-2">Tư cách người ký</label>
+          <div class="signer-segmented">
+            <label
+              class="segment-option"
+              [class.is-active]="consentData.signerType === 'PATIENT'"
+              for="mSignerPat"
+            >
+              <input
+                class="d-none"
+                type="radio"
+                name="mSignerType"
+                id="mSignerPat"
+                [checked]="consentData.signerType === 'PATIENT'"
+                (change)="onSignerTypeChange('PATIENT')"
+              />
+              <i class="fa-solid fa-user"></i>
+              <span>Tôi là người bệnh</span>
+            </label>
+
+            <label
+              class="segment-option"
+              [class.is-active]="consentData.signerType === 'LEGAL_REPRESENTATIVE'"
+              for="mSignerRep"
+            >
+              <input
+                class="d-none"
+                type="radio"
+                name="mSignerType"
+                id="mSignerRep"
+                [checked]="consentData.signerType === 'LEGAL_REPRESENTATIVE'"
+                (change)="onSignerTypeChange('LEGAL_REPRESENTATIVE')"
+              />
+              <i class="fa-solid fa-users"></i>
+              <span>Người đại diện hợp pháp</span>
+            </label>
+          </div>
+
+          <div class="rep-inputs-grid mt-3" *ngIf="consentData.signerType === 'LEGAL_REPRESENTATIVE'">
+            <input
+              type="text"
+              class="form-control clean-input"
+              placeholder="Họ tên người đại diện *"
+              [(ngModel)]="consentData.signerName"
+            />
+            <input
+              type="text"
+              class="form-control clean-input"
+              placeholder="Quan hệ (Bố/Mẹ/Vợ/Chồng...) *"
+              [(ngModel)]="consentData.relationship"
+            />
+          </div>
+        </div>
+
+        <!-- Checkbox cam kết -->
+        <label class="agree-check-card mb-3" [class.is-checked]="consentData.isAgreed" for="mAgreeCheck">
+          <input
+            class="form-check-input checkbox-clean flex-shrink-0"
+            type="checkbox"
+            id="mAgreeCheck"
+            [(ngModel)]="consentData.isAgreed"
+          />
+          <span class="agree-label">
+            Tôi xác nhận đã được bác sĩ giải thích rõ ràng, đã hiểu và tự nguyện đồng ý thực hiện thủ thuật.
+          </span>
+        </label>
+
+        <!-- Vùng Ký Tên -->
+        <div class="mb-3">
+          <label class="field-label mb-2">Chữ ký điện tử</label>
+
+          <!-- Chưa ký -->
+          <button type="button" class="sign-pad-trigger" *ngIf="!hasSignature" (click)="openFullScreenSign()">
+            <div class="pad-icon">
+              <i class="fa-solid fa-pen-nib"></i>
+            </div>
+            <div class="pad-copy">
+              <div class="pad-title">Chạm để mở bảng ký tên</div>
+              <div class="pad-sub">Ký trực tiếp bằng ngón tay hoặc bút cảm ứng</div>
+            </div>
+            <span class="pad-cta">Ký tên <i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+
+          <!-- Đã ký -->
+          <div class="signature-preview-box" *ngIf="hasSignature && consentData.signatureImage">
+            <div class="preview-top-bar">
+              <span class="preview-status">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Đã ký xác nhận</span>
+              </span>
+              <div class="preview-btn-group">
+                <button type="button" class="btn-outline-sm" (click)="openFullScreenSign()">
+                  <i class="fa-solid fa-rotate-left"></i>
+                  <span>Ký lại</span>
+                </button>
+                <button type="button" class="btn-icon-danger-sm" (click)="clearConfirmedSignature()" title="Xóa chữ ký">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="preview-img-stage">
+              <img [src]="consentData.signatureImage" class="signature-rendered-img" alt="Chữ ký điện tử" />
+            </div>
+
+            <div class="preview-meta-bar">
+              <span>
+                {{ consentData.signerName || consentData.patientName }}
+                ({{ consentData.signerType === 'PATIENT' ? 'Người bệnh' : 'Đại diện hợp pháp' }})
+              </span>
+              <span *ngIf="consentData.signedAt">{{ consentData.signedAt | date:'HH:mm dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút hành động tách khoảng cách rõ ràng -->
+        <div class="action-buttons-stack">
+          <button
+            type="button"
+            class="btn-confirm-submit"
+            [disabled]="isSubmitting || !consentData.isAgreed || !hasSignature"
+            (click)="onSubmitQuickSign()"
+          >
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <i *ngIf="!isSubmitting" class="fa-solid fa-check-double"></i>
+            <span>{{ isSubmitting ? 'Đang gửi xác nhận...' : 'Xác nhận & Hoàn tất' }}</span>
+          </button>
+
+          <button type="button" class="btn-refuse-outline" [disabled]="isSubmitting" (click)="openRefuseDialog()">
+            <i class="fa-solid fa-ban"></i>
+            <span>Từ chối ký cam kết</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialog Từ Chối Ký -->
+  <div class="modal-overlay" *ngIf="isRefusalDialogOpen" (click)="closeRefuseDialog()">
+    <div class="modal-sheet" (click)="$event.stopPropagation()">
+      <div class="text-center mb-3">
+        <div class="state-icon-box warn mx-auto mb-2">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h5 class="fw-bold text-ink mb-1">Xác Nhận Từ Chối Ký</h5>
+        <p class="small text-sub mb-0">Vui lòng chọn hoặc nhập lý do quý khách chưa đồng ý thực hiện thủ thuật:</p>
+      </div>
+
+      <div class="reason-list mb-3">
+        <button
+          type="button"
+          class="reason-option"
+          *ngFor="let r of quickRefusalReasons"
+          [class.is-selected]="refusalReason === r"
+          (click)="selectQuickRefusalReason(r)"
+        >
+          {{ r }}
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <textarea
+          class="form-control clean-input small"
+          rows="3"
+          placeholder="Hoặc nhập lý do khác..."
+          [(ngModel)]="refusalReason"
+        ></textarea>
+      </div>
+
+      <div class="modal-action-row">
+        <button type="button" class="btn-sheet-cancel" (click)="closeRefuseDialog()">Quay lại</button>
+        <button
+          type="button"
+          class="btn-sheet-danger"
+          [disabled]="!refusalReason || !refusalReason.trim() || isSubmittingRefusal"
+          (click)="onConfirmRefuseSign()"
+        >
+          <span *ngIf="isSubmittingRefusal" class="spinner-border spinner-border-sm" role="status"></span>
+          <span>{{ isSubmittingRefusal ? 'Đang gửi...' : 'Xác nhận từ chối' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Bảng Ký Toàn Màn Hình -->
+  <div class="fullscreen-sign-modal" *ngIf="isFullScreenSignOpen">
+    <div class="fullscreen-sign-header">
+      <div class="header-left-group">
+        <div>
+          <h5 class="modal-title mb-0">Bảng Ký Tên Điện Tử</h5>
+          <div class="modal-subtitle">
+            Người ký: <strong>{{ consentData?.signerName || consentData?.patientName }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right-group">
+        <div class="ink-palette-bar" title="Chọn màu mực">
+          <button
+            type="button"
+            class="ink-swatch"
+            *ngFor="let ink of inkColors"
+            [style.background]="ink.value"
+            [class.is-active]="selectedInkColor === ink.value"
+            (click)="setInkColor(ink.value)"
+            [attr.aria-label]="ink.label"
+          ></button>
+        </div>
+        <button type="button" class="btn-close-sign" (click)="closeFullScreenSign()" aria-label="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="fullscreen-canvas-wrapper position-relative">
+      <canvas
+        #fullCanvas
+        class="fullscreen-signature-canvas"
+        (touchstart)="onFullTouchStart($event)"
+        (touchmove)="onFullTouchMove($event)"
+        (touchend)="onFullTouchEnd($event)"
+        (mousedown)="onFullMouseDown($event)"
+        (mousemove)="onFullMouseMove($event)"
+        (mouseup)="onFullMouseUp()"
+      ></canvas>
+
+      <div class="fullscreen-baseline-hint" *ngIf="!modalHasSignature">
+        <span>Ký tên tại đây</span>
+      </div>
+    </div>
+
+    <div class="fullscreen-sign-footer">
+      <div class="footer-left-actions">
+        <button
+          type="button"
+          class="btn-canvas-tool"
+          (click)="undoLastStroke()"
+          [disabled]="!canUndoStroke"
+          title="Hoàn tác nét vừa ký"
+        >
+          <i class="fa-solid fa-reply"></i>
+          <span>Hoàn tác</span>
+        </button>
+        <button
+          type="button"
+          class="btn-canvas-tool"
+          (click)="clearFullScreenSignature()"
+          [disabled]="!modalHasSignature"
+        >
+          <i class="fa-solid fa-eraser"></i>
+          <span>Xóa</span>
+        </button>
+      </div>
+
+      <div class="footer-right-actions">
+        <button
+          type="button"
+          class="btn-canvas-confirm"
+          [disabled]="!modalHasSignature"
+          (click)="confirmFullScreenSignature()"
+        >
+          <i class="fa-solid fa-check"></i>
+          <span>Lưu chữ ký</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

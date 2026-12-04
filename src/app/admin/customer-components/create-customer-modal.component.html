@@ -39,15 +39,130 @@
                         </div>
                         <h5 class="modal-title-custom mb-0 text-white">{{ 'THÊM MỚI KHÁCH HÀNG' | localize }}</h5>
                     </div>
-                    <button
-                        type="button"
-                        class="btn-close btn-close-white shadow-none"
-                        (click)="close()"
-                        [attr.aria-label]="'Close' | localize"
-                    ></button>
+                    <div class="d-flex align-items-center gap-2">
+                        <button
+                            *ngIf="enableScanner"
+                            type="button"
+                            class="btn btn-cccd-scan-header"
+                            [class.active]="isScannerOpen"
+                            (click)="toggleQrScanner()"
+                            title="Quét mã QR trên CCCD bằng camera"
+                        >
+                            <i class="fas fa-qrcode me-2"></i>
+                            <span>{{ isScannerOpen ? 'Đóng quét QR' : 'Quét QR CCCD' }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn-close btn-close-white shadow-none"
+                            (click)="close()"
+                            [attr.aria-label]="'Close' | localize"
+                        ></button>
+                    </div>
                 </div>
 
                 <div class="modal-body row">
+                    <!-- KHUNG QUÉT MÃ QR CCCD BẰNG CAMERA / WEBCAM -->
+                    <div class="col-12 mb-4" *ngIf="isScannerOpen">
+                        <div class="cccd-scanner-card" [class.fill-light-active]="screenFillLight">
+                            <div class="cccd-scanner-header d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="cccd-scanner-badge">
+                                        <i class="fas fa-camera me-1"></i> Camera CCCD
+                                    </span>
+                                    <span class="cccd-scanner-status">{{ scannerStatusText }}</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-light rounded-pill px-3 fw-semibold"
+                                    (click)="stopQrScanner()"
+                                >
+                                    <i class="fas fa-times me-1"></i>Đóng
+                                </button>
+                            </div>
+
+                            <div class="cccd-scanner-viewport" *ngIf="!scannerError">
+                                <video
+                                    #qrVideo
+                                    class="cccd-scanner-video"
+                                    [style.transform]="'scale(' + digitalZoom + ')'"
+                                    playsinline
+                                    muted
+                                    autoplay
+                                ></video>
+                                <canvas #qrCanvas class="d-none"></canvas>
+
+                                <div class="cccd-scanner-overlay">
+                                    <div class="cccd-viewfinder">
+                                        <span class="vf-corner vf-tl"></span>
+                                        <span class="vf-corner vf-tr"></span>
+                                        <span class="vf-corner vf-bl"></span>
+                                        <span class="vf-corner vf-br"></span>
+                                        <div class="vf-scan-line" *ngIf="!isScannerStarting"></div>
+                                    </div>
+                                </div>
+
+                                <div class="cccd-scanner-loading" *ngIf="isScannerStarting">
+                                    <div class="spinner-border text-light spinner-border-sm me-2" role="status"></div>
+                                    <span>Đang kết nối camera...</span>
+                                </div>
+                            </div>
+
+                            <div class="cccd-scanner-error" *ngIf="scannerError">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span>{{ scannerError }}</span>
+                            </div>
+
+                            <div class="cccd-scanner-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <button
+                                        *ngIf="availableCameras.length > 1"
+                                        type="button"
+                                        class="btn btn-sm btn-scanner-tool"
+                                        (click)="switchCamera()"
+                                    >
+                                        <i class="fas fa-sync-alt me-1"></i>Đổi camera ({{ availableCameras.length }})
+                                    </button>
+                                    <button
+                                        *ngIf="torchSupported"
+                                        type="button"
+                                        class="btn btn-sm btn-scanner-tool"
+                                        [class.active]="torchEnabled"
+                                        (click)="toggleTorch()"
+                                    >
+                                        <i class="fas fa-bolt me-1"></i>{{ torchEnabled ? 'Tắt đèn' : 'Bật đèn' }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-scanner-tool"
+                                        [class.active]="digitalZoom > 1"
+                                        (click)="cycleDigitalZoom()"
+                                        title="Phóng to vùng quét khi để thẻ cách xa 20-30cm"
+                                    >
+                                        <i class="fas fa-search-plus me-1"></i>Zoom {{ digitalZoom }}x
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-scanner-tool"
+                                        [class.active]="screenFillLight"
+                                        (click)="toggleScreenFillLight()"
+                                        title="Tăng ánh sáng trắng màn hình để soi thẻ PET khi thiếu sáng"
+                                    >
+                                        <i class="fas fa-sun me-1"></i>Bù sáng
+                                    </button>
+                                </div>
+                                <label class="btn btn-sm btn-scanner-upload mb-0">
+                                    <i class="fas fa-image me-1"></i>Tải ảnh QR / Chụp ảnh
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        capture="environment"
+                                        class="d-none"
+                                        (change)="onQrImageSelected($event)"
+                                    />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="CusCode">{{ 'Mã khách hàng:' | localize }}</label>
                         <div class="input-group custom-toggle-input">
@@ -212,7 +327,9 @@
                             <input
                                 id="Phone"
                                 #phoneInput="ngModel"
-                                type="text"
+                                type="tel"
+                                inputmode="numeric"
+                                autocomplete="tel"
                                 name="Phone"
                                 class="phone-inline-input"
                                 placeholder="{{ 'Nhập số điện thoại...' | localize }}"
@@ -428,15 +545,26 @@
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="CCCD">{{ 'CMND/CCCD/Hộ chiếu:' | localize }}</label>
-                        <input
-                            id="CCCD"
-                            #CCCDInput="ngModel"
-                            type="text"
-                            name="CCCD"
-                            class="form-control luxury-text-input"
-                            [ngClass]="{ edited: customer.cuS_CCCD }"
-                            [(ngModel)]="customer.cuS_CCCD"
-                        />
+                        <div class="input-group">
+                            <input
+                                id="CCCD"
+                                #CCCDInput="ngModel"
+                                type="text"
+                                name="CCCD"
+                                class="form-control luxury-text-input"
+                                [ngClass]="{ edited: customer.cuS_CCCD }"
+                                [(ngModel)]="customer.cuS_CCCD"
+                            />
+                            <button
+                                *ngIf="enableScanner"
+                                type="button"
+                                class="btn btn-cccd-inline-scan"
+                                (click)="toggleQrScanner()"
+                                title="Quét QR CCCD"
+                            >
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="Occupation">{{ 'Nghề nghiệp:' | localize }}</label>

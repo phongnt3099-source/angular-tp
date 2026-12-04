@@ -1,0 +1,1371 @@
+<p-sidebar [(visible)]="visible" position="right" [style]="{ width: '68rem', maxWidth: '96vw' }" [showCloseIcon]="true"
+    [modal]="true" [dismissible]="true" styleClass="emr-detail-sidebar" (onHide)="close()">
+    <ng-template pTemplate="header">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="emr-header-icon-box">
+                    <i class="fa-solid fa-file-medical text-indigo fs-4"></i>
+                </div>
+                <div>
+                    <h4 class="mb-1 fw-bold text-dark" style="font-size: 1.15rem;">{{ 'Chi tiết hồ sơ bệnh án điện tử' |
+                        localize }}</h4>
+                    <span class="text-muted font-monospace" style="font-size: 0.85rem;">
+                        {{ 'Mã hồ sơ' | localize }}: #{{ examination?.recorD_ID || record?.code || recordId }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Nút đóng -->
+            <button type="button" class="btn border-0 d-flex align-items-center justify-content-center"
+                (click)="close()"
+                style="width: 40px; height: 40px; border-radius: 12px; background-color: #f1f5f9; color: #475569; transition: all 0.2s ease;"
+                onmouseover="this.style.backgroundColor='#fee2e2'; this.style.color='#ef4444';"
+                onmouseout="this.style.backgroundColor='#f1f5f9'; this.style.color='#475569';">
+                <i class="fa-solid fa-xmark fs-5"></i>
+            </button>
+        </div>
+    </ng-template>
+
+    <!-- Loading Spinner khi đang nạp API -->
+    <div class="emr-loading-container py-5 text-center" *ngIf="isLoading">
+        <div class="spinner-border text-indigo mb-3" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted fw-bold">{{ 'Đang nạp chi tiết hồ sơ bệnh án từ hệ thống...' | localize }}</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading && (detailData || record)">
+        <div class="emr-detail-content">
+            <!-- Header info summary -->
+            <div class="emr-summary-card shadow-sm mb-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-7">
+                        <div class="d-flex flex-column">
+                            <span class="emr-summary-label">{{ 'Bệnh nhân' | localize }}</span>
+                            <span class="emr-summary-value fw-bold text-dark fs-5">
+                                {{ customer?.cuS_NAME || examination?.patienT_NAME || record?.patientName }}
+                            </span>
+                            <span class="emr-summary-sub text-muted">
+                                <i class="fa-solid fa-id-card me-1 text-indigo"></i>
+                                {{ customer?.cuS_ID || examination?.patienT_ID || record?.patientId }} ·
+                                {{ customer?.cuS_GENDER === 1 ? ('Nam' | localize) : (customer?.cuS_GENDER === 0 ||
+                                customer?.cuS_GENDER === 2 ? ('Nữ' | localize) : (record?.patientGender || '—')) }} ·
+                                {{ (customer?.cuS_DOB || record?.patientDob) | date: 'dd/MM/yyyy' }}
+                                <span *ngIf="customer?.cuS_PHONE || record?.patientPhone">
+                                    · <i class="fa-solid fa-phone ms-1 me-1 text-indigo"></i>{{ customer?.cuS_PHONE ||
+                                    record?.patientPhone }}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <div class="d-flex flex-column align-items-md-end gap-2">
+                            <span [class]="getSigningStatusClass(examination?.sigN_STATUS ?? record?.signingStatus)">
+                                <span class="status-dot"></span>
+                                {{ 'Ký số' | localize }}: {{ getSigningStatusLabel(examination?.sigN_STATUS ??
+                                record?.signingStatus) }}
+                            </span>
+                            <span
+                                [class]="getInvoiceStatusClass(examination?.bkaV_INVOICE_STATUS ?? record?.invoiceStatus)">
+                                <span class="status-dot"></span>
+                                {{ 'HĐĐT' | localize }}: {{ getInvoiceStatusLabel(examination?.bkaV_INVOICE_STATUS ??
+                                record?.invoiceStatus) }}
+                            </span>
+                            <span [class]="getPaymentStatusClass(examination?.paymenT_STATUS)">
+                                <span class="status-dot"></span>
+                                {{ getPaymentStatusLabel(examination?.paymenT_STATUS) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action row -->
+            <div class="emr-action-row mb-3">
+                <button class="btn btn-premium-indigo btn-sm" (click)="signRecord()">
+                    <i class="fa-solid fa-signature me-2"></i>{{ 'Ký số hồ sơ' | localize }}
+                </button>
+                <!-- Nút thao tác HĐĐT theo trạng thái -->
+                <button
+                    *ngIf="!currentInvoice && (!examination?.bkaV_INVOICE_STATUS || examination?.bkaV_INVOICE_STATUS === 0)"
+                    class="btn btn-premium-emerald btn-sm" (click)="createInvoice()" [disabled]="isInvoiceProcessing">
+                    <i class="fa-solid fa-file-invoice-dollar me-2" [class.fa-spin]="isInvoiceProcessing"></i>
+                    {{ 'Tạo HĐĐT BKAV' | localize }}
+                </button>
+                <button
+                    *ngIf="currentInvoice || (examination?.bkaV_INVOICE_STATUS && examination?.bkaV_INVOICE_STATUS > 0)"
+                    class="btn btn-premium-emerald btn-sm" (click)="viewInvoiceOnline()"
+                    [disabled]="isInvoiceProcessing"
+                    title="{{ 'Xem trực tuyến trên portal BKAV e-Invoice' | localize }}">
+                    <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>
+                    {{ 'Xem HĐĐT BKAV' | localize }}
+                </button>
+                <button
+                    *ngIf="currentInvoice || (examination?.bkaV_INVOICE_STATUS && examination?.bkaV_INVOICE_STATUS > 0)"
+                    class="btn btn-premium-outline btn-sm" (click)="syncStatusWithCqt()"
+                    [disabled]="isInvoiceProcessing"
+                    title="{{ 'Đồng bộ mã Cơ quan Thuế & Trạng thái từ BKAV' | localize }}">
+                    <i class="fa-solid fa-arrows-rotate me-2" [class.fa-spin]="isInvoiceProcessing"></i>
+                    {{ 'Đồng bộ CQT' | localize }}
+                </button>
+                <button
+                    *ngIf="currentInvoice || (examination?.bkaV_INVOICE_STATUS && examination?.bkaV_INVOICE_STATUS > 0)"
+                    class="btn btn-premium-outline btn-sm" (click)="downloadPdf()" [disabled]="isInvoiceProcessing"
+                    title="{{ 'Tải file PDF hoá đơn điện tử' | localize }}">
+                    <i class="fa-regular fa-file-pdf me-2 text-danger"></i>
+                    {{ 'Tải PDF HĐĐT' | localize }}
+                </button>
+                <button class="btn btn-premium-outline btn-sm" (click)="printRecord()">
+                    <i class="fa-solid fa-print me-2"></i>{{ 'In hồ sơ' | localize }}
+                </button>
+                <button class="btn btn-premium-outline btn-sm" (click)="exportRecordPdf()">
+                    <i class="fa-regular fa-file-pdf me-2"></i>{{ 'Xuất PDF' | localize }}
+                </button>
+            </div>
+
+            <!-- 5 Tabs -->
+            <p-tabView [(activeIndex)]="activeTabIndex">
+                <!-- TAB 1 - Thông tin bệnh nhân -->
+                <p-tabPanel>
+                    <ng-template pTemplate="header">
+                        <i class="fa-solid fa-user-injured me-2 fs-5"></i>
+                        <span>{{ 'Thông tin bệnh nhân' | localize }}</span>
+                    </ng-template>
+
+                    <!-- Cảnh báo tiền sử y khoa nếu có -->
+                    <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start mb-4 p-3 rounded-3"
+                        *ngIf="hasMedicalAlerts(customer)">
+                        <i class="fa-solid fa-triangle-exclamation text-danger fs-3 me-3 mt-1"></i>
+                        <div class="flex-grow-1">
+                            <strong class="text-danger d-block mb-1 fs-6">
+                                <i class="fa-solid fa-heart-pulse me-1"></i>
+                                {{ 'Cảnh báo tiền sử bệnh lý y khoa cần lưu ý khi can thiệp thủ thuật:' | localize }}
+                            </strong>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <span class="badge bg-danger text-white px-2.5 py-1.5 fs-7 rounded-pill"
+                                    *ngFor="let alert of getMedicalAlerts(customer)">
+                                    <i class="fa-solid fa-circle-exclamation me-1"></i>{{ alert }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-user me-1 text-indigo"></i>{{ 'Họ và tên' | localize
+                                    }}</label>
+                                <div class="value fw-bold fs-6">{{ customer?.cuS_NAME || examination?.patienT_NAME ||
+                                    record?.patientName }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-cake-candles me-1 text-indigo"></i>{{ 'Ngày sinh' |
+                                    localize }}</label>
+                                <div class="value">{{ (customer?.cuS_DOB || record?.patientDob) | date: 'dd/MM/yyyy' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-venus-mars me-1 text-indigo"></i>{{ 'Giới tính' | localize
+                                    }}</label>
+                                <div class="value">
+                                    {{ customer?.cuS_GENDER === 1 ? ('Nam' | localize) : (customer?.cuS_GENDER === 0 ||
+                                    customer?.cuS_GENDER === 2 ? ('Nữ' | localize) : (record?.patientGender || '—')) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-id-card me-1 text-indigo"></i>{{ 'CCCD / CMND' | localize
+                                    }}</label>
+                                <div class="value font-monospace">
+                                    {{ customer?.cuS_CCCD || customer?.cuS_NATIONALITY || record?.patientNationalId ||
+                                    '—' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-earth-asia me-1 text-indigo"></i>{{ 'Quốc tịch' | localize
+                                    }}</label>
+                                <div class="value font-monospace">
+                                    {{ customer?.cuS_NATIONALITY || 'Việt Nam' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-phone me-1 text-indigo"></i>{{ 'Số điện thoại' | localize
+                                    }}</label>
+                                <div class="value">{{ customer?.cuS_PHONE || record?.patientPhone || '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-barcode me-1 text-indigo"></i>{{ 'Mã bệnh nhân' | localize
+                                    }}</label>
+                                <div class="value font-monospace">{{ customer?.cuS_ID || examination?.patienT_ID ||
+                                    record?.patientId || '—' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-location-dot me-1 text-indigo"></i>{{ 'Địa chỉ' | localize
+                                    }}</label>
+                                <div class="value">{{ customer?.cuS_ADDRESS || record?.patientAddress || '—' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </p-tabPanel>
+
+                <!-- TAB 2 - Thông tin khám bệnh & Chỉ định điều trị nha khoa -->
+                <p-tabPanel>
+                    <ng-template pTemplate="header">
+                        <i class="fa-solid fa-stethoscope me-2 fs-5"></i>
+                        <span>{{ 'Thông tin khám & Điều trị' | localize }}</span>
+                    </ng-template>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-hospital me-1 text-indigo"></i>{{ 'Chuyên khoa' | localize
+                                    }}</label>
+                                <div class="value fw-bold text-indigo fs-6">{{ 'Khoa Răng Hàm Mặt' | localize }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-user-doctor me-1 text-indigo"></i>{{ 'Bác sĩ điều trị phụ
+                                    trách' | localize }}</label>
+                                <div class="value fw-bold">{{ examination?.doctoR_NAME || record?.doctorName || '—' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="emr-info-item">
+                                <label><i class="fa-regular fa-calendar-days me-1 text-indigo"></i>{{ 'Ngày khám' |
+                                    localize }}</label>
+                                <div class="value">
+                                    {{ (examination?.visiT_DATE || record?.examinationDate) | date: 'dd/MM/yyyy HH:mm'
+                                    }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-clock-rotate-left me-1 text-indigo"></i>{{ 'Ngày tạo hồ sơ'
+                                    | localize }}</label>
+                                <div class="value">
+                                    {{ (examination?.creatE_DT || record?.createdDate) | date: 'dd/MM/yyyy HH:mm' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="emr-info-item">
+                                <label><i class="fa-solid fa-file-medical me-1 text-indigo"></i>{{ 'Mã hồ sơ khám' |
+                                    localize }}</label>
+                                <div class="value font-monospace fw-bold text-indigo">#{{ examination?.recorD_ID ||
+                                    record?.code }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BẢNG CHỈ ĐỊNH DỊCH VỤ / THỦ THUẬT NHA KHOA TỪ DB -->
+                    <div class="emr-treatment-section mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="emr-section-title mb-0 fw-bold">
+                                <i class="fa-solid fa-tooth text-indigo me-2"></i>
+                                {{ 'Chỉ định dịch vụ & Thủ thuật nha khoa' | localize }}
+                            </h6>
+                            <span class="badge bg-indigo-light text-indigo fw-bold px-3 py-1.5"
+                                *ngIf="recordDetails?.length">
+                                {{ recordDetails.length }} {{ 'dịch vụ điều trị' | localize }}
+                            </span>
+                        </div>
+
+                        <div *ngIf="recordDetails?.length; else noTreatmentDetails"
+                            class="table-premium-wrapper shadow-sm rounded-3 overflow-hidden">
+                            <p-table [value]="recordDetails" [tableStyle]="{ width: '100%' }"
+                                styleClass="emr-treatment-table table-bordered">
+                                <ng-template pTemplate="header">
+                                    <tr class="bg-light">
+                                        <th style="width: 5%; text-align: center">{{ 'STT' | localize }}</th>
+                                        <th style="width: 12%; text-align: center">{{ 'Mã DV' | localize }}</th>
+                                        <th style="width: 27%">{{ 'Tên dịch vụ / Thủ thuật' | localize }}</th>
+                                        <th style="width: 10%; text-align: center">{{ 'Răng FDI' | localize }}</th>
+                                        <th style="width: 7%; text-align: center">{{ 'SL' | localize }}</th>
+                                        <th style="width: 13%; text-align: right">{{ 'Đơn giá' | localize }}</th>
+                                        <th style="width: 11%; text-align: right">{{ 'Giảm giá' | localize }}</th>
+                                        <th style="width: 15%; text-align: right">{{ 'Thành tiền' | localize }}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-row let-i="rowIndex">
+                                    <tr>
+                                        <td class="text-center">{{ i + 1 }}</td>
+                                        <td class="text-center font-monospace small fw-bold text-slate">{{ row.srV_CODE
+                                            }}</td>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ row.srV_NAME }}</div>
+                                            <small class="text-muted" *ngIf="row.assigneD_DOCTOR_NAME">
+                                                <i class="fa-solid fa-user-doctor me-1 text-indigo"></i>{{ 'BS' |
+                                                localize }}: {{ row.assigneD_DOCTOR_NAME }}
+                                            </small>
+                                            <small class="text-muted d-block" *ngIf="row.note">
+                                                <i class="fa-solid fa-note-sticky me-1 text-warning"></i>{{ row.note }}
+                                            </small>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-indigo border fw-bold"
+                                                *ngIf="row.tD_TOOTH_NUMBER">
+                                                R{{ row.tD_TOOTH_NUMBER }}
+                                            </span>
+                                            <span class="text-muted" *ngIf="!row.tD_TOOTH_NUMBER">—</span>
+                                        </td>
+                                        <td class="text-center fw-bold text-indigo fs-6">{{ row.quantity }}</td>
+                                        <td class="text-end">{{ row.uniT_PRICE | number: '1.0-0' }} đ</td>
+                                        <td class="text-end text-danger">
+                                            {{ row.discounT_AMOUNT ? '-' + (row.discounT_AMOUNT | number: '1.0-0') + '
+                                            đ' : '0 đ' }}
+                                        </td>
+                                        <td class="text-end fw-bold text-emerald fs-6">{{ row.linE_TOTAL | number:
+                                            '1.0-0' }} đ</td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="footer">
+                                    <tr>
+                                        <td colspan="7" class="text-end fw-bold text-dark">{{ 'Tổng tiền dịch vụ' |
+                                            localize }}:</td>
+                                        <td class="text-end fw-bold text-indigo fs-6">
+                                            {{ (examination?.totaL_SERVICE_AMOUNT || examination?.totaL_AMOUNT || 0) |
+                                            number: '1.0-0' }} đ
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="examination?.totaL_DISCOUNT">
+                                        <td colspan="7" class="text-end fw-bold text-danger">{{ 'Tổng chiết khấu' |
+                                            localize }}:</td>
+                                        <td class="text-end fw-bold text-danger">
+                                            -{{ examination?.totaL_DISCOUNT | number: '1.0-0' }} đ
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="examination?.totaL_VAT">
+                                        <td colspan="7" class="text-end fw-bold text-dark">{{ 'Thuế VAT' | localize }}:
+                                        </td>
+                                        <td class="text-end fw-bold text-slate">
+                                            +{{ examination?.totaL_VAT | number: '1.0-0' }} đ
+                                        </td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td colspan="7" class="text-end fw-bold text-dark fs-6">{{ 'TỔNG TIỀN THANH
+                                            TOÁN' | localize }}:</td>
+                                        <td class="text-end fw-bold text-emerald fs-5">
+                                            {{ (examination?.totaL_AMOUNT || 0) | number: '1.0-0' }} đ
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                        <ng-template #noTreatmentDetails>
+                            <div class="emr-empty-tab py-4 text-center text-muted">
+                                <i class="fa-solid fa-tooth opacity-50 mb-2 fs-2 d-block"></i>
+                                <span>{{ 'Chưa có dịch vụ nha khoa nào trong hồ sơ' | localize }}</span>
+                            </div>
+                        </ng-template>
+                    </div>
+                </p-tabPanel>
+
+                <!-- TAB 3 - Kết quả CLS -->
+                <p-tabPanel>
+                    <ng-template pTemplate="header">
+                        <i class="fa-solid fa-microscope me-2 fs-5"></i>
+                        <span>{{ 'Kết quả CLS' | localize }}</span>
+                    </ng-template>
+
+                    <h6 class="emr-section-title">
+                        <i class="fa-solid fa-vial text-indigo me-2"></i>{{ 'Xét nghiệm' | localize }}
+                    </h6>
+                    <div *ngIf="record?.labResults?.length; else noLab" class="table-premium-wrapper">
+                        <p-table [value]="record.labResults" [tableStyle]="{ width: '100%' }"
+                            styleClass="emr-cls-table">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th>{{ 'Tên xét nghiệm' | localize }}</th>
+                                    <th style="width: 25%">{{ 'Kết quả' | localize }}</th>
+                                    <th style="width: 20%">{{ 'Tham chiếu' | localize }}</th>
+                                    <th style="width: 12%">{{ 'Đơn vị' | localize }}</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-row>
+                                <tr>
+                                    <td class="fw-bold">{{ row.name }}</td>
+                                    <td class="text-indigo fw-bold">{{ row.result }}</td>
+                                    <td>{{ row.reference || '—' }}</td>
+                                    <td>{{ row.unit || '—' }}</td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                    <ng-template #noLab>
+                        <div class="emr-empty-tab">
+                            <i class="fa-solid fa-flask opacity-50 mb-2"></i>
+                            <span>{{ 'Không có kết quả xét nghiệm' | localize }}</span>
+                        </div>
+                    </ng-template>
+
+                    <h6 class="emr-section-title mt-4">
+                        <i class="fa-solid fa-x-ray text-indigo me-2"></i>{{ 'Chẩn đoán hình ảnh (X-quang / CT)' |
+                        localize }}
+                    </h6>
+                    <div *ngIf="record?.imagingResults?.length; else noImg" class="emr-imaging-list">
+                        <div class="emr-imaging-item" *ngFor="let img of record.imagingResults">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-bold text-dark fs-6 mb-1">
+                                        <i class="fa-solid fa-image text-indigo me-2"></i>{{ img.name }}
+                                    </div>
+                                    <div class="text-muted">{{ img.description }}</div>
+                                </div>
+                            </div>
+                            <div class="emr-imaging-conclusion mt-2">
+                                <strong><i class="fa-solid fa-circle-check me-1 text-emerald"></i>{{ 'Kết luận' |
+                                    localize }}:</strong> {{ img.conclusion }}
+                            </div>
+                        </div>
+                    </div>
+                    <ng-template #noImg>
+                        <div class="emr-empty-tab">
+                            <i class="fa-solid fa-x-ray opacity-50 mb-2"></i>
+                            <span>{{ 'Không có kết quả chẩn đoán hình ảnh' | localize }}</span>
+                        </div>
+                    </ng-template>
+                </p-tabPanel>
+
+                <!-- TAB 4 - Đơn thuốc -->
+                <p-tabPanel>
+                    <ng-template pTemplate="header">
+                        <i class="fa-solid fa-pills me-2 fs-5"></i>
+                        <span>{{ 'Đơn thuốc' | localize }}</span>
+                    </ng-template>
+                    <div *ngIf="record?.prescriptions?.length; else noRx" class="table-premium-wrapper">
+                        <p-table [value]="record.prescriptions" [tableStyle]="{ width: '100%' }"
+                            styleClass="emr-rx-table">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th style="width: 6%; text-align: center">#</th>
+                                    <th style="width: 32%">{{ 'Tên thuốc' | localize }}</th>
+                                    <th>{{ 'Liều dùng' | localize }}</th>
+                                    <th style="width: 12%; text-align: center">{{ 'Số lượng' | localize }}</th>
+                                    <th style="width: 12%; text-align: center">{{ 'Đơn vị' | localize }}</th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-row let-i="rowIndex">
+                                <tr>
+                                    <td class="text-center">{{ i + 1 }}</td>
+                                    <td class="fw-bold text-dark">{{ row.medicineName }}</td>
+                                    <td>
+                                        {{ row.dosage }}
+                                        <div class="text-muted small mt-1" *ngIf="row.note">
+                                            <i class="fa-solid fa-circle-info me-1 text-indigo"></i>{{ row.note }}
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-bold text-indigo fs-6">{{ row.quantity }}</td>
+                                    <td class="text-center">{{ row.unit }}</td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                    <ng-template #noRx>
+                        <div class="emr-empty-tab">
+                            <i class="fa-solid fa-pills opacity-50 mb-2"></i>
+                            <span>{{ 'Không có đơn thuốc điện tử trong hồ sơ' | localize }}</span>
+                        </div>
+                    </ng-template>
+                </p-tabPanel>
+
+                <!-- TAB 5 - Ký số & Hoá đơn -->
+                <p-tabPanel>
+                    <ng-template pTemplate="header">
+                        <i class="fa-solid fa-file-signature me-2 fs-5"></i>
+                        <span>{{ 'Ký số & Hoá đơn' | localize }}</span>
+                    </ng-template>
+
+                    <!-- Khối Ký Số -->
+                    <div class="emr-sign-section">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="emr-section-title mb-0">
+                                <i class="fa-solid fa-signature text-indigo me-2"></i>{{ 'Trạng thái ký số hồ sơ' |
+                                localize }}
+                            </h6>
+                            <span [class]="getSigningStatusClass(examination?.sigN_STATUS ?? record?.signingStatus)">
+                                <span class="status-dot"></span>
+                                {{ getSigningStatusLabel(examination?.sigN_STATUS ?? record?.signingStatus) }}
+                            </span>
+                        </div>
+
+                        <div class="emr-signature-list">
+                            <div class="emr-signature-item">
+                                <div class="emr-sig-avatar">
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-dark fs-6">
+                                        {{ examination?.signeD_BY || examination?.doctoR_NAME || record?.doctorName ||
+                                        ('Bác sĩ điều trị' | localize) }}
+                                    </div>
+                                    <div class="text-muted">{{ 'Bác sĩ chuyên khoa Răng Hàm Mặt' | localize }}</div>
+                                    <div class="text-muted small mt-1" *ngIf="examination?.signeD_DT">
+                                        <i class="fa-regular fa-clock me-1 text-emerald"></i>
+                                        {{ 'Đã ký' | localize }}: {{ examination?.signeD_DT | date: 'dd/MM/yyyy HH:mm'
+                                        }}
+                                    </div>
+                                    <div class="text-muted small mt-1"
+                                        *ngIf="!examination?.signeD_DT && (examination?.sigN_STATUS === 1)">
+                                        <i class="fa-regular fa-clock me-1 text-emerald"></i>
+                                        {{ 'Đã ký số xác nhận' | localize }}
+                                    </div>
+                                    <div class="text-muted small mt-1"
+                                        *ngIf="!examination?.signeD_DT && (examination?.sigN_STATUS !== 1)">
+                                        <i class="fa-regular fa-hourglass me-1 text-warning"></i>{{ 'Chưa ký số' |
+                                        localize }}
+                                    </div>
+                                </div>
+                                <span
+                                    [class]="getSigningStatusClass(examination?.sigN_STATUS ?? record?.signingStatus)">
+                                    <span class="status-dot"></span>
+                                    {{ getSigningStatusLabel(examination?.sigN_STATUS ?? record?.signingStatus) }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-premium-indigo mt-3" (click)="signRecord()">
+                            <i class="fa-solid fa-signature me-2"></i>{{ 'Ký số hồ sơ bệnh án' | localize }}
+                        </button>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Khối Hoá đơn điện tử BKAV -->
+                    <div class="emr-invoice-section">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="emr-section-title mb-0">
+                                <i class="fa-solid fa-file-invoice-dollar text-indigo me-2"></i>{{ 'Hoá đơn điện tử
+                                (BKAV e-Invoice)' | localize }}
+                            </h6>
+                            <span
+                                [class]="getInvoiceStatusClass(currentInvoice?.status ?? examination?.bkaV_INVOICE_STATUS ?? record?.invoiceStatus)">
+                                <span class="status-dot"></span>
+                                {{ getInvoiceStatusLabel(currentInvoice?.status ?? examination?.bkaV_INVOICE_STATUS ??
+                                record?.invoiceStatus) }}
+                            </span>
+                        </div>
+
+                        <!-- Trạng thái 1: Chưa tạo hoá đơn BKAV -->
+                        <div *ngIf="!currentInvoice && (!examination?.bkaV_INVOICE_STATUS || examination?.bkaV_INVOICE_STATUS === 0)"
+                            class="emr-invoice-card shadow-sm rounded-3 p-4 mb-3 border">
+                            <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                                <div class="emr-header-icon-box bg-indigo-light text-indigo">
+                                    <i class="fa-solid fa-receipt fs-4 text-indigo"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-dark">{{ 'Hồ sơ chưa khởi tạo hoá đơn điện tử BKAV' |
+                                        localize }}</h6>
+                                    <small class="text-muted">
+                                        {{ 'Dữ liệu khám và danh sách dịch vụ chỉ định đã sẵn sàng để xuất HĐĐT pháp
+                                        lý.' | localize }}
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 text-sm">
+                                <div class="col-md-6">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Người mua hàng
+                                        (Bệnh nhân)' | localize }}</span>
+                                    <strong class="text-dark fs-6">{{ customer?.cuS_NAME || examination?.patienT_NAME ||
+                                        record?.patientName }}</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Mã số thuế / CCCD'
+                                        | localize }}</span>
+                                    <span class="font-monospace fw-bold text-dark">{{ examination?.cuS_TAX_CODE ||
+                                        customer?.cuS_CCCD || '—' }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Email nhận HĐĐT' |
+                                        localize }}</span>
+                                    <span>{{ customer?.cuS_EMAIL || '—' }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Số điện thoại' |
+                                        localize }}</span>
+                                    <span>{{ customer?.cuS_PHONE || record?.patientPhone || '—' }}</span>
+                                </div>
+                                <div class="col-md-12">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Địa chỉ' |
+                                        localize }}</span>
+                                    <span class="text-dark">{{ customer?.cuS_ADDRESS_FULL || customer?.cuS_ADDRESS ||
+                                        record?.patientAddress || '—' }}</span>
+                                </div>
+                                <div class="col-md-6">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Dịch vụ chỉ định'
+                                        | localize }}</span>
+                                    <span class="badge bg-indigo-light text-indigo fw-bold px-2.5 py-1">
+                                        {{ recordDetails?.length || 0 }} {{ 'dịch vụ điều trị nha khoa' | localize }}
+                                    </span>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <span class="text-muted d-block small fw-bold text-uppercase">{{ 'Tổng tiền thanh
+                                        toán' | localize }}</span>
+                                    <strong class="text-emerald fs-4">{{ (examination?.totaL_AMOUNT ||
+                                        record?.totalAmount || 0) | number: '1.0-0' }} đ</strong>
+                                </div>
+                            </div>
+
+                            <div
+                                class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <span class="text-muted small">
+                                    <i class="fa-solid fa-shield-halved me-1 text-emerald"></i>
+                                    {{ 'Hoá đơn tạo qua API BKAV e-Invoice chuẩn Nghị định 123 & Thông tư 78' | localize
+                                    }}
+                                </span>
+                                <button class="btn btn-premium-emerald px-4 py-2 fw-bold d-flex align-items-center"
+                                    (click)="createInvoice()" [disabled]="isInvoiceProcessing">
+                                    <i class="fa-solid fa-file-invoice-dollar me-2"
+                                        [class.fa-spin]="isInvoiceProcessing"></i>
+                                    {{ 'Khởi tạo hoá đơn điện tử BKAV' | localize }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Trạng thái 2: Đã tạo hoá đơn trên BKAV -->
+                        <div *ngIf="currentInvoice || (examination?.bkaV_INVOICE_STATUS && examination?.bkaV_INVOICE_STATUS > 0)"
+                            class="emr-invoice-card shadow-sm rounded-3 p-4 mb-3 border">
+                            <!-- Thông báo nếu HĐ bị hủy -->
+                            <div *ngIf="(currentInvoice?.status === InvoiceStatus.Cancelled) || (examination?.bkaV_INVOICE_STATUS === 4)"
+                                class="alert alert-danger border-0 p-3 rounded-3 mb-3 d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-ban fs-3 text-danger mt-1"></i>
+                                <div>
+                                    <strong class="d-block text-danger fs-6">{{ 'Hoá đơn điện tử này đã bị hủy trên hệ
+                                        thống BKAV' | localize }}</strong>
+                                    <div class="small mt-1" *ngIf="currentInvoice?.cancelReason">
+                                        <strong>{{ 'Lý do hủy' | localize }}:</strong> {{ currentInvoice?.cancelReason
+                                        }}
+                                    </div>
+                                    <small class="text-muted" *ngIf="currentInvoice?.cancelledAt">
+                                        {{ 'Thời gian hủy' | localize }}: {{ formatDateTime(currentInvoice?.cancelledAt)
+                                        }}
+                                    </small>
+                                </div>
+                            </div>
+
+                            <!-- Thông báo nếu có lỗi từ BKAV -->
+                            <div *ngIf="currentInvoice?.errorMessage"
+                                class="alert alert-warning border-0 p-3 rounded-3 mb-3 d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-triangle-exclamation fs-3 text-warning mt-1"></i>
+                                <div>
+                                    <strong class="d-block text-warning fs-6">{{ 'Thông báo từ BKAV' | localize
+                                        }}</strong>
+                                    <div class="small text-dark mt-1">{{ currentInvoice?.errorMessage }}</div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="emr-invoice-label text-muted">{{ 'Số hoá đơn' | localize }}</label>
+                                    <div class="emr-invoice-value font-monospace fs-5 fw-bold text-dark">
+                                        #{{ currentInvoice?.bkavInvoiceNo || examination?.bkaV_INVOICE_NO || ('Chưa cấp
+                                        số' | localize) }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="emr-invoice-label text-muted">{{ 'Mẫu số / Ký hiệu' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value font-monospace fs-6">
+                                        {{ (currentInvoice?.bkavInvoiceForm ? currentInvoice?.bkavInvoiceForm + ' / ' :
+                                        '') + (currentInvoice?.bkavInvoiceSerial || '—') }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="emr-invoice-label text-muted">{{ 'Mã tra cứu (MTC)' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value font-monospace fs-6 text-indigo fw-bold">
+                                        {{ currentInvoice?.bkavMTC || examination?.bkaV_INVOICE_CODE || '—' }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="emr-invoice-label text-muted">{{ 'Mã của Cơ quan Thuế (CQT)' |
+                                        localize }}</label>
+                                    <div class="emr-invoice-value">
+                                        <span *ngIf="currentInvoice?.taxAuthorityCode"
+                                            class="badge bg-emerald-light text-emerald px-2.5 py-1.5 fs-7 font-monospace fw-bold">
+                                            <i class="fa-solid fa-circle-check me-1"></i>{{
+                                            currentInvoice?.taxAuthorityCode }}
+                                        </span>
+                                        <span *ngIf="!currentInvoice?.taxAuthorityCode"
+                                            class="badge bg-warning-light text-warning px-2.5 py-1.5 fs-7 fw-bold">
+                                            <i class="fa-solid fa-hourglass-half me-1"></i>{{ 'Đang chờ CQT cấp mã' |
+                                            localize }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="emr-invoice-label text-muted">{{ 'Ngày lập / phát hành' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value fs-6">
+                                        {{ formatDateTime(currentInvoice?.invoiceDate || examination?.bkaV_SENT_DT) }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="emr-invoice-label text-muted">{{ 'Người mua hàng' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value text-dark">
+                                        {{ currentInvoice?.buyerName || customer?.cuS_NAME || examination?.patienT_NAME
+                                        }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="emr-invoice-label text-muted">{{ 'Email người nhận' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value font-monospace">
+                                        {{ currentInvoice?.receiverEmail || customer?.cuS_EMAIL || '—' }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="emr-invoice-label text-muted">{{ 'Tiền dịch vụ' | localize }}</label>
+                                    <div class="emr-invoice-value fw-bold text-dark fs-6">
+                                        {{ (currentInvoice?.subTotal || examination?.totaL_SERVICE_AMOUNT ||
+                                        examination?.totaL_AMOUNT || 0) | number: '1.0-0' }} đ
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="emr-invoice-label text-muted">{{ 'Giảm trừ / Thuế VAT' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value text-muted fs-6">
+                                        -{{ (currentInvoice?.discountAmount || examination?.totaL_DISCOUNT || 0) |
+                                        number: '1.0-0' }} đ / +{{ (currentInvoice?.taxAmount || examination?.totaL_VAT
+                                        || 0) | number: '1.0-0' }} đ
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="emr-invoice-label text-muted">{{ 'Tổng thanh toán' | localize
+                                        }}</label>
+                                    <div class="emr-invoice-value text-emerald fw-bold fs-4">
+                                        {{ (currentInvoice?.totalAmount || examination?.totaL_AMOUNT || 0) | number:
+                                        '1.0-0' }} đ
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nhóm nút bấm thao tác HĐĐT BKAV -->
+                            <div class="emr-invoice-actions mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                                <button class="btn btn-premium-indigo btn-sm" (click)="viewInvoiceOnline()"
+                                    [disabled]="isInvoiceProcessing"
+                                    title="{{ 'Mở xem trực tiếp hoá đơn trên cổng thông tin BKAV' | localize }}">
+                                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>
+                                    {{ 'Xem trực tuyến (BKAV)' | localize }}
+                                </button>
+
+                                <button class="btn btn-premium-outline btn-sm" (click)="syncStatusWithCqt()"
+                                    [disabled]="isInvoiceProcessing"
+                                    title="{{ 'Đồng bộ trạng thái & Mã CQT mới nhất từ BKAV' | localize }}">
+                                    <i class="fa-solid fa-arrows-rotate me-1" [class.fa-spin]="isInvoiceProcessing"></i>
+                                    {{ 'Đồng bộ CQT & BKAV' | localize }}
+                                </button>
+
+                                <button class="btn btn-premium-outline btn-sm" (click)="downloadPdf()"
+                                    [disabled]="isInvoiceProcessing"
+                                    title="{{ 'Tải file hoá đơn PDF có chữ ký số' | localize }}">
+                                    <i class="fa-regular fa-file-pdf me-1 text-danger"></i>
+                                    {{ 'Tải PDF' | localize }}
+                                </button>
+
+                                <button class="btn btn-premium-outline btn-sm" (click)="downloadXml()"
+                                    [disabled]="isInvoiceProcessing"
+                                    title="{{ 'Tải file XML dữ liệu gốc lưu trữ thuế' | localize }}">
+                                    <i class="fa-solid fa-code me-1 text-primary"></i>
+                                    {{ 'Tải XML' | localize }}
+                                </button>
+
+                                <!-- Nút phát hành nếu trạng thái là Đã tạo / Chưa phát hành (Created = 2) -->
+                                <button
+                                    *ngIf="currentInvoice?.status === InvoiceStatus.Created || examination?.bkaV_INVOICE_STATUS === 2"
+                                    class="btn btn-premium-emerald btn-sm" (click)="publishInvoice()"
+                                    [disabled]="isInvoiceProcessing">
+                                    <i class="fa-solid fa-paper-plane me-1"></i>
+                                    {{ 'Phát hành hoá đơn' | localize }}
+                                </button>
+
+                                <button class="btn btn-premium-outline btn-sm" (click)="openResendEmailModal()"
+                                    [disabled]="isInvoiceProcessing"
+                                    title="{{ 'Gửi lại email hoá đơn cho bệnh nhân' | localize }}">
+                                    <i class="fa-regular fa-envelope me-1 text-indigo"></i>
+                                    {{ 'Gửi lại Email' | localize }}
+                                </button>
+
+                                <!-- Nút xóa nếu trạng thái là Nháp (Draft = 0) hoặc Đã tạo (Created = 2) -->
+                                <button
+                                    *ngIf="canDeleteInvoice(currentInvoice?.status ?? examination?.bkaV_INVOICE_STATUS)"
+                                    class="btn btn-outline-danger btn-sm" (click)="openDeleteModal()"
+                                    [disabled]="isInvoiceProcessing || isDeleteInvoiceProcessing"
+                                    title="{{ 'Xóa hóa đơn chưa phát hành khỏi hệ thống BKAV' | localize }}">
+                                    <i class="fa-regular fa-trash-can me-1"></i>
+                                    {{ 'Xóa hoá đơn' | localize }}
+                                </button>
+
+                                <!-- Nút hủy nếu trạng thái là Đã phát hành (Published = 3) -->
+                                <button
+                                    *ngIf="currentInvoice?.status === InvoiceStatus.Published || examination?.bkaV_INVOICE_STATUS === 3"
+                                    class="btn btn-outline-danger btn-sm" (click)="openCancelModal()"
+                                    [disabled]="isInvoiceProcessing">
+                                    <i class="fa-solid fa-ban me-1"></i>
+                                    {{ 'Hủy hoá đơn' | localize }}
+                                </button>
+
+                                <button class="btn btn-premium-outline btn-sm" (click)="viewHistory()"
+                                    [disabled]="false"
+                                    title="{{ 'Xem lịch sử ký số và xử lý thuế của hoá đơn BKAV (Coming soon)' | localize }}">
+                                    <i class="fa-solid fa-clock-rotate-left me-1 text-slate"></i>
+                                    {{ 'Lịch sử BKAV' | localize }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </p-tabPanel>
+            </p-tabView>
+        </div>
+    </ng-container>
+
+    <!-- Modal Hủy hoá đơn điện tử BKAV -->
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showCancelModal"
+        style="background: rgba(0, 0, 0, 0.5); z-index: 1100;">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-danger d-flex align-items-center">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        {{ 'Hủy hoá đơn điện tử BKAV' | localize }}
+                    </h5>
+                    <button type="button" class="btn-close" (click)="closeCancelModal()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning border-0 rounded-3 mb-3 small">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        {{ 'Cảnh báo: Thao tác hủy hoá đơn sẽ gửi yêu cầu trực tiếp đến hệ thống BKAV e-Invoice và Tổng
+                        cục Thuế. Hoá đơn sau khi hủy không thể hoàn tác!' | localize }}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-bold text-dark">
+                            {{ 'Lý do hủy hoá đơn' | localize }} <span class="text-danger">*</span>
+                        </label>
+
+                        <!-- THÊM CÁC THUỘC TÍNH VALIDATE VÀO ĐÂY -->
+                        <textarea class="form-control" rows="3" [(ngModel)]="cancelReason" #reasonInput="ngModel"
+                            required minlength="10" maxlength="500"
+                            [class.is-invalid]="reasonInput.invalid && (reasonInput.dirty || reasonInput.touched)"
+                            placeholder="{{ 'Nhập chi tiết lý do hủy hoá đơn điện tử (từ 10 đến 500 ký tự)...' | localize }}"></textarea>
+
+                        <!-- THÔNG BÁO LỖI -->
+                        <div class="invalid-feedback d-block"
+                            *ngIf="reasonInput.invalid && (reasonInput.dirty || reasonInput.touched)">
+                            <span *ngIf="reasonInput.errors?.['required']">
+                                Vui lòng nhập lý do hủy.
+                            </span>
+                            <span *ngIf="reasonInput.errors?.['minlength']">
+                                Lý do hủy phải có ít nhất 10 ký tự.
+                            </span>
+                            <span *ngIf="reasonInput.errors?.['maxlength']">
+                                Lý do hủy không được vượt quá 500 ký tự.
+                            </span>
+                        </div>
+
+                        <!-- ĐẾM KÝ TỰ (Tùy chọn) -->
+                        <div class="text-end text-muted small mt-1">
+                            {{ cancelReason?.length || 0 }} / 500
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-premium-outline btn-sm" (click)="closeCancelModal()"
+                        [disabled]="isInvoiceProcessing">
+                        {{ 'Đóng' | localize }}
+                    </button>
+
+                    <!-- CẬP NHẬT ĐIỀU KIỆN DISABLED CỦA NÚT BẤM -->
+                    <button type="button" class="btn btn-danger btn-sm fw-bold px-3" (click)="confirmCancelInvoice()"
+                        [disabled]="isInvoiceProcessing || !cancelReason || cancelReason.trim().length < 10 || cancelReason.trim().length > 500">
+                        <i class="fa-solid fa-ban me-1" [class.fa-spin]="isInvoiceProcessing"></i>
+                        {{ 'Xác nhận hủy HĐĐT' | localize }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xác nhận Xóa hoá đơn điện tử BKAV -->
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showDeleteModal"
+        style="background: rgba(0, 0, 0, 0.55); z-index: 1100;">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header border-bottom py-3 bg-light">
+                    <h5 class="modal-title fw-bold text-danger d-flex align-items-center mb-0">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        {{ 'Xóa hoá đơn điện tử' | localize }}
+                    </h5>
+                    <button type="button" class="btn-close" (click)="closeDeleteModal()" [disabled]="isDeleteInvoiceProcessing"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="rounded-circle bg-danger-subtle text-danger p-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                            style="width: 48px; height: 48px;">
+                            <i class="fa-regular fa-trash-can fs-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-dark fw-medium mb-1 fs-6">
+                                {{ 'Thao tác này sẽ xóa hóa đơn khỏi hệ thống BKAV e-Invoice và không thể hoàn tác. Bạn có chắc chắn muốn xóa?' | localize }}
+                            </p>
+                            <small class="text-muted" *ngIf="currentInvoice?.bkavInvoiceNo || currentInvoice?.partnerInvoiceStringID">
+                                {{ 'Mã hóa đơn / PartnerID:' | localize }}
+                                <strong class="font-monospace text-dark">{{ currentInvoice?.bkavInvoiceNo || currentInvoice?.partnerInvoiceStringID || currentInvoice?.id }}</strong>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2 bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="closeDeleteModal()"
+                        [disabled]="isDeleteInvoiceProcessing">
+                        {{ 'Đóng' | localize }}
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm px-3 fw-bold" (click)="confirmDeleteInvoice()"
+                        [disabled]="isDeleteInvoiceProcessing">
+                        <i class="fa-solid fa-spinner fa-spin me-1" *ngIf="isDeleteInvoiceProcessing"></i>
+                        <i class="fa-regular fa-trash-can me-1" *ngIf="!isDeleteInvoiceProcessing"></i>
+                        {{ 'Xác nhận xóa' | localize }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gửi lại Email hoá đơn BKAV -->
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showResendEmailModal"
+        style="background: rgba(0, 0, 0, 0.5); z-index: 1100;">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center">
+                        <i class="fa-regular fa-envelope text-indigo me-2"></i>
+                        {{ 'Gửi lại Email thông báo hoá đơn' | localize }}
+                    </h5>
+                    <button type="button" class="btn-close" (click)="closeResendEmailModal()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="form-label fw-bold text-dark">
+                            {{ 'Địa chỉ Email người nhận' | localize }} <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" [(ngModel)]="resendEmailAddress"
+                            placeholder="{{ 'Nhập email nhận hoá đơn điện tử...' | localize }}" />
+                        <small class="text-muted mt-1 d-block">
+                            {{ 'Hệ thống BKAV sẽ gửi email chứa đường link tra cứu và tải hoá đơn đến địa chỉ này.' |
+                            localize }}
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-premium-outline btn-sm" (click)="closeResendEmailModal()"
+                        [disabled]="isInvoiceProcessing">
+                        {{ 'Đóng' | localize }}
+                    </button>
+                    <button type="button" class="btn btn-premium-indigo btn-sm fw-bold px-3"
+                        (click)="confirmResendEmail()" [disabled]="isInvoiceProcessing || !resendEmailAddress.trim()">
+                        <i class="fa-regular fa-paper-plane me-1" [class.fa-spin]="isInvoiceProcessing"></i>
+                        {{ 'Gửi Email' | localize }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lịch sử xử lý BKAV -->
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showHistoryModal"
+        style="background: rgba(0, 0, 0, 0.5); z-index: 1100;">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo me-2"></i>
+                        {{ 'Lịch sử xử lý hoá đơn điện tử BKAV' | localize }}
+                    </h5>
+                    <button type="button" class="btn-close" (click)="closeHistoryModal()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div *ngIf="isHistoryLoading" class="py-4 text-center">
+                        <div class="spinner-border text-indigo mb-2" role="status"></div>
+                        <p class="text-muted small">{{ 'Đang nạp lịch sử từ BKAV...' | localize }}</p>
+                    </div>
+
+                    <div *ngIf="!isHistoryLoading && (!invoiceHistories || invoiceHistories.length === 0)"
+                        class="text-center py-4 text-muted">
+                        <i class="fa-regular fa-clock fs-2 mb-2 opacity-50"></i>
+                        <p>{{ 'Chưa có ghi nhận lịch sử xử lý nào cho hoá đơn này.' | localize }}</p>
+                    </div>
+
+                    <div *ngIf="!isHistoryLoading && invoiceHistories && invoiceHistories.length > 0"
+                        class="table-responsive">
+                        <table class="table table-bordered table-sm align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width: 20%">{{ 'Thời gian' | localize }}</th>
+                                    <th style="width: 15%">{{ 'STT' | localize }}</th>
+                                    <th style="width: 25%">{{ 'Người thực hiện' | localize }}</th>
+                                    <th style="width: 40%">{{ 'Nội dung xử lý' | localize }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let h of invoiceHistories">
+                                    <td class="font-monospace small text-muted">
+                                        {{ formatDateTime(h.createDate) }}
+                                    </td>
+                                    <td class="fw-bold text-dark">#{{ h.stt }}</td>
+                                    <td>{{ h.userName || 'Hệ thống' }}</td>
+                                    <td class="small">{{ h.logContentPlain || h.logContent || '—' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-premium-outline btn-sm" (click)="closeHistoryModal()">
+                        {{ 'Đóng' | localize }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tuỳ chọn Khởi tạo & Ký số Hoá đơn điện tử BKAV -->
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showCreateInvoiceModal"
+        style="background: rgba(0, 0, 0, 0.55); z-index: 1100;">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header border-bottom py-3 bg-light">
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center mb-0">
+                            <i class="fa-solid fa-file-invoice-dollar text-emerald me-2 fs-5"></i>
+                            {{ 'Tùy chọn Khởi tạo & Ký số Hoá đơn điện tử BKAV' | localize }}
+                        </h5>
+                        <small class="text-muted">
+                            {{ 'Hồ sơ bệnh án' | localize }}: <strong>#{{ examination?.recorD_ID || record?.code ||
+                                recordId }}</strong> — {{ customer?.cuS_NAME || examination?.patienT_NAME }}
+                        </small>
+                    </div>
+                    <button type="button" class="btn-close" (click)="closeCreateInvoiceModal()"></button>
+                </div>
+
+                <div class="modal-body p-4" style="max-height: 75vh; overflow-y: auto;">
+                    <!-- 1. Loại hoá đơn & Người mua hàng -->
+                    <div class="card border rounded-3 p-3 mb-3 bg-white">
+                        <div
+                            class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom flex-wrap gap-2">
+                            <span class="fw-bold text-dark">
+                                <i class="fa-solid fa-user-tag text-indigo me-2"></i>{{ 'Thông tin xuất hoá đơn' |
+                                localize }}
+                            </span>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <!-- 1. Bán cho người tiêu dùng -->
+                                <input type="radio" class="btn-check" name="invType" id="invTypeConsumer"
+                                    [(ngModel)]="invoiceOptions.invoiceType" value="consumer" />
+                                <label class="btn btn-outline-primary" for="invTypeConsumer">
+                                    <i class="fa-solid fa-basket-shopping me-1"></i>{{ 'Bán cho người tiêu dùng' |
+                                    localize }}
+                                </label>
+
+                                <!-- 2. Cá nhân (Bệnh nhân) -->
+                                <input type="radio" class="btn-check" name="invType" id="invTypePersonal"
+                                    [(ngModel)]="invoiceOptions.invoiceType" value="personal" />
+                                <label class="btn btn-outline-primary" for="invTypePersonal">
+                                    <i class="fa-regular fa-user me-1"></i>{{ 'Bệnh nhân (Cá nhân)' | localize }}
+                                </label>
+
+                                <!-- 3. Công ty -->
+                                <input type="radio" class="btn-check" name="invType" id="invTypeCompany"
+                                    [(ngModel)]="invoiceOptions.invoiceType" value="company" />
+                                <label class="btn btn-outline-primary" for="invTypeCompany">
+                                    <i class="fa-solid fa-building me-1"></i>{{ 'Công ty / Tổ chức' | localize }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Nếu chọn Người tiêu dùng (Khách lẻ) -->
+                        <div *ngIf="invoiceOptions.invoiceType === 'consumer'"
+                            class="alert alert-light border border-dashed d-flex align-items-center gap-3 p-3 rounded-3 mb-0 text-muted">
+                            <div class="rounded-circle bg-emerald-subtle text-emerald fs-4 p-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                                style="width: 44px; height: 44px;">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div class="small">
+                                <strong class="d-block text-dark fs-6 mb-0.5">
+                                    {{ 'Hóa đơn sẽ được xuất với thông tin: Bán cho người tiêu dùng' | localize }}
+                                </strong>
+                                <span>{{ 'Toàn bộ thông tin đơn vị mua (Tên công ty, MST, Địa chỉ) được để trống theo
+                                    quy định xuất hóa đơn khách lẻ.' | localize }}</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-2" *ngIf="invoiceOptions.invoiceType !== 'consumer'">
+                            <!-- Nếu xuất cho công ty -->
+                            <ng-container *ngIf="invoiceOptions.invoiceType === 'company'">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold mb-1">
+                                        {{ 'Tên công ty / Đơn vị mua' | localize }} <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="invoiceOptions.buyerUnitName"
+                                        placeholder="{{ 'Ví dụ: Công ty TNHH Giải Pháp...' | localize }}" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold mb-1">
+                                        {{ 'Mã số thuế công ty' | localize }} <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm font-monospace"
+                                        [(ngModel)]="invoiceOptions.buyerTaxCode"
+                                        placeholder="{{ 'Nhập mã số thuế 10 hoặc 13 số...' | localize }}" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold mb-1">{{ 'Tên người đại diện mua hàng' |
+                                        localize }}</label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="invoiceOptions.buyerName" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold mb-1">{{ 'Tài khoản ngân hàng' | localize
+                                        }}</label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="invoiceOptions.buyerBankAccount"
+                                        placeholder="{{ 'Số tài khoản - Ngân hàng...' | localize }}" />
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold mb-1">{{ 'Địa chỉ công ty' | localize
+                                        }}</label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="invoiceOptions.buyerAddress"
+                                        placeholder="{{ 'Địa chỉ trụ sở công ty...' | localize }}" />
+                                </div>
+                            </ng-container>
+
+                            <!-- Nếu xuất cho Cá nhân -->
+                            <ng-container *ngIf="invoiceOptions.invoiceType === 'personal'">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold mb-1">
+                                        {{ 'Họ tên người mua hàng (Bệnh nhân)' | localize }} <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="invoiceOptions.buyerName" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold mb-1">{{ 'Mã số thuế cá nhân / Số CCCD' |
+                                        localize }}</label>
+                                    <input type="text" class="form-control form-control-sm font-monospace"
+                                        [(ngModel)]="invoiceOptions.buyerTaxCode"
+                                        placeholder="{{ 'Nhập CCCD hoặc MST cá nhân nếu có' | localize }}" />
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold mb-1">{{ 'Địa chỉ cư trú' | localize
+                                        }}</label>
+                                    <input type="text" class="form-control form-control-sm"
+                                        [(ngModel)]="invoiceOptions.buyerAddress"
+                                        placeholder="{{ 'Địa chỉ của bệnh nhân...' | localize }}" />
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+
+                    <!-- 2. Kênh nhận hoá đơn (Có cho gửi email không...) -->
+                    <div class="card border rounded-3 p-3 mb-3 bg-white">
+                        <div class="fw-bold text-dark mb-2 pb-2 border-bottom">
+                            <i class="fa-regular fa-paper-plane text-emerald me-2"></i>{{ 'Kênh nhận hoá đơn điện tử' |
+                            localize }}
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Tuỳ chọn gửi Email -->
+                            <div class="col-md-6">
+                                <div class="p-2.5 rounded-3 border bg-light">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="chkSendEmail"
+                                            [(ngModel)]="invoiceOptions.isSendEmail" />
+                                        <label class="form-check-label fw-bold text-dark" for="chkSendEmail">
+                                            <i class="fa-regular fa-envelope text-primary me-1"></i>
+                                            {{ 'Gửi Email hoá đơn điện tử' | localize }}
+                                        </label>
+                                    </div>
+                                    <div *ngIf="invoiceOptions.isSendEmail">
+                                        <label class="form-label small text-muted mb-1">
+                                            {{ 'Địa chỉ Email nhận' | localize }} <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="email" class="form-control form-control-sm"
+                                            [(ngModel)]="invoiceOptions.receiverEmail"
+                                            placeholder="{{ 'nhap.email@example.com' | localize }}" />
+                                        <small class="text-muted d-block mt-1">
+                                            {{ 'BKAV sẽ tự động gửi email kèm đường dẫn xem và mã tra cứu.' | localize
+                                            }}
+                                        </small>
+                                    </div>
+                                    <div *ngIf="!invoiceOptions.isSendEmail" class="text-muted small py-1">
+                                        <i class="fa-solid fa-ban me-1 text-secondary"></i>
+                                        {{ 'Không gửi email thông báo cho bệnh nhân.' | localize }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tuỳ chọn gửi SMS -->
+                            <div class="col-md-6">
+                                <div class="p-2.5 rounded-3 border bg-light">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="chkSendSms"
+                                            [(ngModel)]="invoiceOptions.isSendSms" />
+                                        <label class="form-check-label fw-bold text-dark" for="chkSendSms">
+                                            <i class="fa-solid fa-comment-sms text-success me-1"></i>
+                                            {{ 'Gửi tin nhắn SMS tra cứu' | localize }}
+                                        </label>
+                                    </div>
+                                    <div *ngIf="invoiceOptions.isSendSms">
+                                        <label class="form-label small text-muted mb-1">
+                                            {{ 'Số điện thoại nhận SMS' | localize }} <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-sm font-monospace"
+                                            [(ngModel)]="invoiceOptions.receiverMobile"
+                                            placeholder="{{ '09xx xxx xxx' | localize }}" />
+                                        <small class="text-muted d-block mt-1">
+                                            {{ 'Gửi tin nhắn SMS brandname chứa mã tra cứu HĐĐT.' | localize }}
+                                        </small>
+                                    </div>
+                                    <div *ngIf="!invoiceOptions.isSendSms" class="text-muted small py-1">
+                                        <i class="fa-solid fa-ban me-1 text-secondary"></i>
+                                        {{ 'Không gửi SMS tra cứu.' | localize }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Phương thức thanh toán & Thông tin phát hành -->
+                    <div class="card border rounded-3 p-3 mb-3 bg-white">
+                        <div class="fw-bold text-dark mb-2 pb-2 border-bottom">
+                            <i class="fa-solid fa-sliders text-warning me-2"></i>{{ 'Thông số hoá đơn & Phát hành' |
+                            localize }}
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold mb-1">{{ 'Hình thức thanh toán' | localize
+                                    }}</label>
+                                <select class="form-select form-select-sm" [(ngModel)]="invoiceOptions.payMethodID">
+                                    <option [ngValue]="1">{{ 'Tiền mặt (TM)' | localize }}</option>
+                                    <option [ngValue]="2">{{ 'Chuyển khoản (CK)' | localize }}</option>
+                                    <option [ngValue]="3">{{ 'Tiền mặt / Chuyển khoản (TM/CK)' | localize }}</option>
+                                    <option [ngValue]="5">{{ 'Thẻ tín dụng / POS (Thẻ)' | localize }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold mb-1">{{ 'Ngày lập hoá đơn' | localize }}</label>
+                                <input type="date" class="form-control form-control-sm"
+                                    [(ngModel)]="invoiceOptions.invoiceDate" />
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-bold mb-1">{{ 'Ghi chú trên hoá đơn' | localize
+                                    }}</label>
+                                <input type="text" class="form-control form-control-sm"
+                                    [(ngModel)]="invoiceOptions.note"
+                                    placeholder="{{ 'Ghi chú hiển thị trên hoá đơn điện tử...' | localize }}" />
+                            </div>
+                        </div>
+
+                        <!-- Ghi chú về quy trình BKAV: Khởi tạo trước, Phát hành/Ký số sau -->
+                        <div class="mt-3 p-2.5 rounded-3 border bg-light-subtle d-flex align-items-center gap-2.5">
+                            <i class="fa-solid fa-circle-info text-indigo fs-5"></i>
+                            <div class="small text-muted">
+                                <strong class="text-dark d-block mb-0.5">{{ 'Quy trình khởi tạo hoá đơn BKAV' | localize
+                                    }}</strong>
+                                {{ 'Hoá đơn sẽ được khởi tạo trên BKAV ở trạng thái Chưa phát hành. Bạn có thể kiểm tra
+                                và bấm "Phát hành hoá đơn" sau khi khởi tạo.' | localize }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Danh sách dịch vụ chỉ định (Preview) -->
+                    <div class="card border rounded-3 p-3 bg-white">
+                        <div
+                            class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom flex-wrap gap-2">
+                            <span class="fw-bold text-dark small">
+                                <i class="fa-solid fa-list-check text-indigo me-1"></i>
+                                {{ 'Chi tiết dịch vụ xuất hoá đơn' | localize }} ({{ recordDetails?.length || 1 }} {{
+                                'mục' | localize }})
+                            </span>
+                            <span class="badge bg-emerald-light text-emerald fw-bold">
+                                {{ 'Thuế GTGT: Không chịu thuế (0%)' | localize }}
+                            </span>
+                        </div>
+
+                        <div class="table-responsive" style="max-height: 180px; overflow-y: auto;">
+                            <table class="table table-sm table-bordered align-middle mb-0 text-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 45%">{{ 'Tên dịch vụ' | localize }}</th>
+                                        <th style="width: 15%" class="text-center">{{ 'ĐVT' | localize }}</th>
+                                        <th style="width: 15%" class="text-center">{{ 'SL' | localize }}</th>
+                                        <th style="width: 25%" class="text-end">{{ 'Thành tiền' | localize }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let d of recordDetails">
+                                        <td>{{ d.srV_NAME }}</td>
+                                        <td class="text-center text-muted">{{ d.srV_UNIT || 'Lần' }}</td>
+                                        <td class="text-center">{{ d.quantity || 1 }}</td>
+                                        <td class="text-end font-monospace fw-bold">
+                                            {{ (d.linE_TOTAL || d.finaL_PRICE || ((d.quantity || 1) * (d.uniT_PRICE ||
+                                            0))) | number: '1.0-0' }} đ
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="!recordDetails || recordDetails.length === 0">
+                                        <td colspan="3">{{ 'Khám và điều trị nha khoa' | localize }}</td>
+                                        <td class="text-end font-monospace fw-bold">
+                                            {{ (examination?.totaL_AMOUNT || record?.totalAmount || 0) | number: '1.0-0'
+                                            }} đ
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
+                            <span class="text-muted fw-bold small">{{ 'Tổng tiền thanh toán:' | localize }}</span>
+                            <span class="fs-5 fw-bold text-emerald font-monospace">
+                                {{ (examination?.totaL_AMOUNT || record?.totalAmount || 0) | number: '1.0-0' }} đ
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top py-2.5 bg-light">
+                    <button type="button" class="btn btn-premium-outline btn-sm" (click)="closeCreateInvoiceModal()"
+                        [disabled]="isInvoiceProcessing">
+                        {{ 'Hủy bỏ' | localize }}
+                    </button>
+                    <button type="button"
+                        class="btn btn-premium-emerald btn-sm fw-bold px-4 py-2 d-flex align-items-center"
+                        (click)="confirmCreateInvoice()" [disabled]="isInvoiceProcessing">
+                        <i class="fa-solid me-2" [class.fa-file-invoice-dollar]="!isInvoiceProcessing"
+                            [class.fa-spinner]="isInvoiceProcessing" [class.fa-spin]="isInvoiceProcessing"></i>
+                        {{ 'Khởi tạo hoá đơn BKAV' | localize }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</p-sidebar>

@@ -1,0 +1,290 @@
+<div class="pacs-luxury-card border-0 mb-4 overflow-hidden">
+    <input #fileInput type="file" multiple [accept]="ACCEPTED_EXTENSIONS" class="d-none"
+        (change)="onFileSelected($event)" />
+
+    <!-- Header Studio -->
+    <div class="pacs-header-zone" [class.pacs-collapsible-header]="collapsible" (click)="toggleExpand()">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="pacs-emblem-icon">
+                <i [class]="iconClass"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="mb-0 pacs-title text-truncate">{{ title | localize }}</h5>
+                    <span class="pacs-total-pill" *ngIf="savedFiles?.length">
+                        {{ savedFiles.length }} {{ 'tệp lưu trữ' | localize }}
+                    </span>
+                    <span class="pacs-collapse-hint d-none d-md-inline-flex align-items-center gap-1"
+                        *ngIf="collapsible && !isExpanded">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                        <span>{{ 'Bấm để mở Studio X-Quang' | localize }}</span>
+                    </span>
+                </div>
+                <div class="pacs-subtitle mt-0.5">
+                    Chuẩn lưu trữ PACS • Hỗ trợ ảnh X-Quang, PDF, DICOM (.dcm) tối đa 200MB
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-shrink-0" (click)="$event.stopPropagation()">
+            <button *ngIf="canUpload" type="button" class="btn-pacs-upload" (click)="fileInput?.click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>{{ 'Tải phim / tài liệu' | localize }}</span>
+            </button>
+            <button *ngIf="collapsible" type="button" class="btn-pacs-chevron" [class.is-expanded]="isExpanded"
+                (click)="toggleExpand()" [title]="isExpanded ? ('Thu gọn' | localize) : ('Mở rộng' | localize)">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="pacs-collapsible-content" *ngIf="!collapsible || isExpanded">
+    <!-- Thanh Filter phân loại nhanh (Chỉ hiện khi có file) -->
+    <div class="pacs-filter-bar" *ngIf="savedFiles?.length > 0">
+        <button type="button" class="pacs-chip" [class.active]="activeFilter === 'ALL'" (click)="activeFilter = 'ALL'">
+            <span>Tất cả</span>
+            <span class="chip-num">{{ savedFiles.length }}</span>
+        </button>
+
+        <button type="button" class="pacs-chip" *ngIf="currentExmFileCount > 0"
+            [class.active]="activeFilter === 'CURRENT_EXM'" (click)="activeFilter = 'CURRENT_EXM'">
+            <i class="fas fa-file-medical"></i>
+            <span>Phiếu khám này</span>
+            <span class="chip-num">{{ currentExmFileCount }}</span>
+        </button>
+
+        <button type="button" class="pacs-chip" [class.active]="activeFilter === 'IMAGE'"
+            (click)="activeFilter = 'IMAGE'" *ngIf="imageCount > 0">
+            <i class="fas fa-x-ray"></i>
+            <span>Phim X-Quang / Ảnh</span>
+            <span class="chip-num">{{ imageCount }}</span>
+        </button>
+
+        <button type="button" class="pacs-chip" [class.active]="activeFilter === 'PDF'" (click)="activeFilter = 'PDF'"
+            *ngIf="pdfCount > 0">
+            <i class="fas fa-file-pdf"></i>
+            <span>Tài liệu PDF</span>
+            <span class="chip-num">{{ pdfCount }}</span>
+        </button>
+    </div>
+
+    <!-- Body Sân khấu Studio -->
+    <div class="pacs-body-zone" [class.is-dragging]="isDraggingOver" (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)" (drop)="onFileDropped($event)">
+
+        <!-- Dropzone thông minh: Tự thu gọn thành thanh dải mảnh khi đã có file để tiết kiệm diện tích -->
+        <div *ngIf="canUpload" class="pacs-dropzone" [class.is-compact]="savedFiles?.length > 0"
+            (click)="fileInput?.click()">
+            <div class="dropzone-icon-orb">
+                <i class="fas fa-file-medical-alt"></i>
+            </div>
+            <div class="dropzone-text-group">
+                <div class="dropzone-main-text">
+                    {{ savedFiles?.length > 0
+                    ? 'Kéo thả thêm phim X-Quang / hồ sơ vào đây hoặc bấm để chọn tệp'
+                    : 'Kéo thả phim X-Quang, kết quả xét nghiệm vào đây hoặc bấm để tải lên' }}
+                </div>
+                <div class="dropzone-sub-text" *ngIf="!savedFiles?.length">
+                    Định dạng hỗ trợ: JPG, PNG, WEBP, PDF, DCM (DICOM), ZIP • Dung lượng tối đa 200MB/tệp
+                </div>
+            </div>
+            <span class="dropzone-action-hint">Chọn tệp</span>
+        </div>
+
+        <!-- Hàng đợi đang Upload -->
+        <div *ngIf="pendingQueue.length > 0" class="mb-3">
+            <div *ngFor="let item of pendingQueue" class="pacs-upload-item mb-2">
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between align-items-center mb-1.5">
+                            <span class="fw-bold text-slate-dark text-truncate small">
+                                <i class="fas fa-circle-notch fa-spin text-primary me-1.5"
+                                    *ngIf="item.status === 'uploading'"></i>
+                                <i class="fas fa-check-circle text-success me-1.5" *ngIf="item.status === 'ready'"></i>
+                                {{ item.fileName }}
+                            </span>
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <span *ngIf="item.isDirect" class="badge bg-indigo-soft text-primary fw-bold">
+                                    Direct MinIO
+                                </span>
+                                <span class="text-muted fw-bold small">
+                                    {{ formatBytes(item.fileSize) }} • {{ item.progress }}%
+                                </span>
+                            </div>
+                        </div>
+                        <div class="progress pacs-progress">
+                            <div class="progress-bar" [ngClass]="{
+                                'bg-primary': item.status === 'uploading',
+                                'bg-success': item.status === 'ready',
+                                'bg-danger': item.status === 'error'
+                            }" [style.width.%]="item.progress"></div>
+                        </div>
+                        <!-- Ô nhập ghi chú lâm sàng ngay lúc tải lên -->
+                        <input *ngIf="item.status === 'uploading' || item.status === 'ready'" type="text"
+                            class="form-control form-control-sm pacs-queue-note-input mt-2" [(ngModel)]="item.note"
+                            placeholder="Nhập ghi chú lâm sàng cho phim này (tùy chọn)..." />
+                        <small class="text-danger fw-bold d-block mt-1" *ngIf="item.status === 'error'">
+                            {{ item.errorMsg }}
+                        </small>
+                    </div>
+
+                    <button type="button" class="btn-remove-queue" title="Hủy tệp" (click)="removePendingItem(item.id)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="isLoadingList" class="text-center py-5 text-muted">
+            <div class="spinner-border text-primary mb-2" role="status"></div>
+            <div class="fw-bold small">{{ 'Đang đồng bộ kho phim từ máy chủ...' | localize }}</div>
+        </div>
+
+        <!-- Lưới thẻ Filmstrip PACS -->
+        <div class="row g-3" *ngIf="!isLoadingList && filteredSavedFiles?.length">
+            <div class="col-xl-4 col-md-6 col-sm-6" *ngFor="let file of filteredSavedFiles">
+                <div class="pacs-film-card h-100" (click)="openPreview(file)">
+
+                    <!-- Khung xem phim -->
+                    <div class="pacs-film-viewport" [class.is-doc]="!isImage(file)">
+                        <!-- Góc trái: Loại tệp -->
+                        <div class="pacs-top-left-stack">
+                            <span class="pacs-type-badge" [class.badge-xray]="isImage(file)"
+                                [class.badge-pdf]="isPdf(file)" [class.badge-dicom]="!isImage(file) && !isPdf(file)">
+                                {{ isImage(file) ? 'X-QUANG / ẢNH' : (isPdf(file) ? 'PDF' : 'DICOM / ZIP') }}
+                            </span>
+
+                            <span class="pacs-current-exm-pill" *ngIf="isBelongToCurrentExm(file)">
+                                <i class="fas fa-check-circle me-1"></i>Phiếu này
+                            </span>
+                        </div>
+
+                        <!-- Góc phải: Thời gian tương đối (26 phút trước) -->
+                        <span class="pacs-time-badge" *ngIf="file.createDt">
+                            {{ getTimeAgo(file.createDt) }}
+                        </span>
+
+                        <!-- Ảnh X-Quang đã tải -->
+                        <img *ngIf="isImage(file) && file.previewUrl" [src]="file.previewUrl" [alt]="file.fileNameOld"
+                            class="pacs-film-img" />
+
+                        <!-- Placeholder khi ảnh đang tải hoặc lỗi MinIO -->
+                        <div *ngIf="isImage(file) && !file.previewUrl" class="pacs-placeholder-xray">
+                            <i class="fas fa-x-ray fa-2x mb-2"></i>
+                            <span>Bấm để xem ảnh gốc</span>
+                        </div>
+
+                        <!-- Biểu tượng PDF -->
+                        <div *ngIf="isPdf(file)" class="pacs-placeholder-doc is-pdf">
+                            <div class="doc-icon-circle"><i class="fas fa-file-pdf"></i></div>
+                            <span>Tài liệu chứng từ PDF</span>
+                        </div>
+
+                        <!-- Biểu tượng DICOM / ZIP -->
+                        <div *ngIf="!isImage(file) && !isPdf(file)" class="pacs-placeholder-doc is-dicom">
+                            <div class="doc-icon-circle"><i class="fas fa-cube"></i></div>
+                            <span>Gói dữ liệu 3D / DICOM</span>
+                        </div>
+
+                        <!-- Thanh công cụ kính mờ nổi lên khi Hover -->
+                        <div class="pacs-hover-dock" (click)="$event.stopPropagation()">
+                            <button *ngIf="canUpload" type="button" class="dock-action-btn" title="Ghi chú lâm sàng"
+                                (click)="startEditNote(file, $event)">
+                                <i class="fas fa-comment-medical"></i>
+                            </button>
+                            <button type="button" class="dock-action-btn" title="Phóng to xem chi tiết"
+                                (click)="openPreview(file, $event)">
+                                <i class="fas fa-expand-alt"></i>
+                            </button>
+                            <button type="button" class="dock-action-btn" title="Tải về máy"
+                                (click)="downloadFile(file, $event)">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button *ngIf="canDeleteFile(file)" type="button" class="dock-action-btn btn-del"
+                                title="Xóa tệp" (click)="deleteSavedFile(file, $event)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin chân thẻ tối giản: Trái là Ngày tạo, Phải là Dung lượng -->
+                    <div class="pacs-film-meta">
+                        <div class="pacs-file-name text-truncate" [title]="file.fileNameOld">
+                            {{ file.fileNameOld }}
+                        </div>
+
+                        <!-- Vùng Ghi chú lâm sàng + Tippy.js Tooltip -->
+                        <div class="pacs-note-zone mb-2" (click)="$event.stopPropagation()">
+                            <!-- Chế độ xem + Tippy hover -->
+                            <ng-container *ngIf="editingNoteAttachId !== file.attachId">
+                                <div #noteTippyTarget [attr.data-tippy-note]="file.notes || ''" class="pacs-note-pill"
+                                    [class.has-note]="!!file.notes" [class.is-editable]="canUpload"
+                                    (click)="startEditNote(file, $event)">
+                                    <i class="fas" [ngClass]="file.notes ? 'fa-notes-medical' : 'fa-plus-circle'"></i>
+                                    <span class="text-truncate">
+                                        {{ file.notes || (canUpload ? 'Thêm ghi chú bác sĩ...' : 'Chưa có ghi chú') }}
+                                    </span>
+                                    <i *ngIf="canUpload && file.notes" class="fas fa-pen ms-auto note-edit-hint"></i>
+                                </div>
+                            </ng-container>
+
+                            <!-- Chế độ sửa trực tiếp Inline -->
+                            <div *ngIf="editingNoteAttachId === file.attachId" class="pacs-note-editor">
+                                <input type="text" class="form-control form-control-sm pacs-inline-note-input"
+                                    [(ngModel)]="editingNoteDraft" (keydown.enter)="saveFileNote(file, $event)"
+                                    (keydown.escape)="cancelEditNote($event)"
+                                    placeholder="VD: Sâu ngà sâu R36, viêm chóp R48..." autofocus />
+                                <button type="button" class="btn-note-save" [disabled]="isSavingNote"
+                                    title="Lưu ghi chú" (click)="saveFileNote(file, $event)">
+                                    <i class="fas" [ngClass]="isSavingNote ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                                </button>
+                                <button type="button" class="btn-note-cancel" title="Hủy"
+                                    (click)="cancelEditNote($event)">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pacs-meta-footer">
+                            <span class="pacs-meta-item" *ngIf="file.createDt">
+                                <i class="far fa-calendar-alt"></i>
+                                <span>{{ formatCreateDate(file.createDt) }}</span>
+                            </span>
+                            <span class="pacs-meta-item" *ngIf="!file.createDt">
+                                <i class="far fa-clock"></i>
+                                <span>Vừa lưu trữ</span>
+                            </span>
+
+                            <span class="pacs-size-pill">
+                                {{ formatBytes(file.fileSize) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trạng thái trống -->
+        <div *ngIf="!isLoadingList && !savedFiles?.length && !pendingQueue?.length" class="pacs-empty-state">
+            <div class="empty-orb mb-3">
+                <i class="fas fa-x-ray"></i>
+            </div>
+            <div class="fw-black text-slate-dark fs-6 mb-1">{{ 'Chưa có phim X-Quang hay hồ sơ đính kèm' | localize }}
+            </div>
+            <div class="text-muted small">Bấm nút "Tải phim / tài liệu" ở góc trên hoặc kéo thả trực tiếp tệp vào khung
+                này</div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<!-- Shared Modal Xem Trước Toàn Màn Hình -->
+<app-document-preview-modal *ngIf="previewModalVisible && previewFile" [isVisible]="previewModalVisible"
+    [title]="previewFile.fileNameOld || 'Tệp đính kèm y khoa'"
+    [subtitle]="(previewFile.createDt ? ('Tải lên: ' + formatCreateDate(previewFile.createDt) + ' (' + getTimeAgo(previewFile.createDt) + ')') : '') + (previewFile.notes ? (' • Ghi chú: ' + previewFile.notes) : '')"
+    [badgeText]="isPdf(previewFile) ? 'Tài liệu PDF' : 'Hình ảnh lâm sàng'"
+    [fileKind]="isPdf(previewFile) ? 'PDF' : 'IMAGE'" [proxyUrl]="previewProxyUrl"
+    [directImageUrl]="isImage(previewFile) ? previewFile.previewUrl : null" [showDownloadButton]="true"
+    (downloadClick)="downloadFile(previewFile)" (close)="closePreview()">
+</app-document-preview-modal>

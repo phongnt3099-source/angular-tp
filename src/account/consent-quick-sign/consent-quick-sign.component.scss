@@ -1,0 +1,1234 @@
+// =====================================================================
+// NHA KHOA THIỆN PHÚC — CLEAN SWISS / APPLE MEDICAL UI (70% Phone / 30% Tablet)
+// Restrained elevation, crisp typography, zero plastic/AI clutter
+// =====================================================================
+
+$bg-page: #f3f5f8;
+$surface: #ffffff;
+$surface-muted: #f8fafc;
+$ink: #0f172a;
+$ink-soft: #334155;
+$sub: #64748b;
+$border: #e2e8f0;
+$accent: #1e3a8a;
+$accent-light: #eff6ff;
+$emerald: #059669;
+$emerald-bg: #ecfdf5;
+$amber: #d97706;
+$amber-bg: #fffbeb;
+$danger: #dc2626;
+$danger-bg: #fef2f2;
+
+.quick-sign-wrapper {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: $bg-page;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  color: $ink;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  -webkit-tap-highlight-color: transparent;
+
+  h4 { font-size: 21px; }
+  h5 { font-size: 18px; }
+  h6 { font-size: 17px; }
+  .small, small { font-size: 14px !important; }
+}
+
+// Chặn override màu icon mặc định của Metronic
+.quick-sign-wrapper,
+.fullscreen-sign-modal {
+  i,
+  .fa-solid,
+  .fa-regular,
+  .fa-brands {
+    color: inherit !important;
+  }
+
+  .text-primary-accent {
+    color: $accent !important;
+  }
+
+  .text-danger {
+    color: $danger !important;
+  }
+}
+
+.text-ink { color: $ink !important; }
+.text-sub { color: $sub !important; font-size: 15px !important; }
+.pin-error-text { color: $danger !important; font-size: 14px; }
+
+// =====================================================================
+// 1. HEADER & STEPPER
+// =====================================================================
+.clinic-top-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid $border;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+
+  .header-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: $surface;
+    border: 1px solid $border;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(1.55);
+    }
+  }
+
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: $ink;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-subtitle {
+    font-size: 13px;
+    color: $sub;
+    font-weight: 500;
+  }
+
+  .security-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $emerald;
+    background: $emerald-bg;
+    border: 1px solid rgba(5, 150, 105, 0.18);
+    padding: 6px 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+}
+
+.header-stepper {
+  max-width: 780px;
+  margin: 10px auto 0;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+
+  .stepper-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    transition: color 0.2s ease;
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    &.is-active {
+      color: $ink;
+
+      .step-dot {
+        background: $accent;
+        color: #ffffff !important;
+      }
+    }
+
+    &.is-done {
+      color: $emerald;
+
+      .step-dot {
+        background: $emerald;
+        color: #ffffff !important;
+      }
+    }
+  }
+
+  .step-connector {
+    flex: 1;
+    height: 2px;
+    background: #e2e8f0;
+    border-radius: 2px;
+    transition: background 0.25s ease;
+
+    &.is-filled {
+      background: $accent;
+    }
+  }
+}
+
+// =====================================================================
+// 2. LAYOUT & ELEVATED SURFACE CARDS
+// =====================================================================
+.quick-sign-container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 16px 14px 28px;
+
+  @media (min-width: 768px) {
+    padding: 24px 20px 36px;
+  }
+}
+
+.smooth-enter {
+  animation: subtleFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes subtleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.doc-title-block {
+  padding: 4px 2px 6px;
+
+  .doc-eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .doc-eyebrow {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: $accent;
+  }
+
+  .doc-code {
+    font-size: 13px;
+    font-weight: 700;
+    color: $ink-soft;
+    background: #e2e8f0;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .doc-heading {
+    font-size: 22px;
+    font-weight: 800;
+    color: $ink;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+
+    @media (min-width: 768px) {
+      font-size: 25px;
+    }
+  }
+
+  .doc-lead {
+    font-size: 15px;
+    color: $sub;
+    line-height: 1.5;
+  }
+}
+
+// Clean physical card elevation (subtle depth without fake 3D lips)
+.clinical-card {
+  background: $surface;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 26px -12px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+
+  .clinical-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    background: $surface-muted;
+    border-bottom: 1px solid #eef2f7;
+
+    @media (min-width: 768px) {
+      padding: 14px 20px;
+    }
+
+    .section-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: $accent;
+      background: $accent-light;
+      padding: 4px 10px;
+      border-radius: 7px;
+
+      &.warn {
+        color: $amber;
+        background: $amber-bg;
+      }
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: $ink;
+    }
+  }
+
+  .clinical-card-body {
+    padding: 16px;
+
+    @media (min-width: 768px) {
+      padding: 20px;
+    }
+  }
+}
+
+// =====================================================================
+// 3. META GRID & PROCEDURE CARD
+// =====================================================================
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 20px;
+  }
+
+  .meta-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+
+    &.span-full {
+      @media (min-width: 640px) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .meta-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: $sub;
+    }
+
+    .meta-value {
+      font-size: 16px;
+      color: $ink;
+      line-height: 1.45;
+
+      &.primary {
+        font-size: 18px;
+        font-weight: 800;
+      }
+    }
+  }
+}
+
+.procedure-card {
+  border-left: 4px solid $accent;
+
+  .proc-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .proc-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: $accent;
+  }
+
+  .tooth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: $accent;
+    background: $accent-light;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .proc-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: $ink;
+    letter-spacing: -0.01em;
+
+    @media (min-width: 768px) {
+      font-size: 22px;
+    }
+  }
+
+  .proc-desc {
+    font-size: 16px;
+    line-height: 1.6;
+    color: $ink-soft;
+  }
+}
+
+// =====================================================================
+// 4. RISKS & STATEMENT
+// =====================================================================
+.risk-intro {
+  font-size: 15px;
+  color: $sub;
+  font-weight: 500;
+}
+
+.risk-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: $ink;
+
+    .risk-bullet {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: $amber;
+      margin-top: 9px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.statement-card {
+  background: $surface-muted;
+
+  .statement-body {
+    font-size: 16px;
+    line-height: 1.65;
+    color: $ink-soft;
+  }
+}
+
+// =====================================================================
+// 5. SIGNER CONTROLS & SIGNATURE PAD
+// =====================================================================
+.field-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink-soft;
+}
+
+.signer-segmented {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .segment-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid $border;
+    background: $surface-muted;
+    color: $ink-soft;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0;
+    transition: all 0.18s ease;
+
+    &.is-active {
+      background: $accent-light;
+      border-color: $accent;
+      color: $accent;
+      font-weight: 700;
+    }
+  }
+}
+
+.rep-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 12px;
+  }
+}
+
+.clean-input {
+  min-height: 48px;
+  border-radius: 10px !important;
+  padding: 11px 14px !important;
+  font-size: 16px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: $surface !important;
+
+  &:focus {
+    border-color: $accent !important;
+    box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12) !important;
+  }
+}
+
+.agree-check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background: $surface-muted;
+  border: 1.5px solid $border;
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  &.is-checked {
+    background: $emerald-bg;
+    border-color: rgba(5, 150, 105, 0.45);
+  }
+
+  .checkbox-clean {
+    width: 22px !important;
+    height: 22px !important;
+    margin-top: 1px !important;
+    border-radius: 6px !important;
+    cursor: pointer;
+
+    &:checked {
+      background-color: $emerald;
+      border-color: $emerald;
+    }
+  }
+
+  .agree-label {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: $ink;
+  }
+}
+
+.sign-pad-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1.5px dashed #94a3b8;
+  background: $surface-muted;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: $accent;
+    background: $accent-light;
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  .pad-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: $surface;
+    border: 1px solid $border;
+    color: $accent;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pad-copy {
+    flex: 1;
+    min-width: 0;
+
+    .pad-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: $ink;
+    }
+
+    .pad-sub {
+      font-size: 14px;
+      color: $sub;
+    }
+  }
+
+  .pad-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $accent;
+    flex-shrink: 0;
+  }
+}
+
+.signature-preview-box {
+  border: 1px solid $border;
+  border-radius: 14px;
+  overflow: hidden;
+  background: $surface;
+
+  .preview-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: $surface-muted;
+    border-bottom: 1px solid $border;
+
+    .preview-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: $emerald;
+    }
+
+    .preview-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .preview-img-stage {
+    height: 165px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: $surface;
+
+    .signature-rendered-img {
+      max-width: 92%;
+      max-height: 92%;
+      object-fit: contain;
+    }
+  }
+
+  .preview-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: $sub;
+    background: $surface-muted;
+    border-top: 1px solid #f1f5f9;
+  }
+}
+
+.btn-outline-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid $border;
+  background: $surface;
+  color: $ink-soft;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $accent;
+    color: $accent;
+  }
+}
+
+.btn-icon-danger-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: $danger-bg;
+  color: $danger;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+// =====================================================================
+// 6. ACTION BUTTONS (TÁCH KHOẢNG CÁCH RÕ RÀNG)
+// =====================================================================
+.action-buttons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.btn-confirm-submit,
+.btn-primary-action {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: none;
+  background: $emerald;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.42);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.14s ease, opacity 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background: #047857;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+.btn-primary-action {
+  background: $accent;
+  box-shadow: 0 8px 18px -6px rgba(30, 58, 138, 0.38);
+
+  &:hover:not(:disabled) {
+    background: #172554;
+  }
+}
+
+.btn-refuse-outline {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #fecaca;
+  background: $surface;
+  color: $danger;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.14s ease;
+
+  &:hover:not(:disabled) {
+    background: $danger-bg;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// =====================================================================
+// 7. STATES, PIN VAULT & RECEIPT
+// =====================================================================
+.state-center-box {
+  padding: 72px 20px;
+  text-align: center;
+}
+
+.vault-card,
+.state-card {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 22px;
+}
+
+.state-icon-box {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+
+  &.indigo {
+    background: $accent-light;
+    color: $accent;
+  }
+
+  &.success {
+    background: $emerald-bg;
+    color: $emerald;
+  }
+
+  &.warn {
+    background: $amber-bg;
+    color: $amber;
+  }
+
+  &.error {
+    background: $danger-bg;
+    color: $danger;
+  }
+}
+
+.pin-input {
+  height: 58px;
+  border-radius: 12px !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.25em;
+  border: 1.5px solid #cbd5e1 !important;
+
+  &:focus {
+    border-color: $accent !important;
+    box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12) !important;
+  }
+}
+
+.shake-error {
+  animation: shakeX 0.34s ease;
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.receipt-box {
+  background: $surface-muted;
+  border: 1px solid $border;
+  border-radius: 12px;
+  padding: 12px 14px;
+
+  .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 15px;
+    border-bottom: 1px dashed $border;
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    span {
+      color: $sub;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    strong {
+      color: $ink;
+      text-align: right;
+    }
+
+    .hash-code {
+      color: $accent;
+      background: $accent-light;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      text-align: right;
+    }
+  }
+}
+
+.info-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+
+  &.success {
+    background: $emerald-bg;
+    color: #065f46;
+    i { color: $emerald !important; }
+  }
+
+  &.warn {
+    background: $amber-bg;
+    color: #92400e;
+    i { color: $amber !important; }
+  }
+}
+
+// =====================================================================
+// 8. REFUSAL MODAL
+// =====================================================================
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 440px;
+  background: $surface;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  animation: subtleFadeUp 0.22s ease-out;
+}
+
+.reason-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+
+  .reason-option {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: $ink-soft;
+    background: $surface-muted;
+    border: 1px solid $border;
+    border-radius: 10px;
+    cursor: pointer;
+
+    &.is-selected {
+      background: $danger-bg;
+      border-color: #f87171;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+  }
+}
+
+.modal-action-row {
+  display: flex;
+  gap: 10px;
+
+  .btn-sheet-cancel {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid $border;
+    background: $surface-muted;
+    color: $ink;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-sheet-danger {
+    flex: 1.25;
+    min-height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: $danger;
+    color: #ffffff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// =====================================================================
+// 9. FULLSCREEN SIGNATURE CANVAS
+// =====================================================================
+::ng-deep body.sign-modal-open {
+  overflow: hidden !important;
+  touch-action: none !important;
+}
+
+.fullscreen-sign-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+
+  .fullscreen-sign-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #111827;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    .header-right-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .ink-palette-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 9px;
+      border-radius: 999px;
+
+      .ink-swatch {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+
+        &.is-active {
+          transform: scale(1.2);
+          border-color: #ffffff;
+        }
+      }
+    }
+
+    .btn-close-sign {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  }
+
+  .fullscreen-canvas-wrapper {
+    flex: 1;
+    margin: 12px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+
+    @media (min-width: 768px) {
+      margin: 18px 24px;
+    }
+
+    .fullscreen-signature-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .fullscreen-baseline-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 28px;
+      right: 28px;
+      border-bottom: 1.5px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+
+      span {
+        background: #ffffff;
+        padding: 0 12px;
+        color: #94a3b8;
+        font-size: 15px;
+        font-weight: 500;
+        transform: translateY(50%);
+      }
+    }
+  }
+
+  .fullscreen-sign-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #111827;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+    .footer-left-actions,
+    .footer-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-canvas-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 46px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-canvas-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      background: $emerald;
+      color: #ffffff;
+      border: none;
+      padding: 8px 22px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

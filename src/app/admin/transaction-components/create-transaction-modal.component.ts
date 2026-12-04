@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { CM_CUSTOMER_ENTITY, CustomerServiceProxy, ExaminationServiceProxy, FIN_TRANSACTION_ENTITY, MED_EXAMINATION_ENTITY, TransactionServiceProxy } from '@shared/service-proxies/service-proxies';
@@ -27,6 +27,9 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
 
     transactionForm: FIN_TRANSACTION_ENTITY = new FIN_TRANSACTION_ENTITY();
 
+    // Gợi ý thanh toán theo mốc kế hoạch điều trị
+    suggestedAmountFromPlan: number | null = null;
+    suggestedNoteFromPlan: string | null = null;
 
     // 1. Khai báo Subject bắt sự kiện tìm kiếm
     customerSearch$ = new Subject<string>();
@@ -177,8 +180,13 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
                 this.currentDebtInfo.totalPaid = exam.totaL_PAID || 0;
                 this.currentDebtInfo.remainingDebt = this.currentDebtInfo.totalCost - this.currentDebtInfo.totalPaid;
 
-                // Gợi ý luôn số tiền thu lần này bằng chính số tiền còn nợ
-                this.transactionForm.totaL_AMOUNT = this.currentDebtInfo.remainingDebt > 0 ? this.currentDebtInfo.remainingDebt : 0;
+                // Gợi ý số tiền thu lần này theo mốc kế hoạch (nếu có) hoặc toàn bộ dư nợ
+                const remaining = this.currentDebtInfo.remainingDebt > 0 ? this.currentDebtInfo.remainingDebt : 0;
+                if (this.suggestedAmountFromPlan && this.suggestedAmountFromPlan > 0) {
+                    this.transactionForm.totaL_AMOUNT = Math.min(this.suggestedAmountFromPlan, remaining);
+                } else {
+                    this.transactionForm.totaL_AMOUNT = remaining;
+                }
             }
         }
         // --- TRƯỜNG HỢP 2: SỬA CHỨNG TỪ (fT_ID đã tồn tại) ---
@@ -298,6 +306,19 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
         }, 100);
     }
 
+    applyQuickAmount(value: number, isRatio: boolean): void {
+        const remaining = this.currentDebtInfo.remainingDebt || 0;
+        if (remaining <= 0) return;
+        const computed = isRatio ? Math.round(remaining * value) : Math.min(value, remaining);
+        this.transactionForm.totaL_AMOUNT = Math.max(0, computed);
+    }
+
+    isQuickRatioActive(ratio: number): boolean {
+        const remaining = this.currentDebtInfo.remainingDebt || 0;
+        if (remaining <= 0) return false;
+        return this.transactionForm.totaL_AMOUNT === Math.round(remaining * ratio);
+    }
+
     onDelete(): void {
         this.message.confirm(
             this.l('Bạn có chắc chắn muốn hủy bỏ chứng từ tài chính này? Hệ thống sẽ hoàn tác lại toàn bộ tiền lũy kế.', this.transactionForm.fT_ID),
@@ -314,6 +335,8 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
         this.active = false;
         // this.transactionForm.resetForm();
         this.modal.hide();
+        this.suggestedAmountFromPlan = null;
+        this.suggestedNoteFromPlan = null;
     }
 
     onTypeChange(type: number): void {
@@ -405,7 +428,7 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
             },
             error: () => this.isCustomerLoading = false
         });
-        this._examinationService.mED_EXAMINATION_DROPDOWNLIST().subscribe(res => {
+        this._examinationService.mED_EXAMINATION_DROPDOWNLIST(this.transactionForm.fT_EXM_ID).subscribe(res => {
             this.allExaminations = res
             if (this.allExaminations && this.transactionForm.fT_EXM_ID) {
                 this.onExaminationChange(this.transactionForm.fT_EXM_ID);

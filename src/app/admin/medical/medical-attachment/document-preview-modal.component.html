@@ -1,0 +1,116 @@
+<div class="doc-preview-backdrop" *ngIf="isVisible" [class.is-fullscreen]="isFullscreen" (click)="onClose()">
+    <div class="doc-preview-container" [class.is-fullscreen]="isFullscreen" (click)="$event.stopPropagation()">
+
+        <!-- Header bar đồng bộ Luxury Super Design System -->
+        <div class="doc-preview-header">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="doc-emblem-box">
+                    <i class="fa-solid" [ngClass]="fileKind === 'PDF' ? 'fa-file-shield' : 'fa-x-ray'"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="doc-preview-title mb-0 text-truncate">{{ title }}</h5>
+                        <span class="doc-seal-pill" *ngIf="badgeText">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>{{ badgeText }}</span>
+                        </span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mt-1" *ngIf="docCode || subtitle">
+                        <span class="doc-code-tag" *ngIf="docCode">{{ docCode }}</span>
+                        <span class="doc-sub-hint text-truncate" *ngIf="subtitle">{{ docCode ? '• ' + subtitle :
+                            subtitle }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cụm thao tác bên phải -->
+            <div class="doc-header-actions">
+                <button *ngIf="showDownloadButton" type="button" class="doc-btn-secondary"
+                    [disabled]="isLoading || !!errorMessage" (click)="downloadClick.emit()">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <span>Tải về</span>
+                </button>
+
+                <button *ngIf="showPrintButton" type="button" class="doc-btn-primary"
+                    [disabled]="isLoading || !!errorMessage" (click)="printDocument()">
+                    <i class="fa-solid fa-print"></i>
+                    <span>In tài liệu</span>
+                </button>
+
+                <button type="button" class="doc-close-orb" (click)="onClose()" title="Đóng (ESC)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sân khấu Studio + Hiệu ứng lưới chấm 3D lượn sóng -->
+        <div class="doc-preview-body" [class.is-loading]="isLoading">
+            <div class="doc-wave-grid"></div>
+
+            <!-- Loading State -->
+            <div *ngIf="isLoading" class="doc-state-card">
+                <div class="doc-loader-ring mb-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+                <div class="fw-black text-slate-dark fs-5 mb-1">
+                    {{ fileKind === 'PDF' ? 'Đang giải mã & tải chứng từ PDF...' : 'Đang tải hình ảnh độ phân giải
+                    cao...' }}
+                </div>
+                <div class="text-muted small fw-semibold">Hệ thống đang xác thực dữ liệu bảo mật</div>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="!isLoading && errorMessage" class="doc-state-card">
+                <div class="doc-error-ring mb-3">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="fw-black text-slate-dark fs-5 mb-1">Không thể hiển thị tài liệu</div>
+                <div class="text-muted small fw-semibold mb-3">{{ errorMessage }}</div>
+                <button type="button" class="doc-btn-secondary" (click)="onClose()">Đóng cửa sổ</button>
+            </div>
+
+            <!-- Render PDF từng trang A4 trắng sáng (gắn #pagesScrollContainer để tự động Fit-to-Width) -->
+            <div #pagesScrollContainer *ngIf="!isLoading && !errorMessage && fileKind === 'PDF' && pdfTotalPages > 0"
+                class="doc-pages-scroll">
+                <div class="doc-a4-page" *ngFor="let p of [].constructor(pdfTotalPages); let idx = index">
+                    <canvas [id]="'shared-pdf-page-' + (idx + 1)"></canvas>
+                </div>
+            </div>
+
+            <!-- Render Ảnh X-Quang / Lâm sàng -->
+            <div *ngIf="!isLoading && !errorMessage && fileKind === 'IMAGE' && resolvedImageUrl"
+                class="doc-image-stage">
+                <img [src]="resolvedImageUrl" [alt]="title"
+                    [style.transform]="'scale(' + zoomLevel + ') rotate(' + rotationDeg + 'deg)'"
+                    class="doc-preview-img" />
+            </div>
+
+            <!-- Thanh điều khiển nổi (Floating Glass Dock) -->
+            <div class="doc-floating-dock"
+                *ngIf="!isLoading && !errorMessage && ((fileKind === 'PDF' && pdfTotalPages > 0) || (fileKind === 'IMAGE' && resolvedImageUrl))">
+                <ng-container *ngIf="fileKind === 'PDF'">
+                    <span class="dock-info">{{ pdfTotalPages }} trang</span>
+                    <span class="dock-sep"></span>
+                </ng-container>
+
+                <button type="button" class="dock-btn" (click)="changeZoom(-0.15)" title="Thu nhỏ">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <span class="dock-zoom-val">{{ (zoomLevel * 100) | number:'1.0-0' }}%</span>
+                <button type="button" class="dock-btn" (click)="changeZoom(0.15)" title="Phóng to">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+
+                <span class="dock-sep"></span>
+                <button type="button" class="dock-btn" [class.active]="isFullscreen" (click)="toggleFullscreen()"
+                    [title]="isFullscreen ? 'Thu nhỏ màn hình' : 'Xem toàn màn hình'">
+                    <i class="fa-solid" [ngClass]="isFullscreen ? 'fa-compress' : 'fa-expand'"></i>
+                </button>
+                <button type="button" class="dock-btn" (click)="rotateRight()" title="Xoay 90°">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>

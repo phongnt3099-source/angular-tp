@@ -879,3 +879,219 @@ textarea.form-control {
     background: #dc2626 !important;
     color: #ffffff !important;
 }
+
+/* ====================================================================
+   QR CCCD CAMERA SCANNER (PHONE & WEBCAM)
+   ==================================================================== */
+.btn-cccd-scan-header {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff !important;
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.btn-cccd-scan-header:hover,
+.btn-cccd-scan-header.active {
+    background: #ffffff;
+    color: #3730a3 !important;
+    border-color: #ffffff;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+}
+
+.btn-cccd-inline-scan {
+    border-radius: 0 16px 16px 0 !important;
+    border: 1px solid #e2e8f0;
+    border-left: none;
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 0 1rem;
+    font-size: 1.05rem;
+    transition: all 0.2s ease;
+}
+
+.input-group .luxury-text-input:not(:last-child) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.btn-cccd-inline-scan:hover {
+    background: #4f46e5;
+    color: #ffffff;
+}
+
+.cccd-scanner-card {
+    max-width: 620px;
+    margin: 0 auto;
+    background: #0f172a;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
+    transition: all 0.25s ease;
+}
+
+.cccd-scanner-card.fill-light-active {
+    background: #ffffff;
+    padding: 18px;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.85);
+}
+
+.cccd-scanner-header {
+    padding: 0.75rem 1rem;
+    background: rgba(30, 41, 59, 0.95);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 0.5rem;
+}
+
+.cccd-scanner-badge {
+    background: rgba(79, 70, 229, 0.28);
+    color: #c7d2fe;
+    border: 1px solid rgba(129, 140, 248, 0.4);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cccd-scanner-status {
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.cccd-scanner-viewport {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: #020617;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cccd-scanner-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.cccd-scanner-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 34%, rgba(2, 6, 23, 0.58) 72%);
+}
+
+.cccd-viewfinder {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    border-radius: 14px;
+}
+
+.vf-corner {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: #38bdf8;
+    border-style: solid;
+    border-width: 0;
+}
+
+.vf-tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 10px; }
+.vf-tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 10px; }
+.vf-bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 10px; }
+.vf-br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 10px; }
+
+.vf-scan-line {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+    animation: cccdScanBeam 2s ease-in-out infinite;
+}
+
+@keyframes cccdScanBeam {
+    0%, 100% { top: 14px; opacity: 0.7; }
+    50% { top: calc(100% - 16px); opacity: 1; }
+}
+
+.cccd-scanner-loading {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.cccd-scanner-error {
+    padding: 1.1rem 1.25rem;
+    background: rgba(239, 68, 68, 0.14);
+    color: #fecaca;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.cccd-scanner-toolbar {
+    padding: 0.7rem 1rem;
+    background: rgba(15, 23, 42, 0.98);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.btn-scanner-tool {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-scanner-tool:hover,
+.btn-scanner-tool.active {
+    background: #4f46e5;
+    border-color: #6366f1;
+    color: #ffffff !important;
+}
+
+.btn-scanner-upload {
+    background: rgba(56, 189, 248, 0.16);
+    color: #bae6fd !important;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-scanner-upload:hover {
+    background: #0284c7;
+    color: #ffffff !important;
+}
+
+@media (max-width: 767.98px) {
+    .cccd-scanner-viewport {
+        height: 250px;
+    }
+    .cccd-viewfinder {
+        width: 175px;
+        height: 175px;
+    }
+}

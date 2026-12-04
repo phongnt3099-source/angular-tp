@@ -4,13 +4,14 @@ import { AppSharedModule } from '@app/shared/app-shared.module';
 import { CustomerComponentsRoutingModule } from './customer-components-routing.module';
 import { CreateCustomerModalComponent } from './create-customer-modal.component';
 import { SharedDropdownComponent } from '@app/components/shared-dropdown/shared-dropdown.component';
-import { CustomerNoteServiceProxy, CustomerServiceProxy,ExaminationServiceProxy, RelationshipServiceProxy } from '@shared/service-proxies/service-proxies';
+import { CustomerNoteServiceProxy, CustomerServiceProxy, ExaminationServiceProxy, RelationshipServiceProxy } from '@shared/service-proxies/service-proxies';
 import { CustomerComponentsComponent } from './customer-list.component';
 import { CommonModule } from '@angular/common';
 import { CustomerDetailComponent } from './customer-detail.component';
 import { AppointmentComponentsModule } from '../appointment-components/appointment-components.module';
 import { HeaderComponent } from '@shared/components/header/header.component';
 import { DatePickerComponent } from '@app/components/date-picker/date-picker.component';
+import { MedicalModule } from '../medical/medical.module';
 
 
 @NgModule({
@@ -19,7 +20,7 @@ import { DatePickerComponent } from '@app/components/date-picker/date-picker.com
         CreateCustomerModalComponent,
         CustomerDetailComponent,
     ],
-    imports: [AppSharedModule, AdminSharedModule, CustomerComponentsRoutingModule,SharedDropdownComponent,CommonModule,AppointmentComponentsModule,HeaderComponent,DatePickerComponent],
+    imports: [AppSharedModule, AdminSharedModule, CustomerComponentsRoutingModule, SharedDropdownComponent, CommonModule, AppointmentComponentsModule, HeaderComponent, DatePickerComponent, MedicalModule],
     providers: [
         CustomerServiceProxy,
         ExaminationServiceProxy,
@@ -27,4 +28,4 @@ import { DatePickerComponent } from '@app/components/date-picker/date-picker.com
         CustomerNoteServiceProxy
     ]
 })
-export class CustomerComponentsModule {}
+export class CustomerComponentsModule { }

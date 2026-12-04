@@ -11,6 +11,11 @@
       </div>
 
       <div class="action-group d-flex align-items-center gap-3">
+        <button class="btn-luxury-consent" [class.btn-luxury-consent-signed]="isAllConsentSigned" [hidden]="!showConsent" (click)="onConsentClick()" type="button" [title]="isAllConsentSigned ? 'Hồ sơ đã hoàn tất ký cam kết tất cả thủ thuật' : 'Ký cam kết thủ thuật điều trị'">
+          <span class="icon-inner"><i [class]="isAllConsentSigned ? 'fa-solid fa-circle-check' : 'fa-solid fa-file-signature'"></i></span>
+          {{ consentButtonText }}
+        </button>
+
         <button class="btn-luxury-print" [hidden]="!showPrint" (click)="onPrintClick()">
           <span class="icon-inner"><i class="fal fa-print"></i></span>
           In hoá đơn

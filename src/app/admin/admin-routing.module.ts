@@ -120,20 +120,9 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                         data: { permission: 'Pages.Common.Customer.ViewDetail' },
                     },
                     {
-                        path: 'examination',
-                        loadChildren: () =>
-                            import('./examination-components/examination-components.module').then(
-                                (m) => m.ExaminationComponentsModule
-                            ),
-                        data: { permission: 'Pages.Medical.Examination' },
-                    },
-                    {
-                        path: 'examination-edit',
-                        loadChildren: () =>
-                            import('./examination-components/examination-components.module').then(
-                                (m) => m.ExaminationComponentsModule
-                            ),
-                        data: { permission: 'Pages.Medical.Examination.Create' },
+                        path: 'medical',
+                        loadChildren: () => import('./medical/medical.module').then((m) => m.MedicalModule),
+                        data: { permission: '' },
                     },
                     {
                         path: 'procedure-group',

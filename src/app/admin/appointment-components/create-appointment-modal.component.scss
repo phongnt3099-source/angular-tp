@@ -1,6 +1,13 @@
+$ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+
 /* Tông màu nền và bo góc tổng thể */
-.bg-light-gray { background-color: #f8fafc !important; }
-.cursor-pointer { cursor: pointer; }
+.bg-light-gray {
+    background-color: #f8fafc !important;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
 
 /* 1. Thiết kế lại Quyển lịch (Calendar) */
 .custom-calendar {
@@ -22,6 +29,7 @@
     text-transform: uppercase;
     padding-bottom: 12px;
 }
+
 .day-num {
     height: 38px;
     width: auto;
@@ -42,13 +50,13 @@
 /* Xử lý căn lề và định dạng cho Ngày 1 */
 .day-num.has-month {
     display: inline-flex;
-    align-items: flex-end; 
+    align-items: flex-end;
     justify-content: center;
-    gap: 1px; 
-    padding-bottom: 6px; 
+    gap: 1px;
+    padding-bottom: 6px;
 
     .num-text {
-        font-size: 16px; 
+        font-size: 16px;
         font-weight: 700;
         color: #0f172a;
         line-height: 1;
@@ -56,15 +64,16 @@
 
     // Định dạng nhãn số tháng (/6)
     .month-badge {
-        font-size: 11px; /* Tăng nhẹ 1px để nhìn rõ ràng hơn */
+        font-size: 11px;
+        /* Tăng nhẹ 1px để nhìn rõ ràng hơn */
         font-weight: 800;
         line-height: 1;
         margin-bottom: -1px;
         display: inline-block;
-        
+
         // Nhận giá trị Gradient từ file TS truyền qua HTML
-        background: var(--month-grad); 
-        
+        background: var(--month-grad);
+
         // Ép thuộc tính chỉ hiển thị màu nền bên trong chữ (Xóa bỏ ô vuông)
         background-clip: text;
         -webkit-background-clip: text;
@@ -76,7 +85,7 @@
 .day-num.active {
     background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%) !important;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-    
+
     .num-text {
         color: white !important;
     }
@@ -85,7 +94,8 @@
         .month-badge {
             background: none !important;
             -webkit-text-fill-color: initial !important;
-            color: rgba(255, 255, 255, 0.95) !important; /* Chuyển thành màu trắng rõ nét trên nền xanh */
+            color: rgba(255, 255, 255, 0.95) !important;
+            /* Chuyển thành màu trắng rõ nét trên nền xanh */
         }
     }
 }
@@ -95,9 +105,12 @@
     color: #cbd5e1 !important;
     cursor: not-allowed;
     background: transparent !important;
-    
+
     &.has-month {
-        .num-text { color: #cbd5e1 !important; }
+        .num-text {
+            color: #cbd5e1 !important;
+        }
+
         .month-badge {
             background: none !important;
             -webkit-text-fill-color: initial !important;
@@ -105,6 +118,7 @@
         }
     }
 }
+
 /* 2. Định dạng các ô Input và Select */
 .input-group-text {
     background-color: #f8fafc;
@@ -112,7 +126,8 @@
     color: #64748b;
 }
 
-.form-control, .form-select {
+.form-control,
+.form-select {
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
     font-size: 14px;
@@ -120,7 +135,8 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.form-control:focus, .form-select:focus {
+.form-control:focus,
+.form-select:focus {
     border-color: #3b82f6 !important;
     box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important;
     outline: none;
@@ -137,7 +153,7 @@
     transition: all 0.2s;
 }
 
-.time-chip-group .btn-outline-primary:hover, 
+.time-chip-group .btn-outline-primary:hover,
 .time-chip-group .btn-outline-primary:active {
     background-color: #3b82f6;
     border-color: #3b82f6;
@@ -163,46 +179,77 @@
 }
 
 /* 5. Hiệu ứng cho nút bấm Modal */
-.btn-primary {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    border: none;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    padding: 10px 25px;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
-}
+.btn-luxury-primary {
+    background: linear-gradient(135deg, #4338ca 0%, #5b52e5 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 13px !important;
+    padding: 10px 22px !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.015em !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 6px 16px -3px rgba(67, 56, 202, 0.32) !important;
+    transition: all 0.25s $ease-luxury !important;
+    cursor: pointer;
 
-.btn-primary:hover {
-    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
-    transform: translateY(-1px);
+    &:hover:not(:disabled) {
+        transform: translateY(-2px) !important;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.3),
+            0 10px 24px -4px rgba(67, 56, 202, 0.42) !important;
+        filter: brightness(1.04);
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(0) !important;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 }
 
 /* 6. Input Number (Duration) */
 input[type=number]::-webkit-inner-spin-button {
-    opacity: 1; /* Luôn hiện nút tăng giảm */
+    opacity: 1;
+    /* Luôn hiện nút tăng giảm */
 }
 
 .time-chip-group .btn-sm {
-    font-size: 11px;      /* Cỡ chữ nhỏ hơn */
-    font-weight: 500;     /* Độ đậm vừa phải */
-    padding: 2px 10px;    /* Thu hẹp khoảng cách trong nút */
-    line-height: 1.2;     /* Giảm chiều cao dòng */
-    border-width: 1px;    /* Làm viền mảnh lại */
-    min-width: 50px;      /* Đảm bảo độ rộng tối thiểu để cân đối */
+    font-size: 11px;
+    /* Cỡ chữ nhỏ hơn */
+    font-weight: 500;
+    /* Độ đậm vừa phải */
+    padding: 2px 10px;
+    /* Thu hẹp khoảng cách trong nút */
+    line-height: 1.2;
+    /* Giảm chiều cao dòng */
+    border-width: 1px;
+    /* Làm viền mảnh lại */
+    min-width: 50px;
+    /* Đảm bảo độ rộng tối thiểu để cân đối */
 }
 
 /* Hiệu ứng khi hover vào nút nhỏ */
 .time-chip-group .btn-sm:hover {
-    transform: none;      /* Bỏ hiệu ứng nhảy nếu nút quá nhỏ */
-    box-shadow: none;     /* Bỏ đổ bóng lớn để tránh bị rối */
+    transform: none;
+    /* Bỏ hiệu ứng nhảy nếu nút quá nhỏ */
+    box-shadow: none;
+    /* Bỏ đổ bóng lớn để tránh bị rối */
     background-color: #3b82f6;
     color: white;
 }
 
 .range-time-badge {
-    background-color: #eef2ff; /* Màu nền xanh nhạt dịu mắt */
-    color: #4361ee;            /* Màu chữ xanh đậm tương phản */
-    font-size: 1.1rem;         /* Kích thước chữ to hơn hẳn */
+    background-color: #eef2ff;
+    /* Màu nền xanh nhạt dịu mắt */
+    color: #4361ee;
+    /* Màu chữ xanh đậm tương phản */
+    font-size: 1.1rem;
+    /* Kích thước chữ to hơn hẳn */
     border: 1px solid #dbeafe;
     display: inline-flex;
     align-items: center;
@@ -224,10 +271,13 @@ label.form-label {
 
 /* Tùy chỉnh thêm để phần badge thời gian to rõ như bạn muốn */
 .range-time-badge {
-    font-size: 1.25rem !important; /* To hẳn lên cho dễ nhìn */
+    font-size: 1.25rem !important;
+    /* To hẳn lên cho dễ nhìn */
     padding: 10px 20px !important;
-    border: 2px solid #4361ee !important; /* Viền đậm hơn */
+    border: 2px solid #4361ee !important;
+    /* Viền đậm hơn */
 }
+
 button[disabled] {
     cursor: not-allowed !important;
     pointer-events: none;
@@ -240,6 +290,7 @@ button[disabled] {
     cursor: not-allowed !important;
     pointer-events: none;
 }
+
 /* Container tiêu đề tháng */
 .month-title {
     font-size: 1.1rem;
@@ -295,21 +346,24 @@ button[disabled] {
 
 /* Sửa lỗi chồng chữ trong Select */
 .time-select {
-    appearance: none;          /* Xóa icon mũi tên mặc định của trình duyệt */
+    appearance: none;
+    /* Xóa icon mũi tên mặc định của trình duyệt */
     -webkit-appearance: none;
     -moz-appearance: none;
-    
+
     background-color: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
-    
+
     font-weight: 700 !important;
     color: #475569 !important;
     text-align: center;
-    
-    width: 60px !important;    /* Độ rộng cố định để không bị nhảy */
+
+    width: 60px !important;
+    /* Độ rộng cố định để không bị nhảy */
     height: 40px !important;
-    padding: 0 !important;     /* Xóa padding để chữ nằm chính giữa */
+    padding: 0 !important;
+    /* Xóa padding để chữ nằm chính giữa */
     cursor: pointer;
     font-size: 16px;
 }
@@ -340,6 +394,7 @@ button[disabled] {
     border-bottom: 1px solid #e2e8f0;
     overflow: visible !important;
 }
+
 app-dropdown {
     display: block;
     width: 100%;
@@ -397,7 +452,8 @@ app-dropdown {
 .slot-free {
     width: 12px;
     height: 12px;
-    background-color: #22c55e; /* Màu xanh lá rảnh */
+    background-color: #22c55e;
+    /* Màu xanh lá rảnh */
     border-radius: 2px;
     cursor: pointer;
     transition: transform 0.1s;
@@ -406,7 +462,8 @@ app-dropdown {
 .slot-busy {
     width: 12px;
     height: 12px;
-    background-color: #ef4444; /* Màu đỏ bận */
+    background-color: #ef4444;
+    /* Màu đỏ bận */
     border-radius: 2px;
     cursor: not-allowed;
     opacity: 0.6;
@@ -424,8 +481,10 @@ app-dropdown {
 
 /* Ô bị vô hiệu hóa (Bận hoặc Đã qua) */
 .slot-disabled {
-    width: 12px; height: 12px;
-    background-color: #cbd5e1; /* Màu xám nhạt */
+    width: 12px;
+    height: 12px;
+    background-color: #cbd5e1;
+    /* Màu xám nhạt */
     border-radius: 2px;
     cursor: not-allowed;
     opacity: 0.5;
@@ -450,28 +509,28 @@ app-dropdown {
     box-shadow: 0 4px 10px rgba(220, 53, 69, 0.25);
     transform: translateY(-1px);
 }
+
 /* Nút hủy bỏ (Dạng link cho nhẹ nhàng) */
 .btn-link {
     font-weight: 500;
     font-size: 14px;
 }
+
 .view-pill-switcher {
-  button {
-    padding: 8px 20px;
-    border: none;
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    transition: all 0.3s ease;
-    cursor: pointer;
+    button {
+        padding: 8px 20px;
+        border: none;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: all 0.3s ease;
+        cursor: pointer;
 
-    &.active {
-      background: white; 
-      color: #4f46e5;   
-      font-weight: 700;
-      border-radius: 20px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        &.active {
+            background: white;
+            color: #4f46e5;
+            font-weight: 700;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
     }
-  }
 }
-
-

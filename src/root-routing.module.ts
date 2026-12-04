@@ -1,4 +1,4 @@
-﻿import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { NavigationEnd, Router, RouterModule, Routes } from '@angular/router';
 import { AppUiCustomizationService } from '@shared/common/ui/app-ui-customization.service';
 
@@ -8,6 +8,10 @@ const routes: Routes = [
         path: 'account',
         loadChildren: () => import('account/account.module').then((m) => m.AccountModule), //Lazy load account module
         data: { preload: true },
+    },
+    {
+        path: 'quick-sign',
+        loadChildren: () => import('account/consent-quick-sign/consent-quick-sign.module').then((m) => m.ConsentQuickSignModule),
     },
     { path: '**', redirectTo: '/app/main/dashboard' },
 ];
@@ -36,7 +40,7 @@ export class RootRoutingModule {
                 }
             }
 
-            if (url.indexOf('/account/') >= 0) {
+            if (url.indexOf('/account/') >= 0 || url.indexOf('/quick-sign') >= 0) {
                 this.setAccountModuleBodyClassInternal();
             } else {
                 this.setAppModuleBodyClassInternal();

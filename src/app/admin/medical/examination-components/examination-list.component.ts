@@ -19,7 +19,6 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
 
     filterInput: MED_EXAMINATION_ENTITY = new MED_EXAMINATION_ENTITY();
     examinations: any[] = [];
-    loading = false;
 
     countNew = 0;
     countDoing = 0;
@@ -34,7 +33,6 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
         private _router: Router
     ) {
         super(injector);
-        console.log(this);
     }
 
     ngOnInit(): void {
@@ -44,9 +42,6 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     }
 
     getExaminations(event?: any): void {
-        if (this.loading) return;
-        this.loading = false;
-
         // if (this.primengTableHelper.shouldResetPaging(event)) {
         //     this.paginator.changePage(0);
         //     return;
@@ -69,7 +64,6 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
                 this.filterInput)
             .pipe(finalize(() => {
                 this.primengTableHelper.hideLoadingIndicator();
-                this.loading = false;
             }))
             .subscribe((result) => {
                 this.primengTableHelper.totalRecordsCount = result.totalCount;
@@ -79,23 +73,23 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     }
 
     refreshList(): void {
-    this.calculateStatusStatistics();
-    
-    // Nếu chưa ở trang đầu, chuyển về trang 0 (Paginator sẽ tự kích hoạt getExaminations)
-    if (this.paginator && this.paginator.getPage() !== 0) {
-        this.paginator.changePage(0);
-    } else {
-        // Nếu đã ở trang 0 sẵn rồi thì mới gọi trực tiếp
-        this.getExaminations();
+        this.calculateStatusStatistics();
+
+        // Nếu chưa ở trang đầu, chuyển về trang 0 (Paginator sẽ tự kích hoạt getExaminations)
+        if (this.paginator && this.paginator.getPage() !== 0) {
+            this.paginator.changePage(0);
+        } else {
+            // Nếu đã ở trang 0 sẵn rồi thì mới gọi trực tiếp
+            this.getExaminations();
+        }
     }
-}
 
     createNewTreatment(): void {
-        this._router.navigate(['/app/admin/examination-create']);
+        this._router.navigate(['/app/admin/medical/examination/examination-create']);
     }
 
     viewDetail(id: string): void {
-        this._router.navigate(['/app/admin/examination-edit', id]);
+        this._router.navigate(['/app/admin/medical/examination/examination-edit', id]);
     }
     viewPatientDetail(patientId: string): void {
         if (!patientId) {
@@ -107,41 +101,39 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     }
 
     deleteDirectly(item: any): void {
-    if (!item || !item.exM_ID) return;
+        if (!item || !item.exM_ID) return;
 
-    this.message.confirm(
-        `Hồ sơ điều trị của bệnh nhân [${item.patienT_NAME}] cùng toàn bộ danh mục dịch vụ chỉ định đi kèm sẽ bị xóa hoàn toàn khỏi hệ thống.\nThao tác này không thể hoàn tác!`,
-        `Xác nhận xóa phiếu #${item.exM_CODE}`,
-        (isConfirmed) => {
-            if (isConfirmed) {
-                this.loading = true;
-                this._examinationService
-                    .mED_EXAMINATION_Del(item.exM_ID)
-                    .pipe(finalize(() => (this.loading = false)))
-                    .subscribe({
-                        next: (res: any) => {
-                            const result = res?.result ?? res?.Result;
-                            const errorDesc = res?.errorDesc ?? res?.ErrorDesc ?? '';
+        this.message.confirm(
+            `Hồ sơ điều trị của bệnh nhân [${item.patienT_NAME}] cùng toàn bộ danh mục dịch vụ chỉ định đi kèm sẽ bị xóa hoàn toàn khỏi hệ thống.\nThao tác này không thể hoàn tác!`,
+            `Xác nhận xóa phiếu #${item.exM_CODE}`,
+            (isConfirmed) => {
+                if (isConfirmed) {
+                    this._examinationService
+                        .mED_EXAMINATION_Del(item.exM_ID)
+                        .subscribe({
+                            next: (res: any) => {
+                                const result = res?.result ?? res?.Result;
+                                const errorDesc = res?.errorDesc ?? res?.ErrorDesc ?? '';
 
-                            if (result === '0' || result === 0) {
-                                this.notify.success(`Đã xóa thành công phiếu điều trị #${item.exM_CODE}`);
-                                this.refreshList();
-                            } else {
-                                // Trường hợp SQL trả về -1: đã thanh toán / không được phép xóa
-                                this.notify.error(
-                                    errorDesc || 'Không thể xóa phiếu điều trị này!'
-                                );
+                                if (result === '0' || result === 0) {
+                                    this.notify.success(`Đã xóa thành công phiếu điều trị #${item.exM_CODE}`);
+                                    this.refreshList();
+                                } else {
+                                    // Trường hợp SQL trả về -1: đã thanh toán / không được phép xóa
+                                    this.notify.error(
+                                        errorDesc || 'Không thể xóa phiếu điều trị này!'
+                                    );
+                                }
+                            },
+                            error: (err) => {
+                                this.notify.error('Hệ thống gặp lỗi, không thể xóa phiếu điều trị này!');
+                                console.error(err);
                             }
-                        },
-                        error: (err) => {
-                            this.notify.error('Hệ thống gặp lỗi, không thể xóa phiếu điều trị này!');
-                            console.error(err);
-                        }
-                    });
+                        });
+                }
             }
-        }
-    );
-}
+        );
+    }
 
     getStatusClass(status: number): string {
         switch (status) {

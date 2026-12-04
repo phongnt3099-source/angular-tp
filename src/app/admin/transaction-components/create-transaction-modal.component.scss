@@ -266,6 +266,49 @@
     box-shadow: 0 4px 12px rgba(244, 63, 94, 0.2);
 }
 
+.quick-amount-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip-amount-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #059669;
+    }
+
+    &.active {
+        background: #10b981;
+        border-color: #10b981;
+        color: #ffffff;
+    }
+
+    &.chip-plan-milestone {
+        background: #eef2ff;
+        border-color: #a5b4fc;
+        color: #4338ca;
+
+        &.active,
+        &:hover {
+            background: #4f46e5;
+            border-color: #4f46e5;
+            color: #ffffff;
+        }
+    }
+}
+
 /* Responsive nhỏ cho màn hình hẹp */
 @media (max-width: 991px) {
     .border-e-light {
@@ -273,8 +316,8 @@
         border-bottom: 1px solid #EEF2F6;
     }
 }
+
 .d-none-screen {
-    display: none !important; /* 🌟 Cưỡng ép ẩn hoàn toàn trên giao diện Web thường */
+    display: none !important;
+    /* 🌟 Cưỡng ép ẩn hoàn toàn trên giao diện Web thường */
 }
-
-

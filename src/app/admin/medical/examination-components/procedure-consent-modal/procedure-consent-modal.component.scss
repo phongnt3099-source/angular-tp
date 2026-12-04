@@ -1,0 +1,1588 @@
+// =================================================================
+// LUXURY SUPER DESIGN SYSTEM - PROCEDURE CONSENT MODAL
+// =================================================================
+
+// 1. Modal Backdrop & Container
+.consent-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.consent-modal-container {
+  width: 100%;
+  max-width: 1080px;
+  max-height: 94vh;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #f1f5f9;
+  box-shadow:
+    0 10px 40px -10px rgba(15, 23, 42, 0.14),
+    0 25px 60px -15px rgba(79, 70, 229, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+// 2. Header
+.consent-header {
+  position: relative;
+  padding: 20px 72px 20px 28px; // Chừa 72px bên phải cho nút X không bao giờ bị đè
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.modal-corner-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  z-index: 10;
+
+  &:hover {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+    transform: rotate(90deg);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  }
+}
+
+.header-title-cluster {
+  gap: 14px;
+}
+
+.header-pills-row {
+  gap: 8px;
+}
+
+.header-toolbar-cluster {
+  gap: 10px;
+}
+
+.clinic-badge-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.consent-title {
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.luxury-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px; // Icon cách chữ 7px
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.btn-luxury-action {
+  gap: 9px; // Icon cách chữ 9px trong tất cả nút bấm
+}
+
+.luxury-segmented-control .segment-btn {
+  gap: 9px; // Icon cách chữ 9px trong tab switcher
+}
+
+.risk-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px; // Huy hiệu A / B / C cách tiêu đề 12px (sửa lỗi chữ dính sát ô B)
+  margin-bottom: 12px;
+}
+
+
+
+.risk-item-row .form-check {
+  gap: 12px; // Checkbox cách nội dung nguy cơ 12px
+}
+
+.ultimate-card-header i,
+.text-indigo-ultimate-icon {
+  margin-right: 12px !important; // Icon tiêu đề I, II cách chữ 12px
+}
+
+// 3. Segmented Switcher (1. Bác sĩ tư vấn / 2. Ký Tablet)
+.luxury-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  gap: 4px;
+
+  .segment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.92rem;
+    font-weight: 800;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+
+    &:hover:not(.active) {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    &.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+  }
+}
+
+// 4. Body Scroll
+.consent-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  flex: 1;
+  background-color: #f8fafc;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+  }
+}
+
+// 5. Cards chuẩn Ultimate Luxury
+.ultimate-luxury-card {
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  box-shadow:
+    0 6px 24px -4px rgba(15, 23, 42, 0.03),
+    0 16px 40px -12px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.ultimate-card-header {
+  padding: 18px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ultimate-card-footer {
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ultimate-section-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+}
+
+.text-indigo-ultimate-icon {
+  color: #4f46e5;
+  font-size: 1.25rem;
+  margin-right: 12px;
+  filter: drop-shadow(0 2px 6px rgba(79, 70, 229, 0.2));
+}
+
+// 6. Typography & Color Tokens
+.text-slate-dark {
+  color: #0f172a !important;
+}
+
+.text-slate-deep {
+  color: #334155 !important;
+}
+
+.text-icon-indigo {
+  color: #4f46e5 !important;
+}
+
+.text-icon-gold {
+  color: #eab308 !important;
+}
+
+.text-emerald {
+  color: #059669 !important;
+}
+
+.text-crimson {
+  color: #e11d48 !important;
+}
+
+.text-amber-dark {
+  color: #d97706 !important;
+}
+
+.fw-black {
+  font-weight: 900 !important;
+}
+
+// 7. Pills & Badges đồng bộ Customer Detail
+.luxury-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+
+  &.pill-indigo {
+    background: rgba(79, 70, 229, 0.08);
+    color: #4f46e5;
+    border: 1px solid rgba(79, 70, 229, 0.14);
+  }
+
+  &.pill-cyan {
+    background: rgba(14, 165, 233, 0.1);
+    color: #0284c7;
+    border: 1px solid rgba(14, 165, 233, 0.18);
+  }
+
+  &.pill-emerald {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  &.pill-amber {
+    background: rgba(245, 158, 11, 0.1);
+    color: #d97706;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+  }
+
+  &.pill-rose {
+    background: rgba(225, 29, 72, 0.08);
+    color: #e11d48;
+    border: 1px solid rgba(225, 29, 72, 0.18);
+  }
+
+  &.pill-slate {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+}
+
+.ultimate-age-pill {
+  background: rgba(99, 102, 241, 0.1);
+  color: #4f46e5;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+}
+
+// 8. Hệ thống nút bấm Luxury
+.btn-luxury-action {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 9px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #334155;
+  box-shadow: 0 2px 4px rgba(148, 163, 184, 0.06);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(148, 163, 184, 0.16);
+    border-color: #cbd5e1;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &.btn-luxury-edit:hover:not(:disabled) {
+    border-color: rgba(79, 70, 229, 0.35);
+    color: #4f46e5;
+    background: rgba(79, 70, 229, 0.03);
+  }
+
+  &.btn-luxury-print:hover:not(:disabled) {
+    border-color: rgba(14, 165, 233, 0.35);
+    color: #0284c7;
+    background: rgba(14, 165, 233, 0.03);
+  }
+
+  &.btn-luxury-delete {
+    color: #e11d48;
+    border-color: rgba(244, 63, 94, 0.25);
+
+    &:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.05);
+      border-color: #e11d48;
+    }
+  }
+}
+
+.btn-luxury-primary {
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 11px 22px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.42);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-luxury-emerald {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-luxury-crimson {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.28);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-luxury-lg {
+  padding: 13px 26px;
+  font-size: 1.02rem;
+}
+
+// 9. Guide Box & Alert Banners
+.luxury-guide-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  border-left: 5px solid #4f46e5;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.04);
+
+  .guide-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(79, 70, 229, 0.08);
+    color: #4f46e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .guide-text {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: #334155;
+  }
+}
+
+.luxury-alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  line-height: 1.5;
+
+  .btn-close {
+    margin-left: auto; // Giữ nút đóng (nếu có) nằm sát bên phải
+  }
+
+  &.alert-rose {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+  }
+
+  &.alert-emerald {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #14532d;
+  }
+
+  &.alert-indigo {
+    background: rgba(79, 70, 229, 0.06);
+    border: 1px solid rgba(79, 70, 229, 0.16);
+    color: #1e1b4b;
+  }
+
+  &.alert-amber {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+  }
+}
+
+// 10. Info Tiles & Form Inputs (Font to rõ)
+.luxury-info-tile {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 12px 16px;
+  height: 100%;
+
+  .luxury-tile-value {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.35;
+  }
+}
+
+.ultimate-admin-dot-tag {
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &.tag-admin-sapphire {
+    color: #334155;
+
+    &::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: #4f46e5;
+      border-radius: 50%;
+    }
+  }
+
+  &.tag-admin-slate {
+    color: #64748b;
+
+    &::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: #94a3b8;
+      border-radius: 50%;
+    }
+  }
+}
+
+.form-label-luxury {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #1e293b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.luxury-input-field {
+  border-radius: 12px !important;
+  border: 1px solid #cbd5e1 !important;
+  padding: 11px 16px !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  transition: all 0.2s ease;
+
+  &:focus {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14) !important;
+  }
+
+  &:disabled {
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+  }
+}
+
+.luxury-choice-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
+  user-select: none;
+
+  .luxury-radio {
+    width: 1.3em !important;
+    height: 1.3em !important;
+    margin: 0 !important;
+    border-radius: 50% !important; // Giữ nguyên hình tròn cho radio
+    border: 1.8px solid #94a3b8;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &:checked {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+    }
+  }
+}
+
+.luxury-checkbox {
+  width: 1.35em !important;
+  height: 1.35em !important;
+  margin: 0 !important; // Triệt tiêu margin âm mặc định của Bootstrap .form-check-input
+  border-radius: 6px !important;
+  border: 1.8px solid #94a3b8;
+  cursor: pointer;
+
+  &:checked {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+  }
+}
+
+// 11. Bảng chỉ định Batch (Đồng bộ Customer List Table)
+.luxury-consent-table {
+  thead th {
+    background-color: #f1f5f9 !important;
+    color: #334155 !important;
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 14px 16px !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+  }
+
+  tbody td {
+    padding: 14px 16px !important;
+    font-size: 1rem;
+    border-bottom: 1px solid #f1f5f9 !important;
+  }
+
+  tbody tr.row-luxury-selected {
+    background-color: rgba(79, 70, 229, 0.03) !important;
+  }
+}
+
+.row-signed-disabled {
+  background-color: #f8fafc !important;
+  opacity: 0.6;
+  user-select: none;
+  cursor: not-allowed !important;
+}
+
+// 12. Danh mục Nguy cơ 3 tầng
+.risk-tier-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 900;
+
+  &.tier-a {
+    background: rgba(79, 70, 229, 0.1);
+    color: #4f46e5;
+  }
+
+  &.tier-b {
+    background: rgba(225, 29, 72, 0.1);
+    color: #e11d48;
+  }
+
+  &.tier-c {
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+  }
+}
+
+.luxury-risk-list {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.risk-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  border-left: 4px solid transparent;
+  transition: all 0.18s ease;
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #f8fafc;
+  }
+
+  &.item-selected {
+    background-color: rgba(79, 70, 229, 0.035);
+    border-left-color: #4f46e5;
+  }
+
+  .risk-item-label {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #1e293b;
+  }
+}
+
+// 13. Màn hình Ký Tablet (Chữ TO RÕ dễ đọc cho khách hàng)
+.legal-tablet-card {
+  .patient-legal-banner {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+
+  .legal-statement-text {
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: #1e293b;
+    text-align: justify;
+  }
+}
+
+.ultimate-services-zone {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 18px 22px;
+  border-left: 5px solid #4f46e5;
+  border-top: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.luxury-procedure-chip {
+  background: #ffffff;
+  border: 1px solid rgba(79, 70, 229, 0.2);
+  border-left: 4px solid #4f46e5;
+  border-radius: 12px;
+  padding: 10px 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.selected-risks-tablet-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+
+  .risk-tablet-list {
+    font-size: 1.04rem;
+    line-height: 1.7;
+    color: #0f172a;
+    font-weight: 500;
+  }
+}
+
+.luxury-agree-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(79, 70, 229, 0.04);
+  border: 1.5px solid rgba(79, 70, 229, 0.22);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(79, 70, 229, 0.07);
+    border-color: rgba(79, 70, 229, 0.4);
+  }
+
+  &.is-checked {
+    background: rgba(79, 70, 229, 0.08);
+    border-color: #4f46e5;
+  }
+
+  .agree-label-text {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #0f172a;
+  }
+}
+
+.card-signed-border {
+  border: 2px solid #10b981 !important;
+}
+
+// 14. Signature Pad Canvas
+.canvas-container {
+  height: 240px;
+  background-color: #ffffff;
+  border: 2px dashed #cbd5e1 !important;
+  cursor: crosshair;
+  touch-action: none;
+
+  &:hover {
+    border-color: #4f46e5 !important;
+  }
+}
+
+.signature-pad-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas-baseline-guide {
+  position: absolute;
+  bottom: 28px;
+  left: 36px;
+  right: 36px;
+  border-bottom: 1.5px solid #e2e8f0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+
+  span {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #94a3b8;
+    background: #ffffff;
+    padding: 0 14px;
+    transform: translateY(50%);
+    font-style: italic;
+  }
+}
+
+.sealed-watermark-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  pointer-events: none;
+
+  .seal-badge {
+    text-align: center;
+    border: 2.5px solid #10b981;
+    border-radius: 16px;
+    padding: 16px 28px;
+    background: rgba(240, 253, 244, 0.94);
+    transform: rotate(-2deg);
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.18);
+  }
+}
+
+.doctor-avatar-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background-color: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+// 15. Dialog Từ chối
+.refusal-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-in;
+}
+
+.refusal-dialog-card {
+  width: 100%;
+  max-width: 580px;
+  animation: slideUp 0.2s ease-out;
+}
+
+.refusal-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(225, 29, 72, 0.1);
+  color: #e11d48;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// 16. Dialog Quét Mã QR - Đồng bộ Luxury Super Design System
+.qr-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.qr-ultimate-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 28px 26px 24px;
+  border: 1px solid #f1f5f9;
+  box-shadow:
+    0 10px 40px -10px rgba(15, 23, 42, 0.12),
+    0 24px 60px -15px rgba(79, 70, 229, 0.12);
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.qr-ultimate-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  }
+}
+
+.luxury-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(79, 70, 229, 0.06);
+  color: #4f46e5;
+
+  .badge-text {
+    font-size: 0.85rem;
+    font-weight: 850;
+  }
+}
+
+.qr-ultimate-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.qr-ultimate-subtitle {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.qr-ultimate-showcase {
+  position: relative;
+  overflow: hidden;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 24px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .glass-blur-pattern {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: #6366f1;
+    filter: blur(45px);
+    opacity: 0.16;
+    bottom: -45px;
+    right: -45px;
+    pointer-events: none;
+  }
+}
+
+.qr-code-box {
+  position: relative;
+  z-index: 2;
+  padding: 14px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(79, 70, 229, 0.12);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+
+  .qr-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: #4f46e5;
+    border-style: solid;
+    pointer-events: none;
+
+    &.tl {
+      top: 6px;
+      left: 6px;
+      border-width: 2.5px 0 0 2.5px;
+      border-top-left-radius: 6px;
+    }
+
+    &.tr {
+      top: 6px;
+      right: 6px;
+      border-width: 2.5px 2.5px 0 0;
+      border-top-right-radius: 6px;
+    }
+
+    &.bl {
+      bottom: 6px;
+      left: 6px;
+      border-width: 0 0 2.5px 2.5px;
+      border-bottom-left-radius: 6px;
+    }
+
+    &.br {
+      bottom: 6px;
+      right: 6px;
+      border-width: 0 2.5px 2.5px 0;
+      border-bottom-right-radius: 6px;
+    }
+  }
+}
+
+.qr-obsidian-pin {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #0f172a;
+  border: 1px solid rgba(234, 179, 8, 0.25);
+  padding: 8px 18px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+
+  .pin-lbl {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+  }
+
+  .pin-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: #eab308;
+  }
+}
+
+.qr-flat-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qr-flat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+
+  .qr-flat-val {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+    max-width: 220px;
+    text-align: right;
+  }
+}
+
+.qr-status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #059669;
+
+  .status-pulse-emerald {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+    animation: pulseEmerald 1.6s infinite;
+  }
+}
+
+.patient-legal-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 20px 24px;
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+
+  .patient-legal-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .patient-monogram-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+  }
+
+  .patient-legal-kicker {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+
+  .patient-legal-fullname {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  .patient-legal-code-pill {
+    background: rgba(79, 70, 229, 0.08);
+    color: #4f46e5;
+    border: 1px solid rgba(79, 70, 229, 0.18);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .patient-legal-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 16px;
+    padding: 16px 0;
+
+    @media (max-width: 576px) {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .legal-info-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+
+      .cell-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #64748b;
+      }
+
+      .cell-value {
+        font-size: 1.04rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1.45;
+      }
+    }
+  }
+
+  .patient-diagnosis-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+    padding-top: 14px;
+    border-top: 1px dashed #e2e8f0;
+
+    .diag-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #4f46e5;
+      flex-shrink: 0;
+    }
+
+    .diag-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.45;
+    }
+  }
+
+  .patient-diagnosis-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #4f46e5;
+    border-radius: 12px;
+    padding: 12px 16px;
+
+    .diag-tag {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #4f46e5;
+      flex-shrink: 0;
+    }
+
+    .diag-text {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+  }
+}
+
+.border-top-dashed {
+  border-top: 1px dashed #e2e8f0;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+// =================================================================
+// QR MASTERPIECE STAGE - APPLE FINTECH / LUXURY PRECISION
+// =================================================================
+.qr-masterpiece-stage {
+  position: relative;
+  background: radial-gradient(circle at 50% 0%, #f8faff 0%, #f1f5f9 100%);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 22px;
+  padding: 26px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+// Khung chứa QR bo tròn chuẩn Apple
+.qr-precision-frame {
+  position: relative;
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.04),
+    0 18px 38px -8px rgba(79, 70, 229, 0.14);
+  overflow: hidden;
+
+  // 4 góc định vị mảnh tinh tế
+  .p-corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: #4f46e5;
+    border-style: solid;
+    opacity: 0.75;
+    pointer-events: none;
+    z-index: 3;
+
+    &.tl {
+      top: 8px;
+      left: 8px;
+      border-width: 2px 0 0 2px;
+      border-top-left-radius: 10px;
+    }
+
+    &.tr {
+      top: 8px;
+      right: 8px;
+      border-width: 2px 2px 0 0;
+      border-top-right-radius: 10px;
+    }
+
+    &.bl {
+      bottom: 8px;
+      left: 8px;
+      border-width: 0 0 2px 2px;
+      border-bottom-left-radius: 10px;
+    }
+
+    &.br {
+      bottom: 8px;
+      right: 8px;
+      border-width: 0 2px 2px 0;
+      border-bottom-right-radius: 10px;
+    }
+  }
+}
+
+.qr-canvas-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+// Huy hiệu trung tâm mã QR
+.qr-center-emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); // Căn giữa tuyệt đối theo cả X và Y
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 6px 16px rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center 46%; // Kéo tâm scale lên nhẹ để cân cả biểu tượng lẫn chữ RIGO
+    transform: translateY(-1px) scale(2.05);
+    display: block;
+  }
+}
+
+// Tia quét laser mượt mà
+.qr-scan-beam {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #4f46e5 50%, transparent 100%);
+  box-shadow: 0 0 12px 2px rgba(79, 70, 229, 0.45);
+  z-index: 5;
+  pointer-events: none;
+  animation: qrBeamSweep 3.2s ease-in-out infinite;
+}
+
+@keyframes qrBeamSweep {
+
+  0%,
+  100% {
+    top: 18px;
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 0.9;
+  }
+
+  50% {
+    top: calc(100% - 20px);
+  }
+}
+
+// Thanh hợp nhất PIN + Đồng hồ đếm ngược
+.qr-unified-dock {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+
+  .dock-pin-section {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #0f172a;
+    padding: 7px 15px;
+    border-radius: 10px;
+
+    .dock-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+
+    .dock-pin-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .dock-divider {
+    width: 1px;
+    height: 22px;
+    background: #e2e8f0;
+    margin: 0 6px;
+  }
+
+  .dock-timer-section {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px; // Tách rõ icon đồng hồ và số phút giây
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #4f46e5;
+    background: rgba(79, 70, 229, 0.06);
+    font-variant-numeric: tabular-nums;
+
+    &.is-warning {
+      color: #d97706;
+      background: #fffbeb;
+    }
+
+    &.is-expired {
+      color: #e11d48;
+      background: #fff1f2;
+    }
+  }
+}
+
+// Lớp phủ hết hạn
+.qr-expired-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  z-index: 10;
+
+  .expired-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff1f2;
+    color: #e11d48;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+}
+
+
+@keyframes pulseEmerald {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+
+  70% {
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive for Tablet & Mobile
+@media (max-width: 768px) {
+  .consent-modal-container {
+    max-height: 98vh;
+    border-radius: 16px;
+  }
+
+  .consent-header {
+    padding: 14px 18px;
+  }
+
+  .consent-title {
+    font-size: 1.1rem;
+  }
+
+  .consent-body {
+    padding: 16px;
+  }
+
+  .canvas-container {
+    height: 190px;
+  }
+}

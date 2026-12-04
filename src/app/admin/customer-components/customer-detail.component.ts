@@ -6,8 +6,9 @@ import { CM_CUSTOMER_ENTITY, CM_CUSTOMER_NOTE_ENTITY, CustomerNoteServiceProxy, 
 import { LazyLoadEvent } from 'primeng/api';
 import { Paginator } from 'primeng/paginator';
 import { finalize } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@node_modules/@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CreateAppointmentModalComponent } from '../appointment-components/create-appointment-modal.component';
+import { MedicalAttachmentComponent } from '../medical/medical-attachment/medical-attachment.component';
 
 @Component({
     templateUrl: './customer-detail.component.html',
@@ -19,6 +20,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
     @ViewChild('createCustomerModal', { static: true }) createCustomerModal!: CreateCustomerModalComponent;
     @ViewChild('createAppointmentModal', { static: true }) createAppointmentModal!: CreateAppointmentModalComponent;
     @ViewChild('paginator', { static: true }) paginator!: Paginator;
+    @ViewChild('attachmentComp') attachmentComp?: MedicalAttachmentComponent;
     alertVisible = true;
     treatmentList: MED_EXAMINATION_ENTITY[] = [];
     timelineModel: ExaminationTimelineDto[] = [];
@@ -26,6 +28,9 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
     inputModel: CM_CUSTOMER_ENTITY = new CM_CUSTOMER_ENTITY();
     noteList: CM_CUSTOMER_NOTE_ENTITY[] = [];
     newNoteContent = '';
+
+    activeRightTab: 'TIMELINE' | 'NOTES' | 'ATTACHMENTS' = 'TIMELINE';
+    showAllTimeline = false;
     constructor(
         injector: Injector,
         private _customerService: CustomerServiceProxy,
@@ -41,6 +46,10 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         this.getCustomer();
         this.getExaminations();
         this.loadCustomerNotes();
+    }
+
+    get attachmentCount(): number {
+        return this.attachmentComp?.savedFiles?.length ?? 0;
     }
     deleteCustomer(): void {
         this.message.confirm(
@@ -91,7 +100,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         // 3. Mở ở tab mới
         window.open(zaloUrl, '_blank');
     }
-   
+
     getCustomer(): void {
         this._customerService
             .cM_CUSTOMER_GetById(this.inputModel.cuS_ID)
@@ -113,7 +122,10 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         //     });
     }
     addTreatment(): void {
-        this._router.navigate(['/app/admin/examination-edit/', this.inputModel.cuS_ID]);
+        if (!this.isGranted('Pages.Medical.Examination.Create')) {
+            return;
+        }
+        this._router.navigate(['/app/admin/medical/examination/examination-create', this.inputModel.cuS_ID]);
     }
     addAppointment(Id?: string): void {
         if (!this.isGranted('Pages.Medical.Appointment.Create') && !this.isGranted('Pages.Medical.Appointment')) {
@@ -128,10 +140,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
             return;
         }
 
-        // Tạo đường dẫn tuyệt đối dẫn đến màn chỉnh sửa phiếu khám
-        const url = `${window.location.origin}/app/admin/examination-edit/${exmId}`;
-
-        // Mở liên kết trên một Tab trình duyệt hoàn toàn mới
+        const url = `${window.location.origin}/app/admin/medical/examination/examination-edit/${exmId}`;
         window.open(url, '_blank');
     }
     editCustomer(): void {
@@ -147,6 +156,15 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
             case 3: return 'text-warning';     // Chờ xử lý
             default: return 'text-secondary';
         }
+    }
+    scrollToAttachments(): void {
+        this.activeRightTab = 'ATTACHMENTS';
+        setTimeout(() => {
+            const el = document.getElementById('customer-workspace-tabs');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 50);
     }
     getExaminations(): void {
         if (!this.isGranted('Pages.Medical.Examination')) {

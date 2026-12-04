@@ -14,16 +14,22 @@ export class HeaderComponent {
   @Input() buttonText: string = '';
   @Input() title: string = '';
   @Input() showPrint: boolean = false;
+  @Input() showConsent: boolean = false;
+  @Input() consentButtonText: string = 'Ký cam kết';
+  @Input() isAllConsentSigned: boolean = false;
 
   @Output() viewChanged = new EventEmitter<string>();
   @Output() addClicked = new EventEmitter<void>();
   @Output() printClicked = new EventEmitter<void>();
-
+  @Output() consentClicked = new EventEmitter<void>();
 
   onAddClick() {
     this.addClicked.emit();
   }
   onPrintClick() {
     this.printClicked.emit();
+  }
+  onConsentClick() {
+    this.consentClicked.emit();
   }
 }

@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { Component, Injector, OnInit, ViewChild } from '@angular/core';
 import { AppConsts } from '@shared/AppConsts';
 import { UrlHelper } from '@shared/helpers/UrlHelper';
 import { SubscriptionStartType,AttendanceServiceProxy,AttendanceCheckDto } from '@shared/service-proxies/service-proxies';
@@ -14,6 +14,8 @@ import { NotificationSettingsModalComponent } from '@app/shared/layout/notificat
 import { UserNotificationHelper } from '@app/shared/layout/notifications/UserNotificationHelper';
 import { DateTimeService } from './shared/common/timing/date-time.service';
 import { FaceAttendanceModalComponent } from './shared/biometrics/face-attendance-modal/face-attendance-modal.component';
+import { Router } from '@angular/router';
+import { ExaminationDraftService } from './admin/medical/examination-components/examination-draft.service';
 
 import {
     ToggleComponent,
@@ -52,7 +54,9 @@ export class AppComponent extends AppComponentBase implements OnInit {
         private _chatSignalrService: ChatSignalrService,
         private _userNotificationHelper: UserNotificationHelper,
         private _dateTimeService: DateTimeService,
-        private _attendanceService: AttendanceServiceProxy
+        private _attendanceService: AttendanceServiceProxy,
+        private _router: Router,
+        private _examDraftService: ExaminationDraftService
     ) {
         super(injector);
     }
@@ -94,6 +98,7 @@ export class AppComponent extends AppComponentBase implements OnInit {
         }
         
         this.checkStartupAttendance();
+        this.checkPendingExaminationDraft();
         this.pluginsInitialization();
     }
 
@@ -203,5 +208,48 @@ export class AppComponent extends AppComponentBase implements OnInit {
                 console.warn('Lỗi kiểm tra trạng thái điểm danh:', err);
             }
         });
+    }
+
+    private checkPendingExaminationDraft(): void {
+        if (!this.appSession.userId) {
+            return;
+        }
+        if (sessionStorage.getItem('EXAM_DRAFT_RECOVERY_PROMPTED') === 'true') {
+            return;
+        }
+
+        const draft = this._examDraftService.getLatestDraft(this.appSession.userId);
+        if (!draft) {
+            return;
+        }
+
+        // Nếu đang đứng sẵn tại trang phiếu khám đó thì để ExaminationEditComponent tự xử lý
+        if (this._router.url && this._router.url.includes(draft.draftKey)) {
+            return;
+        }
+
+        sessionStorage.setItem('EXAM_DRAFT_RECOVERY_PROMPTED', 'true');
+
+        setTimeout(() => {
+            const savedTimeStr = draft.savedAt
+                ? new Date(draft.savedAt).toLocaleString('vi-VN')
+                : '';
+            const patientLabel = draft.patientName || draft.patientCode || draft.draftKey;
+
+            this.message.confirm(
+                `Phát hiện dữ liệu phiếu khám chưa lưu của bệnh nhân "${patientLabel}" (lưu nháp lúc ${savedTimeStr}). Bác sĩ có muốn khôi phục dữ liệu dang dở không?`,
+                'Khôi phục phiếu khám dang dở',
+                (isConfirmed: boolean) => {
+                    if (isConfirmed) {
+                        const basePath = (draft.routeUrl || '').split('?')[0];
+                        const targetUrl = `${window.location.origin}${basePath}?restoreDraft=1`;
+                        window.open(targetUrl, '_blank');
+                    } else {
+                        this._examDraftService.clearDraft(this.appSession.userId, draft.draftKey);
+                        this.notify.info(this.l('Đã xóa dữ liệu phiếu khám nháp chưa lưu.'));
+                    }
+                }
+            );
+        }, 800);
     }
 }

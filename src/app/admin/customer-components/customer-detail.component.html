@@ -1,18 +1,14 @@
 <div [@routerTransition]>
     <div class="customer-detail-container p-4">
         <div class="ultimate-sticky-header-wrapper">
-            <div
-                class="d-flex flex-wrap justify-content-between align-items-start align-items-sm-center mb-4 bg-white p-3 rounded-3 shadow-sm border-top border-4 border-primary gap-3"
-                [ngClass]="inputModel.cuS_GENDER === 2 ? 'border-female' : 'border-primary'"
-            >
+            <div class="d-flex flex-wrap justify-content-between align-items-start align-items-sm-center mb-4 bg-white p-3 rounded-3 shadow-sm border-top border-4 border-primary gap-3"
+                [ngClass]="inputModel.cuS_GENDER === 2 ? 'border-female' : 'border-primary'">
                 <div class="d-flex align-items-center flex-grow-1">
                     <a (click)="goBack()" class="back-navigation me-3">
                         <div class="back-icon"><i class="fas fa-chevron-left"></i></div>
                     </a>
-                    <div
-                        class="avatar-large ultimate-avatar-shadow"
-                        [ngClass]="inputModel.cuS_GENDER === 2 ? 'bg-female' : 'bg-male'"
-                    >
+                    <div class="avatar-large ultimate-avatar-shadow"
+                        [ngClass]="inputModel.cuS_GENDER === 2 ? 'bg-female' : 'bg-male'">
                         {{ getDisplayName(inputModel.cuS_NAME)?.charAt(0) }}
                     </div>
                     <div class="d-flex flex-column justify-content-center">
@@ -27,53 +23,38 @@
                 </div>
 
                 <div
-                    class="d-flex flex-wrap gap-2.5 justify-content-end align-items-center w-sm-100 action-zone-luxury"
-                >
-                    <button
-                        *ngIf="isGranted('Pages.Common.Customer.Delete')"
-                        class="btn btn-luxury-action btn-luxury-delete"
-                        (click)="deleteCustomer()"
-                    >
+                    class="d-flex flex-wrap gap-2.5 justify-content-end align-items-center w-sm-100 action-zone-luxury">
+                    <button *ngIf="isGranted('Pages.Common.Customer.Delete')"
+                        class="btn btn-luxury-action btn-luxury-delete" (click)="deleteCustomer()">
                         <div class="btn-luxury-icon-wrapper">
                             <i class="fas fa-trash-alt"></i>
                         </div>
                         <span class="d-none d-md-inline btn-luxury-text">{{ 'Xoá' | localize }}</span>
                     </button>
 
-                    <button
-                        *ngIf="isGranted('Pages.Common.Customer.Update')"
-                        class="btn btn-luxury-action btn-luxury-edit"
-                        (click)="editCustomer()"
-                    >
+                    <button *ngIf="isGranted('Pages.Common.Customer.Update')"
+                        class="btn btn-luxury-action btn-luxury-edit" (click)="editCustomer()">
                         <div class="btn-luxury-icon-wrapper">
                             <i class="fas fa-edit"></i>
                         </div>
                         <span class="d-none d-md-inline btn-luxury-text">{{ 'Sửa' | localize }}</span>
                     </button>
 
-                    <button
-                        *ngIf="isGranted('Pages.Common.Customer.Print')"
-                        class="btn btn-luxury-action btn-luxury-print"
-                    >
+                    <button *ngIf="isGranted('Pages.Common.Customer.Print')"
+                        class="btn btn-luxury-action btn-luxury-print">
                         <div class="btn-luxury-icon-wrapper">
                             <i class="fas fa-print"></i>
                         </div>
                         <span class="d-none d-md-inline btn-luxury-text">{{ 'In hồ sơ' | localize }}</span>
                     </button>
 
-                    <div
-                        *ngIf="
+                    <div *ngIf="
                             isGranted('Pages.Medical.Examination.Create') ||
                             isGranted('Pages.Medical.Appointment.Create') ||
                             isGranted('Pages.Finance.Transaction.Create')
-                        "
-                        class="btn-group luxury-dropdown-wrapper"
-                        dropdown
-                    >
-                        <button
-                            dropdownToggle
-                            class="btn btn-luxury-primary dropdown-toggle d-flex align-items-center gap-2"
-                        >
+                        " class="btn-group luxury-dropdown-wrapper" dropdown>
+                        <button dropdownToggle
+                            class="btn btn-luxury-primary dropdown-toggle d-flex align-items-center gap-2">
                             <i class="fas fa-plus-circle main-add-icon text-white"></i>
                             <span class="btn-primary-text">
                                 {{ 'Thêm' | localize }}
@@ -82,13 +63,9 @@
                             <i class="fas fa-chevron-down ms-1 dropdown-arrow-icon"></i>
                         </button>
 
-                        <ul
-                            id="dropdown-treatment"
-                            *dropdownMenu
-                            class="dropdown-menu dropdown-menu-end luxury-dropdown-menu border-0 py-2.5"
-                            role="menu"
-                            aria-labelledby="button-treatment"
-                        >
+                        <ul id="dropdown-treatment" *dropdownMenu
+                            class="dropdown-menu dropdown-menu-end luxury-dropdown-menu border-0 py-2.5" role="menu"
+                            aria-labelledby="button-treatment">
                             <!-- 1. Thêm điều trị mới -->
                             <li *ngIf="isGranted('Pages.Medical.Examination.Create')" role="menuitem">
                                 <a class="dropdown-item luxury-menu-item" href="javascript:;" (click)="addTreatment()">
@@ -97,31 +74,31 @@
                                     </div>
                                     <div class="menu-text-box">
                                         <span class="menu-item-title">{{ 'Thêm điều trị mới' | localize }}</span>
-                                        <span class="menu-item-desc">{{ 'Khởi tạo bệnh án và dịch vụ' | localize }}</span>
+                                        <span class="menu-item-desc">{{ 'Khởi tạo bệnh án và dịch vụ' | localize
+                                            }}</span>
                                     </div>
                                 </a>
                             </li>
 
                             <!-- 2. Thêm lịch hẹn -->
                             <li *ngIf="isGranted('Pages.Medical.Appointment.Create')" role="menuitem">
-                                <a
-                                    class="dropdown-item luxury-menu-item"
-                                    href="javascript:;"
-                                    (click)="addAppointment()"
-                                >
+                                <a class="dropdown-item luxury-menu-item" href="javascript:;"
+                                    (click)="addAppointment()">
                                     <div class="menu-icon-box bg-soft-success">
                                         <i class="fas fa-calendar-plus text-success"></i>
                                     </div>
                                     <div class="menu-text-box">
                                         <span class="menu-item-title">{{ 'Thêm lịch hẹn' | localize }}</span>
-                                        <span class="menu-item-desc">{{ 'Đặt giờ tái khám cho khách' | localize }}</span>
+                                        <span class="menu-item-desc">{{ 'Đặt giờ tái khám cho khách' | localize
+                                            }}</span>
                                     </div>
                                 </a>
                             </li>
 
                             <!-- 3. Tải lên phim X-Quang (Cùng nhóm quyền chỉnh sửa Hồ sơ điều trị) -->
                             <li *ngIf="isGranted('Pages.Medical.Examination.Update')" role="menuitem">
-                                <a class="dropdown-item luxury-menu-item" href="javascript:;">
+                                <a class="dropdown-item luxury-menu-item" href="javascript:;"
+                                    (click)="scrollToAttachments()">
                                     <div class="menu-icon-box bg-soft-secondary">
                                         <i class="fas fa-x-ray text-secondary"></i>
                                     </div>
@@ -133,10 +110,8 @@
                             </li>
 
                             <!-- Đường gạch ngang phân cách (Chỉ hiện khi có quyền Thu chi / Xuất hóa đơn) -->
-                            <li
-                                *ngIf="isGranted('Pages.Finance.Transaction.Create')"
-                                class="divider dropdown-divider my-2 mx-3"
-                            ></li>
+                            <li *ngIf="isGranted('Pages.Finance.Transaction.Create')"
+                                class="divider dropdown-divider my-2 mx-3"></li>
 
                             <!-- 4. Xuất hóa đơn -->
                             <li *ngIf="isGranted('Pages.Finance.Transaction.Create')" role="menuitem">
@@ -174,7 +149,8 @@
                                 {{ inputModel.exM_COUNT || 0 }}
                                 <span class="super-luxury-unit">{{ 'lần' | localize }}</span>
                             </div>
-                            <div class="super-luxury-desc text-muted mt-1">{{ 'Tổng tần suất tái khám' | localize }}</div>
+                            <div class="super-luxury-desc text-muted mt-1">{{ 'Tổng tần suất tái khám' | localize }}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -192,8 +168,7 @@
                         </div>
 
                         <div
-                            class="d-flex align-items-center justify-content-between gap-2 mt-3 wrapper-finance-blocks"
-                        >
+                            class="d-flex align-items-center justify-content-between gap-2 mt-3 wrapper-finance-blocks">
                             <!-- Khối đã trả -->
                             <div class="finance-sub-vault vault-paid">
                                 <span class="vault-lbl">
@@ -236,15 +211,11 @@
 
                         <!-- TH1: CÓ QUYỀN TRUY CẬP -> HIỂN THỊ DANH SÁCH -->
                         <div *ngIf="isGranted('Pages.Medical.Examination')" class="luxury-profile-grid mt-1">
-                            <div
-                                *ngFor="let item of treatmentList | slice: 0 : 8"
-                                class="position-relative grid-item-wrapper"
-                            >
-                                <span
-                                    class="luxury-code-pill cursor-pointer has-tooltip"
+                            <div *ngFor="let item of treatmentList | slice: 0 : 8"
+                                class="position-relative grid-item-wrapper">
+                                <span class="luxury-code-pill cursor-pointer has-tooltip"
                                     [ngClass]="getStatusClass(item.exM_STATUS)"
-                                    (click)="viewExaminationDetail(item.exM_ID)"
-                                >
+                                    (click)="viewExaminationDetail(item.exM_ID)">
                                     <!-- Chấm trạng thái nhỏ phát sáng tinh xảo -->
                                     <span class="luxury-status-dot" [ngClass]="item.exM_STATUS"></span>
                                     <span class="code-text">{{ item.exM_CODE }}</span>
@@ -272,14 +243,13 @@
 
                         <!-- TH2: KHÔNG CÓ QUYỀN TRUY CẬP -> HIỂN THỊ THÔNG BÁO KHÓA -->
                         <!-- KHÔNG CÓ QUYỀN TRUY CẬP -> HIỂN THỊ THÔNG BÁO KHÓA -->
-                        <div
-                            *ngIf="!isGranted('Pages.Medical.Examination')"
-                            class="no-permission-card d-flex flex-column align-items-center justify-content-center text-center w-100 my-auto py-4"
-                        >
+                        <div *ngIf="!isGranted('Pages.Medical.Examination')"
+                            class="no-permission-card d-flex flex-column align-items-center justify-content-center text-center w-100 my-auto py-4">
                             <div class="lock-icon-wrapper mb-2">
                                 <i class="fas fa-lock"></i>
                             </div>
-                            <span class="no-permission-text">{{ 'Bạn không có quyền xem hồ sơ điều trị' | localize }}</span>
+                            <span class="no-permission-text">{{ 'Bạn không có quyền xem hồ sơ điều trị' | localize
+                                }}</span>
                         </div>
                     </div>
                 </div>
@@ -288,17 +258,13 @@
             <!-- Cột 4: Lịch hẹn tới (Nền tối nhám hoặc Thạch anh sâu) -->
             <div class="col-md-3">
                 <!-- 1. TRƯỜNG HỢP CÓ QUYỀN TRUY CẬP -->
-                <div
-                    *ngIf="isGranted('Pages.Medical.Appointment')"
+                <div *ngIf="isGranted('Pages.Medical.Appointment')"
                     class="glass-stat-card h-100 cursor-pointer overflow-hidden card-appointment"
                     [ngClass]="inputModel.sloT_NAME ? 'has-schedule' : 'no-schedule'"
-                    (click)="addAppointment(inputModel.apP_ID)"
-                >
+                    (click)="addAppointment(inputModel.apP_ID)">
                     <div class="card-inner d-flex flex-column justify-content-between h-100">
-                        <div
-                            *ngIf="inputModel.sloT_NAME; else noAppointment"
-                            class="h-100 d-flex flex-column justify-content-between"
-                        >
+                        <div *ngIf="inputModel.sloT_NAME; else noAppointment"
+                            class="h-100 d-flex flex-column justify-content-between">
                             <div class="card-top">
                                 <span class="luxury-badge badge-appointment-active">
                                     <span class="badge-icon-box"><i class="fas fa-bell text-icon-sapphire"></i></span>
@@ -318,25 +284,23 @@
 
                         <ng-template #noAppointment>
                             <div
-                                class="d-flex flex-column align-items-center justify-content-center h-100 text-center py-3 empty-trigger-zone"
-                            >
+                                class="d-flex flex-column align-items-center justify-content-center h-100 text-center py-3 empty-trigger-zone">
                                 <div class="outer-glow-icon">
                                     <i class="fas fa-calendar-plus text-icon-gold"></i>
                                 </div>
                                 <span class="mt-2.5 d-block text-gold fw-black tracking-wider small">
                                     {{ 'THÊM LỊCH HẸN' | localize }}
                                 </span>
-                                <span class="text-gold-muted micro-text mt-0.5">{{ 'Bệnh nhân chưa có lịch tái khám' | localize }}</span>
+                                <span class="text-gold-muted micro-text mt-0.5">{{ 'Bệnh nhân chưa có lịch tái khám' |
+                                    localize }}</span>
                             </div>
                         </ng-template>
                     </div>
                 </div>
 
                 <!-- 2. TRƯỜNG HỢP KHÔNG CÓ QUYỀN TRUY CẬP -->
-                <div
-                    *ngIf="!isGranted('Pages.Medical.Appointment')"
-                    class="glass-stat-card h-100 overflow-hidden card-appointment no-permission-card d-flex flex-column align-items-center justify-content-center text-center p-4"
-                >
+                <div *ngIf="!isGranted('Pages.Medical.Appointment')"
+                    class="glass-stat-card h-100 overflow-hidden card-appointment no-permission-card d-flex flex-column align-items-center justify-content-center text-center p-4">
                     <div class="lock-icon-wrapper mb-2">
                         <i class="fas fa-lock"></i>
                     </div>
@@ -358,132 +322,112 @@
                     <div class="card-body p-4.5 pt-4">
                         <div class="ultimate-luxury-flat-list">
                             <div
-                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2"
-                            >
+                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Ngày sinh / Tuổi' | localize }}</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Ngày sinh / Tuổi' |
+                                            localize }}</span>
                                     </div>
                                 </div>
                                 <div class="ultimate-admin-value-zone fw-bold text-slate-dark text-end">
                                     {{ inputModel.cuS_DOB | date: 'dd/MM/yyyy' }}
-                                    <span class="ultimate-age-pill ms-3">{{ inputModel.age }} {{ 'tuổi' | localize }}</span>
+                                    <span class="ultimate-age-pill ms-3">{{ inputModel.age }} {{ 'tuổi' | localize
+                                        }}</span>
                                 </div>
                             </div>
 
                             <div
-                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2"
-                            >
+                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Giới tính' | localize }}</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Giới tính' |
+                                            localize }}</span>
                                     </div>
                                 </div>
                                 <div
-                                    class="ultimate-admin-value-zone text-end d-flex align-items-center justify-content-end"
-                                >
-                                    <span
-                                        class="ultimate-gender-luxury-badge"
-                                        [ngClass]="{
+                                    class="ultimate-admin-value-zone text-end d-flex align-items-center justify-content-end">
+                                    <span class="ultimate-gender-luxury-badge" [ngClass]="{
                                             'gender-sapphire-male': inputModel.cuS_GENDER === 1,
                                             'gender-rose-female': inputModel.cuS_GENDER === 2,
                                             'gender-slate-other': inputModel.cuS_GENDER === 3
-                                        }"
-                                    >
+                                        }">
                                         {{
-                                            inputModel.cuS_GENDER === 1
-                                                ? ('Nam' | localize)
-                                                : inputModel.cuS_GENDER === 2
-                                                  ? ('Nữ' | localize)
-                                                  : ('Khác' | localize)
+                                        inputModel.cuS_GENDER === 1
+                                        ? ('Nam' | localize)
+                                        : inputModel.cuS_GENDER === 2
+                                        ? ('Nữ' | localize)
+                                        : ('Khác' | localize)
                                         }}
                                     </span>
                                 </div>
                             </div>
 
                             <div
-                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2"
-                            >
+                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Số điện thoại' | localize }}</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Số điện thoại' |
+                                            localize }}</span>
                                     </div>
                                 </div>
 
                                 <div class="luxury-value-block d-flex align-items-center gap-3">
-                                    <a
-                                        href="javascript:;"
-                                        (click)="openZalo(inputModel.cuS_PHONE)"
-                                        class="luxury-phone-link d-flex align-items-center"
-                                    >
+                                    <a href="javascript:;" (click)="openZalo(inputModel.cuS_PHONE)"
+                                        class="luxury-phone-link d-flex align-items-center">
                                         <i class="fas fa-comment-dots text-luxury-indigo me-2"></i>
                                         <span class="luxury-phone-number">{{ inputModel.cuS_PHONE }}</span>
                                     </a>
 
                                     <span
                                         *ngIf="inputModel.cuS_PHONE_OWNER && inputModel.cuS_PHONE_OWNER != 'Chính chủ'"
-                                        class="luxury-inline-tag"
-                                        [ngClass]="{
+                                        class="luxury-inline-tag" [ngClass]="{
                                             'tag-self': ['Chính chủ', 'Chính Chủ'].includes(inputModel.cuS_PHONE_OWNER),
                                             'tag-relative': !['Chính chủ', 'Chính Chủ'].includes(
                                                 inputModel.cuS_PHONE_OWNER
                                             )
-                                        }"
-                                    >
+                                        }">
                                         {{ inputModel.cuS_PHONE_OWNER }}
                                     </span>
                                 </div>
                             </div>
 
                             <div
-                                class="ultimate-admin-flat-row d-flex align-items-start justify-content-between p-3 mb-2"
-                            >
+                                class="ultimate-admin-flat-row d-flex align-items-start justify-content-between p-3 mb-2">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0 me-3">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Địa chỉ' | localize }}</span>
+                                        <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Địa chỉ' | localize
+                                            }}</span>
                                     </div>
                                 </div>
                                 <div
-                                    class="ultimate-admin-value-zone text-slate-deep fw-bold text-end ultimate-address-multiline"
-                                >
+                                    class="ultimate-admin-value-zone text-slate-deep fw-bold text-end ultimate-address-multiline">
                                     {{ inputModel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}
                                 </div>
                             </div>
 
-                            <div
-                                class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2"
-                                [class.ultimate-danger-row]="inputModel.cuS_MEDICAL_HISTORY"
-                            >
+                            <div class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2"
+                                [class.ultimate-danger-row]="inputModel.cuS_MEDICAL_HISTORY">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0 me-3">
                                     <div class="ultimate-admin-label-zone">
-                                        <span
-                                            class="ultimate-admin-dot-tag"
-                                            [ngClass]="
+                                        <span class="ultimate-admin-dot-tag" [ngClass]="
                                                 inputModel.cuS_MEDICAL_HISTORY ? 'tag-admin-rose' : 'tag-admin-slate'
-                                            "
-                                        >
+                                            ">
                                             {{ 'Tiền sử bệnh' | localize }}
                                         </span>
                                     </div>
                                 </div>
-                                <div
-                                    class="ultimate-admin-value-zone fw-extrabold text-end text-truncate-custom"
+                                <div class="ultimate-admin-value-zone fw-extrabold text-end text-truncate-custom"
                                     [class.text-rose-danger]="inputModel.cuS_MEDICAL_HISTORY"
-                                    title="{{ inputModel.cuS_MEDICAL_HISTORY }}"
-                                >
-                                    <i
-                                        class="fas fa-heart-beat me-2 ultimate-pulse-animation"
-                                        *ngIf="inputModel.cuS_MEDICAL_HISTORY"
-                                    ></i>
+                                    title="{{ inputModel.cuS_MEDICAL_HISTORY }}">
+                                    <i class="fas fa-heart-beat me-2 ultimate-pulse-animation"
+                                        *ngIf="inputModel.cuS_MEDICAL_HISTORY"></i>
                                     {{ inputModel.cuS_MEDICAL_HISTORY || ('Không ghi nhận bệnh lý' | localize) }}
                                 </div>
                             </div>
                         </div>
 
-                        <div
-                            class="ultimate-rel-zone mt-5 pt-4.5"
-                            *ngIf="inputModel.relationList && inputModel.relationList.length > 0"
-                        >
+                        <div class="ultimate-rel-zone mt-5 pt-4.5"
+                            *ngIf="inputModel.relationList && inputModel.relationList.length > 0">
                             <div class="d-flex justify-content-between align-items-center mb-4 px-1">
                                 <div class="ultimate-rel-header">
                                     <i class="ultimate-dot-pulse me-2.5"></i>
@@ -493,12 +437,10 @@
                             </div>
 
                             <div class="ultimate-rel-scroll-viewport">
-                                <div
-                                    class="ultimate-rel-row-item d-flex align-items-center justify-content-between p-3 mb-2"
+                                <div class="ultimate-rel-row-item d-flex align-items-center justify-content-between p-3 mb-2"
                                     *ngFor="let rel of inputModel.relationList"
                                     (click)="navigateToCustomer(rel.relateD_CUS_ID)"
-                                    title="{{ 'Mở chi tiết' | localize }} {{ rel.cuS_NAME_TEMP }}"
-                                >
+                                    title="{{ 'Mở chi tiết' | localize }} {{ rel.cuS_NAME_TEMP }}">
                                     <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                         <div class="ultimate-monogram-circle">
                                             <span>{{ $any(rel.cuS_INITIALS) }}</span>
@@ -518,9 +460,7 @@
                                     </div>
 
                                     <div class="d-flex align-items-center gap-3">
-                                        <span
-                                            class="ultimate-role-pill"
-                                            [ngClass]="{
+                                        <span class="ultimate-role-pill" [ngClass]="{
                                                 'pill-family-sapphire': [
                                                     'Cha',
                                                     'Mẹ',
@@ -549,8 +489,7 @@
                                                     'Em gái',
                                                     'Thành viên gia đình'
                                                 ].includes(rel.reL_TYPE)
-                                            }"
-                                        >
+                                            }">
                                             {{ rel.reL_TYPE }}
                                         </span>
                                         <i class="fas fa-arrow-right-long ultimate-arrow-nav"></i>
@@ -563,13 +502,152 @@
             </div>
 
             <div class="col-lg-8">
-                <div class="ultimate-luxury-card border-0 mb-4 overflow-hidden shadow-sm">
+                <!-- THANH CHUYỂN PHÂN KHU ĐỒNG BỘ ULTIMATE LUXURY V3 -->
+                <div id="customer-workspace-tabs" class="luxury-segmented-bar mb-4">
+                    <!-- TAB 1: NHẬT KÝ ĐIỀU TRỊ -->
+                    <button type="button" class="luxury-seg-btn" [class.active]="activeRightTab === 'TIMELINE'"
+                        (click)="activeRightTab = 'TIMELINE'">
+                        <span class="seg-icon"><i class="fas fa-history"></i></span>
+                        <span>{{ 'Nhật ký điều trị' | localize }}</span>
+                        <span class="seg-badge" *ngIf="timelineModel?.length">{{ timelineModel.length }}</span>
+                    </button>
+
+                    <!-- TAB 2: GHI CHÚ & CHỈ ĐỊNH -->
+                    <button type="button" class="luxury-seg-btn seg-notes" [class.active]="activeRightTab === 'NOTES'"
+                        (click)="activeRightTab = 'NOTES'">
+                        <span class="seg-icon"><i class="fas fa-edit"></i></span>
+                        <span>{{ 'Ghi chú & Chỉ định' | localize }}</span>
+                        <span class="seg-badge" *ngIf="noteList?.length">{{ noteList.length }}</span>
+                    </button>
+
+                    <!-- TAB 3: PHIM X-QUANG & HỒ SƠ -->
+                    <button type="button" class="luxury-seg-btn" [class.active]="activeRightTab === 'ATTACHMENTS'"
+                        (click)="activeRightTab = 'ATTACHMENTS'">
+                        <span class="seg-icon"><i class="fas fa-x-ray"></i></span>
+                        <span>{{ 'Phim X-Quang & Hồ sơ' | localize }}</span>
+                        <span class="seg-badge" *ngIf="attachmentCount > 0">
+                            {{ attachmentCount }}
+                        </span>
+                    </button>
+                </div>
+
+                <!-- ===================================================================
+         TAB 1: NHẬT KÝ ĐIỀU TRỊ (MẶC ĐỊNH MỞ SẴN)
+         =================================================================== -->
+                <div *ngIf="activeRightTab === 'TIMELINE'" class="ultimate-luxury-card border-0 mb-4">
+                    <div class="ultimate-luxury-header-zone">
+                        <h5 class="mb-0 fw-black ultimate-title d-flex align-items-center">
+                            <span class="text-indigo-ultimate-icon">
+                                <i class="fas fa-history"></i>
+                            </span>
+                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Nhật ký điều trị' | localize
+                                }}</span>
+                        </h5>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <button *ngIf="timelineModel?.length > 4" type="button" class="btn-luxury-toggle-list"
+                                (click)="showAllTimeline = !showAllTimeline">
+                                <i class="fas" [ngClass]="showAllTimeline ? 'fa-compress-alt' : 'fa-expand-alt'"></i>
+                                <span>{{ showAllTimeline ? 'Thu gọn' : 'Xem tất cả (' + timelineModel.length + ')'
+                                    }}</span>
+                            </button>
+
+                            <span class="ultimate-counter-badge" *ngIf="timelineModel?.length">
+                                <span class="counter-num">{{ timelineModel.length }}</span>
+                                <span class="counter-lbl">{{ 'Đợt' | localize }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="ultimate-luxury-body-zone" [class.timeline-scrollable-zone]="showAllTimeline">
+                        <div class="ultimate-timeline-container" *ngIf="timelineModel?.length; else emptyTimeline">
+                            <div class="ultimate-timeline-node"
+                                *ngFor="let item of (showAllTimeline ? timelineModel : (timelineModel | slice:0:4))"
+                                (click)="viewExaminationDetail(item.exM_ID)" style="cursor: pointer"
+                                title="{{ 'Bấm để mở tab chi tiết phiếu khám' | localize }}">
+                                <div class="ultimate-aura-dot"></div>
+
+                                <div class="ultimate-timeline-content-card">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div class="d-flex flex-column gap-1">
+                                            <h6 class="fw-black text-slate-dark fs-5 mb-0 ultimate-leading">
+                                                {{ item.diagnosis || ('Khám & Điều trị Tổng quát' | localize) }}
+                                            </h6>
+
+                                            <div class="mt-1">
+                                                <span class="status-dot-badge" [ngClass]="{
+                                        'status-pending': item.examinationStatus == 0,
+                                        'status-treating': item.examinationStatus == 1,
+                                        'status-completed': item.examinationStatus == 2,
+                                        'status-cancelled': item.examinationStatus == 3
+                                    }">
+                                                    <span class="status-dot-core"></span>
+                                                    <span class="status-text-core">
+                                                        {{ item.examinationStatus == 0 ? ('Chờ khám' | localize)
+                                                        : item.examinationStatus == 1 ? ('Đang điều trị' | localize)
+                                                        : item.examinationStatus == 2 ? ('Hoàn thành' | localize)
+                                                        : ('Hủy' | localize) }}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <span class="ultimate-date-pill">
+                                            <i class="far fa-calendar-alt text-indigo-ultimate me-1"></i>
+                                            {{ item.timelineDate | date: 'dd/MM/yyyy' }}
+                                        </span>
+                                    </div>
+
+                                    <div class="ultimate-services-zone">
+                                        <p class="ultimate-services-text" style="white-space: pre-line">
+                                            {{ item.allServices }}
+                                        </p>
+                                    </div>
+
+                                    <div class="d-flex align-items-center pt-3 border-top-dashed"
+                                        *ngIf="item.mainDoctorName">
+                                        <div class="ultimate-doctor-pill-luxury">
+                                            <i class="fas fa-user-md me-2 text-indigo-ultimate"></i>
+                                            <span class="text-slate-deep fw-bold">{{ 'Bác sĩ:' | localize }}</span>
+                                            <span class="text-slate-dark fw-black ms-1">{{ item.mainDoctorName }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div *ngIf="!showAllTimeline && timelineModel.length > 4" class="text-center pt-2">
+                                <button type="button" class="btn-expand-timeline-pill" (click)="showAllTimeline = true">
+                                    <span>Xem thêm {{ timelineModel.length - 4 }} đợt điều trị trước đó</span>
+                                    <i class="fas fa-chevron-down ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <ng-template #emptyTimeline>
+                            <div class="text-center py-5">
+                                <div class="text-muted mb-3">
+                                    <i class="fas fa-folder-open fa-3x text-slate-300"></i>
+                                </div>
+                                <p class="text-slate-deep fw-bold mb-0">
+                                    {{ 'Chưa có dữ liệu nhật ký điều trị cho khách hàng này.' | localize }}
+                                </p>
+                            </div>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <!-- ===================================================================
+         TAB 2: GHI CHÚ & CHỈ ĐỊNH
+         =================================================================== -->
+                <div *ngIf="activeRightTab === 'NOTES'"
+                    class="ultimate-luxury-card border-0 mb-4 overflow-hidden shadow-sm">
                     <div class="ultimate-luxury-header-zone d-flex justify-content-between align-items-center">
                         <h5 class="mb-0 fw-black ultimate-title d-flex align-items-center">
                             <span class="text-indigo-ultimate-icon icon-cyan-glow">
                                 <i class="fas fa-edit"></i>
                             </span>
-                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Ghi chú & Chỉ định' | localize }}</span>
+                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Ghi chú & Chỉ định' |
+                                localize }}</span>
                         </h5>
                         <span class="ultimate-counter-badge badge-cyan" *ngIf="noteList?.length">
                             <span class="counter-num">{{ noteList.length }}</span>
@@ -580,12 +658,8 @@
                     <div class="ultimate-luxury-body-zone p-0">
                         <div class="p-4 bg-luxury-input-zone border-bottom-dashed">
                             <div class="position-relative">
-                                <textarea
-                                    class="form-control luxury-textarea p-3"
-                                    rows="3"
-                                    [(ngModel)]="newNoteContent"
-                                    placeholder="{{ 'Nhập nội dung ghi chú hoặc chỉ định điều trị mới tại đây...' | localize }}"
-                                ></textarea>
+                                <textarea class="form-control luxury-textarea p-3" rows="3" [(ngModel)]="newNoteContent"
+                                    placeholder="{{ 'Nhập nội dung ghi chú hoặc chỉ định điều trị mới tại đây...' | localize }}"></textarea>
                                 <div class="textarea-focus-line"></div>
                             </div>
 
@@ -598,13 +672,8 @@
                                     </strong>
                                 </small>
 
-                                <button
-                                    *ngIf="
-                                        isGranted('Pages.Common.Customer.Create')
-                                    "
-                                    class="btn btn-luxury-cyan d-flex align-items-center gap-2"
-                                    (click)="saveNewNote()"
-                                >
+                                <button *ngIf="isGranted('Pages.Common.Customer.Create')"
+                                    class="btn btn-luxury-cyan d-flex align-items-center gap-2" (click)="saveNewNote()">
                                     <i class="fas fa-save text-white"></i>
                                     <span>{{ 'LƯU NỘI DUNG' | localize }}</span>
                                 </button>
@@ -612,13 +681,10 @@
                         </div>
 
                         <div class="p-4 luxury-note-scroll-viewport" *ngIf="noteList?.length; else emptyNotes">
-                            <div
-                                class="luxury-note-bubble mb-3 animate__animated animate__fadeIn"
-                                *ngFor="let note of noteList"
-                            >
+                            <div class="luxury-note-bubble mb-3 animate__animated animate__fadeIn"
+                                *ngFor="let note of noteList">
                                 <div
-                                    class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-slate-light"
-                                >
+                                    class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-slate-light">
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="avatar-mini-doctor">
                                             <span>{{ note.makeR_NAME?.charAt(0) || 'D' }}</span>
@@ -635,14 +701,9 @@
                                 </p>
 
                                 <div class="luxury-note-actions">
-                                    <button
-                                        *ngIf="
-                                            isGranted('Pages.Common.Customer.Delete')
-                                        "
-                                        class="btn-action-mini text-danger"
-                                        (click)="deleteNote(note.notE_ID)"
-                                        title="{{ 'Xóa ghi chú' | localize }}"
-                                    >
+                                    <button *ngIf="isGranted('Pages.Common.Customer.Delete')"
+                                        class="btn-action-mini text-danger" (click)="deleteNote(note.notE_ID)"
+                                        title="{{ 'Xóa ghi chú' | localize }}">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
                                 </div>
@@ -662,102 +723,15 @@
                     </div>
                 </div>
 
-                <div class="ultimate-luxury-card border-0 mb-4">
-                    <div class="ultimate-luxury-header-zone">
-                        <h5 class="mb-0 fw-black ultimate-title d-flex align-items-center">
-                            <span class="text-indigo-ultimate-icon">
-                                <i class="fas fa-history"></i>
-                            </span>
-                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Nhật ký điều trị' | localize }}</span>
-                        </h5>
-
-                        <span class="ultimate-counter-badge" *ngIf="timelineModel?.length">
-                            <span class="counter-num">{{ timelineModel.length }}</span>
-                            <span class="counter-lbl">{{ 'Đợt' | localize }}</span>
-                        </span>
-                    </div>
-
-                    <div class="ultimate-luxury-body-zone">
-                        <div class="ultimate-timeline-container" *ngIf="timelineModel?.length; else emptyTimeline">
-                            <div
-                                class="ultimate-timeline-node"
-                                *ngFor="let item of timelineModel"
-                                (click)="viewExaminationDetail(item.exM_ID)"
-                                style="cursor: pointer"
-                                title="{{ 'Bấm để mở tab chi tiết phiếu khám' | localize }}"
-                            >
-                                <div class="ultimate-aura-dot"></div>
-
-                                <div class="ultimate-timeline-content-card">
-                                    <div class="d-flex justify-content-between align-items-start gap-3">
-                                        <div class="d-flex flex-column gap-1">
-                                            <h6 class="fw-black text-slate-dark fs-5 mb-0 ultimate-leading">
-                                                {{ item.diagnosis || ('Khám & Điều trị Tổng quát' | localize) }}
-                                            </h6>
-
-                                            <div class="mt-1">
-                                                <span
-                                                    class="status-dot-badge"
-                                                    [ngClass]="{
-                                                        'status-pending': item.examinationStatus == 0,
-                                                        'status-treating': item.examinationStatus == 1,
-                                                        'status-completed': item.examinationStatus == 2,
-                                                        'status-cancelled': item.examinationStatus == 3
-                                                    }"
-                                                >
-                                                    <span class="status-dot-core"></span>
-                                                    <span class="status-text-core">
-                                                        {{
-                                                            item.examinationStatus == 0
-                                                                ? ('Chờ khám' | localize)
-                                                                : item.examinationStatus == 1
-                                                                  ? ('Đang điều trị' | localize)
-                                                                  : item.examinationStatus == 2
-                                                                    ? ('Hoàn thành' | localize)
-                                                                    : ('Hủy' | localize)
-                                                        }}
-                                                    </span>
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <span class="ultimate-date-pill">
-                                            <i class="far fa-calendar-alt text-indigo-ultimate me-1"></i>
-                                            {{ item.timelineDate | date: 'dd/MM/yyyy' }}
-                                        </span>
-                                    </div>
-
-                                    <div class="ultimate-services-zone">
-                                        <p class="ultimate-services-text" style="white-space: pre-line">
-                                            {{ item.allServices }}
-                                        </p>
-                                    </div>
-
-                                    <div
-                                        class="d-flex align-items-center pt-3 border-top-dashed"
-                                        *ngIf="item.mainDoctorName"
-                                    >
-                                        <div class="ultimate-doctor-pill-luxury">
-                                            <i class="fas fa-user-md me-2 text-indigo-ultimate"></i>
-                                            <span class="text-slate-deep fw-bold">{{ 'Bác sĩ:' | localize }}</span>
-                                            <span class="text-slate-dark fw-black ms-1">{{ item.mainDoctorName }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <ng-template #emptyTimeline>
-                            <div class="text-center py-5">
-                                <div class="text-muted mb-3">
-                                    <i class="fas fa-folder-open fa-3x text-slate-300"></i>
-                                </div>
-                                <p class="text-slate-deep fw-bold mb-0">
-                                    {{ 'Chưa có dữ liệu nhật ký điều trị cho khách hàng này.' | localize }}
-                                </p>
-                            </div>
-                        </ng-template>
-                    </div>
+                <!-- ===================================================================
+         TAB 3: KHO PHIM X-QUANG & HỒ SƠ ĐÍNH KÈM
+         =================================================================== -->
+                <div id="customer-attachments-section" [hidden]="activeRightTab !== 'ATTACHMENTS'">
+                    <app-medical-attachment #attachmentComp *ngIf="inputModel?.cuS_ID" [refId]="inputModel.cuS_ID"
+                        refType="XRAY" title="Phim X-Quang & Hồ sơ bệnh án"
+                        [canUpload]="isGranted('Pages.Medical.Examination.Update') || isGranted('Pages.Medical.Examination.Create')"
+                        [canDelete]="false">
+                    </app-medical-attachment>
                 </div>
             </div>
         </div>

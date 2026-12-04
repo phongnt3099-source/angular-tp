@@ -1,0 +1,467 @@
+// =====================================================
+//  EMR Detail Sidebar - Tinh chỉnh màu sắc icon & giao diện hài hòa
+// =====================================================
+
+$indigo: #4f46e5;
+$indigo-light: #eef2ff;
+$slate-dark: #1e293b;
+$slate-light: #64748b;
+$emerald: #0d9488; // Xanh ngọc y tế sang trọng hơn
+$emerald-light: #f0fdfa;
+$yellow: #d97706;
+$yellow-light: #fef3c7;
+$blue: #0284c7;
+$blue-light: #f0f9ff;
+$gray: #64748b;
+$gray-light: #f8fafc;
+$border-color: #e2e8f0;
+
+.emr-header-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: $indigo-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    i {
+        color: $indigo;
+    }
+}
+
+.emr-detail-content {
+    padding: 12px 16px 28px 16px;
+    font-size: 0.98rem;
+}
+
+// =====================================================
+//  Summary card
+// =====================================================
+.emr-summary-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    border: 1px solid rgba(79, 70, 229, 0.12);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+
+    .emr-summary-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: $slate-light;
+    }
+    .emr-summary-value {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: $slate-dark;
+        margin-top: 4px;
+    }
+    .emr-summary-sub {
+        font-size: 0.9rem;
+        color: $slate-light;
+        font-weight: 600;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        i {
+            color: $indigo !important;
+        }
+    }
+}
+
+// =====================================================
+//  Action row
+// =====================================================
+.emr-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 14px;
+    background: #f8fafc;
+    border-radius: 14px;
+    border: 1px dashed #cbd5e1;
+
+    .btn {
+        height: 40px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        padding: 0 16px;
+        
+        i {
+            font-size: 1rem;
+        }
+    }
+}
+
+.btn-premium-indigo {
+    background: linear-gradient(135deg, $indigo, #6366f1);
+    color: #fff !important;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    i { color: #fff; }
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+}
+
+.btn-premium-emerald {
+    background: linear-gradient(135deg, $emerald, #14b8a6);
+    color: #fff !important;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+    i { color: #fff; }
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.3);
+    }
+}
+
+.btn-premium-outline {
+    background: #fff;
+    color: $slate-dark !important;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    font-weight: 600;
+    i {
+        color: $indigo; 
+    }
+    &:hover {
+        background: $gray-light;
+        border-color: $indigo;
+        color: $indigo !important;
+    }
+}
+
+// =====================================================
+//  Tab View - custom look
+// =====================================================
+::ng-deep {
+    .emr-detail-sidebar {
+        // Xóa bỏ đường viền tab mặc định
+        .p-sidebar-header {
+            background-color: #f8fafc !important; // Tô nền nhẹ nhàng cho header
+            border-bottom: 1px solid #e2e8f0;
+            padding: 18px 24px !important;
+            
+            // Ẩn triệt để nút close mặc định gây thừa thãi bên phải
+            .p-sidebar-close,
+            button.p-sidebar-close {
+                display: none !important;
+            }
+        }
+        .p-tabview-nav {
+            background: #f1f5f9 !important;
+            border: none !important;
+            border-radius: 14px !important;
+            padding: 6px !important;
+            gap: 6px;
+            display: flex !important;
+        }
+
+        .p-tabview-nav-li {
+            flex: 1; // Giúp các tab giãn đều đẹp mắt
+        }
+
+        .p-tabview-nav-link {
+            background: transparent !important;
+            border: none !important;
+            border-radius: 10px !important;
+            padding: 10px 12px !important;
+            color: #475569 !important;
+            font-weight: 700 !important;
+            font-size: 0.88rem !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important; // Tạo khoảng cách chuẩn giữa icon và chữ
+            transition: all 0.2s ease !important;
+            white-space: nowrap;
+
+            // Chỉnh lại icon trong tab cho đều và không bị đè chữ
+            i {
+                font-size: 1rem !important;
+                color: #64748b !important;
+                transition: color 0.2s ease;
+            }
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.6) !important;
+                color: #4f46e5 !important;
+                i { color: #4f46e5 !important; }
+            }
+        }
+
+        // Trạng thái tab đang được chọn (Active) đổi thành dạng card nổi bật
+        .p-highlight .p-tabview-nav-link {
+            background: #ffffff !important;
+            color: #4f46e5 !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12) !important;
+            border-bottom: none !important;
+            
+            i {
+                color: #4f46e5 !important;
+            }
+        }
+
+        .p-tabview-panels {
+            background: transparent !important;
+            padding: 20px 4px 12px 4px !important;
+        }
+    }
+}
+
+// =====================================================
+//  Info item (Đồng bộ màu icon nhã nhặn, không bị gắt)
+// =====================================================
+.emr-info-item {
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: 12px;
+    padding: 14px 16px;
+    height: 100%;
+    transition: all 0.2s ease;
+
+    &:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: $slate-light;
+        margin-bottom: 6px;
+
+        i {
+            color: #6366f1; // Xanh dương pha tím nhẹ, dịu mắt
+            margin-right: 6px;
+            font-size: 0.85rem;
+        }
+    }
+    .value {
+        font-size: 1.02rem;
+        color: $slate-dark;
+        font-weight: 600;
+        word-break: break-word;
+    }
+}
+
+// =====================================================
+//  Section title
+// =====================================================
+.emr-section-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: $slate-dark;
+    margin: 16px 0 14px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #cbd5e1;
+
+    i {
+        color: $indigo;
+    }
+}
+
+// =====================================================
+//  Imaging & lab tables
+// =====================================================
+.table-premium-wrapper {
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+::ng-deep {
+    .emr-cls-table,
+    .emr-rx-table {
+        .p-datatable-thead > tr > th {
+            background-color: #f8fafc !important;
+            color: $slate-light !important;
+            font-size: 0.82rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            padding: 14px 16px !important;
+            border-bottom: 2px solid #edf2f7 !important;
+        }
+        .p-datatable-tbody > tr > td {
+            padding: 14px 16px !important;
+            font-size: 0.96rem !important;
+            color: $slate-dark !important;
+            border-bottom: 1px solid $border-color !important;
+        }
+        .p-datatable-tbody > tr:last-child > td {
+            border-bottom: none !important;
+        }
+    }
+}
+
+// =====================================================
+//  Imaging list
+// =====================================================
+.emr-imaging-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.emr-imaging-item {
+    background: #fff;
+    border: 1px solid $border-color;
+    border-left: 4px solid $indigo;
+    border-radius: 12px;
+    padding: 16px;
+    .emr-imaging-conclusion {
+        background: $indigo-light;
+        color: $slate-dark;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 0.94rem;
+        
+        i {
+            color: $emerald;
+        }
+    }
+}
+
+// =====================================================
+//  Empty tab
+// =====================================================
+.emr-empty-tab {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 36px;
+    text-align: center;
+    color: $slate-light;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    i {
+        font-size: 2.2rem;
+        color: #94a3b8;
+    }
+}
+
+// =====================================================
+//  Status badges (soft)
+// =====================================================
+.badge-soft-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+    &.emr-status-gray {
+        background-color: $gray-light;
+        color: $gray;
+        .status-dot { background: $gray; }
+    }
+    &.emr-status-yellow {
+        background-color: $yellow-light;
+        color: $yellow;
+        .status-dot { background: $yellow; }
+    }
+    &.emr-status-green {
+        background-color: $emerald-light;
+        color: $emerald;
+        .status-dot { background: $emerald; }
+    }
+    &.emr-status-blue {
+        background-color: $blue-light;
+        color: $blue;
+        .status-dot { background: $blue; }
+    }
+    &.emr-status-red {
+        background-color: #fee2e2;
+        color: #dc2626;
+        .status-dot { background: #dc2626; }
+    }
+}
+
+// =====================================================
+//  Signature list
+// =====================================================
+.emr-signature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.emr-signature-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: 14px;
+    padding: 14px 18px;
+}
+
+.emr-sig-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, $indigo-light, #f5f3ff);
+    color: $indigo;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+// =====================================================
+//  Invoice card
+// =====================================================
+.emr-invoice-card {
+    background: linear-gradient(135deg, $emerald-light 0%, #f0fdf4 100%);
+    border: 1px solid rgba(13, 148, 136, 0.2);
+    border-radius: 16px;
+    padding: 20px 24px;
+}
+
+.emr-invoice-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: $slate-light;
+    margin-bottom: 6px;
+}
+
+.emr-invoice-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $slate-dark;
+}
+
+.text-emerald {
+    color: $emerald !important;
+}
+.bg-emerald-subtle {
+    background-color: $emerald-light !important;
+}
+

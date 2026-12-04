@@ -1,0 +1,537 @@
+// =====================================================
+//  Hồ sơ bệnh án điện tử (Electronic Medical Record)
+//  Professional Refined UI & Large Clear Typography
+// =====================================================
+
+$indigo: #4f46e5;
+$indigo-light: #eff6ff;
+$slate-dark: #1e293b;
+$slate-light: #334155;
+$border-color: #cbd5e1;
+$bg-body: #f8fafc;
+$emerald: #10b981;
+$emerald-light: #ecfdf5;
+$yellow: #d97706;
+$yellow-light: #fef3c7;
+$blue: #0284c7;
+$blue-light: #e0f2fe;
+$gray-light: #f1f5f9;
+$gray: #64748b;
+
+.emr-list-wrapper {
+    background-color: $bg-body;
+    min-height: 100vh;
+    padding-bottom: 40px;
+    font-size: 1rem;
+}
+
+// =====================================================
+//  Bulk action bar
+// =====================================================
+.bulk-action-bar {
+    background: linear-gradient(135deg, $indigo-light, #f5f3ff);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    border-radius: 14px;
+    padding: 16px 24px;
+    animation: fadeSlideDown 0.3s ease;
+}
+
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// =====================================================
+//  Batch Invoice Progress Bar
+// =====================================================
+.batch-progress-bar {
+    background: linear-gradient(135deg, $emerald-light, #f0fdf4);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 14px;
+    padding: 16px 22px;
+    animation: fadeSlideDown 0.3s ease;
+
+    .progress {
+        background-color: rgba(79, 70, 229, 0.08);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+
+        .progress-bar {
+            background: linear-gradient(90deg, #4f46e5, #6366f1);
+            transition: width 0.4s ease;
+        }
+    }
+
+    .bg-success-light {
+        background-color: rgba(16, 185, 129, 0.15) !important;
+        color: #059669 !important;
+    }
+
+    .bg-danger-light {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        color: #dc2626 !important;
+    }
+}
+
+// =====================================================
+//  Filter bar
+// =====================================================
+.premium-filter-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 18px;
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    box-shadow: 0 4px 24px -2px rgba(148, 163, 184, 0.15);
+    padding: 20px;
+    overflow: visible !important;
+
+    position: relative;
+    z-index: 2;  
+}
+
+.premium-input-group {
+    position: relative;
+    .input-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: $slate-light;
+        font-size: 1rem;
+    }
+    .form-control-premium-sm {
+        padding-left: 46px;
+    }
+}
+
+.form-control-premium-sm,
+.form-select-premium {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    border: 1.5px solid #94a3b8;
+    background-color: #fff;
+    color: $slate-dark;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0 16px;
+    transition: all 0.2s ease;
+    &:focus {
+        border-color: $indigo;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        outline: none;
+    }
+}
+
+.form-filter-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.small-label-heading {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #1e293b;
+}
+
+// =====================================================
+//  Premium card & table
+// =====================================================
+.premium-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px -5px rgba(148, 163, 184, 0.15);
+    border: 1px solid #cbd5e1;
+
+    position: relative;  
+    z-index: 1;            
+}
+
+.table-header-bar {
+    background-color: #fff;
+}
+
+.card-footer-premium {
+    background-color: #fff;
+    border-top: 1px solid $border-color;
+}
+
+.table-premium {
+    width: 100%;
+    border-collapse: collapse;
+    thead th {
+        background-color: #f1f5f9;
+        color: #0f172a;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 18px 20px;
+        border-bottom: 2px solid #cbd5e1;
+    }
+    tbody tr {
+        border-bottom: 1px solid $border-color;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        &:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: inset 4px 0 0 $indigo;
+        }
+    }
+    td {
+        padding: 18px 20px;
+        font-size: 1.02rem;
+        color: $slate-dark;
+    }
+}
+
+.badge-code {
+    background-color: $indigo-light;
+    color: $indigo;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 1rem !important;
+}
+
+.patient-profile-cell {
+    .patient-name {
+        font-weight: 700;
+        color: $slate-dark;
+        font-size: 1.1rem !important;
+        margin-bottom: 4px;
+    }
+    .patient-phone {
+        font-size: 0.95rem !important;
+        color: $slate-light;
+        font-weight: 600;
+    }
+}
+
+.text-date {
+    color: #1e293b !important;
+    font-weight: 600;
+    font-size: 0.98rem;
+}
+
+// =====================================================
+//  Action buttons on table (Chăm chút từng icon to rõ)
+// =====================================================
+.btn-action-table {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #fff;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    // Màu sắc mặc định cho từng icon tránh bị xám xịt
+    &.view { color: $indigo; background-color: $indigo-light; border-color: rgba(79, 70, 229, 0.2); }
+    &.sign { color: $blue; background-color: $blue-light; border-color: rgba(2, 132, 199, 0.2); }
+    &.invoice { color: $emerald; background-color: $emerald-light; border-color: rgba(16, 185, 129, 0.2); }
+    &.print { color: #7c3aed; background-color: #f3e8ff; border-color: rgba(124, 58, 237, 0.2); }
+    &.pdf { color: #ef4444; background-color: #fef2f2; border-color: rgba(239, 68, 68, 0.2); }
+
+    &:hover {
+        transform: translateY(-2px) scale(1.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        filter: brightness(0.95);
+    }
+}
+
+// =====================================================
+//  Status badges (soft)
+// =====================================================
+.badge-soft-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.9rem !important;
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+    &.emr-status-gray {
+        background-color: $gray-light;
+        color: $gray;
+        .status-dot { background: $gray; }
+    }
+    &.emr-status-yellow {
+        background-color: $yellow-light;
+        color: $yellow;
+        .status-dot { background: $yellow; }
+    }
+    &.emr-status-green {
+        background-color: $emerald-light;
+        color: $emerald;
+        .status-dot { background: $emerald; }
+    }
+    &.emr-status-blue {
+        background-color: $blue-light;
+        color: $blue;
+        .status-dot { background: $blue; }
+    }
+    &.emr-status-red {
+        background-color: #fee2e2;
+        color: #dc2626;
+        .status-dot { background: #dc2626; }
+    }
+}
+
+// =====================================================
+//  Premium buttons
+// =====================================================
+.btn-premium-indigo {
+    background: linear-gradient(135deg, $indigo, #6366f1);
+    color: #fff;
+    border: none;
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    transition: all 0.2s ease;
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+        color: #fff;
+    }
+}
+
+.btn-premium-emerald {
+    background: linear-gradient(135deg, $emerald, #059669);
+    color: #fff;
+    border: none;
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    transition: all 0.2s ease;
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        color: #fff;
+    }
+}
+
+.btn-premium-outline {
+    background: #fff;
+    color: $slate-dark;
+    border: 1.5px solid #cbd5e1;
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    &:hover {
+        background: $gray-light;
+        border-color: $indigo;
+        color: $indigo;
+    }
+}
+
+// =====================================================
+//  Larger size for the table
+// =====================================================
+.text-large-size {
+    font-size: 1.02rem !important;
+    td {
+        padding: 18px 16px !important;
+    }
+}
+
+// =====================================================
+//  Modern EMR action dropdown (no PrimeNG/Material dependency)
+// =====================================================
+.emr-actions-cell { text-align: center; white-space: nowrap; }
+
+.emr-action-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: 5px 11px 5px 6px;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    background: #fff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(15,23,42,.035);
+    transition: background .18s, border-color .18s, box-shadow .18s, transform .18s;
+
+    &:hover, &.is-open {
+        background: #f8faff;
+        border-color: #a5b4fc;
+        color: #4338ca;
+        box-shadow: 0 4px 12px rgba(79,70,229,.10);
+    }
+    &:active { transform: scale(.98); }
+    &:focus-visible { outline: 3px solid rgba(99,102,241,.3); outline-offset: 2px; }
+}
+.emr-trigger-icon {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 7px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 14px;
+}
+.emr-trigger-chevron { font-size: 9px; color: #94a3b8; transition: transform .18s; }
+.is-open .emr-trigger-chevron { transform: rotate(180deg); }
+
+.emr-floating-menu {
+    position: fixed;
+    z-index: 10550;
+    width: 292px;
+    max-width: calc(100vw - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: calc(100vh - 24px);
+    border: 1px solid rgba(226,232,240,.95);
+    border-radius: 16px;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 20px 60px rgba(15,23,42,.16), 0 4px 12px rgba(15,23,42,.06);
+    animation: emr-menu-appear .16s cubic-bezier(.2,.8,.2,1) both;
+}
+.emr-menu-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px 12px;
+    background: linear-gradient(115deg, #f8faff, #f5f3ff);
+    border-bottom: 1px solid #e9eaf5;
+}
+.emr-menu-heading-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    color: #4f46e5; background: #e8eaff;
+    font-size: 17px;
+}
+.emr-menu-heading-copy {
+    min-width: 0; flex: 1;
+    display: flex; flex-direction: column; gap: 3px;
+    strong { font-size: 13px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.emr-menu-eyebrow { color: #777da0; font-size: 9px; font-weight: 800; letter-spacing: .11em; }
+.emr-menu-close {
+    border: 0; background: transparent; color: #94a3b8;
+    width: 26px; height: 26px; border-radius: 7px;
+    cursor: pointer;
+    &:hover { color: #334155; background: #e9ecf8; }
+}
+.emr-menu-list { margin: 0; padding: 5px 7px 7px; list-style: none; }
+.emr-menu-group-label {
+    padding: 11px 10px 5px;
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .11em;
+}
+.emr-menu-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 49px;
+    padding: 6px 8px;
+    text-align: left;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #1e293b;
+    cursor: pointer;
+    transition: background .16s;
+    &:hover, &:focus-visible { background: #f4f6fb; outline: none; }
+    &:hover .emr-menu-arrow, &:focus-visible .emr-menu-arrow { opacity: 1; transform: translateX(2px); }
+}
+.emr-menu-icon {
+    flex: 0 0 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 14px;
+    &.tone-indigo { color: #4f46e5; background: #eef2ff; }
+    &.tone-violet { color: #7c3aed; background: #f3e8ff; }
+    &.tone-emerald { color: #059669; background: #d1fae5; }
+    &.tone-sky { color: #0284c7; background: #e0f2fe; }
+    &.tone-rose { color: #e11d48; background: #ffe4e6; }
+}
+.emr-menu-action-copy {
+    min-width: 0; flex: 1;
+    display: flex; flex-direction: column; gap: 2px;
+    strong { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    small { color: #94a3b8; font-size: 10px; line-height: 1.35; }
+}
+.emr-menu-arrow { color: #a5b4fc; opacity: 0; font-size: 10px; transition: opacity .16s, transform .16s; }
+.emr-menu-footer {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px;
+    border-top: 1px solid #f1f5f9;
+    background: #fafbff;
+    color: #94a3b8;
+    font-size: 10px;
+}
+.text-emerald {
+    color: $emerald !important;
+}
+.bg-emerald-subtle {
+    background-color: $emerald-light !important;
+}
+
+:host ::ng-deep {
+    .p-dropdown-panel,
+    .p-select-panel,
+    .app-dropdown-panel,
+    .app-dropdown .dropdown-list {
+        z-index: 11000 !important;
+    }
+
+    // p-table không được cắt overflow (nếu cần)
+    .p-datatable-wrapper {
+        overflow-x: auto;
+        overflow-y: visible;
+    }
+}
+@keyframes emr-menu-appear {
+    from { opacity: 0; transform: translateY(-5px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .emr-floating-menu { animation: none; }
+    .emr-action-trigger, .emr-menu-action { transition: none; }
+}

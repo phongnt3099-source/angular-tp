@@ -84,24 +84,24 @@
 
         <div class="premium-filter-card shadow-sm mb-4 border-0 p-3">
             <div class="d-flex justify-content-between align-items-center mb-3 px-1 border-bottom pb-2">
-                <span class="fw-bold text-dark small-label-heading">
-                    <i class="fa-solid fa-filter text-indigo me-1"></i>
-                    {{ 'Bộ lọc tìm kiếm nâng cao' | localize }}
+                <span class="fw-bold text-dark small-label-heading d-inline-flex align-items-center gap-2">
+                    <i class="fa-solid fa-filter text-indigo"></i>
+                    <span>{{ 'Bộ lọc tìm kiếm nâng cao' | localize }}</span>
                 </span>
-                <span class="badge bg-indigo-light text-indigo fw-bold" style="font-size: 11px">
-                    <i class="fa-solid fa-calendar-day me-1"></i>
-                    {{ 'Hệ thống tự động lọc dữ liệu 7 ngày gần nhất' | localize }}
+                <span class="badge bg-indigo-light text-indigo fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 11px">
+                    <i class="fa-solid fa-calendar-day text-indigo"></i>
+                    <span>{{ 'Hệ thống tự động lọc dữ liệu 7 ngày gần nhất' | localize }}</span>
                 </span>
             </div>
 
             <div class="row g-3 align-items-end">
                 <div class="col-xl-4 col-md-5">
-                    <label class="form-filter-label">
-                        <i class="fa-solid fa-keyboard me-1 text-indigo"></i>
-                        {{ 'Từ khóa tìm kiếm' | localize }}
+                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-keyboard text-indigo"></i>
+                        <span>{{ 'Từ khóa tìm kiếm' | localize }}</span>
                     </label>
                     <div class="premium-input-group">
-                        <span class="input-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <span class="input-icon"><i class="fa-solid fa-magnifying-glass text-indigo"></i></span>
                         <input
                             type="text"
                             class="form-control-premium-sm"
@@ -113,9 +113,9 @@
                 </div>
 
                 <div class="col-xl-2 col-md-3">
-                    <label class="form-filter-label">
-                        <i class="fa-solid fa-circle-info me-1 text-indigo"></i>
-                        {{ 'Trạng thái phiếu' | localize }}
+                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-indigo"></i>
+                        <span>{{ 'Trạng thái phiếu' | localize }}</span>
                     </label>
                     <select class="form-select-premium" [(ngModel)]="filterInput.exM_STATUS" (change)="refreshList()">
                         <option [ngValue]="255" selected>{{ 'Tất cả trạng thái' | localize }}</option>
@@ -127,9 +127,9 @@
                 </div>
 
                 <div class="col-xl-2 col-md-2">
-                    <label class="form-filter-label">
-                        <i class="fa-solid fa-calendar-minus me-1 text-indigo"></i>
-                        {{ 'Từ ngày tạo' | localize }}
+                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-calendar-minus text-indigo"></i>
+                        <span>{{ 'Từ ngày tạo' | localize }}</span>
                     </label>
                     <date-picker
                         id="FromDate"
@@ -142,9 +142,9 @@
                 </div>
 
                 <div class="col-xl-2 col-md-2">
-                    <label class="form-filter-label">
-                        <i class="fa-solid fa-calendar-plus me-1 text-indigo"></i>
-                        {{ 'Đến ngày tạo' | localize }}
+                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                        <i class="fa-solid fa-calendar-plus text-indigo"></i>
+                        <span>{{ 'Đến ngày tạo' | localize }}</span>
                     </label>
                     <date-picker
                         id="ToDate"
@@ -158,11 +158,11 @@
 
                 <div class="col-xl-2 col-md-12">
                     <button
-                        class="btn btn-premium-indigo w-100 fw-bold d-flex align-items-center justify-content-center"
+                        class="btn btn-premium-indigo w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
                         (click)="refreshList()"
                     >
-                        <i class="fa-solid fa-sliders me-2 text-white"></i>
-                        {{ 'Áp dụng lọc' | localize }}
+                        <i class="fa-solid fa-sliders text-white"></i>
+                        <span>{{ 'Áp dụng lọc' | localize }}</span>
                     </button>
                 </div>
             </div>
@@ -214,16 +214,16 @@
                                     (click)="$event.stopPropagation(); viewPatientDetail(record.exM_PATIENT_ID)"
                                 >
                                     <div class="patient-name">{{ record.patienT_NAME }}</div>
-                                    <div class="patient-phone">
-                                        <i class="fa-solid fa-phone-flip me-1"></i>
-                                        {{ record.patienT_PHONE }}
+                                    <div class="patient-phone d-flex align-items-center justify-content-center gap-1.5">
+                                        <i class="fa-solid fa-phone-flip text-success"></i>
+                                        <span>{{ record.patienT_PHONE }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td style="text-align: center">
-                                <span class="text-date fw-bold text-slate">
-                                    <i class="fa-regular fa-clock me-1 text-muted"></i>
-                                    {{ record.exM_DATE | date: 'dd/MM/yyyy HH:mm' }}
+                                <span class="text-date fw-bold text-slate d-inline-flex align-items-center gap-1.5">
+                                    <i class="fa-regular fa-clock text-slate-500"></i>
+                                    <span>{{ record.exM_DATE | date: 'dd/MM/yyyy HH:mm' }}</span>
                                 </span>
                             </td>
                             <td style="text-align: center" class="text-end fw-bold text-muted">
@@ -253,22 +253,22 @@
                                 </span>
                             </td>
                             <td style="text-align: center" class="text-center" (click)="$event.stopPropagation()">
-                                <div class="d-flex justify-content-center gap-1">
+                                <div class="d-flex justify-content-center gap-1.5">
                                     <button
                                         *ngIf="isGranted('Pages.Medical.Examination.Update')"
-                                        class="btn-action-table edit"
+                                        class="btn-action-table edit d-inline-flex align-items-center justify-content-center"
                                         [title]="'Sửa hồ sơ' | localize"
                                         (click)="viewDetail(record.exM_ID)"
                                     >
-                                        <i class="fa-regular fa-pen-to-square"></i>
+                                        <i class="fa-regular fa-pen-to-square text-primary"></i>
                                     </button>
                                     <button
                                         *ngIf="isGranted('Pages.Medical.Examination.Delete')"
-                                        class="btn-action-table delete"
+                                        class="btn-action-table delete d-inline-flex align-items-center justify-content-center"
                                         [title]="'Xoá trực tiếp' | localize"
                                         (click)="deleteDirectly(record)"
                                     >
-                                        <i class="fa-regular fa-trash-can"></i>
+                                        <i class="fa-regular fa-trash-can text-danger"></i>
                                     </button>
                                 </div>
                             </td>

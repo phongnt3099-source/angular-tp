@@ -1,10 +1,17 @@
-﻿import { Component, EventEmitter, Injector, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { AppointmentServiceProxy, CM_CUSTOMER_ENTITY, CM_EMPLOYEE_ENTITY, CustomerServiceProxy, EmployeeServiceProxy, MED_APPOINTMENT_ENTITY } from '@shared/service-proxies/service-proxies';
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
 import { tap, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+
+export interface AppointmentPrefillOptions {
+    doctorId?: string;
+    plannedDate?: string; // YYYY-MM-DD
+    content?: string;
+    notes?: string;
+}
 
 
 @Component({
@@ -138,7 +145,7 @@ export class CreateAppointmentModalComponent extends AppComponentBase implements
         this.generateCalendar();
     }
 
-    show(cus_ID: string, apP_ID?: string): void {
+    show(cus_ID: string, apP_ID?: string, prefill?: AppointmentPrefillOptions): void {
         this.active = true;
 
         this.appointmentForm = new MED_APPOINTMENT_ENTITY();
@@ -159,8 +166,23 @@ export class CreateAppointmentModalComponent extends AppComponentBase implements
             });
         }
         else {
-            this.appointmentForm.apP_DATE = this.today;
+            const targetDate = prefill?.plannedDate || this.today;
+            this.appointmentForm.apP_DATE = targetDate;
             this.appointmentForm.rangE_TIME = 45;
+            if (prefill?.plannedDate) {
+                const parsed = new Date(prefill.plannedDate);
+                if (!isNaN(parsed.getTime())) {
+                    this.viewDate = parsed;
+                    this.generateCalendar();
+                }
+            }
+            if (prefill?.doctorId) {
+                this.selectedDoctor = prefill.doctorId;
+            }
+            if (prefill?.content || prefill?.notes) {
+                const parts = [prefill.content, prefill.notes].filter(Boolean);
+                this.appointmentForm.apP_CONTENT = parts.join('\n');
+            }
         }
         this.loadDropdowns(cus_ID);
         this.modal.show();

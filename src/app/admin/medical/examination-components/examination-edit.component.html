@@ -1,0 +1,1930 @@
+<div [@routerTransition] class="examination-luxury-wrapper">
+    <!-- App Header Bar -->
+    <app-header [title]="'Tạo/Chỉnh sửa Phiếu Khám' | localize" [buttonText]="'Lưu phiếu khám' | localize"
+        [permission]="'Pages.Medical.Examination.Create' | permission" (addClicked)="onSaveExamination()"
+        [showPrint]="'Pages.Medical.Examination.Print' | permission" (printClicked)="printExamination()"
+        [showConsent]="treatmentDetails.length > 0" [consentButtonText]="consentHeaderButtonText"
+        [isAllConsentSigned]="isAllConsentSigned" (consentClicked)="openBatchConsentModal()"></app-header>
+
+    <!-- Quick Section Jump Navigation Bar for Mobile & Tablet (< 1200px) -->
+    <div class="mobile-jump-nav-bar d-xl-none sticky-top">
+        <div class="d-flex align-items-center gap-2 px-3 py-2.5 overflow-auto text-nowrap jump-scroll-track">
+            <button type="button" class="btn-nav-pill active-pill" (click)="scrollToSection('section-clinical')">
+                <i class="fa-solid fa-stethoscope nav-icon text-indigo"></i>
+                <span>{{ 'Khám lâm sàng' | localize }}</span>
+            </button>
+            <button type="button" class="btn-nav-pill" (click)="openAttachmentsStudio()">
+                <i class="fa-solid fa-x-ray nav-icon text-sky"></i>
+                <span>{{ 'X-Quang & Hồ sơ' | localize }}</span>
+                <span class="jump-count-pill" *ngIf="attachmentCount > 0">
+                    {{ attachmentCount }}
+                </span>
+            </button>
+            <button type="button" class="btn-nav-pill" (click)="scrollToSection('section-treatment-plan')">
+                <i class="fa-solid fa-timeline nav-icon text-emerald"></i>
+                <span>{{ 'Kế hoạch & Diễn tiến' | localize }}</span>
+                <span class="jump-count-pill" *ngIf="treatmentPlanLogs.length">{{ treatmentPlanLogs.length }}</span>
+            </button>
+            <button type="button" class="btn-nav-pill" (click)="scrollToSection('section-treatment')">
+                <i class="fa-solid fa-tooth nav-icon text-cyan"></i>
+                <span>{{ 'Chỉ định điều trị' | localize }}</span>
+                <span class="jump-count-pill" *ngIf="treatmentDetails.length">{{ treatmentDetails.length }}</span>
+            </button>
+            <button type="button" class="btn-nav-pill" (click)="scrollToSection('section-billing')">
+                <i class="fa-solid fa-file-invoice-dollar nav-icon text-emerald"></i>
+                <span>{{ 'Viện phí' | localize }}</span>
+            </button>
+            <button type="button" class="btn-nav-pill" (click)="scrollToSection('section-patient')">
+                <i class="fa-solid fa-user-injured nav-icon text-purple"></i>
+                <span>{{ 'Bệnh nhân' | localize }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Clinical Dashboard -->
+    <div class="clinical-dashboard">
+        <!-- Vùng nội dung chính bên trái -->
+        <div class="main-content">
+            <!-- Mobile & Tablet Patient Quick Glance Card (< 1200px) -->
+            <div class="ultimate-luxury-card mobile-patient-quick-card d-xl-none mb-4" *ngIf="patientInfo">
+                <div class="p-3 p-sm-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="mobile-avatar-circle"
+                                [ngClass]="patientInfo.cuS_GENDER === 2 ? 'avatar-female' : 'avatar-male'">
+                                <i class="fa-solid fa-user-injured"></i>
+                            </div>
+                            <div>
+                                <div class="fw-black text-slate-dark fs-5 lh-sm mb-1">{{ patientInfo.cuS_NAME }}</div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 text-muted fw-bold small">
+                                    <span class="ultimate-code-chip">
+                                        <i class="fa-solid fa-id-card text-indigo me-1"></i>{{ patientInfo.cuS_CODE }}
+                                    </span>
+                                    <span>•</span>
+                                    <span class="text-slate-deep">
+                                        {{ patientInfo.cuS_GENDER === 1 ? ('Nam' | localize) : ('Nữ' | localize) }},
+                                        {{ patientInfo.age }} tuổi
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <a [href]="'tel:' + patientInfo.cuS_PHONE"
+                            class="btn-luxury-action btn-luxury-phone rounded-pill px-3.5 py-2"
+                            *ngIf="patientInfo.cuS_PHONE">
+                            <i class="fa-solid fa-phone text-emerald"></i>
+                            <span class="fw-black">{{ formatPhoneNumber(patientInfo.cuS_PHONE) }}</span>
+                        </a>
+                    </div>
+
+                    <!-- Cảnh báo tiền sử bệnh nổi bật trên mobile/tablet -->
+                    <div class="medical-history-box has-history mt-3" *ngIf="patientInfo.cuS_MEDICAL_HISTORY">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="fa-solid fa-triangle-exclamation warning-icon mt-1 flex-shrink-0"></i>
+                            <div>
+                                <span class="fw-black text-crimson text-uppercase me-1">{{ 'Tiền sử bệnh:' | localize
+                                    }}</span>
+                                <span class="fw-bold text-slate-dark">{{ patientInfo.cuS_MEDICAL_HISTORY }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. Card Thông Tin Khám Bệnh (Clinical Examination Notes) -->
+            <div class="ultimate-luxury-card mb-4" id="section-clinical">
+                <div
+                    class="ultimate-luxury-header-zone d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h5 class="ultimate-title mb-0 d-flex align-items-center">
+                        <span class="icon-orb icon-orb-clinical"><i class="fa-solid fa-stethoscope"></i></span>
+                        <span>{{ 'Thông Tin Khám Bệnh' | localize }}</span>
+                    </h5>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="draft-autosave-pill" *ngIf="lastDraftSavedAt"
+                            title="{{ 'Dữ liệu đang được tự động sao lưu vào trình duyệt để phòng mất điện/thoát nhầm' | localize }}">
+                            <i class="fa-solid fa-cloud-arrow-up text-emerald"></i>
+                            <span>{{ 'Đã lưu nháp lúc' | localize }} {{ lastDraftSavedAt | date:'HH:mm:ss' }}</span>
+                            <button type="button" class="btn-discard-draft" (click)="discardLocalDraft()"
+                                title="{{ 'Xóa bản nháp này' | localize }}">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </span>
+                        <button type="button" class="btn-xray-shortcut-pill" *ngIf="patientInfo?.cuS_ID"
+                            (click)="openAttachmentsStudio()"
+                            title="{{ 'Mở nhanh Kho phim X-Quang & Cận lâm sàng' | localize }}">
+                            <i class="fa-solid fa-x-ray"></i>
+                            <span>{{ 'Phim X-Quang' | localize }}</span>
+                            <span class="xray-count-badge" *ngIf="attachmentCount > 0">{{ attachmentCount }}</span>
+                        </button>
+                        <span class="luxury-badge badge-visit">
+                            <span class="badge-icon-box"><i class="fa-solid fa-notes-medical text-icon-indigo"></i></span>
+                            <span class="badge-text">{{ 'Hồ sơ lâm sàng' | localize }}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="p-3 p-md-4">
+                    <div class="row g-3 g-md-4">
+                        <!-- Hàng Bác sĩ điều trị chính & Ngày khám -->
+                        <div class="col-12">
+                            <div class="clinic-doctor-field-inline p-3 p-md-4 rounded-4">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-lg-7 col-md-12">
+                                        <label class="form-label-luxury">
+                                            <span class="label-icon-badge icon-badge-doctor"><i
+                                                    class="fa-solid fa-user-doctor"></i></span>
+                                            <span>{{ 'Bác sĩ điều trị chính' | localize }}</span>
+                                            <span class="text-danger ms-1">*</span>
+                                        </label>
+                                        <div class="d-flex align-items-center gap-2 doctor-inline-box">
+                                            <span class="doctor-prefix-pill">BS.</span>
+                                            <div class="flex-grow-1">
+                                                <app-dropdown [dataList]="listDoctors" labelField="emP_NAME"
+                                                    valueField="emP_ID"
+                                                    [placeholder]="'Chọn bác sĩ điều trị...' | localize"
+                                                    [(selectedValue)]="selectedDoctor"
+                                                    (selectedValueChange)="scheduleDraftSave()"></app-dropdown>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-5 col-md-12">
+                                        <label class="form-label-luxury">
+                                            <span class="label-icon-badge icon-badge-calendar"><i
+                                                    class="fa-solid fa-calendar-day"></i></span>
+                                            <span>{{ 'Ngày khám bệnh' | localize }}</span>
+                                        </label>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="luxury-date-display-box flex-grow-1">
+                                                <i class="fa-regular fa-calendar text-indigo me-2"></i>
+                                                <span>
+                                                    {{ invoiceCreationDate ? (invoiceCreationDate | date: 'dd/MM/yyyy')
+                                                    :
+                                                    (examination.exM_DATE | date: 'dd/MM/yyyy') }}
+                                                </span>
+                                            </div>
+                                            <button type="button" class="btn-luxury-action btn-luxury-edit"
+                                                (click)="triggerDatePickerClick()" *ngIf="!examination?.exM_CODE"
+                                                title="{{ 'Đổi ngày tạo' | localize }}">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                <span>{{ 'Đổi ngày' | localize }}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label-luxury">
+                                <span class="label-icon-badge icon-badge-complaint"><i
+                                        class="fa-solid fa-comment-medical"></i></span>
+                                <span>{{ 'Lý do đến khám (Chief Complaint)' | localize }}</span>
+                            </label>
+                            <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CHIEF_COMPLAINT"
+                                (ngModelChange)="scheduleDraftSave()"
+                                rows="2"
+                                placeholder="{{ 'Ví dụ: Đau nhức vùng răng hàm dưới bên phải, ê buốt khi uống nước lạnh...' | localize }}"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label-luxury">
+                                <span class="label-icon-badge icon-badge-signs"><i
+                                        class="fa-solid fa-microscope"></i></span>
+                                <span>{{ 'Dấu hiệu lâm sàng (Clinical Signs)' | localize }}</span>
+                            </label>
+                            <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CLINICAL_SIGNS"
+                                (ngModelChange)="scheduleDraftSave()"
+                                rows="3"
+                                placeholder="{{ '- Nướu sưng đỏ vùng R48&#10;- Lung lay độ 1, sâu mặt nhai...' | localize }}"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label-luxury">
+                                <span class="label-icon-badge icon-badge-diagnosis"><i
+                                        class="fa-solid fa-file-waveform"></i></span>
+                                <span>{{ 'Chẩn đoán (Diagnosis)' | localize }}</span>
+                            </label>
+                            <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_DIAGNOSIS"
+                                (ngModelChange)="scheduleDraftSave()"
+                                rows="3"
+                                placeholder="{{ 'Ví dụ: Viêm quanh thân răng R48 biến chứng, sâu ngà sâu R36...' | localize }}"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Kho Phim X-Quang & Cận Lâm Sàng (Ngay sau Khám Lâm Sàng, mặc định thu gọn tinh tế) -->
+            <div id="section-attachments" class="mb-4" *ngIf="patientInfo?.cuS_ID">
+                <app-medical-attachment #medicalAttachmentComp [refId]="patientInfo.cuS_ID"
+                    [exmId]="examination?.exM_ID || ''" refType="XRAY" title="Hình ảnh X-Quang & Hồ sơ bệnh án"
+                    iconClass="fa-solid fa-x-ray" [autoConfirm]="true" [collapsible]="true" [isExpanded]="false"
+                    [canUpload]="isGranted('Pages.Medical.Examination.Update') || isGranted('Pages.Medical.Examination.Create')"
+                    [canDelete]="isGranted('Pages.Medical.Examination.Delete')">
+                </app-medical-attachment>
+            </div>
+
+            <!-- 3. Card Kế Hoạch & Diễn Tiến Điều Trị (Mặc định thu gọn, bấm để sổ ra) -->
+            <app-treatment-plan [examinationId]="examination?.exM_ID || ''" [initialPlans]="treatmentPlanLogs"
+                [treatmentDetails]="treatmentDetails" [listDoctors]="listDoctors" [defaultDoctorId]="selectedDoctor"
+                (plansChange)="onTreatmentPlansChange($event)"
+                (requestCreateAppointment)="onRequestAppointmentFromPlan($event)">
+            </app-treatment-plan>
+
+            <!-- 3. Card Chỉ Định Điều Trị (Treatment Plan & Details) -->
+            <div class="ultimate-luxury-card mb-4" id="section-treatment">
+                <div
+                    class="ultimate-luxury-header-zone d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="ultimate-title mb-0 d-flex align-items-center">
+                            <span class="icon-orb icon-orb-treatment"><i class="fa-solid fa-tooth"></i></span>
+                            <span>{{ 'Chỉ Định Điều Trị' | localize }}</span>
+                        </h5>
+                        <span class="ultimate-counter-badge" *ngIf="treatmentDetails.length">
+                            <span class="counter-num">{{ treatmentDetails.length }}</span>
+                            <span class="counter-lbl">{{ 'dịch vụ' | localize }}</span>
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Toggle Chế độ xem Thẻ / Bảng -->
+                        <div class="luxury-segmented-control">
+                            <button type="button" class="segment-btn" [class.active]="treatmentViewMode === 'card'"
+                                (click)="treatmentViewMode = 'card'"
+                                title="{{ 'Chế độ thẻ cảm ứng (Tối ưu Mobile/Tablet)' | localize }}">
+                                <i class="fa-solid fa-table-cells-large"></i>
+                                <span class="d-none d-sm-inline">{{ 'Thẻ' | localize }}</span>
+                            </button>
+                            <button type="button" class="segment-btn" [class.active]="treatmentViewMode === 'table'"
+                                (click)="treatmentViewMode = 'table'" title="{{ 'Chế độ bảng chi tiết' | localize }}">
+                                <i class="fa-solid fa-table-list"></i>
+                                <span class="d-none d-sm-inline">{{ 'Bảng' | localize }}</span>
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn-luxury-primary d-inline-flex align-items-center gap-2"
+                            (click)="openServiceModal()">
+                            <i class="fa-solid fa-layer-group text-gold"></i>
+                            <span>{{ 'Chọn dịch vụ' | localize }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nội dung Dịch Vụ Chỉ Định -->
+                <div class="p-0">
+                    <div *ngIf="treatmentDetails.length > 0">
+                        <!-- 1. Giao diện Bảng chi tiết (treatmentViewMode === 'table') -->
+                        <div class="table-responsive luxury-table-container" *ngIf="treatmentViewMode === 'table'">
+                            <table class="table luxury-table align-middle mb-0" style="min-width: 960px">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 27%">{{ 'Dịch vụ / Vị trí Răng' | localize }}</th>
+                                        <th style="width: 7%" class="text-center">{{ 'SL' | localize }}</th>
+                                        <th style="width: 14%" class="text-end">{{ 'Đơn giá' | localize }}</th>
+                                        <th style="width: 14%" class="text-end">{{ 'Giá sau giảm' | localize }}</th>
+                                        <th style="width: 13%">{{ 'Trạng thái' | localize }}</th>
+                                        <th style="width: 10%">{{ 'Bảo hành' | localize }}</th>
+                                        <th style="width: 11%" class="text-end">{{ 'Thành tiền' | localize }}</th>
+                                        <th style="width: 4%" class="text-center"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of treatmentDetails; let i = index"
+                                        [class.row-premium-disabled]="+item.tD_STATUS === 3"
+                                        class="luxury-row-interactive">
+                                        <!-- Cột 1: Tên Dịch vụ & Răng & Cam kết -->
+                                        <td>
+                                            <div class="fw-black text-slate-dark fs-6 mb-2 text-wrap-service">
+                                                {{ item.srV_NAME }}
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <span class="small-tag-label d-inline-flex align-items-center gap-1">
+                                                    <i class="fa-solid fa-tooth text-cyan"></i>
+                                                    <span>{{ 'Răng:' | localize }}</span>
+                                                </span>
+                                                <span
+                                                    class="badge premium-tooth-badge d-inline-flex align-items-center gap-1.5"
+                                                    [class.cursor-pointer]="+item.tD_STATUS === 0"
+                                                    [class.disabled-badge]="+item.tD_STATUS !== 0"
+                                                    (click)="+item.tD_STATUS === 0 && openToothChart(item)">
+                                                    <span>{{ item.tD_TOOTH_NUMBER || ('Chưa chọn' | localize) }}</span>
+                                                    <i class="fa-solid fa-pen-to-square small text-indigo"
+                                                        *ngIf="+item.tD_STATUS === 0"></i>
+                                                </span>
+
+                                                <!-- Badge Ký cam kết thủ thuật -->
+                                                <ng-container [ngSwitch]="item.consentStatus || item.consenT_STATUS">
+                                                    <span *ngSwitchCase="'SIGNED'"
+                                                        class="luxury-consent-pill consent-signed cursor-pointer"
+                                                        (click)="openProcedureConsent(item)"
+                                                        title="Đã ký cam kết thủ thuật - Bấm để xem hoặc in">
+                                                        <i class="fa-solid fa-circle-check"></i>
+                                                        <span class="font-monospace">{{ item.consenT_DOC_ID || 'Đã ký'
+                                                            }}</span>
+                                                        <i class="fa-solid fa-eye ms-0.5"></i>
+                                                    </span>
+
+                                                    <span *ngSwitchCase="'REJECTED'"
+                                                        class="luxury-consent-pill consent-rejected cursor-pointer"
+                                                        (click)="openProcedureConsent(item)"
+                                                        title="Bệnh nhân từ chối thực hiện thủ thuật">
+                                                        <i class="fa-solid fa-ban"></i>
+                                                        <span>Từ chối</span>
+                                                    </span>
+
+                                                    <span *ngSwitchCase="'DOCTOR_VERIFIED'"
+                                                        class="luxury-consent-pill consent-waiting cursor-pointer"
+                                                        (click)="openProcedureConsent(item)"
+                                                        title="Bác sĩ đã xác nhận tư vấn - Chờ bệnh nhân ký trên Tablet">
+                                                        <i class="fa-solid fa-tablet-screen-button"></i>
+                                                        <span>Chờ ký Tablet</span>
+                                                    </span>
+
+                                                    <span *ngSwitchDefault
+                                                        class="luxury-consent-pill consent-default cursor-pointer"
+                                                        (click)="openProcedureConsent(item)"
+                                                        title="Bấm để mở Phiếu đồng ý thực hiện thủ thuật và ký trên Tablet">
+                                                        <i class="fa-solid fa-file-signature"></i>
+                                                        <span>Ký cam kết</span>
+                                                    </span>
+                                                </ng-container>
+                                            </div>
+                                        </td>
+
+                                        <!-- Cột 2: Số lượng -->
+                                        <td class="text-center">
+                                            <input type="number"
+                                                class="form-control luxury-input-number text-center mx-auto"
+                                                [(ngModel)]="item.tD_QUANTITY" (change)="onQuantityChange(item)"
+                                                [name]="'qty_' + i" min="1" [disabled]="+item.tD_STATUS !== 0" />
+                                        </td>
+
+                                        <!-- Cột 3: Đơn giá gốc & Popover Giảm giá -->
+                                        <td class="position-relative">
+                                            <div class="discount-trigger-wrapper d-flex flex-column align-items-end">
+                                                <div class="clinic-grid-price-input-wrapper w-100"
+                                                    [class.text-muted]="+item.tD_STATUS !== 0">
+                                                    <div
+                                                        class="d-flex align-items-center justify-content-end gap-1 border-bottom-premium">
+                                                        <input type="text"
+                                                            class="form-control luxury-grid-price-input text-end fw-bold"
+                                                            [ngModel]="item.displayPrice || (item.tD_UNIT_PRICE | number: '1.0-0')"
+                                                            (ngModelChange)="onGridPriceRawChange($event, item)"
+                                                            (blur)="onGridPriceBlur(item)"
+                                                            [disabled]="+item.tD_STATUS !== 0" placeholder="0" />
+                                                        <span class="currency-premium">đ</span>
+                                                    </div>
+                                                    <span
+                                                        class="price-to-text text-muted d-block text-end mt-1 small position-absolute end-0"
+                                                        *ngIf="item.tD_PRICE_TO > 0">
+                                                        - {{ item.tD_PRICE_TO | number }} đ
+                                                    </span>
+                                                </div>
+
+                                                <button type="button"
+                                                    class="btn btn-luxury-tag mt-1.5 d-inline-flex align-items-center gap-1.5"
+                                                    [class.tag-danger]="item.discountValue > 0 && +item.tD_STATUS === 0"
+                                                    [disabled]="+item.tD_STATUS !== 0"
+                                                    (click)="toggleDiscountPanel(item, $event)">
+                                                    <i class="fa-solid fa-tags icon-gold-mini"></i>
+                                                    <span>
+                                                        {{
+                                                        item.discountValue > 0
+                                                        ? '-' + (item.discountValue | number) + (item.discountType ===
+                                                        'PERCENT' ? '%' : 'đ/Răng')
+                                                        : ('Giảm giá' | localize)
+                                                        }}
+                                                    </span>
+                                                </button>
+
+                                                <!-- Popover panel giảm giá -->
+                                                <div class="discount-popover-panel premium-popover shadow-lg p-2.5 rounded-3 border"
+                                                    *ngIf="item.showDiscountPanel" (click)="$event.stopPropagation()">
+                                                    <div class="d-flex align-items-center gap-1.5">
+                                                        <input type="text"
+                                                            class="form-control form-control-sm text-end fw-bold"
+                                                            [ngModel]="item.discountValue === 0 ? '' : (item.discountValue | number)"
+                                                            (ngModelChange)="onDiscountValueChange(item, $event)"
+                                                            [name]="'discVal_' + i" placeholder="0" />
+                                                        <select
+                                                            class="form-select form-select-sm bg-light fw-bold custom-discount-select"
+                                                            [(ngModel)]="item.discountType"
+                                                            (change)="onDiscountTypeChange(item)"
+                                                            [name]="'discType_' + i" style="max-width: 70px">
+                                                            <option value="VND">đ</option>
+                                                            <option value="PERCENT">%</option>
+                                                        </select>
+                                                        <button type="button"
+                                                            class="btn btn-sm btn-light px-2 text-muted fw-bold"
+                                                            (click)="item.showDiscountPanel = false">
+                                                            &times;
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <!-- Cột 4: Giá sau giảm -->
+                                        <td>
+                                            <div
+                                                class="d-flex align-items-center justify-content-end gap-1 border-bottom-premium">
+                                                <input type="text"
+                                                    class="form-control luxury-grid-price-input text-end text-emerald fw-bold"
+                                                    [ngModel]="item.tD_FINAL_PRICE_PER_UNIT | number"
+                                                    (ngModelChange)="onFinalPricePerUnitChange(item, $event)"
+                                                    [name]="'finalPricePerUnit_' + i"
+                                                    [disabled]="+item.tD_STATUS !== 0" />
+                                                <span class="currency-premium text-emerald">đ</span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Cột 5: Trạng thái điều trị -->
+                                        <td>
+                                            <select class="form-select luxury-status-select"
+                                                [(ngModel)]="item.tD_STATUS"
+                                                (change)="item.tD_STATUS = +item.tD_STATUS; onStatusChange(item)"
+                                                [name]="'status_' + i" [class.status-yet]="+item.tD_STATUS === 0"
+                                                [class.status-doing]="+item.tD_STATUS === 1"
+                                                [class.status-done]="+item.tD_STATUS === 2"
+                                                [class.status-stop]="+item.tD_STATUS === 3">
+                                                <option [value]="0">{{ 'Chưa điều trị' | localize }}</option>
+                                                <option [value]="1">{{ 'Đang điều trị' | localize }}</option>
+                                                <option [value]="2">{{ 'Hoàn tất' | localize }}</option>
+                                                <option [value]="3">{{ 'Ngưng điều trị' | localize }}</option>
+                                            </select>
+                                        </td>
+
+                                        <!-- Cột 6: Bảo hành -->
+                                        <td>
+                                            <div *ngIf="item.tD_HAS_WARRANTY" class="warranty-badge-container">
+                                                <ng-container *ngIf="+item.tD_STATUS === 2; else statusNotDone">
+                                                    <span
+                                                        class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-1.5 mb-1">
+                                                        <i class="fa-solid fa-shield-halved text-luxury-gold"></i>
+                                                        <span>{{ convertMonthsToYears(item) }}</span>
+                                                    </span>
+                                                    <div class="expired-date-picker-wrapper">
+                                                        <small
+                                                            class="text-muted d-flex align-items-center gap-1 expired-date-text text-nowrap">
+                                                            <span>{{ 'Hạn:' | localize }}</span>
+                                                            <strong
+                                                                class="text-indigo editable-date d-inline-flex align-items-center gap-1">
+                                                                <span>{{ item.tD_WARRANTY_EXPIRED_DATE | date:
+                                                                    'dd/MM/yyyy' }}</span>
+                                                                <i
+                                                                    class="fa-solid fa-pen-to-square small-edit-icon text-indigo"></i>
+                                                            </strong>
+                                                        </small>
+                                                        <input type="date" class="invisible-warranty-date-picker"
+                                                            [ngModel]="item.tD_WARRANTY_EXPIRED_DATE | date: 'yyyy-MM-dd'"
+                                                            (ngModelChange)="onWarrantyDateChange($event, item)" />
+                                                    </div>
+                                                </ng-container>
+                                                <ng-template #statusNotDone>
+                                                    <span class="badge bg-premium-info-light text-nowrap">
+                                                        {{ 'Kích hoạt khi xong' | localize }}
+                                                    </span>
+                                                </ng-template>
+                                            </div>
+                                            <div *ngIf="!item.tD_HAS_WARRANTY" class="text-center">
+                                                <span class="text-muted opacity-50">-</span>
+                                            </div>
+                                        </td>
+
+                                        <!-- Cột 7: Thành tiền -->
+                                        <td class="text-end text-slate-dark fw-black fs-5 text-nowrap class-total-row">
+                                            {{ item.tD_FINAL_PRICE | number }}
+                                            <span class="currency-final">đ</span>
+                                        </td>
+
+                                        <!-- Cột 8: Hành động xóa -->
+                                        <td class="text-center">
+                                            <button class="btn btn-luxury-delete"
+                                                [class.text-danger]="+item.tD_STATUS === 0"
+                                                (click)="+item.tD_STATUS === 0 && removeRow(i)"
+                                                [disabled]="+item.tD_STATUS !== 0" title="{{ 'Xóa dòng' | localize }}">
+                                                <i class="fa-regular fa-trash-can fs-6"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 2. Giao diện Card Dịch Vụ Cảm Ứng (treatmentViewMode === 'card') -->
+                        <div class="mobile-treatment-card-list p-3 p-md-4" *ngIf="treatmentViewMode === 'card'">
+                            <div class="mobile-treatment-card mb-3" *ngFor="let item of treatmentDetails; let i = index"
+                                [class.row-premium-disabled]="+item.tD_STATUS === 3">
+                                <!-- Header Card -->
+                                <div class="mobile-card-head d-flex justify-content-between align-items-start gap-2">
+                                    <div class="flex-grow-1">
+                                        <span class="service-index-badge me-2">#{{ i + 1 }}</span>
+                                        <span class="fw-black text-slate-dark fs-5 lh-base">{{ item.srV_NAME }}</span>
+                                    </div>
+                                    <button type="button" class="btn-luxury-action btn-luxury-delete py-1.5 px-2.5"
+                                        [disabled]="+item.tD_STATUS !== 0"
+                                        (click)="+item.tD_STATUS === 0 && removeRow(i)" title="{{ 'Xóa' | localize }}">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Body Card -->
+                                <div class="p-3 p-sm-4">
+                                    <!-- Hàng 1: Răng FDI & Trạng thái điều trị -->
+                                    <div class="row g-3 mb-3 pb-3 border-bottom">
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label-luxury mb-1.5">
+                                                <i class="fa-solid fa-tooth text-cyan me-1.5"></i>
+                                                <span>{{ 'Vị trí răng (FDI):' | localize }}</span>
+                                            </label>
+                                            <div class="badge premium-tooth-badge w-100 py-2.5 px-3 d-flex align-items-center justify-content-between"
+                                                [class.cursor-pointer]="+item.tD_STATUS === 0"
+                                                [class.disabled-badge]="+item.tD_STATUS !== 0"
+                                                (click)="+item.tD_STATUS === 0 && openToothChart(item)">
+                                                <span class="text-truncate fs-6">{{ item.tD_TOOTH_NUMBER || ('Chưa chọn'
+                                                    |
+                                                    localize) }}</span>
+                                                <i class="fa-solid fa-pen-to-square ms-2 text-indigo"
+                                                    *ngIf="+item.tD_STATUS === 0"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label-luxury mb-1.5">
+                                                <i class="fa-solid fa-wave-square text-indigo me-1.5"></i>
+                                                <span>{{ 'Trạng thái:' | localize }}</span>
+                                            </label>
+                                            <select class="form-select luxury-status-select w-100 max-w-none py-2"
+                                                [(ngModel)]="item.tD_STATUS"
+                                                (change)="item.tD_STATUS = +item.tD_STATUS; onStatusChange(item)"
+                                                [name]="'m_status_' + i" [class.status-yet]="+item.tD_STATUS === 0"
+                                                [class.status-doing]="+item.tD_STATUS === 1"
+                                                [class.status-done]="+item.tD_STATUS === 2"
+                                                [class.status-stop]="+item.tD_STATUS === 3">
+                                                <option [value]="0">{{ 'Chưa điều trị' | localize }}</option>
+                                                <option [value]="1">{{ 'Đang điều trị' | localize }}</option>
+                                                <option [value]="2">{{ 'Hoàn tất' | localize }}</option>
+                                                <option [value]="3">{{ 'Ngưng điều trị' | localize }}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng 2: Số lượng & Đơn giá & Giảm giá -->
+                                    <div class="row g-3 mb-3 pb-3 border-bottom">
+                                        <div class="col-4 col-sm-3">
+                                            <label class="form-label-luxury mb-1.5">
+                                                <span>{{ 'SL:' | localize }}</span>
+                                            </label>
+                                            <input type="number" class="form-control text-center fw-black fs-6 py-2"
+                                                [(ngModel)]="item.tD_QUANTITY" (change)="onQuantityChange(item)"
+                                                [name]="'m_qty_' + i" min="1" [disabled]="+item.tD_STATUS !== 0" />
+                                        </div>
+                                        <div class="col-8 col-sm-9">
+                                            <label class="form-label-luxury mb-1.5">
+                                                <span>{{ 'Đơn giá gốc:' | localize }}</span>
+                                            </label>
+                                            <div class="d-flex align-items-center gap-2 position-relative">
+                                                <div class="input-group flex-grow-1">
+                                                    <input type="text" class="form-control text-end fw-bold fs-6 py-2"
+                                                        [ngModel]="item.displayPrice || (item.tD_UNIT_PRICE | number: '1.0-0')"
+                                                        (ngModelChange)="onGridPriceRawChange($event, item)"
+                                                        (blur)="onGridPriceBlur(item)"
+                                                        [disabled]="+item.tD_STATUS !== 0" placeholder="0" />
+                                                    <span class="input-group-text currency-premium fs-6">đ</span>
+                                                </div>
+
+                                                <button type="button" class="btn btn-luxury-tag py-2 px-3"
+                                                    [class.tag-danger]="item.discountValue > 0 && +item.tD_STATUS === 0"
+                                                    [disabled]="+item.tD_STATUS !== 0"
+                                                    (click)="toggleDiscountPanel(item, $event)"
+                                                    title="{{ 'Giảm giá' | localize }}">
+                                                    <i class="fa-solid fa-tags icon-gold-mini fs-6"></i>
+                                                </button>
+
+                                                <!-- Popover Giảm Giá Trên Mobile/Card -->
+                                                <div class="discount-popover-panel premium-popover shadow-lg p-2.5 rounded-3 border"
+                                                    *ngIf="item.showDiscountPanel" (click)="$event.stopPropagation()"
+                                                    style="position: absolute; right: 0; left: auto; top: 100%; z-index: 100;">
+                                                    <div class="d-flex align-items-center gap-1.5">
+                                                        <input type="text"
+                                                            class="form-control form-control-sm text-end fw-bold"
+                                                            [ngModel]="item.discountValue === 0 ? '' : (item.discountValue | number)"
+                                                            (ngModelChange)="onDiscountValueChange(item, $event)"
+                                                            [name]="'m_discVal_' + i" placeholder="0"
+                                                            style="max-width: 95px" />
+                                                        <select class="form-select form-select-sm bg-light fw-bold"
+                                                            [(ngModel)]="item.discountType"
+                                                            (change)="onDiscountTypeChange(item)"
+                                                            [name]="'m_discType_' + i" style="max-width: 70px">
+                                                            <option value="VND">đ</option>
+                                                            <option value="PERCENT">%</option>
+                                                        </select>
+                                                        <button type="button"
+                                                            class="btn btn-sm btn-light px-2 text-muted fw-bold"
+                                                            (click)="item.showDiscountPanel = false">
+                                                            &times;
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng 3: Đơn giá sau giảm & Thành tiền -->
+                                    <div class="d-flex justify-content-between align-items-center py-1">
+                                        <div>
+                                            <span class="small fw-bold text-muted d-block">{{ 'Giá sau giảm:' | localize
+                                                }}</span>
+                                            <span class="fw-black text-emerald fs-5">{{ (item.tD_FINAL_PRICE_PER_UNIT |
+                                                number) || '0' }} đ</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="small fw-bold text-muted d-block">{{ 'Thành tiền:' | localize
+                                                }}</span>
+                                            <span class="fw-black fs-4 text-indigo">{{ (item.tD_FINAL_PRICE | number) ||
+                                                '0' }} đ</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng Cam kết đồng ý thủ thuật trên Mobile & Tablet Card -->
+                                    <div
+                                        class="mt-3 pt-3 border-top-dashed d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <span class="fw-bold text-slate-deep d-inline-flex align-items-center gap-1.5">
+                                            <i class="fa-solid fa-file-contract text-indigo"></i>
+                                            <span>{{ 'Cam kết thủ thuật:' | localize }}</span>
+                                        </span>
+
+                                        <ng-container [ngSwitch]="item.consentStatus">
+                                            <button type="button" *ngSwitchCase="'SIGNED'"
+                                                class="luxury-consent-pill consent-signed border-0"
+                                                (click)="openProcedureConsent(item)">
+                                                <i class="fa-solid fa-circle-check"></i>
+                                                <span class="font-monospace">{{ item.consenT_DOC_ID || 'Đã ký cam kết'
+                                                    }}</span>
+                                            </button>
+
+                                            <button type="button" *ngSwitchCase="'REJECTED'"
+                                                class="luxury-consent-pill consent-rejected border-0"
+                                                (click)="openProcedureConsent(item)">
+                                                <i class="fa-solid fa-ban"></i>
+                                                <span>Từ chối thủ thuật</span>
+                                            </button>
+
+                                            <button type="button" *ngSwitchCase="'DOCTOR_VERIFIED'"
+                                                class="luxury-consent-pill consent-waiting border-0"
+                                                (click)="openProcedureConsent(item)">
+                                                <i class="fa-solid fa-tablet-screen-button"></i>
+                                                <span>Chờ ký Tablet</span>
+                                            </button>
+
+                                            <button type="button" *ngSwitchDefault
+                                                class="luxury-consent-pill consent-default"
+                                                (click)="openProcedureConsent(item)">
+                                                <i class="fa-solid fa-signature"></i>
+                                                <span>Ký cam kết</span>
+                                            </button>
+                                        </ng-container>
+                                    </div>
+
+                                    <!-- Hàng 4: Bảo hành nếu có -->
+                                    <div class="mt-3 pt-2.5 border-top-dashed d-flex justify-content-between align-items-center"
+                                        *ngIf="item.tD_HAS_WARRANTY">
+                                        <span
+                                            class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-1.5">
+                                            <i class="fa-solid fa-shield-halved text-luxury-gold"></i>
+                                            <span>{{ convertMonthsToYears(item) }}</span>
+                                        </span>
+                                        <span class="text-muted fw-semibold" *ngIf="+item.tD_STATUS === 2">
+                                            {{ 'Hạn:' | localize }} <strong class="text-slate-dark">{{
+                                                item.tD_WARRANTY_EXPIRED_DATE | date: 'dd/MM/yyyy' }}</strong>
+                                        </span>
+                                        <span class="badge bg-premium-info-light" *ngIf="+item.tD_STATUS !== 2">
+                                            {{ 'Kích hoạt khi hoàn tất' | localize }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State cao cấp khi chưa có dịch vụ nào -->
+                    <div class="text-center py-5 px-3 empty-table-state" *ngIf="treatmentDetails.length === 0">
+                        <div class="empty-state-icon mb-3">
+                            <i class="fa-solid fa-tooth text-indigo"></i>
+                        </div>
+                        <h5 class="fw-black text-slate-dark mb-1">{{ 'Chưa có dịch vụ điều trị nào được chỉ định' |
+                            localize }}</h5>
+                        <p class="text-muted fs-6 mb-4">{{ 'Nhấn nút bên dưới để chọn các dịch vụ từ danh mục phòng
+                            khám' | localize }}</p>
+                        <button type="button"
+                            class="btn-luxury-primary px-4 py-2.5 d-inline-flex align-items-center gap-2"
+                            (click)="openServiceModal()">
+                            <i class="fa-solid fa-layer-group text-gold"></i>
+                            <span>{{ 'Chọn dịch vụ từ danh mục' | localize }}</span>
+                        </button>
+                    </div>
+
+                    <!-- 3. Khối Tổng Hợp Hóa Đơn Tài Chính -->
+                    <div class="luxury-billing-summary p-3 p-md-4 border-top" id="section-billing">
+                        <div class="row justify-content-end">
+                            <div class="col-md-8 col-lg-7 col-xl-6">
+                                <div class="billing-line">
+                                    <span class="billing-label d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-receipt text-slate-500"></i>
+                                        <span>{{ 'Tổng chưa giảm:' | localize }}</span>
+                                    </span>
+                                    <span class="billing-value text-slate-dark fs-5 fw-black">
+                                        {{ totalRawBeforeDiscount | number }}
+                                        <span class="billing-unit">đ</span>
+                                    </span>
+                                </div>
+
+                                <div class="billing-line align-items-center">
+                                    <span class="billing-label d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-percent text-amber"></i>
+                                        <span>{{ 'Giảm giá thêm:' | localize }}</span>
+                                    </span>
+                                    <div class="input-group luxury-input-group">
+                                        <input type="text" class="form-control text-end fw-bold"
+                                            [ngModel]="globalDiscountValue === 0 ? '' : (globalDiscountValue | number)"
+                                            (ngModelChange)="onGlobalDiscountValueChange($event)"
+                                            name="globalDiscountValue" />
+                                        <select class="form-select fw-bold bg-light luxury-select-clean"
+                                            [(ngModel)]="globalDiscountType"
+                                            (ngModelChange)="onGlobalDiscountTypeChange()" name="globalDiscountType">
+                                            <option value="VND">đ</option>
+                                            <option value="PERCENT">%</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="billing-line">
+                                    <span class="billing-label d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-tags text-rose"></i>
+                                        <span>{{ 'Tổng giá giảm:' | localize }}</span>
+                                    </span>
+                                    <span class="billing-value text-danger-premium fs-5 fw-bold">
+                                        - {{ examination.exM_TOTAL_DISCOUNT | number }}
+                                        <span class="billing-unit">đ</span>
+                                    </span>
+                                </div>
+
+                                <div class="luxury-divider-summary"></div>
+
+                                <!-- Khối Tổng tiền -->
+                                <div class="grand-total-luxury-box mb-3">
+                                    <div class="billing-line total-final-line m-0">
+                                        <span class="final-label d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-coins text-indigo"></i>
+                                            <span>{{ 'TỔNG PHẢI THU:' | localize }}</span>
+                                        </span>
+                                        <span class="final-value-grand">
+                                            {{ examination.exM_FINAL_AMOUNT | number }}
+                                            <span class="final-unit">đ</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Khối Dư nợ / Hoàn tất -->
+                                <div class="grand-total-luxury-box debt-box" [class.debt-zero-box]="debtAmount === 0">
+                                    <div class="billing-line total-debt-line m-0">
+                                        <span class="debt-label d-flex align-items-center gap-2">
+                                            <i *ngIf="debtAmount === 0"
+                                                class="fa-solid fa-circle-check icon-status-glow text-emerald"></i>
+                                            <i *ngIf="debtAmount > 0"
+                                                class="fa-solid fa-circle-exclamation icon-status-glow text-crimson"></i>
+                                            <span>
+                                                {{
+                                                debtAmount === 0
+                                                ? ('HOÀN TẤT THANH TOÁN' | localize)
+                                                : ('DƯ NỢ CHƯA THU' | localize)
+                                                }}
+                                            </span>
+                                        </span>
+
+                                        <span class="debt-value-grand">
+                                            {{ debtAmount | number }}
+                                            <span class="final-unit">đ</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Bệnh Nhân & Thanh Toán bên phải -->
+        <div class="patient-sidebar" id="section-patient">
+            <!-- 1. Thẻ Bệnh Nhân (Đồng bộ Customer Detail V3) -->
+            <div class="ultimate-luxury-card patient-card">
+                <div class="patient-card-header text-center">
+                    <div class="avatar-circle-wrapper mb-3 mx-auto"
+                        [ngClass]="patientInfo.cuS_GENDER === 2 ? 'avatar-female' : 'avatar-male'">
+                        <i class="fa-solid fa-user-injured" style="font-size: 30px"></i>
+                    </div>
+                    <h4 class="mb-2 fw-black text-slate-dark fs-4">{{ patientInfo.cuS_NAME }}</h4>
+                    <span class="ultimate-customer-code-badge">
+                        <i class="fa-solid fa-id-card text-indigo"></i>
+                        <span class="code-value">{{ patientInfo.cuS_CODE }}</span>
+                    </span>
+                </div>
+
+                <div class="patient-card-body p-4">
+                    <!-- Danh sách thông tin phẳng kiểu customer-detail -->
+                    <div class="ultimate-luxury-flat-list mb-3">
+                        <div
+                            class="ultimate-admin-flat-row d-flex align-items-center justify-content-between py-2 px-2">
+                            <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Ngày sinh' | localize
+                                }}</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold text-slate-dark fs-6">{{ patientInfo.cuS_DOB | date:
+                                    'dd/MM/yyyy'
+                                    }}</span>
+                                <span class="ultimate-age-pill">{{ patientInfo.age }}t</span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="ultimate-admin-flat-row d-flex align-items-center justify-content-between py-2 px-2">
+                            <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Giới tính' | localize }}</span>
+                            <span class="ultimate-gender-luxury-badge"
+                                [ngClass]="patientInfo.cuS_GENDER === 1 ? 'gender-sapphire-male' : patientInfo.cuS_GENDER === 2 ? 'gender-rose-female' : 'gender-slate-other'">
+                                <i class="fas me-1.5" [class.fa-mars]="patientInfo.cuS_GENDER === 1"
+                                    [class.fa-venus]="patientInfo.cuS_GENDER === 2"></i>
+                                {{ patientInfo.cuS_GENDER === 1 ? 'Nam' : patientInfo.cuS_GENDER === 2 ? 'Nữ' :
+                                'Khác'
+                                }}
+                            </span>
+                        </div>
+
+                        <div
+                            class="ultimate-admin-flat-row d-flex align-items-center justify-content-between py-2 px-2">
+                            <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Điện thoại' | localize
+                                }}</span>
+                            <span class="fw-black text-indigo fs-6">
+                                {{ formatPhoneNumber(patientInfo.cuS_PHONE) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tiền sử bệnh lý -->
+                    <div class="mb-3">
+                        <div class="ultimate-admin-dot-tag tag-admin-rose mb-2">
+                            <span>{{ 'Tiền sử bệnh lý' | localize }}</span>
+                        </div>
+                        <div class="medical-history-box" [class.has-history]="!!patientInfo.cuS_MEDICAL_HISTORY">
+                            <i class="fa-solid fa-triangle-exclamation warning-icon me-2"
+                                *ngIf="patientInfo.cuS_MEDICAL_HISTORY"></i>
+                            <span>{{ patientInfo.cuS_MEDICAL_HISTORY || ('Không ghi nhận bệnh lý đặc biệt' |
+                                localize)
+                                }}</span>
+                        </div>
+                    </div>
+
+                    <div class="info-EXM">
+                        <div class="luxury-divider">
+                            <div class="divider-line"></div>
+                            <div class="divider-badge">
+                                <i class="fa-solid fa-receipt text-indigo"></i>
+                            </div>
+                        </div>
+
+                        <!-- Badge Mã Phiếu Khám -->
+                        <div class="d-flex justify-content-center align-items-center mb-3">
+                            <div class="clinic-exam-code-badge-wrapper">
+                                <span class="exam-code-badge is-saved" *ngIf="examination?.exM_CODE">
+                                    <span class="pulse-dot bg-indigo"></span>
+                                    <span class="label-title">{{ 'MÃ PHIẾU:' | localize }}</span>
+                                    <strong class="code-text">{{ examination?.exM_CODE }}</strong>
+                                </span>
+
+                                <span class="exam-code-badge is-new" *ngIf="!examination?.exM_CODE">
+                                    <span class="pulse-dot bg-emerald"></span>
+                                    <i class="fa-solid fa-sparkles text-emerald small"></i>
+                                    <strong class="code-text text-uppercase">{{ 'Phiếu tạo mới' | localize
+                                        }}</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Ngày tạo phiếu khám -->
+                        <div class="form-group mb-4 clinic-date-container">
+                            <label class="form-label-luxury mb-2">
+                                <span class="label-icon-badge icon-badge-calendar"><i
+                                        class="fa-solid fa-calendar-check"></i></span>
+                                <span>{{ 'Ngày tạo phiếu khám' | localize }}</span>
+                            </label>
+
+                            <div class="clinic-date-card d-flex align-items-center justify-content-between p-3 position-relative"
+                                [class.is-disabled]="!!examination?.exM_CODE">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="clinic-date-icon-box d-flex align-items-center justify-content-center">
+                                        <i class="fa-solid fa-calendar-days text-indigo fs-4"></i>
+                                    </div>
+                                    <div class="clinic-date-info">
+                                        <div class="clinic-date-display">
+                                            {{
+                                            invoiceCreationDate
+                                            ? (invoiceCreationDate | date: 'dd/MM/yyyy')
+                                            : ('Chưa chọn ngày' | localize)
+                                            }}
+                                        </div>
+                                        <div class="clinic-date-subtext d-flex align-items-center gap-1">
+                                            <i class="fa-solid fa-sliders text-indigo"></i>
+                                            <span>{{ 'Điều chỉnh ngày tự do' | localize }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center position-relative target-actions-zone">
+                                    <button type="button"
+                                        class="btn btn-sm btn-light border fw-bold shadow-sm text-dark d-inline-flex align-items-center gap-1.5 px-2.5 py-2 btn-action-trigger"
+                                        [disabled]="!!examination?.exM_CODE">
+                                        <i class="fa-solid fa-arrow-rotate-left text-indigo"></i>
+                                        <span>{{ 'Lùi ngày' | localize }}</span>
+                                    </button>
+
+                                    <input type="date" class="invisible-absolute-date-picker"
+                                        [(ngModel)]="invoiceCreationDate" (ngModelChange)="onCreationDateChange($event)"
+                                        [max]="maxCurrentDate" [disabled]="!!examination?.exM_CODE"
+                                        name="invoiceCreationDate" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bác sĩ điều trị chính -->
+                        <div class="form-group mb-2 clinic-doctor-container">
+                            <label class="form-label-luxury mb-2">
+                                <span class="label-icon-badge icon-badge-doctor"><i class="fas fa-user-md"></i></span>
+                                <span>{{ 'Bác sĩ điều trị chính' | localize }}</span>
+                            </label>
+
+                            <div class="clinic-doctor-card d-flex align-items-center justify-content-between p-3 position-relative"
+                                [class.is-focused]="doctorDropdown.isOpen">
+                                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                                    <div
+                                        class="clinic-doctor-icon-avatar d-flex align-items-center justify-content-center shadow-sm">
+                                        <i class="fa-solid fa-stethoscope text-indigo fs-4"></i>
+                                        <span class="active-status-dot"></span>
+                                    </div>
+
+                                    <div class="clinic-doctor-info flex-grow-1">
+                                        <div class="position-relative w-100 select-wrapper-custom">
+                                            <div class="doctor-input-wrapper-inner d-flex align-items-center">
+                                                <span class="doctor-prefix-text fw-bold text-primary me-2">BS.</span>
+                                                <div class="flex-grow-1">
+                                                    <app-dropdown #doctorDropdown [dataList]="listDoctors"
+                                                        labelField="emP_NAME" valueField="emP_ID"
+                                                        [placeholder]="'Chọn bác sĩ điều trị...' | localize"
+                                                        [(selectedValue)]="selectedDoctor"
+                                                        (selectedValueChange)="scheduleDraftSave()"
+                                                        customClass="dropdown-up"></app-dropdown>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="clinic-doctor-subtext mt-1 d-flex align-items-center gap-1">
+                                            <i class="fa-solid fa-star text-gold"></i>
+                                            <span>{{ 'Quản lý ca bệnh & Chỉ định' | localize }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Thẻ Trạng Thái Thanh Toán & Giao Dịch -->
+            <div class="ultimate-luxury-card luxury-payment-card" *ngIf="examination?.exM_ID">
+                <div class="payment-card-header d-flex justify-content-between align-items-center">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="label-icon-badge icon-badge-vault"><i class="fa-solid fa-vault"></i></span>
+                        <span class="fw-black fs-6">{{ 'Trạng Thái Thanh Toán' | localize }}</span>
+                    </span>
+                    <span class="badge" [class.badge-paid]="debtAmount === 0" [class.badge-debt]="debtAmount > 0">
+                        {{ debtAmount === 0 ? ('Đã Tất Toán' | localize) : ('Còn Dư Nợ' | localize) }}
+                    </span>
+                </div>
+
+                <div class="payment-card-body p-4">
+                    <div class="financial-row">
+                        <div class="fin-label d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-file-invoice text-slate-500"></i>
+                            <span>{{ 'Tổng chi phí' | localize }}</span>
+                        </div>
+                        <div class="fin-value total">{{ examination.exM_FINAL_AMOUNT | number: '1.0-0' }} ₫</div>
+                    </div>
+
+                    <div class="financial-row">
+                        <div class="fin-label d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-hand-holding-dollar text-emerald"></i>
+                            <span>{{ 'Thực tế đã thu' | localize }}</span>
+                        </div>
+                        <div class="fin-value paid">{{ examination.totaL_PAID | number: '1.0-0' }} ₫</div>
+                    </div>
+
+                    <div class="financial-row highlight-debt" [class.is-settled]="debtAmount === 0">
+                        <div class="fin-label d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-clock"
+                                [ngClass]="debtAmount === 0 ? 'text-success' : 'text-danger'"></i>
+                            <span>{{ 'Dư nợ hiện tại' | localize }}</span>
+                        </div>
+                        <div class="fin-value debt" [class.text-success]="debtAmount === 0">
+                            {{ examination.exM_FINAL_AMOUNT - examination.totaL_PAID | number: '1.0-0' }} ₫
+                        </div>
+                    </div>
+
+                    <!-- Nhật ký thu tiền -->
+                    <div class="payment-history-section mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="history-title mb-0 d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-indigo"></i>
+                                <span>{{ 'Nhật ký thu tiền' | localize }}</span>
+                            </label>
+
+                            <button *ngIf="isGranted('Pages.Finance_Transaction.AdminBypass')" type="button"
+                                class="btn btn-xs rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1"
+                                [ngClass]="isAdminBypass ? 'btn-danger' : 'btn-outline-secondary'"
+                                (click)="toggleAdminBypass()">
+                                <i class="fa-solid"
+                                    [ngClass]="isAdminBypass ? 'fa-lock-open' : 'fa-shield-halved text-indigo'"></i>
+                                <span>{{ isAdminBypass ? ('Đóng Admin' | localize) : ('Admin' | localize) }}</span>
+                            </button>
+                        </div>
+
+                        <div class="history-timeline" *ngIf="paymentLogs && paymentLogs.length > 0; else noHistory">
+                            <div class="timeline-item d-flex justify-content-between align-items-center py-2 border-bottom-dashed"
+                                *ngFor="let log of paymentLogs; let i = index; let isLast = last">
+                                <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                    <span class="timeline-indicator-dot"
+                                        [ngClass]="log.fT_TYPE === 1 ? 'bg-success' : 'bg-danger'"></span>
+
+                                    <span class="log-date fw-semibold">{{ log.documenT_DATE | date: 'dd/MM/yy HH:mm'
+                                        }}</span>
+
+                                    <span *ngIf="log.fT_TYPE === 1"
+                                        class="badge bg-light-success text-success scale-xs">
+                                        {{ 'Thu' | localize }}
+                                    </span>
+                                    <span *ngIf="log.fT_TYPE === 2" class="badge bg-light-danger text-danger scale-xs">
+                                        {{ 'Chi' | localize }}
+                                    </span>
+
+                                    <span *ngIf="isLast"
+                                        class="badge rounded-pill bg-light-primary text-primary scale-xs">
+                                        {{ 'New' | localize }}
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="log-amount fw-black"
+                                        [ngClass]="log.fT_TYPE === 1 ? 'text-success' : 'text-danger'">
+                                        {{ log.fT_TYPE === 1 ? '+' : '-' }}{{ log.totaL_AMOUNT | number }} ₫
+                                    </span>
+
+                                    <div class="action-log-zone" *ngIf="
+                                            (isLast && isGranted('Pages.Finance_Transaction.EditLast')) ||
+                                            isAdminBypass
+                                        ">
+                                        <button type="button" class="btn-icon-log text-primary me-1"
+                                            (click)="editLog(log)" title="Sửa">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+                                        <button type="button" class="btn-icon-log text-danger"
+                                            (click)="deleteLog(log, i)" title="Xóa">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <ng-template #noHistory>
+                            <div
+                                class="text-muted fw-semibold text-center py-3 bg-light-soft rounded-3 border border-dashed">
+                                {{ 'Chưa có giao dịch thanh toán nào.' | localize }}
+                            </div>
+                        </ng-template>
+                    </div>
+
+                    <!-- Nút Lập Phiếu Thu Tiền Cao Cấp -->
+                    <div class="payment-action-wrapper mt-4"
+                        *ngIf="examination.exM_FINAL_AMOUNT - examination.totaL_PAID > 0">
+                        <button type="button" class="btn btn-ultimate-cinematic w-100" (click)="openReceiptModal()">
+                            <div class="laze-border-line"></div>
+                            <div class="photon-particles">
+                                <span class="photon pt-1"></span>
+                                <span class="photon pt-2"></span>
+                                <span class="photon pt-3"></span>
+                            </div>
+                            <div class="btn-ultimate-content">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                <span>{{ 'Tiến hành lập phiếu thu tiền' | localize }}</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 1: CHỌN DỊCH VỤ DỮ LIỆU LỚN (LUXURY + RESPONSIVE)          -->
+        <!-- ================================================================= -->
+        <div class="modal-overlay" *ngIf="isServiceModalOpen">
+            <div class="modal-dialog-service shadow-lg">
+                <div class="modal-header-custom luxury-modal-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fa-solid fa-list-check text-white"></i>
+                        </div>
+                        <h5 class="modal-title-custom mb-0 text-white fw-black">
+                            {{ 'DANH MỤC DỊCH VỤ PHÒNG KHÁM' | localize }}
+                        </h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white shadow-none" (click)="closeServiceModal()"
+                        [attr.aria-label]="'Close' | localize"></button>
+                </div>
+
+                <div class="modal-body-service">
+                    <!-- Danh mục sidebar bên trái (Chuyển thành thanh cuộn ngang trên Mobile) -->
+                    <div class="modal-sidebar-categories">
+                        <ul class="list-unstyled mb-0 category-list-track">
+                            <li class="category-item" [class.active]="selectedModalTypeId === null"
+                                (click)="selectModalType(null)">
+                                <span class="cat-icon cat-icon-all me-2"><i class="fa-solid fa-border-all"></i></span>
+                                <span>{{ 'Tất cả danh mục' | localize }}</span>
+                            </li>
+                            <li *ngFor="let type of serviceTypes" class="category-item"
+                                [class.active]="selectedModalTypeId === type.sT_ID"
+                                (click)="selectModalType(type.sT_ID)">
+                                <span class="cat-icon cat-icon-folder me-2"><i class="fa-solid fa-folder"></i></span>
+                                <span>{{ type.sT_NAME }}</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Bảng danh sách dịch vụ bên phải -->
+                    <div class="modal-main-services d-flex flex-column flex-grow-1">
+                        <div class="position-relative mb-3 flex-shrink-0">
+                            <i class="fa-solid fa-magnifying-glass modal-search-icon"></i>
+                            <input type="text" class="form-control modal-search-input"
+                                placeholder="{{ 'Tìm nhanh theo tên dịch vụ hoặc mã viết tắt...' | localize }}"
+                                [(ngModel)]="modalSearchKeyword" (input)="filterModalServices()" />
+                        </div>
+
+                        <div class="table-responsive modal-table-scroll flex-grow-1">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th style="width: 8%" class="text-center">{{ 'Chọn' | localize }}</th>
+                                        <th style="width: 14%" class="d-none d-md-table-cell">{{ 'Mã' | localize }}
+                                        </th>
+                                        <th style="width: 42%">{{ 'Tên dịch vụ' | localize }}</th>
+                                        <th style="width: 16%" class="d-none d-sm-table-cell">{{ 'Bảo hành' |
+                                            localize
+                                            }}</th>
+                                        <th style="width: 20%" class="text-end">{{ 'Đơn giá gốc' | localize }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let srv of filteredModalServices" (click)="toggleSelectService(srv)"
+                                        class="clickable-row" [class.table-active]="isServiceSelectedInModal(srv)">
+                                        <td class="text-center">
+                                            <input type="checkbox" class="form-check-input select-srv-checkbox"
+                                                [checked]="isServiceSelectedInModal(srv)"
+                                                (click)="$event.stopPropagation(); toggleSelectService(srv)" />
+                                        </td>
+                                        <td class="d-none d-md-table-cell">
+                                            <span class="badge bg-light text-dark font-monospace border"
+                                                [hidden]="!srv.srV_CODE">
+                                                {{ srv.srV_CODE }}
+                                            </span>
+                                        </td>
+                                        <td class="fw-bold text-dark">
+                                            <div>{{ srv.srV_NAME }}</div>
+                                            <div class="d-md-none mt-1" *ngIf="srv.srV_CODE">
+                                                <span class="badge bg-light text-muted font-monospace small">{{
+                                                    srv.srV_CODE }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="d-none d-sm-table-cell">
+                                            <div *ngIf="srv.haS_WARRANTY; else noWarrantyInModal">
+                                                <span class="badge bg-luxury-gold-light text-luxury-gold fw-bold">
+                                                    <i class="fa-solid fa-shield-halved me-1 text-luxury-gold"></i>
+                                                    {{ convertMonthsToYears(srv.warrantY_PERIOD) }}
+                                                </span>
+                                            </div>
+                                            <ng-template #noWarrantyInModal>
+                                                <span class="text-muted opacity-50">-</span>
+                                            </ng-template>
+                                        </td>
+                                        <td class="text-end fw-black text-dark text-nowrap">
+                                            <ng-container *ngIf="srv.srV_PRICE_TO && srv.srV_PRICE_TO > 0">
+                                                {{ srv.srV_PRICE | number }} - {{ srv.srV_PRICE_TO | number }} đ
+                                            </ng-container>
+                                            <ng-container *ngIf="!srv.srV_PRICE_TO || srv.srV_PRICE_TO <= 0">
+                                                {{ srv.srV_PRICE | number }} đ
+                                            </ng-container>
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="filteredModalServices.length === 0">
+                                        <td colspan="5" class="text-center py-5 text-muted fs-6">
+                                            <i class="fa-solid fa-inbox fs-2 mb-2 d-block text-indigo opacity-50"></i>
+                                            {{ 'Không tìm thấy dịch vụ nào phù hợp với bộ lọc.' | localize }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="modal-footer bg-white border-top p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="text-slate-dark fs-6 fw-bold">
+                        {{ 'Đang chọn:' | localize }}
+                        <strong class="text-indigo fs-4 mx-1">{{ temporarySelectedServices.length }}</strong>
+                        {{ 'dịch vụ' | localize }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn-luxury-action px-4" (click)="closeServiceModal()">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>{{ 'Hủy' | localize }}</span>
+                        </button>
+                        <button class="btn-luxury-primary px-4 px-md-5 d-inline-flex align-items-center gap-2"
+                            [disabled]="temporarySelectedServices.length === 0" (click)="applySelectedServices()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>{{ 'Thêm vào phiếu khám' | localize }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- MODAL 2: SƠ ĐỒ CHỌN RĂNG FDI (LUXURY + RESPONSIVE)                -->
+        <!-- ================================================================= -->
+        <div class="modal-overlay" *ngIf="isToothModalOpen">
+            <div class="modal-dialog-custom modal-dialog-tooth-split shadow-lg">
+                <!-- HEADER -->
+                <div class="modal-header-custom luxury-modal-header d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fa-solid fa-tooth text-white"></i>
+                        </div>
+                        <h5 class="modal-title-custom mb-0 text-white fw-black">
+                            {{ 'CHỌN VỊ TRÍ RĂNG & MẶT ĐIỀU TRỊ' | localize }}
+                        </h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white shadow-none" (click)="closeToothChart()"
+                        [attr.aria-label]="'Close' | localize"></button>
+                </div>
+
+                <!-- BODY SPLIT-VIEW (TRÁI: SƠ ĐỒ HÀM | PHẢI: MẶT ĐIỀU TRỊ) -->
+                <div class="modal-body p-3 p-md-4 bg-white">
+                    <div class="row g-3 g-lg-4 align-items-stretch">
+
+                        <!-- CỘT TRÁI: SƠ ĐỒ CUNG HÀM -->
+                        <div class="col-lg-8 d-flex flex-column">
+                            <div class="d-flex justify-content-center mb-3">
+                                <div class="btn-group-toggle shadow-sm">
+                                    <button type="button" class="toggle-btn d-inline-flex align-items-center gap-2"
+                                        [class.active]="toothType === 'ADULT'" (click)="toothType = 'ADULT'">
+                                        <i class="fa-solid fa-user-tie" [class.text-indigo]="toothType === 'ADULT'"
+                                            [class.text-muted]="toothType !== 'ADULT'"></i>
+                                        <span>{{ 'Răng Người Lớn' | localize }}</span>
+                                    </button>
+                                    <button type="button" class="toggle-btn d-inline-flex align-items-center gap-2"
+                                        [class.active]="toothType === 'CHILD'" (click)="toothType = 'CHILD'">
+                                        <i class="fa-solid fa-child" [class.text-amber]="toothType === 'CHILD'"
+                                            [class.text-muted]="toothType !== 'CHILD'"></i>
+                                        <span>{{ 'Răng Trẻ Em (Sữa)' | localize }}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mobile-swipe-hint d-xl-none text-muted fw-bold small text-center mb-2">
+                                <i class="fa-solid fa-arrows-left-right text-indigo me-1.5"></i>
+                                <span>{{ 'Vuốt ngang để xem đủ cung hàm' | localize }}</span>
+                            </div>
+
+                            <div class="tooth-chart-scroll-wrapper flex-grow-1 d-flex align-items-center">
+                                <!-- ================= SƠ ĐỒ RĂNG NGƯỜI LỚN ================= -->
+                                <div class="tooth-chart-container w-100" *ngIf="toothType === 'ADULT'">
+                                    <!-- Nhãn Hàm Trên -->
+                                    <div class="jaw-orientation-bar mb-2">
+                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
+                                            (Cung
+                                            1)' | localize }}</span>
+                                        <span class="jaw-center-badge">{{ 'HÀM TRÊN' | localize }}</span>
+                                        <span>{{ 'Bên Trái (Cung 2)' | localize }}<i
+                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
+                                    </div>
+
+                                    <!-- Hàng Hàm Trên (Cung 1 | Cung 2) -->
+                                    <div class="jaw-row border-bottom-2 pb-3 mb-3">
+                                        <!-- Cung 1 (18 -> 11) -->
+                                        <div class="quadrant border-end-2 pe-2 pe-md-3 justify-content-end">
+                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethUR">
+                                                <button type="button" class="tooth-img-element"
+                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <!-- Mini-SVG hiển thị mặt đã chọn -->
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cung 2 (21 -> 28) -->
+                                        <div class="quadrant ps-2 ps-md-3 justify-content-start">
+                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethUL">
+                                                <button type="button" class="tooth-img-element"
+                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng Hàm Dưới (Cung 4 | Cung 3) -->
+                                    <div class="jaw-row">
+                                        <!-- Cung 4 (48 -> 41) -->
+                                        <div class="quadrant border-end-2 pe-2 pe-md-3 justify-content-end">
+                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethLR">
+                                                <button type="button" class="tooth-img-element"
+                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cung 3 (31 -> 38) -->
+                                        <div class="quadrant ps-2 ps-md-3 justify-content-start">
+                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethLL">
+                                                <button type="button" class="tooth-img-element"
+                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Nhãn Hàm Dưới -->
+                                    <div class="jaw-orientation-bar mt-2">
+                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
+                                            (Cung
+                                            4)' | localize }}</span>
+                                        <span class="jaw-center-badge">{{ 'HÀM DƯỚI' | localize }}</span>
+                                        <span>{{ 'Bên Trái (Cung 3)' | localize }}<i
+                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
+                                    </div>
+                                </div>
+
+                                <!-- ================= SƠ ĐỒ RĂNG TRẺ EM (SỮA) ================= -->
+                                <div class="tooth-chart-container w-100" *ngIf="toothType === 'CHILD'">
+                                    <!-- Nhãn Hàm Trên -->
+                                    <div class="jaw-orientation-bar mb-2">
+                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
+                                            (Cung
+                                            5)' | localize }}</span>
+                                        <span class="jaw-center-badge">{{ 'HÀM TRÊN' | localize }}</span>
+                                        <span>{{ 'Bên Trái (Cung 6)' | localize }}<i
+                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
+                                    </div>
+
+                                    <!-- Hàng Hàm Trên (Cung 5 | Cung 6) -->
+                                    <div class="jaw-row border-bottom-2 pb-3 mb-3">
+                                        <!-- Cung 5 (55 -> 51) -->
+                                        <div class="quadrant border-end-2 pe-3 justify-content-end">
+                                            <div class="tooth-wrapper" *ngFor="let t of childTeethUR">
+                                                <button type="button" class="tooth-img-element child"
+                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cung 6 (61 -> 65) -->
+                                        <div class="quadrant ps-3 justify-content-start">
+                                            <div class="tooth-wrapper" *ngFor="let t of childTeethUL">
+                                                <button type="button" class="tooth-img-element child"
+                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng Hàm Dưới (Cung 8 | Cung 7) -->
+                                    <div class="jaw-row">
+                                        <!-- Cung 8 (85 -> 81) -->
+                                        <div class="quadrant border-end-2 pe-3 justify-content-end">
+                                            <div class="tooth-wrapper" *ngFor="let t of childTeethLR">
+                                                <button type="button" class="tooth-img-element child"
+                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Cung 7 (71 -> 75) -->
+                                        <div class="quadrant ps-3 justify-content-start">
+                                            <div class="tooth-wrapper" *ngFor="let t of childTeethLL">
+                                                <button type="button" class="tooth-img-element child"
+                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
+                                                    [class.active-inspecting]="activeToothForSurface === t"
+                                                    (click)="toggleTooth(t)"></button>
+                                                <span class="tooth-label">R{{ t }}</span>
+                                                <div class="tooth-mini-diagram"
+                                                    [class.has-active]="getToothSurfaces(t).length > 0">
+                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                    </svg>
+                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                            [class.active]="hasSurface(t, 'O')" />
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Nhãn Hàm Dưới -->
+                                    <div class="jaw-orientation-bar mt-2">
+                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
+                                            (Cung
+                                            8)' | localize }}</span>
+                                        <span class="jaw-center-badge">{{ 'HÀM DƯỚI' | localize }}</span>
+                                        <span>{{ 'Bên Trái (Cung 7)' | localize }}<i
+                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CỘT PHẢI: MẶT ĐIỀU TRỊ (NHẤN CHỌN TRỰC TIẾP) -->
+                        <div class="col-lg-4">
+                            <div
+                                class="surface-right-panel h-100 p-3 rounded-4 d-flex flex-column justify-content-between">
+                                <ng-container *ngIf="activeToothForSurface; else emptySurfaceState">
+                                    <div>
+                                        <!-- Header răng đang chỉnh -->
+                                        <div
+                                            class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span
+                                                    class="badge bg-indigo-subtle text-indigo fw-black px-2.5 py-1.5 rounded-pill fs-6">
+                                                    Răng {{ activeToothForSurface }}
+                                                </span>
+                                                <span class="small fw-bold text-slate-deep">
+                                                    {{ isAnteriorTooth(activeToothForSurface) ? '(4 mặt)' : '(5
+                                                    mặt)' }}
+                                                </span>
+                                            </div>
+                                            <button type="button"
+                                                class="btn btn-sm btn-link text-indigo fw-bold p-0 text-decoration-none"
+                                                (click)="selectAllSurfacesForTooth(activeToothForSurface)">
+                                                {{ 'Chọn tất cả' | localize }}
+                                            </button>
+                                        </div>
+
+                                        <!-- SƠ ĐỒ SVG TƯƠNG TÁC -->
+                                        <div class="d-flex flex-column align-items-center my-2">
+                                            <div class="tooth-surface-svg-box">
+                                                <!-- TRƯỜNG HỢP 1: RĂNG CỬA / NANH (CHỈ 4 MẶT - CHIA CHÉO CHỮ X) -->
+                                                <svg *ngIf="isAnteriorTooth(activeToothForSurface)"
+                                                    viewBox="0 0 180 180" class="tooth-surface-svg">
+                                                    <!-- Mặt Trên -->
+                                                    <polygon points="10,10 170,10 90,90" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getTopSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getTopSurfaceCode(activeToothForSurface))" />
+                                                    <text x="90" y="42" class="surface-svg-label">
+                                                        {{ getTopSurfaceShort(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Dưới -->
+                                                    <polygon points="10,170 90,90 170,170" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getBottomSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getBottomSurfaceCode(activeToothForSurface))" />
+                                                    <text x="90" y="148" class="surface-svg-label">
+                                                        {{ getBottomSurfaceShort(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Trái -->
+                                                    <polygon points="10,10 90,90 10,170" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getLeftSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getLeftSurfaceCode(activeToothForSurface))" />
+                                                    <text x="38" y="95" class="surface-svg-label">
+                                                        {{ getLeftSurfaceCode(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Phải -->
+                                                    <polygon points="170,10 170,170 90,90" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getRightSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getRightSurfaceCode(activeToothForSurface))" />
+                                                    <text x="142" y="95" class="surface-svg-label">
+                                                        {{ getRightSurfaceCode(activeToothForSurface) }}
+                                                    </text>
+                                                </svg>
+
+                                                <!-- TRƯỜNG HỢP 2: RĂNG HÀM (5 MẶT - CÓ MẶT NHAI O Ở GIỮA) -->
+                                                <svg *ngIf="!isAnteriorTooth(activeToothForSurface)"
+                                                    viewBox="0 0 180 180" class="tooth-surface-svg">
+                                                    <!-- Mặt Trên -->
+                                                    <polygon points="10,10 170,10 125,55 55,55" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getTopSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getTopSurfaceCode(activeToothForSurface))" />
+                                                    <text x="90" y="36" class="surface-svg-label">
+                                                        {{ getTopSurfaceShort(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Dưới -->
+                                                    <polygon points="55,125 125,125 170,170 10,170" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getBottomSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getBottomSurfaceCode(activeToothForSurface))" />
+                                                    <text x="90" y="152" class="surface-svg-label">
+                                                        {{ getBottomSurfaceShort(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Trái -->
+                                                    <polygon points="10,10 55,55 55,125 10,170" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getLeftSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getLeftSurfaceCode(activeToothForSurface))" />
+                                                    <text x="32" y="95" class="surface-svg-label">
+                                                        {{ getLeftSurfaceCode(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Phải -->
+                                                    <polygon points="170,10 170,170 125,125 125,55" class="surface-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, getRightSurfaceCode(activeToothForSurface))"
+                                                        (click)="toggleSurface(activeToothForSurface, getRightSurfaceCode(activeToothForSurface))" />
+                                                    <text x="148" y="95" class="surface-svg-label">
+                                                        {{ getRightSurfaceCode(activeToothForSurface) }}
+                                                    </text>
+
+                                                    <!-- Mặt Nhai (O) -->
+                                                    <rect x="55" y="55" width="70" height="70"
+                                                        class="surface-zone center-zone"
+                                                        [class.active]="hasSurface(activeToothForSurface, 'O')"
+                                                        (click)="toggleSurface(activeToothForSurface, 'O')" />
+                                                    <text x="90" y="95" class="surface-svg-label center-label">O</text>
+                                                </svg>
+                                            </div>
+                                            <small class="text-muted mt-1.5" style="font-size: 0.78rem;">
+                                                {{ 'Bấm trực tiếp vào từng ô trên hình' | localize }}
+                                            </small>
+                                        </div>
+
+                                        <!-- Nút chọn nhanh từng mặt đồng bộ 2 chiều -->
+                                        <div class="surface-chips-grid">
+                                            <button type="button"
+                                                *ngFor="let s of availableSurfaces; trackBy: trackBySurfaceCode"
+                                                class="surface-chip-btn"
+                                                [class.active]="hasSurface(activeToothForSurface, s.code)"
+                                                (click)="toggleSurface(activeToothForSurface, s.code)">
+                                                <span class="surface-code-pill">{{ s.code }}</span>
+                                                <span>{{ s.shortLabel | localize }}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Chuyển nhanh giữa các răng đã chọn -->
+                                    <div class="pt-2 mt-3 border-top" *ngIf="selectedTeethList.length > 1">
+                                        <small class="text-muted fw-bold d-block mb-1.5">
+                                            {{ 'Răng đang chọn:' | localize }}
+                                        </small>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <button type="button" *ngFor="let tooth of selectedTeethList"
+                                                class="btn btn-sm rounded-pill fw-bold px-2.5 py-0.5"
+                                                [ngClass]="activeToothForSurface === tooth ? 'btn-primary' : 'btn-outline-secondary'"
+                                                (click)="activeToothForSurface = tooth; updateAvailableSurfaces()">
+                                                R{{ tooth }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </ng-container>
+
+                                <!-- Trạng thái chưa chọn răng -->
+                                <ng-template #emptySurfaceState>
+                                    <div
+                                        class="h-100 d-flex flex-column align-items-center justify-content-center text-center py-4 px-2">
+                                        <div class="empty-surface-icon mb-2">
+                                            <i class="fa-solid fa-hand-pointer text-indigo"></i>
+                                        </div>
+                                        <div class="fw-bold text-slate-dark mb-1">{{ 'Chưa chọn răng' | localize }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ 'Bấm vào một răng ở sơ đồ bên trái để chọn mặt điều trị tương ứng' |
+                                            localize }}
+                                        </small>
+                                    </div>
+                                </ng-template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary hiển thị vị trí răng đã chọn -->
+                    <div class="selected-summary-box mt-3 p-3 rounded-4 d-flex flex-wrap align-items-center gap-2">
+                        <span class="label-icon-badge icon-badge-tooth"><i class="fa-solid fa-tooth"></i></span>
+                        <span class="text-slate-deep fw-black">{{ 'Vị trí răng chỉ định:' | localize }}</span>
+                        <span class="fw-black text-indigo fs-5" *ngIf="selectedRowForTooth?.tD_TOOTH_NUMBER">
+                            {{ selectedRowForTooth?.tD_TOOTH_NUMBER }}
+                        </span>
+                        <span class="text-muted fw-semibold fst-italic" *ngIf="!selectedRowForTooth?.tD_TOOTH_NUMBER">
+                            {{ 'Chưa chọn vị trí răng' | localize }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <div
+                    class="modal-footer bg-light p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="quick-select-btns d-flex flex-wrap gap-2 me-auto">
+                        <button type="button" class="btn-luxury-action btn-luxury-edit py-1.5 px-3"
+                            (click)="selectUpperJaw()">
+                            <i class="fa-solid fa-arrow-up text-indigo"></i>
+                            <span>{{ 'Hàm trên' | localize }}</span>
+                        </button>
+                        <button type="button" class="btn-luxury-action btn-luxury-edit py-1.5 px-3"
+                            (click)="selectLowerJaw()">
+                            <i class="fa-solid fa-arrow-down text-indigo"></i>
+                            <span>{{ 'Hàm dưới' | localize }}</span>
+                        </button>
+                        <button type="button" class="btn-luxury-action btn-luxury-edit py-1.5 px-3"
+                            (click)="selectAllTeeth()">
+                            <i class="fa-solid fa-check-double text-indigo"></i>
+                            <span>{{ 'Tất cả' | localize }}</span>
+                        </button>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn-luxury-action btn-luxury-delete py-2 px-3"
+                            (click)="clearSelectedTeeth()">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>{{ 'Xóa chọn' | localize }}</span>
+                        </button>
+                        <button type="button"
+                            class="btn-luxury-primary py-2 px-4 d-inline-flex align-items-center gap-1.5"
+                            (click)="closeToothChart()">
+                            <i class="fa-solid fa-check"></i>
+                            <span>{{ 'Áp dụng' | localize }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- STICKY BOTTOM BAR FOR MOBILE & TABLET (< 1200px)                  -->
+        <!-- ================================================================= -->
+        <div class="mobile-sticky-bottom-bar d-xl-none">
+            <div class="d-flex align-items-center justify-content-between px-3 py-2.5">
+                <div class="mobile-summary-glance">
+                    <div class="d-flex flex-wrap align-items-baseline gap-2">
+                        <span class="fw-black text-indigo fs-5">
+                            {{ (examination.exM_FINAL_AMOUNT | number) || '0' }} <small>đ</small>
+                        </span>
+                        <span class="luxury-status-chip" [class.chip-debt]="debtAmount > 0"
+                            [class.chip-paid]="debtAmount === 0">
+                            {{ debtAmount === 0 ? ('Đã tất toán' | localize) : (('Nợ: ' | localize) + (debtAmount |
+                            number)
+                            + 'đ') }}
+                        </span>
+                    </div>
+                    <span class="small fw-semibold text-muted d-block">{{ 'Tổng tiền khám & điều trị' | localize
+                        }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn-luxury-action px-3 py-2.5" (click)="printExamination()"
+                        [disabled]="saving" title="{{ 'In phiếu' | localize }}">
+                        <i class="fa-solid fa-print text-indigo fs-6"></i>
+                    </button>
+                    <button type="button" class="btn-luxury-primary px-4 py-2.5 d-flex align-items-center gap-2"
+                        (click)="onSaveExamination()" [disabled]="saving">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>{{ 'Lưu phiếu' | localize }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Loading Overlay -->
+        <div class="saving-global-overlay d-flex flex-column align-items-center justify-content-center" *ngIf="saving">
+            <div class="spinner-progress-wrapper position-relative mb-3">
+                <div class="clinic-loading-spinner"></div>
+                <i
+                    class="fa-solid fa-tooth text-indigo position-absolute top-50 start-50 translate-middle fs-4 dynamic-pulse"></i>
+            </div>
+            <h5 class="fw-black text-slate-dark mb-1">{{ 'Đang lưu/Tải dữ liệu phiếu khám...' | localize }}</h5>
+            <p class="text-secondary fw-semibold mb-0">{{ 'Vui lòng không đóng trình duyệt hoặc tải lại trang' |
+                localize }}
+            </p>
+        </div>
+    </div>
+
+    <createTransactionModal #createTransactionModal (modalSave)="loadData()"></createTransactionModal>
+    <createAppointmentModal #createAppointmentModal></createAppointmentModal>
+
+    <!-- Modal Ký Phiếu Đồng Ý Thủ Thuật Nha Khoa Chuẩn Y Tế -->
+    <app-procedure-consent-modal [isVisible]="isConsentModalOpen" [treatmentDetail]="selectedTreatmentForConsent"
+        [isBatchMode]="isConsentBatchMode" [treatmentDetailsList]="treatmentDetails" [patientInfo]="patientInfo"
+        [examination]="examination" [doctorList]="listDoctors" [currentDoctorId]="selectedDoctor"
+        (close)="closeProcedureConsent()" (consentSaved)="onConsentSaved($event)"
+        (batchConsentSaved)="onBatchConsentSaved($event)"
+        (consentRefused)="onConsentRefused($event)"></app-procedure-consent-modal>

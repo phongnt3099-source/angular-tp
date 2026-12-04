@@ -129,10 +129,36 @@ export class AppNavigationService {
                 '/app/admin/customer-list'
             ),
             new AppMenuItem(
-                'Khám & điều trị',
-                'Pages.Medical.Examination',
-                'fas fa-notes-medical',
-                '/app/admin/examination'
+                'Y khoa',
+                '',
+                'flaticon-medical',
+                '',
+                [], // <-- tham số thứ 5: routeTemplates (menu cha để rỗng)
+                [   // <-- tham số thứ 6: items (danh sách menu con)
+                    // 1. Danh sách Phiếu khám & Điều trị
+                    new AppMenuItem(
+                        'Khám & điều trị',
+                        'Pages.Medical.Examination',
+                        'flaticon-list',
+                        '/app/admin/medical/examination',
+                        [ // <-- tham số thứ 5: routeTemplates
+                            '/app/admin/medical/examination/examination-create',
+                            '/app/admin/medical/examination/examination-create/{id}',
+                            '/app/admin/medical/examination/examination-edit/{id}',
+                        ]
+                    ),
+
+                    // 2. Hồ sơ bệnh án điện tử (EMR)
+                    new AppMenuItem(
+                        'Bệnh án lưu tạm',
+                        '',
+                        'flaticon-folder-1',
+                        '/app/admin/medical/electronic-medical-records',
+                        [ // <-- tham số thứ 5: routeTemplates
+                            '/app/admin/medical/electronic-medical-records/{id}',
+                        ]
+                    ),
+                ]
             ),
             new AppMenuItem(
                 'Thu & Chi',
@@ -147,11 +173,11 @@ export class AppNavigationService {
                 '/app/admin/employee'
             ),
             new AppMenuItem(
-                        'Cấu hình chấm công',
-                        'Pages.Common.Holiday',
-                        'fas fa-clock',
-                        '/app/admin/attendance/attendance-config'
-                    ),
+                'Cấu hình chấm công',
+                'Pages.Common.Holiday',
+                'fas fa-clock',
+                '/app/admin/attendance/attendance-config'
+            ),
             new AppMenuItem(
                 'Thiết lập',
                 '',

@@ -1,4 +1,4 @@
-﻿import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AppUiCustomizationService } from '@shared/common/ui/app-ui-customization.service';
 import { AccountComponent } from './account.component';
@@ -81,6 +81,18 @@ import { AccountRouteGuard } from './auth/account-route-guard';
                     {
                         path: 'gateway-selection',
                         loadChildren: () => import('./payment/gateway-selection.module').then((m) => m.GatewaySelectionModule),
+                    },
+                    {
+                        path: 'consent-quick-sign',
+                        loadChildren: () =>
+                            import('./consent-quick-sign/consent-quick-sign.module').then(
+                                (m) => m.ConsentQuickSignModule
+                            ),
+                    },
+                    {
+                        path: 'quick-sign',
+                        redirectTo: 'consent-quick-sign',
+                        pathMatch: 'full',
                     },
                     {
                         path: 'select-edition',
