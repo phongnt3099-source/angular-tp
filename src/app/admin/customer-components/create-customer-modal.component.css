@@ -8,6 +8,14 @@
     margin: 2rem auto;
 }
 
+@media (max-width: 1279.98px) {
+    .modal-dialog.modal-xl {
+        max-width: 94vw !important;
+        width: 94vw !important;
+        margin: 0.85rem auto !important;
+    }
+}
+
 .modal-content {
     border: 1px solid rgba(255, 255, 255, 0.7) !important;
     border-radius: 24px !important; /* Bo góc mượt mà đồng bộ hệ thống */
@@ -40,7 +48,7 @@
 }
 
 .modal-title-custom {
-    font-size: 1.25rem !important; /* Tăng cỡ chữ tiêu đề to rõ */
+    font-size: var(--tp-fs-h2) !important; /* Tăng cỡ chữ tiêu đề to rõ */
     font-weight: 700 !important;
     letter-spacing: 0.04em !important;
     text-transform: uppercase;
@@ -66,7 +74,7 @@
 
 /* 3. ĐỊNH DẠNG CÁC Ô NHẬP LIỆU (NÂNG CỠ FONT TO, RÕ, ĐỒNG BỘ 16PX) */
 .form-label {
-    font-size: 0.95rem !important; /* Tăng kích thước label chữ to rõ hơn */
+    font-size: var(--tp-fs-td) !important; /* Tăng kích thước label chữ to rõ hơn */
     font-weight: 700 !important;
     color: #475569 !important;
     margin-bottom: 0.6rem !important;
@@ -77,14 +85,14 @@
     content: " *" !important;
     color: #ef4444 !important;
     font-weight: 800 !important;
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
 }
 
 .luxury-text-input,
 .custom-toggle-input,
 .custom-toggle-input .form-control {
     border-radius: 16px !important; /* Bo góc 16px đồng bộ vàng */
-    font-size: 0.98rem !important; /* Chữ nhập to rõ nét */
+    font-size: var(--tp-fs-td) !important; /* Chữ nhập to rõ nét */
     font-weight: 600 !important;
     color: #0f172a !important;
     background-color: #f8fafc !important;
@@ -137,7 +145,7 @@
     border: 2px solid #cbd5e1 !important;
 }
 .custom-radio-large .form-check-label {
-    font-size: 1rem !important; /* Chữ nam/nữ to hơn */
+    font-size: var(--tp-fs-body) !important; /* Chữ nam/nữ to hơn */
     font-weight: 600 !important;
     padding-left: 6px;
 }
@@ -147,7 +155,7 @@
     background-color: #f1f5f9;
     border: 1px solid #e2e8f0;
     color: #64748b;
-    font-size: 0.75rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     padding: 4px 12px;
     border-radius: 8px !important;
@@ -211,7 +219,7 @@
 }
 
 .checkbox-text-label {
-    font-size: 0.96rem !important; /* Chữ tên bệnh to rõ hơn */
+    font-size: var(--tp-fs-td) !important; /* Chữ tên bệnh to rõ hơn */
     font-weight: 600 !important;
     color: #334155 !important;
     padding-left: 12px !important;
@@ -233,13 +241,13 @@
     border-bottom: 1.5px solid #e2e8f0 !important;
     font-weight: 600 !important;
     color: #0f172a !important;
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
 }
 textarea.form-control {
     border-radius: 16px !important;
     padding: 0.8rem 1.1rem !important;
     border: 1px solid #cbd5e1 !important;
-    font-size: 0.96rem !important;
+    font-size: var(--tp-fs-td) !important;
 }
 
 /* 5. THANH ĐIỀU HƯỚNG DƯỚI cùng (MODAL FOOTER) */
@@ -252,7 +260,7 @@ textarea.form-control {
 
 .modal-footer .btn {
     border-radius: 100px !important; /* Dáng nút viên thuốc thon dài quý phái */
-    font-size: 0.92rem !important; /* Chữ nút bấm to rõ */
+    font-size: var(--tp-fs-td) !important; /* Chữ nút bấm to rõ */
     font-weight: 700 !important;
     padding: 0.7rem 2.2rem !important;
     letter-spacing: 0.02em;
@@ -285,7 +293,7 @@ textarea.form-control {
 
 .phone-error-msg span {
     color: #ef4444 !important; /* Đỏ rực đồng bộ required */
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
 }
 
 /* ====================================================================
@@ -300,7 +308,7 @@ textarea.form-control {
 
 .luxury-text-input-group {
     border-radius: 16px !important;
-    font-size: 0.98rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 600 !important;
     color: #0f172a !important;
     background-color: #f8fafc !important;
@@ -347,7 +355,7 @@ textarea.form-control {
 }
 
 .relation-title-text {
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     color: #e11d48 !important;
     letter-spacing: 0.02em;
@@ -380,16 +388,16 @@ textarea.form-control {
     align-items: center;
     justify-content: center;
     color: #475569;
-    font-size: 0.9rem;
+    font-size: var(--tp-fs-td);
 }
 
 .rel-cus-name {
-    font-size: 0.92rem;
+    font-size: var(--tp-fs-td);
     color: #0f172a;
 }
 
 .rel-cus-sub {
-    font-size: 0.78rem;
+    font-size: var(--tp-fs-caption);
     color: #64748b;
     margin-top: 2px;
 }
@@ -401,7 +409,7 @@ textarea.form-control {
 
 .select-relation-luxury {
     border-radius: 10px !important;
-    font-size: 0.82rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 600 !important;
     padding: 0.45rem 2rem 0.45rem 0.75rem !important;
     border: 1px solid #cbd5e1 !important;
@@ -420,7 +428,7 @@ textarea.form-control {
     background: linear-gradient(135deg, #4f46e5, #3b82f6) !important;
     border: none !important;
     color: #ffffff !important;
-    font-size: 0.8rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     padding: 0.5rem 1.2rem !important;
     border-radius: 100px !important;
@@ -447,7 +455,7 @@ textarea.form-control {
     color: #065f46 !important;
     padding: 6px 12px !important;
     border-radius: 8px !important;
-    font-size: 0.82rem !important;
+    font-size: var(--tp-fs-label) !important;
     display: inline-flex;
     align-items: center;
     font-weight: 500;
@@ -463,7 +471,7 @@ textarea.form-control {
     color: #ef4444;
 }
 .gender-badge-luxury {
-    font-size: 0.72rem !important;
+    font-size: var(--tp-fs-caption) !important;
     font-weight: 700 !important;
     padding: 2px 8px !important;
     border-radius: 6px !important;
@@ -497,7 +505,7 @@ textarea.form-control {
     background-color: rgba(16, 185, 129, 0.1) !important;
     color: #10b981 !important;
     border: 1px solid rgba(16, 185, 129, 0.2) !important;
-    font-size: 0.8rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     padding: 0.5rem 1rem !important;
     border-radius: 100px !important;
@@ -508,7 +516,7 @@ textarea.form-control {
 }
 /* Style cho trường tuổi */
 .rel-cus-age {
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     color: #8a8a8a; /* Màu xám nhẹ tinh tế */
     font-weight: 500;
     display: inline-flex;
@@ -522,7 +530,7 @@ textarea.form-control {
 /* Thêm icon nếu muốn (tùy chọn) */
 .rel-cus-age i {
     color: #d4af37; /* Màu vàng kim luxury */
-    font-size: 0.75rem;
+    font-size: var(--tp-fs-caption);
 }
 /* Khung bọc viên thuốc All-in-One Luxury */
 /* ====================================================================
@@ -534,7 +542,7 @@ textarea.form-control {
     display: flex;
     align-items: center;
     border-radius: 16px !important; /* Ép bo góc 16px giống Tên khách hàng */
-    font-size: 0.98rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 600 !important;
     background-color: #f8fafc !important; /* Cùng tông màu nền xám nhạt */
     border: 1px solid #e2e8f0 !important; /* Cùng độ mảnh đường viền */
@@ -576,7 +584,7 @@ textarea.form-control {
     background: transparent !important;
     padding: 0 !important;
     margin: 0 !important;
-    font-size: 0.98rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 600 !important;
     color: #0f172a !important; /* Màu chữ đen đậm chuẩn hệ thống */
     min-width: 35px;
@@ -607,7 +615,7 @@ textarea.form-control {
     margin: 0 !important;
     height: 100% !important;
     flex-grow: 1;
-    font-size: 0.98rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 600 !important;
     color: #0f172a !important;
 }
@@ -633,7 +641,7 @@ textarea.form-control {
     align-items: center;
     justify-content: center;
     color: #4f46e5 !important;
-    font-size: 0.9rem !important;
+    font-size: var(--tp-fs-td) !important;
     transition: all 0.2s ease !important;
     cursor: pointer;
     flex-shrink: 0;
@@ -657,7 +665,7 @@ textarea.form-control {
     border: 1px solid #cbd5e1 !important;
     border-radius: 10px !important;
     padding: 0.5rem 1rem !important;
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     color: #334155 !important;
     display: flex;
     align-items: center;
@@ -697,7 +705,7 @@ textarea.form-control {
 
 /* Tiêu đề nhóm (Group Header) */
 .luxury-group-header {
-    font-size: 0.72rem !important;
+    font-size: var(--tp-fs-caption) !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
     color: #6366f1 !important; /* Màu Indigo chủ đạo */
@@ -714,7 +722,7 @@ textarea.form-control {
 
 /* Từng Item lựa chọn */
 .luxury-item {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     color: #475569 !important;
     font-weight: 500 !important;
     padding: 0.45rem 0.8rem !important;
@@ -807,7 +815,7 @@ textarea.form-control {
 
 /* Tăng cường độ nổi bật cho các item bên trong khi tương tác */
 :host ::ng-deep .luxury-item {
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     color: #334155 !important;
     font-weight: 600 !important;
     padding: 0.5rem 0.9rem !important;
@@ -825,7 +833,7 @@ textarea.form-control {
 .badge-has-family {
     background: rgba(79, 70, 229, 0.08) !important;
     color: #4f46e5 !important;
-    font-size: 0.75rem !important;
+    font-size: var(--tp-fs-caption) !important;
     padding: 2px 8px;
     border-radius: 6px;
     font-weight: 700;
@@ -844,7 +852,7 @@ textarea.form-control {
     color: #ffffff !important;
     padding: 6px 14px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: var(--tp-fs-label);
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -871,7 +879,7 @@ textarea.form-control {
     border: 1px solid rgba(239, 68, 68, 0.2);
     padding: 6px 14px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: var(--tp-fs-label);
     font-weight: 700;
     transition: all 0.2s;
 }
@@ -889,7 +897,7 @@ textarea.form-control {
     color: #ffffff !important;
     border-radius: 999px;
     padding: 0.45rem 1rem;
-    font-size: 0.88rem;
+    font-size: var(--tp-fs-label);
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -911,7 +919,7 @@ textarea.form-control {
     background: #eef2ff;
     color: #4f46e5;
     padding: 0 1rem;
-    font-size: 1.05rem;
+    font-size: var(--tp-fs-body);
     transition: all 0.2s ease;
 }
 
@@ -950,20 +958,49 @@ textarea.form-control {
     gap: 0.5rem;
 }
 
+.btn-scanner-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-scanner-close i {
+    color: inherit !important;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+.btn-scanner-close:hover {
+    background: rgba(239, 68, 68, 0.85);
+    border-color: rgba(248, 113, 113, 0.9);
+    color: #ffffff !important;
+    transform: rotate(90deg);
+}
+
 .cccd-scanner-badge {
     background: rgba(79, 70, 229, 0.28);
     color: #c7d2fe;
     border: 1px solid rgba(129, 140, 248, 0.4);
     border-radius: 999px;
     padding: 0.25rem 0.7rem;
-    font-size: 0.78rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     white-space: nowrap;
 }
 
 .cccd-scanner-status {
     color: #e2e8f0;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     font-weight: 500;
 }
 
@@ -1039,7 +1076,7 @@ textarea.form-control {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.92rem;
+    font-size: var(--tp-fs-td);
     font-weight: 600;
 }
 
@@ -1047,7 +1084,7 @@ textarea.form-control {
     padding: 1.1rem 1.25rem;
     background: rgba(239, 68, 68, 0.14);
     color: #fecaca;
-    font-size: 0.9rem;
+    font-size: var(--tp-fs-td);
     font-weight: 500;
 }
 

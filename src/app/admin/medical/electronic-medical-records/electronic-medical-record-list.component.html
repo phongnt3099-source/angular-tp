@@ -79,15 +79,29 @@
 
         <!-- Filter bar -->
         <div class="premium-filter-card shadow-sm mb-4 border-0 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-3 px-1 border-bottom pb-2">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 px-1 border-bottom pb-2">
                 <span class="fw-bold text-dark small-label-heading">
                     <i class="fa-solid fa-filter text-indigo me-2"></i>
                     {{ 'Bộ lọc tìm kiếm nâng cao' | localize }}
                 </span>
-                <span class="badge bg-indigo-light text-indigo fw-bold px-3 py-1.5" style="font-size: 12px">
-                    <i class="fa-solid fa-calendar-day me-1"></i>
-                    {{ 'Mặc định lọc trong 7 ngày gần nhất' | localize }}
-                </span>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <button
+                        *ngIf="pendingRecordsCount > 0 || isPendingQuickFilterActive"
+                        type="button"
+                        class="emr-pending-quick-btn"
+                        [class.is-active]="isPendingQuickFilterActive"
+                        (click)="togglePendingQuickFilter()"
+                        [title]="'Bấm để lọc nhanh tất cả hồ sơ chưa xuất hóa đơn' | localize"
+                    >
+                        <i class="fa-solid fa-bell"></i>
+                        <span>{{ 'Hồ sơ cần xử lý' | localize }}</span>
+                        <span class="emr-pending-count-chip">{{ pendingRecordsCount }}</span>
+                    </button>
+                    <span class="badge bg-indigo-light text-indigo fw-bold px-3 py-1.5" style="font-size: var(--tp-fs-badge)">
+                        <i class="fa-solid fa-calendar-day me-1"></i>
+                        {{ (isPendingQuickFilterActive ? 'Đang lọc tất cả hồ sơ chưa xử lý' : 'Mặc định lọc trong 7 ngày gần nhất') | localize }}
+                    </span>
+                </div>
             </div>
 
             <div class="row g-2 align-items-end">
@@ -163,7 +177,19 @@
                     </h5>
                     <small class="text-muted fs-6">{{ 'Phục vụ ký số & phát hành hoá đơn điện tử' | localize }}</small>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="tp-view-switcher">
+                        <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'card'"
+                            (click)="setViewMode('card')">
+                            <i class="fa-solid fa-table-cells-large"></i>
+                            <span>{{ 'Dạng thẻ' | localize }}</span>
+                        </button>
+                        <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'table'"
+                            (click)="setViewMode('table')">
+                            <i class="fa-solid fa-table-list"></i>
+                            <span>{{ 'Dạng lưới' | localize }}</span>
+                        </button>
+                    </div>
                     <button class="btn btn-premium-outline btn-sm px-3" (click)="exportExcel()">
                         <i class="fa-solid fa-file-excel me-2 text-success"></i>
                         {{ 'Xuất Excel' | localize }}
@@ -171,7 +197,63 @@
                 </div>
             </div>
 
+            <!-- Dạng Thẻ (< 13 inch: Tablet / Mobile) -->
+            <div class="tp-view-panel tp-cards-grid" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+                <div class="tp-data-card" *ngFor="let record of primengTableHelper.records">
+                    <div class="tp-card-top">
+                        <div>
+                            <span class="badge-code font-monospace mb-2 d-inline-block">
+                                #{{ record.recorD_ID || record.code }}
+                            </span>
+                            <div class="tp-card-title">{{ record.cuS_NAME || record.patientName }}</div>
+                            <div class="tp-card-sub mt-1" *ngIf="record.cuS_PHONE || record.patientPhone">
+                                {{ record.cuS_PHONE || record.patientPhone }}
+                            </div>
+                        </div>
+                        <span [class]="getSigningStatusClass(record.sigN_STATUS ?? record.signingStatus)">
+                            <span class="status-dot"></span>
+                            {{ getSigningStatusLabel(record.sigN_STATUS ?? record.signingStatus) }}
+                        </span>
+                    </div>
+
+                    <div class="tp-card-meta-grid">
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'Bác sĩ điều trị' | localize }}</span>
+                            <span class="tp-meta-val">{{ record.doctoR_NAME || record.department || '—' }}</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'Ngày tạo' | localize }}</span>
+                            <span class="tp-meta-val">{{ (record.creatE_DT || record.visiT_DATE || record.createdDate) | date: 'dd/MM/yyyy HH:mm' }}</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'CCCD' | localize }}</span>
+                            <span class="tp-meta-val">{{ record.cuS_CCCD || '—' }}</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'HĐĐT' | localize }}</span>
+                            <span [class]="getInvoiceStatusClass(record.bkaV_INVOICE_STATUS ?? record.invoiceStatus)">
+                                <span class="status-dot"></span>
+                                {{ getInvoiceStatusLabel(record.bkaV_INVOICE_STATUS ?? record.invoiceStatus) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="tp-card-footer">
+                        <small class="font-monospace text-muted fw-bold" *ngIf="record.bkaV_INVOICE_NO">
+                            HĐ: #{{ record.bkaV_INVOICE_NO }}
+                        </small>
+                        <button type="button" class="emr-action-trigger ms-auto"
+                            (click)="toggleActionMenu($event, record)">
+                            <span class="emr-trigger-icon"><i class="fa-solid fa-ellipsis"></i></span>
+                            <span>{{ 'Thao tác' | localize }}</span>
+                            <i class="fa-solid fa-chevron-down emr-trigger-chevron" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="col primeng-datatable-container emr-table" [busyIf]="primengTableHelper.isLoading">
+                <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
                 <p-table #dataTable sortMode="multiple" (onLazyLoad)="getRecords($event)"
                     [value]="primengTableHelper.records" rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                     [paginator]="false" [lazy]="true" dataKey="recorD_ID" [(selection)]="selectedRecords"
@@ -274,6 +356,7 @@
                         </tr>
                     </ng-template>
                 </p-table>
+                </div>
 
                 <div class="primeng-no-data py-5 text-center text-muted border-top"
                     *ngIf="primengTableHelper.totalRecordsCount == 0">

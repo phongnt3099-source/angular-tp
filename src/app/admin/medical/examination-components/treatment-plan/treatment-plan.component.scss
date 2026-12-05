@@ -10,6 +10,15 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 :host {
     display: block;
     width: 100%;
+
+    i:not([class*="text-"]) {
+        color: inherit !important;
+    }
+
+    .mini-step-row > .flex-grow-1 {
+        min-width: 0;
+        word-break: break-word;
+    }
 }
 
 .ultimate-luxury-card {
@@ -24,13 +33,13 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ultimate-luxury-header-zone {
-    padding: 20px 28px !important;
+    padding: 18px 24px !important;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 253, 0.6) 100%) !important;
     border-bottom: 1px solid rgba(226, 232, 240, 0.75) !important;
 }
 
 .ultimate-title {
-    font-size: 1.24rem !important;
+    font-size: var(--tp-fs-h2) !important;
     letter-spacing: -0.015em !important;
     color: $ink-primary !important;
     font-weight: 800 !important;
@@ -45,7 +54,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid rgba(79, 70, 229, 0.16);
     border-radius: 13px;
     margin-right: 13px;
-    font-size: 1.1rem;
+    font-size: var(--tp-fs-h3);
     flex-shrink: 0;
 
     i:not([class*="text-"]) {
@@ -63,13 +72,13 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 999px !important;
 
     .counter-num {
-        font-size: 1.1rem !important;
+        font-size: var(--tp-fs-h3) !important;
         font-weight: 800 !important;
         color: $indigo-velvet !important;
     }
 
     .counter-lbl {
-        font-size: 0.95rem !important;
+        font-size: var(--tp-fs-td) !important;
         font-weight: 600 !important;
         color: $ink-muted !important;
     }
@@ -93,7 +102,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
         border: none;
         background: transparent;
         color: $ink-muted;
-        font-size: 0.98rem;
+        font-size: var(--tp-fs-td);
         font-weight: 700;
         transition: all 0.22s $ease-luxury;
         cursor: pointer;
@@ -117,7 +126,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-radius: 13px !important;
     padding: 10px 22px !important;
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 700 !important;
     box-shadow: 0 6px 16px -3px rgba(67, 56, 202, 0.32) !important;
     transition: all 0.25s $ease-luxury !important;
@@ -160,7 +169,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .form-label-luxury {
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 800 !important;
     color: $ink-secondary !important;
     margin-bottom: 6px !important;
@@ -174,7 +183,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 12px !important;
     border: 1px solid rgba(203, 213, 225, 0.85) !important;
     padding: 11px 14px !important;
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 600 !important;
     background-color: #ffffff !important;
 
@@ -193,7 +202,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .small-tag-label {
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
     font-weight: 700;
     color: $ink-muted;
 }
@@ -209,7 +218,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plan-collapse-hint {
-    font-size: 0.92rem;
+    font-size: var(--tp-fs-td);
     font-weight: 700;
     color: $ink-muted;
     background: #f1f5f9;
@@ -263,7 +272,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid $border-hairline;
     background: #ffffff;
     color: #475569;
-    font-size: 0.96rem;
+    font-size: var(--tp-fs-td);
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -291,7 +300,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 12px !important;
     border: 1px solid rgba(203, 213, 225, 0.85) !important;
     padding: 11px 14px !important;
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 600 !important;
     background-color: #ffffff !important;
 
@@ -337,7 +346,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.72rem;
+        font-size: var(--tp-fs-caption);
         border: 2px solid #ffffff;
         box-shadow: 0 2px 6px rgba(24, 34, 48, 0.12);
     }
@@ -348,7 +357,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid $border-hairline;
     border-radius: 16px;
     padding: 16px 20px;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
     transition: border-color 0.2s ease, background-color 0.2s ease;
 
     &:hover {
@@ -360,21 +369,21 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 .step-order-pill {
     background: $indigo-deep;
     color: #ffffff;
-    font-size: 0.9rem;
+    font-size: var(--tp-fs-td);
     font-weight: 800;
     padding: 4px 12px;
     border-radius: 8px;
 }
 
 .plan-status-pill {
-    font-size: 0.9rem;
+    font-size: var(--tp-fs-td);
     font-weight: 700;
     padding: 4px 12px;
     border-radius: 999px;
 }
 
 .step-content-text {
-    font-size: 1.04rem;
+    font-size: var(--tp-fs-body);
     line-height: 1.55;
     font-weight: 500;
 }
@@ -414,7 +423,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     color: #9f1239;
     padding: 9px 14px;
     border-radius: 10px;
-    font-size: 0.98rem;
+    font-size: var(--tp-fs-td);
 }
 
 .step-next-note {
@@ -422,18 +431,18 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px dashed rgba(79, 70, 229, 0.3);
     padding: 9px 14px;
     border-radius: 10px;
-    font-size: 0.98rem;
+    font-size: var(--tp-fs-td);
     color: #475569;
 }
 
 .service-plan-group {
     background: $surface-well;
     border: 1px solid $border-hairline;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
 }
 
 .plan-meta-info {
-    font-size: 0.94rem;
+    font-size: var(--tp-fs-td);
     color: $ink-muted;
     font-weight: 600;
 }
@@ -451,7 +460,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     padding: 8px 14px;
     border-radius: 12px;
     border: 1.5px solid transparent;
-    font-size: 0.92rem;
+    font-size: var(--tp-fs-td);
     font-weight: 700;
     cursor: pointer;
     opacity: 0.78;
@@ -489,7 +498,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px dashed rgba(79, 70, 229, 0.3);
     background: #ffffff;
     color: $ink-secondary;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -512,7 +521,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 9px;
     border: 1px solid $border-hairline;
     background: #ffffff;
-    font-size: 0.86rem;
+    font-size: var(--tp-fs-label);
     font-weight: 700;
     cursor: pointer;
     transition: all 0.18s ease;

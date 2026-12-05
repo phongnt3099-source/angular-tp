@@ -91,6 +91,9 @@
 
     <ng-container>
         <!-- menu item title text -->
-        <span class="menu-title">{{ item.name | localize }}</span>
+        <span class="menu-title d-inline-flex align-items-center gap-2">
+            <span>{{ item.name | localize }}</span>
+            <span *ngIf="item.badge" [ngClass]="item.badge.type" [title]="'Số hồ sơ chưa xử lý' | localize">{{ item.badge.value }}</span>
+        </span>
     </ng-container>
 </ng-template>

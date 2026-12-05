@@ -1,24 +1,9 @@
-<div
-    appBsModal
-    #createModal="bs-modal"
-    (onShown)="onShown()"
-    class="modal fade"
-    tabindex="-1"
-    role="dialog"
-    aria-labelledby="createModal"
-    aria-hidden="true"
-    [config]="{ backdrop: 'static', keyboard: !saving }"
->
+<div appBsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="createModal" aria-hidden="true" [config]="{ backdrop: 'static', keyboard: !saving }">
     <div class="modal-dialog modal-xl" style="max-width: 75%">
         <div class="modal-content">
-            <form
-                #tenantCreateForm="ngForm"
-                role="form"
-                novalidate
-                class="form-validation"
-                *ngIf="active"
-                (submit)="save()"
-            >
+            <form #tenantCreateForm="ngForm" role="form" novalidate class="form-validation" *ngIf="active"
+                (submit)="save()">
                 <!-- <div class="modal-header">
                     <h5 class="modal-title">
                         <span>{{ 'Thông tin khách hàng' | localize }}</span>
@@ -40,23 +25,14 @@
                         <h5 class="modal-title-custom mb-0 text-white">{{ 'THÊM MỚI KHÁCH HÀNG' | localize }}</h5>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <button
-                            *ngIf="enableScanner"
-                            type="button"
-                            class="btn btn-cccd-scan-header"
-                            [class.active]="isScannerOpen"
-                            (click)="toggleQrScanner()"
-                            title="Quét mã QR trên CCCD bằng camera"
-                        >
+                        <button *ngIf="enableScanner" type="button" class="btn btn-cccd-scan-header"
+                            [class.active]="isScannerOpen" (click)="toggleQrScanner()"
+                            title="Quét mã QR trên CCCD bằng camera">
                             <i class="fas fa-qrcode me-2"></i>
                             <span>{{ isScannerOpen ? 'Đóng quét QR' : 'Quét QR CCCD' }}</span>
                         </button>
-                        <button
-                            type="button"
-                            class="btn-close btn-close-white shadow-none"
-                            (click)="close()"
-                            [attr.aria-label]="'Close' | localize"
-                        ></button>
+                        <button type="button" class="btn-close btn-close-white shadow-none" (click)="close()"
+                            [attr.aria-label]="'Close' | localize"></button>
                     </div>
                 </div>
 
@@ -71,24 +47,15 @@
                                     </span>
                                     <span class="cccd-scanner-status">{{ scannerStatusText }}</span>
                                 </div>
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-light rounded-pill px-3 fw-semibold"
-                                    (click)="stopQrScanner()"
-                                >
-                                    <i class="fas fa-times me-1"></i>Đóng
+                                <button type="button" class="btn-scanner-close" (click)="stopQrScanner()"
+                                    title="Đóng camera">
+                                    <i class="fas fa-times"></i>
                                 </button>
                             </div>
 
                             <div class="cccd-scanner-viewport" *ngIf="!scannerError">
-                                <video
-                                    #qrVideo
-                                    class="cccd-scanner-video"
-                                    [style.transform]="'scale(' + digitalZoom + ')'"
-                                    playsinline
-                                    muted
-                                    autoplay
-                                ></video>
+                                <video #qrVideo class="cccd-scanner-video"
+                                    [style.transform]="'scale(' + digitalZoom + ')'" playsinline muted autoplay></video>
                                 <canvas #qrCanvas class="d-none"></canvas>
 
                                 <div class="cccd-scanner-overlay">
@@ -112,53 +79,32 @@
                                 <span>{{ scannerError }}</span>
                             </div>
 
-                            <div class="cccd-scanner-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div
+                                class="cccd-scanner-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <button
-                                        *ngIf="availableCameras.length > 1"
-                                        type="button"
-                                        class="btn btn-sm btn-scanner-tool"
-                                        (click)="switchCamera()"
-                                    >
+                                    <button *ngIf="availableCameras.length > 1" type="button"
+                                        class="btn btn-sm btn-scanner-tool" (click)="switchCamera()">
                                         <i class="fas fa-sync-alt me-1"></i>Đổi camera ({{ availableCameras.length }})
                                     </button>
-                                    <button
-                                        *ngIf="torchSupported"
-                                        type="button"
-                                        class="btn btn-sm btn-scanner-tool"
-                                        [class.active]="torchEnabled"
-                                        (click)="toggleTorch()"
-                                    >
+                                    <button *ngIf="torchSupported" type="button" class="btn btn-sm btn-scanner-tool"
+                                        [class.active]="torchEnabled" (click)="toggleTorch()">
                                         <i class="fas fa-bolt me-1"></i>{{ torchEnabled ? 'Tắt đèn' : 'Bật đèn' }}
                                     </button>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-scanner-tool"
-                                        [class.active]="digitalZoom > 1"
-                                        (click)="cycleDigitalZoom()"
-                                        title="Phóng to vùng quét khi để thẻ cách xa 20-30cm"
-                                    >
+                                    <button type="button" class="btn btn-sm btn-scanner-tool"
+                                        [class.active]="digitalZoom > 1" (click)="cycleDigitalZoom()"
+                                        title="Phóng to vùng quét khi để thẻ cách xa 20-30cm">
                                         <i class="fas fa-search-plus me-1"></i>Zoom {{ digitalZoom }}x
                                     </button>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-scanner-tool"
-                                        [class.active]="screenFillLight"
-                                        (click)="toggleScreenFillLight()"
-                                        title="Tăng ánh sáng trắng màn hình để soi thẻ PET khi thiếu sáng"
-                                    >
+                                    <button type="button" class="btn btn-sm btn-scanner-tool"
+                                        [class.active]="screenFillLight" (click)="toggleScreenFillLight()"
+                                        title="Tăng ánh sáng trắng màn hình để soi thẻ PET khi thiếu sáng">
                                         <i class="fas fa-sun me-1"></i>Bù sáng
                                     </button>
                                 </div>
                                 <label class="btn btn-sm btn-scanner-upload mb-0">
                                     <i class="fas fa-image me-1"></i>Tải ảnh QR / Chụp ảnh
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        capture="environment"
-                                        class="d-none"
-                                        (change)="onQrImageSelected($event)"
-                                    />
+                                    <input type="file" accept="image/*" capture="environment" class="d-none"
+                                        (change)="onQrImageSelected($event)" />
                                 </label>
                             </div>
                         </div>
@@ -168,32 +114,17 @@
                         <div class="input-group custom-toggle-input">
                             <div class="input-group-text bg-light border-end-0">
                                 <label class="form-check form-switch mb-0">
-                                    <input
-                                        class="form-check-input me-2"
-                                        type="checkbox"
-                                        role="switch"
-                                        (change)="customer.cuS_CODE = ''"
-                                        [(ngModel)]="isAutoGenerate"
-                                        name="autoGen"
-                                    />
+                                    <input class="form-check-input me-2" type="checkbox" role="switch"
+                                        (change)="customer.cuS_CODE = ''" [(ngModel)]="isAutoGenerate" name="autoGen" />
                                     <span class="small text-muted">{{ 'Tạo tự động' | localize }}</span>
                                 </label>
                             </div>
 
-                            <input
-                                id="CusCode"
-                                #cusCodeInput="ngModel"
-                                class="form-control ps-3"
-                                type="text"
-                                [ngClass]="{
+                            <input id="CusCode" #cusCodeInput="ngModel" class="form-control ps-3" type="text" [ngClass]="{
                                     edited: customer.cuS_CODE,
                                     'text-success font-weight-bold': isAutoGenerate
-                                }"
-                                name="cusCode"
-                                [(ngModel)]="customer.cuS_CODE"
-                                [disabled]="isAutoGenerate"
-                                placeholder="{{ isAutoGenerate ? ('Hệ thống tự tạo' | localize) : '' }}"
-                            />
+                                }" name="cusCode" [(ngModel)]="customer.cuS_CODE" [disabled]="isAutoGenerate"
+                                placeholder="{{ isAutoGenerate ? ('Hệ thống tự tạo' | localize) : '' }}" />
                         </div>
                     </div>
 
@@ -205,42 +136,24 @@
 
                         <div class="d-flex gap-5 mt-2">
                             <div class="form-check custom-radio-large">
-                                <input
-                                    class="form-check-input"
-                                    type="radio"
-                                    name="gender"
-                                    id="male"
-                                    [value]="1"
-                                    [(ngModel)]="customer.cuS_GENDER"
-                                />
+                                <input class="form-check-input" type="radio" name="gender" id="male" [value]="1"
+                                    [(ngModel)]="customer.cuS_GENDER" />
                                 <label class="form-check-label fw-semibold text-dark fs-5" for="male">
                                     {{ 'Nam' | localize }}
                                 </label>
                             </div>
 
                             <div class="form-check custom-radio-large">
-                                <input
-                                    class="form-check-input"
-                                    type="radio"
-                                    name="gender"
-                                    id="female"
-                                    [value]="2"
-                                    [(ngModel)]="customer.cuS_GENDER"
-                                />
+                                <input class="form-check-input" type="radio" name="gender" id="female" [value]="2"
+                                    [(ngModel)]="customer.cuS_GENDER" />
                                 <label class="form-check-label fw-semibold text-dark fs-5" for="female">
                                     {{ 'Nữ' | localize }}
                                 </label>
                             </div>
 
                             <div class="form-check custom-radio-large">
-                                <input
-                                    class="form-check-input"
-                                    type="radio"
-                                    name="gender"
-                                    id="other"
-                                    [value]="3"
-                                    [(ngModel)]="customer.cuS_GENDER"
-                                />
+                                <input class="form-check-input" type="radio" name="gender" id="other" [value]="3"
+                                    [(ngModel)]="customer.cuS_GENDER" />
                                 <label class="form-check-label fw-semibold text-dark fs-5" for="other">
                                     {{ 'Khác' | localize }}
                                 </label>
@@ -254,43 +167,22 @@
                         </label>
 
                         <div class="luxury-input-wrapper">
-                            <input
-                                id="Name"
-                                #nameInput="ngModel"
-                                type="text"
-                                name="Name"
-                                class="form-control luxury-text-input"
-                                [ngClass]="{ edited: customer.cuS_NAME }"
-                                [(ngModel)]="customer.cuS_NAME"
-                                required
-                            />
+                            <input id="Name" #nameInput="ngModel" type="text" name="Name"
+                                class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_NAME }"
+                                [(ngModel)]="customer.cuS_NAME" required />
 
-                            <div
-                                class="case-converter-actions d-flex gap-1.5 mt-1.5 justify-content-end"
-                                *ngIf="customer.cuS_NAME"
-                            >
-                                <button
-                                    type="button"
-                                    class="btn btn-case-action"
-                                    (click)="changeTextCase('ABC')"
-                                    title="{{ 'VIẾT HOA TOÀN BỘ' | localize }}"
-                                >
+                            <div class="case-converter-actions d-flex gap-1.5 mt-1.5 justify-content-end"
+                                *ngIf="customer.cuS_NAME">
+                                <button type="button" class="btn btn-case-action" (click)="changeTextCase('ABC')"
+                                    title="{{ 'VIẾT HOA TOÀN BỘ' | localize }}">
                                     ABC
                                 </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-case-action"
-                                    (click)="changeTextCase('Abc')"
-                                    title="{{ 'Viết Hoa Chữ Đầu' | localize }}"
-                                >
+                                <button type="button" class="btn btn-case-action" (click)="changeTextCase('Abc')"
+                                    title="{{ 'Viết Hoa Chữ Đầu' | localize }}">
                                     Abc
                                 </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-case-action"
-                                    (click)="changeTextCase('abc')"
-                                    title="{{ 'viết thường toàn bộ' | localize }}"
-                                >
+                                <button type="button" class="btn btn-case-action" (click)="changeTextCase('abc')"
+                                    title="{{ 'viết thường toàn bộ' | localize }}">
                                     abc
                                 </button>
                             </div>
@@ -304,57 +196,34 @@
                             {{ 'Số điện thoại:' | localize }}
                         </label>
 
-                        <div
-                            class="luxury-combo-wrapper-modern"
-                            [class.is-invalid]="phoneInput.invalid && phoneInput.touched"
-                        >
+                        <div class="luxury-combo-wrapper-modern"
+                            [class.is-invalid]="phoneInput.invalid && phoneInput.touched">
                             <div class="owner-inline-zone">
-                                <input
-                                    id="PhoneOwner"
-                                    type="text"
-                                    name="PhoneOwner"
-                                    class="owner-inline-input"
-                                    [(ngModel)]="customer.cuS_PHONE_OWNER"
-                                    placeholder="{{ 'Tôi' | localize }}"
-                                    (blur)="formatPhoneOwnerOnBlur()"
-                                    [style.width.ch]="
+                                <input id="PhoneOwner" type="text" name="PhoneOwner" class="owner-inline-input"
+                                    [(ngModel)]="customer.cuS_PHONE_OWNER" placeholder="{{ 'Tôi' | localize }}"
+                                    (blur)="formatPhoneOwnerOnBlur()" [style.width.ch]="
                                         customer.cuS_PHONE_OWNER ? customer.cuS_PHONE_OWNER.length + 1 : 4
-                                    "
-                                />
+                                    " />
                                 <span class="separator-line">|</span>
                             </div>
 
-                            <input
-                                id="Phone"
-                                #phoneInput="ngModel"
-                                type="tel"
-                                inputmode="numeric"
-                                autocomplete="tel"
-                                name="Phone"
-                                class="phone-inline-input"
-                                placeholder="{{ 'Nhập số điện thoại...' | localize }}"
-                                [(ngModel)]="customer.cuS_PHONE"
-                                required
-                                pattern="^(0[35789])[0-9]{8}$"
-                                (input)="checkDuplicatePhone(customer.cuS_PHONE)"
-                            />
+                            <input id="Phone" #phoneInput="ngModel" type="tel" inputmode="numeric" autocomplete="tel"
+                                name="Phone" class="phone-inline-input"
+                                placeholder="{{ 'Nhập số điện thoại...' | localize }}" [(ngModel)]="customer.cuS_PHONE"
+                                required pattern="^(0[35789])[0-9]{8}$"
+                                (input)="checkDuplicatePhone(customer.cuS_PHONE)" />
 
-                            <button
-                                type="button"
-                                class="btn-combo-action-modern"
-                                (click)="openSelectCustomerModal()"
-                                title="{{ 'Chọn khách hàng liên quan thủ công' | localize }}"
-                            >
+                            <button type="button" class="btn-combo-action-modern" (click)="openSelectCustomerModal()"
+                                title="{{ 'Chọn khách hàng liên quan thủ công' | localize }}">
                                 <i class="fas fa-user-plus"></i>
                             </button>
                         </div>
 
-                        <validation-messages
-                            [formCtrl]="phoneInput"
-                            [errorDefs]="[{ error: 'pattern', localizationKey: 'Số điện thoại chưa đúng định dạng' }]"
-                        ></validation-messages>
+                        <validation-messages [formCtrl]="phoneInput"
+                            [errorDefs]="[{ error: 'pattern', localizationKey: 'Số điện thoại chưa đúng định dạng' }]"></validation-messages>
                     </div>
-                    <div class="col-md-12 mb-4 animate__animated animate__fadeIn" *ngIf="relatedCustomers && relatedCustomers.length > 0">
+                    <div class="col-md-12 mb-4 animate__animated animate__fadeIn"
+                        *ngIf="relatedCustomers && relatedCustomers.length > 0">
                         <div class="crystal-relation-card">
                             <div class="card-relation-header d-flex align-items-center mb-3">
                                 <div class="pulse-icon-orange me-2"></div>
@@ -364,35 +233,41 @@
                             </div>
 
                             <div class="relation-scroll-container">
-                                <div *ngFor="let rel of relatedCustomers" 
+                                <div *ngFor="let rel of relatedCustomers"
                                     class="relation-item-row d-flex align-items-center justify-content-between p-3 mb-2"
                                     [class.family-member-shading]="rel.familY_ID && rel.familY_ID === customer.familY_ID">
-                                    
+
                                     <div class="d-flex align-items-center flex-grow-1">
                                         <div class="avatar-mini-luxury me-3">
-                                            <i class="fas" [ngClass]="rel.isFamilyMember ? 'fa-users-cog text-sapphire' : 'fa-user'"></i>
+                                            <i class="fas"
+                                                [ngClass]="rel.isFamilyMember ? 'fa-users-cog text-sapphire' : 'fa-user'"></i>
                                         </div>
                                         <div class="d-flex flex-column flex-grow-1">
                                             <div class="d-flex align-items-center gap-2 mb-1">
                                                 <span class="rel-cus-name fw-bold mb-0">{{ rel.cuS_NAME }}</span>
-                                                
-                                                <span class="gender-badge-luxury" [ngClass]="{ 'male': rel.cuS_GENDER === 1, 'female': rel.cuS_GENDER === 2 }">
-                                                    <i class="fas" [ngClass]="{ 'fa-mars': rel.cuS_GENDER === 1, 'fa-venus': rel.cuS_GENDER === 2 }"></i>
+
+                                                <span class="gender-badge-luxury"
+                                                    [ngClass]="{ 'male': rel.cuS_GENDER === 1, 'female': rel.cuS_GENDER === 2 }">
+                                                    <i class="fas"
+                                                        [ngClass]="{ 'fa-mars': rel.cuS_GENDER === 1, 'fa-venus': rel.cuS_GENDER === 2 }"></i>
                                                     {{ rel.cuS_GENDER === 1 ? ('Nam' | localize) : ('Nữ' | localize) }}
                                                 </span>
 
                                                 <span *ngIf="rel.age" class="rel-cus-age">
-                                                    <i class="fas fa-cake-candles me-1"></i> {{ rel.age }} {{ 'tuổi' | localize }}
+                                                    <i class="fas fa-cake-candles me-1"></i> {{ rel.age }} {{ 'tuổi' |
+                                                    localize }}
                                                 </span>
 
                                                 <span *ngIf="rel.isFamilyMember" class="badge-has-family">
-                                                    <i class="fas fa-home me-1"></i> {{ 'Hộ:' | localize }} {{ rel.familY_ID }}
+                                                    <i class="fas fa-home me-1"></i> {{ 'Hộ:' | localize }} {{
+                                                    rel.familY_ID }}
                                                 </span>
                                             </div>
                                             <span class="rel-cus-sub">
                                                 <i class="fas fa-id-card-alt me-1"></i> {{ rel.cuS_CODE }}
                                                 <span class="mx-2 text-muted">|</span>
-                                                <i class="fas fa-map-marker-alt me-1"></i> {{ rel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}
+                                                <i class="fas fa-map-marker-alt me-1"></i> {{ rel.cuS_ADDRESS_FULL ||
+                                                ('Chưa cập nhật địa chỉ' | localize) }}
                                             </span>
                                         </div>
                                     </div>
@@ -440,21 +315,25 @@
                                 </div>
                             </div>
 
-                            <div class="family-cluster-zone mt-3 p-3" *ngIf="customer.familY_ID || (customer.relationList && customer.relationList.length > 0)">
+                            <div class="family-cluster-zone mt-3 p-3"
+                                *ngIf="customer.familY_ID || (customer.relationList && customer.relationList.length > 0)">
                                 <div class="cluster-header mb-2 text-muted fw-bold">
-                                    <i class="fas fa-network-wired me-1"></i> {{ 'Cấu trúc cây quan hệ hiện tại của phiếu:' | localize }}
+                                    <i class="fas fa-network-wired me-1"></i> {{ 'Cấu trúc cây quan hệ hiện tại của
+                                    phiếu:' | localize }}
                                 </div>
                                 <div class="d-flex flex-wrap gap-2">
                                     <div class="badge-luxury-self">
                                         <i class="fas fa-star text-warning me-1"></i>
-                                        <span>{{ 'Chủ hộ:' | localize }} {{ customer.cuS_NAME }} ({{ 'Bản thân' | localize }})</span>
+                                        <span>{{ 'Chủ hộ:' | localize }} {{ customer.cuS_NAME }} ({{ 'Bản thân' |
+                                            localize }})</span>
                                     </div>
 
-                                    <div *ngFor="let connected of customer.relationList" class="badge-luxury-connected animate__animated animate__bounceIn">
+                                    <div *ngFor="let connected of customer.relationList"
+                                        class="badge-luxury-connected animate__animated animate__bounceIn">
                                         <i class="fas fa-check-circle text-success me-1"></i>
                                         <span>
-                                            {{ connected.cuS_NAME_TEMP }} 
-                                            (<strong>{{ connected.cuS_CODE }}</strong>): 
+                                            {{ connected.cuS_NAME_TEMP }}
+                                            (<strong>{{ connected.cuS_CODE }}</strong>):
                                             <span class="role-highlight">{{ connected.reL_TYPE }}</span>
                                         </span>
                                         <span class="remove-tag-btn ms-2" (click)="disconnectCustomer(connected)">
@@ -467,7 +346,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-6 mb-5" >
+                    <div class="col-md-6 mb-5">
                         <label class="form-label required" for="DOB">{{ 'Ngày sinh:' | localize }}</label>
                         <!-- <input
                             type="date"
@@ -479,126 +358,67 @@
                             [required]="true"
                             class="form-control luxury-text-input"
                         /> -->
-                        <date-picker
-                            id="DOB"
-                            name="DOB"
-                            #dobInput="ngModel"
-                            [(ngModel)]="customer.cuS_DOB"
-                            [required]="true"
-                            inputClass="form-control luxury-text-input"
-                            customClass="date-pill-style"
-                        ></date-picker>
-                        
+                        <date-picker id="DOB" name="DOB" #dobInput="ngModel" [(ngModel)]="customer.cuS_DOB"
+                            [required]="true" inputClass="form-control luxury-text-input"
+                            customClass="date-pill-style"></date-picker>
+
                         <validation-messages [formCtrl]="dobInput"></validation-messages>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="Email">{{ 'Email:' | localize }}</label>
-                        <input
-                            id="Email"
-                            #EmailInput="ngModel"
-                            type="text"
-                            name="Email"
-                            class="form-control luxury-text-input"
-                            [ngClass]="{ edited: customer.cuS_EMAIL }"
+                        <input id="Email" #EmailInput="ngModel" type="text" name="Email"
+                            class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_EMAIL }"
                             [(ngModel)]="customer.cuS_EMAIL"
-                            pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-                        />
-                        <validation-messages
-                            [formCtrl]="EmailInput"
-                            [errorDefs]="[{ error: 'pattern', localizationKey: 'Email chưa đúng định dạng' }]"
-                        ></validation-messages>
+                            pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" />
+                        <validation-messages [formCtrl]="EmailInput"
+                            [errorDefs]="[{ error: 'pattern', localizationKey: 'Email chưa đúng định dạng' }]"></validation-messages>
                     </div>
                     <div class="col-md-12 mb-5">
                         <label class="form-label required" for="Address">{{ 'Địa chỉ:' | localize }}</label>
-                        <input
-                            id="Address"
-                            #AddressInput="ngModel"
-                            type="text"
-                            name="Address"
-                            class="form-control luxury-text-input"
-                            [ngClass]="{ edited: customer.cuS_ADDRESS }"
-                            [(ngModel)]="customer.cuS_ADDRESS"
-                            required
-                        />
+                        <input id="Address" #AddressInput="ngModel" type="text" name="Address"
+                            class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_ADDRESS }"
+                            [(ngModel)]="customer.cuS_ADDRESS" required />
                         <validation-messages [formCtrl]="AddressInput"></validation-messages>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label">{{ 'Tỉnh/Thành phố:' | localize }}</label>
-                        <app-dropdown
-                            [dataList]="provinces"
-                            labelField="content"
-                            valueField="cdval"
-                            placeholder="-Chọn tỉnh/thành phố---"
-                            [(selectedValue)]="selectedCity"
-                            (selectedValueChange)="onCityChange($event)"
-                        ></app-dropdown>
+                        <app-dropdown [dataList]="provinces" labelField="content" valueField="cdval"
+                            placeholder="-Chọn tỉnh/thành phố---" [(selectedValue)]="selectedCity"
+                            (selectedValueChange)="onCityChange($event)"></app-dropdown>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label">{{ 'Xã/Phường:' | localize }}</label>
-                        <app-dropdown
-                            [dataList]="wards"
-                            labelField="content"
-                            valueField="cdval"
-                            placeholder="-Chọn xã/phường---"
-                            [(selectedValue)]="selectedWard"
-                        ></app-dropdown>
+                        <app-dropdown [dataList]="wards" labelField="content" valueField="cdval"
+                            placeholder="-Chọn xã/phường---" [(selectedValue)]="selectedWard"></app-dropdown>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="CCCD">{{ 'CMND/CCCD/Hộ chiếu:' | localize }}</label>
                         <div class="input-group">
-                            <input
-                                id="CCCD"
-                                #CCCDInput="ngModel"
-                                type="text"
-                                name="CCCD"
-                                class="form-control luxury-text-input"
-                                [ngClass]="{ edited: customer.cuS_CCCD }"
-                                [(ngModel)]="customer.cuS_CCCD"
-                            />
-                            <button
-                                *ngIf="enableScanner"
-                                type="button"
-                                class="btn btn-cccd-inline-scan"
-                                (click)="toggleQrScanner()"
-                                title="Quét QR CCCD"
-                            >
+                            <input id="CCCD" #CCCDInput="ngModel" type="text" name="CCCD"
+                                class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_CCCD }"
+                                [(ngModel)]="customer.cuS_CCCD" />
+                            <button *ngIf="enableScanner" type="button" class="btn btn-cccd-inline-scan"
+                                (click)="toggleQrScanner()" title="Quét QR CCCD">
                                 <i class="fas fa-qrcode"></i>
                             </button>
                         </div>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="Occupation">{{ 'Nghề nghiệp:' | localize }}</label>
-                        <input
-                            id="Occupation"
-                            #OccupationInput="ngModel"
-                            type="text"
-                            name="Occupation"
-                            class="form-control luxury-text-input"
-                            [ngClass]="{ edited: customer.cuS_JOB }"
-                            [(ngModel)]="customer.cuS_JOB"
-                        />
+                        <input id="Occupation" #OccupationInput="ngModel" type="text" name="Occupation"
+                            class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_JOB }"
+                            [(ngModel)]="customer.cuS_JOB" />
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="Ethnicity">{{ 'Dân tộc:' | localize }}</label>
-                        <input
-                            id="Ethnicity"
-                            #EthnicityInput="ngModel"
-                            type="text"
-                            name="Ethnicity"
-                            class="form-control luxury-text-input"
-                            [ngClass]="{ edited: customer.cuS_ETHNICITY }"
-                            [(ngModel)]="customer.cuS_ETHNICITY"
-                        />
+                        <input id="Ethnicity" #EthnicityInput="ngModel" type="text" name="Ethnicity"
+                            class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_ETHNICITY }"
+                            [(ngModel)]="customer.cuS_ETHNICITY" />
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label">{{ 'Quốc tịch:' | localize }}</label>
-                        <app-dropdown
-                            [dataList]="nationalities"
-                            labelField="content"
-                            valueField="cdval"
-                            placeholder="-Chọn quốc tịch---"
-                            [(selectedValue)]="selectedNationality"
-                        ></app-dropdown>
+                        <app-dropdown [dataList]="nationalities" labelField="content" valueField="cdval"
+                            placeholder="-Chọn quốc tịch---" [(selectedValue)]="selectedNationality"></app-dropdown>
                     </div>
                     <div class="card border-0 shadow-sm mt-3">
                         <div class="card-header bg-white py-3 border-bottom-0">
@@ -612,148 +432,94 @@
                             <div class="medical-section p-3 rounded-3 bg-light-blue mb-4">
                                 <label class="form-label fw-bold text-dark mb-3">
                                     {{ 'Tiền sử bệnh' | localize }}
-                                    <i
-                                        class="fas fa-info-circle ms-1 text-info"
-                                        title="{{ 'Vui lòng chọn các tình trạng bệnh lý hiện có' | localize }}"
-                                    ></i>
+                                    <i class="fas fa-info-circle ms-1 text-info"
+                                        title="{{ 'Vui lòng chọn các tình trạng bệnh lý hiện có' | localize }}"></i>
                                 </label>
 
                                 <div class="row gx-4 gy-2">
                                     <div class="col-lg-4 col-md-6">
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="hp">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isHuyetAp"
-                                                id="hp"
-                                                [(ngModel)]="customer.isHuyetAp"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isHuyetAp"
+                                                id="hp" [(ngModel)]="customer.isHuyetAp" />
                                             <span class="checkbox-text-label">{{ 'Huyết Áp' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dk">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isDongKinh"
-                                                id="dk"
-                                                [(ngModel)]="customer.isDongKinh"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isDongKinh"
+                                                id="dk" [(ngModel)]="customer.isDongKinh" />
                                             <span class="checkbox-text-label">{{ 'Động kinh' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="mkd">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isMauKhongDong"
-                                                id="mkd"
-                                                [(ngModel)]="customer.isMauKhongDong"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isMauKhongDong"
+                                                id="mkd" [(ngModel)]="customer.isMauKhongDong" />
                                             <span class="checkbox-text-label">{{ 'Máu không đông' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="bt">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isBenhTim"
-                                                id="bt"
-                                                [(ngModel)]="customer.isBenhTim"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isBenhTim"
+                                                id="bt" [(ngModel)]="customer.isBenhTim" />
                                             <span class="checkbox-text-label">{{ 'Bệnh Tim' | localize }}</span>
                                         </label>
                                     </div>
 
                                     <div class="col-lg-4 col-md-6">
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dt1">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isTieuDuongType1"
-                                                id="dt1"
-                                                [(ngModel)]="customer.isTieuDuongType1"
-                                            />
-                                            <span class="checkbox-text-label">{{ 'Đái tháo đường type 1' | localize }}</span>
+                                            <input class="form-check-input-luxury" type="checkbox"
+                                                name="isTieuDuongType1" id="dt1"
+                                                [(ngModel)]="customer.isTieuDuongType1" />
+                                            <span class="checkbox-text-label">{{ 'Đái tháo đường type 1' | localize
+                                                }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dt2">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isTieuDuongType2"
-                                                id="dt2"
-                                                [(ngModel)]="customer.isTieuDuongType2"
-                                            />
-                                            <span class="checkbox-text-label">{{ 'Đái tháo đường type 2' | localize }}</span>
+                                            <input class="form-check-input-luxury" type="checkbox"
+                                                name="isTieuDuongType2" id="dt2"
+                                                [(ngModel)]="customer.isTieuDuongType2" />
+                                            <span class="checkbox-text-label">{{ 'Đái tháo đường type 2' | localize
+                                                }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="du">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isDiUng"
-                                                id="du"
-                                                [(ngModel)]="customer.isDiUng"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isDiUng"
+                                                id="du" [(ngModel)]="customer.isDiUng" />
                                             <span class="checkbox-text-label">{{ 'Dị ứng' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="spv">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isSocPhanVe"
-                                                id="spv"
-                                                [(ngModel)]="customer.isSocPhanVe"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isSocPhanVe"
+                                                id="spv" [(ngModel)]="customer.isSocPhanVe" />
                                             <span class="checkbox-text-label">{{ 'Sốc phản vệ' | localize }}</span>
                                         </label>
                                     </div>
 
                                     <div class="col-lg-4 col-md-6">
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="stent">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isStentVanh"
-                                                id="stent"
-                                                [(ngModel)]="customer.isStentVanh"
-                                            />
-                                            <span class="checkbox-text-label">{{ 'Đặt stent ĐM vành' | localize }}</span>
+                                            <input class="form-check-input-luxury" type="checkbox" name="isStentVanh"
+                                                id="stent" [(ngModel)]="customer.isStentVanh" />
+                                            <span class="checkbox-text-label">{{ 'Đặt stent ĐM vành' | localize
+                                                }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="dq">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isDotQuy"
-                                                id="dq"
-                                                [(ngModel)]="customer.isDotQuy"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isDotQuy"
+                                                id="dq" [(ngModel)]="customer.isDotQuy" />
                                             <span class="checkbox-text-label">{{ 'Đột qụy' | localize }}</span>
                                         </label>
 
                                         <label class="custom-checkbox-luxury d-flex align-items-center" for="lx">
-                                            <input
-                                                class="form-check-input-luxury"
-                                                type="checkbox"
-                                                name="isLoangXuong"
-                                                id="lx"
-                                                [(ngModel)]="customer.isLoangXuong"
-                                            />
+                                            <input class="form-check-input-luxury" type="checkbox" name="isLoangXuong"
+                                                id="lx" [(ngModel)]="customer.isLoangXuong" />
                                             <span class="checkbox-text-label">{{ 'Loãng xương' | localize }}</span>
                                         </label>
 
                                         <div class="other-medical d-flex align-items-center mt-1">
                                             <span class="small text-muted me-2">{{ 'Khác:' | localize }}</span>
-                                            <input
-                                                type="text"
+                                            <input type="text"
                                                 class="form-control form-control-sm border-0 border-bottom bg-transparent"
                                                 name="cuS_MEDICAL_HISTORY_NOTES"
                                                 [(ngModel)]="customer.cuS_MEDICAL_HISTORY_NOTES"
-                                                placeholder="{{ '...' | localize }}"
-                                            />
+                                                placeholder="{{ '...' | localize }}" />
                                         </div>
                                     </div>
                                 </div>
@@ -764,13 +530,9 @@
                                     <label class="form-label small fw-bold text-secondary">
                                         {{ 'Ghi chú y tế:' | localize }}
                                     </label>
-                                    <textarea
-                                        class="form-control border-secondary-subtle"
-                                        rows="2"
-                                        name="notes"
+                                    <textarea class="form-control border-secondary-subtle" rows="2" name="notes"
                                         [(ngModel)]="customer.notes"
-                                        placeholder="{{ 'Ví dụ: Dị ứng thuốc tê, sợ kim tiêm...' | localize }}"
-                                    ></textarea>
+                                        placeholder="{{ 'Ví dụ: Dị ứng thuốc tê, sợ kim tiêm...' | localize }}"></textarea>
                                 </div>
                             </div>
                         </div>

@@ -1,4 +1,4 @@
-$ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+﻿$ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 
 /* Tông màu nền và bo góc tổng thể */
 .bg-light-gray {
@@ -25,7 +25,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 .day-name {
     font-weight: 700;
     color: #94a3b8;
-    font-size: 11px;
+    font-size: var(--tp-fs-caption);
     text-transform: uppercase;
     padding-bottom: 12px;
 }
@@ -41,7 +41,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     margin: 2px auto;
     cursor: pointer;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     font-weight: 500;
     color: #475569;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -56,7 +56,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     padding-bottom: 6px;
 
     .num-text {
-        font-size: 16px;
+        font-size: var(--tp-fs-body);
         font-weight: 700;
         color: #0f172a;
         line-height: 1;
@@ -64,7 +64,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 
     // Định dạng nhãn số tháng (/6)
     .month-badge {
-        font-size: 11px;
+        font-size: var(--tp-fs-caption);
         /* Tăng nhẹ 1px để nhìn rõ ràng hơn */
         font-weight: 800;
         line-height: 1;
@@ -130,7 +130,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 .form-select {
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     padding: 0.6rem 0.75rem;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -148,7 +148,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     color: #64748b;
     background: white;
     font-weight: 500;
-    font-size: 12px;
+    font-size: var(--tp-fs-caption);
     padding: 5px 15px;
     transition: all 0.2s;
 }
@@ -185,7 +185,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-radius: 13px !important;
     padding: 10px 22px !important;
-    font-size: 0.95rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 700 !important;
     letter-spacing: 0.015em !important;
     box-shadow:
@@ -219,7 +219,7 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 .time-chip-group .btn-sm {
-    font-size: 11px;
+    font-size: var(--tp-fs-caption);
     /* Cỡ chữ nhỏ hơn */
     font-weight: 500;
     /* Độ đậm vừa phải */
@@ -248,7 +248,7 @@ input[type=number]::-webkit-inner-spin-button {
     /* Màu nền xanh nhạt dịu mắt */
     color: #4361ee;
     /* Màu chữ xanh đậm tương phản */
-    font-size: 1.1rem;
+    font-size: var(--tp-fs-h3);
     /* Kích thước chữ to hơn hẳn */
     border: 1px solid #dbeafe;
     display: inline-flex;
@@ -271,7 +271,7 @@ label.form-label {
 
 /* Tùy chỉnh thêm để phần badge thời gian to rõ như bạn muốn */
 .range-time-badge {
-    font-size: 1.25rem !important;
+    font-size: var(--tp-fs-h2) !important;
     /* To hẳn lên cho dễ nhìn */
     padding: 10px 20px !important;
     border: 2px solid #4361ee !important;
@@ -293,7 +293,7 @@ button[disabled] {
 
 /* Container tiêu đề tháng */
 .month-title {
-    font-size: 1.1rem;
+    font-size: var(--tp-fs-h3);
     color: #1e293b;
     letter-spacing: -0.5px;
 }
@@ -332,7 +332,7 @@ button[disabled] {
 
 /* Biểu tượng mũi tên nhỏ lại cho tinh tế */
 .btn-nav-month i {
-    font-size: 12px;
+    font-size: var(--tp-fs-caption);
 }
 
 .time-picker-container {
@@ -365,7 +365,7 @@ button[disabled] {
     padding: 0 !important;
     /* Xóa padding để chữ nằm chính giữa */
     cursor: pointer;
-    font-size: 16px;
+    font-size: var(--tp-fs-body);
 }
 
 /* Hiệu ứng khi focus hoặc hover */
@@ -379,7 +379,7 @@ button[disabled] {
 .time-separator {
     font-weight: bold;
     color: #64748b;
-    font-size: 18px;
+    font-size: var(--tp-fs-h3);
 }
 
 /* Khi box đang mở, xoay icon mũi tên */
@@ -411,7 +411,7 @@ app-dropdown {
     border: 1px solid #dee2e6;
     border-radius: 8px;
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: var(--tp-fs-label);
     font-weight: 600;
     transition: all 0.2s;
 }
@@ -431,7 +431,7 @@ app-dropdown {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: var(--tp-fs-label);
     text-decoration: line-through;
     cursor: not-allowed;
     opacity: 0.7;
@@ -513,7 +513,7 @@ app-dropdown {
 /* Nút hủy bỏ (Dạng link cho nhẹ nhàng) */
 .btn-link {
     font-weight: 500;
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
 }
 
 .view-pill-switcher {

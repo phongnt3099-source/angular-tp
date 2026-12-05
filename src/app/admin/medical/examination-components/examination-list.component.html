@@ -82,21 +82,21 @@
             <div class="luxury-skeleton-text"></div>
         </ng-template>
 
-        <div class="premium-filter-card shadow-sm mb-4 border-0 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-3 px-1 border-bottom pb-2">
-                <span class="fw-bold text-dark small-label-heading d-inline-flex align-items-center gap-2">
+        <div class="premium-filter-card shadow-sm mb-4 border-0 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 border-bottom pb-3">
+                <span class="fw-bold small-label-heading d-inline-flex align-items-center gap-2">
                     <i class="fa-solid fa-filter text-indigo"></i>
                     <span>{{ 'Bộ lọc tìm kiếm nâng cao' | localize }}</span>
                 </span>
-                <span class="badge bg-indigo-light text-indigo fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 11px">
+                <span class="filter-hint-pill d-inline-flex align-items-center gap-2">
                     <i class="fa-solid fa-calendar-day text-indigo"></i>
                     <span>{{ 'Hệ thống tự động lọc dữ liệu 7 ngày gần nhất' | localize }}</span>
                 </span>
             </div>
 
             <div class="row g-3 align-items-end">
-                <div class="col-xl-4 col-md-5">
-                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                <div class="col-xl-3 col-lg-6 col-md-6">
+                    <label class="form-filter-label">
                         <i class="fa-solid fa-keyboard text-indigo"></i>
                         <span>{{ 'Từ khóa tìm kiếm' | localize }}</span>
                     </label>
@@ -112,8 +112,8 @@
                     </div>
                 </div>
 
-                <div class="col-xl-2 col-md-3">
-                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                <div class="col-xl-3 col-lg-6 col-md-6">
+                    <label class="form-filter-label">
                         <i class="fa-solid fa-circle-info text-indigo"></i>
                         <span>{{ 'Trạng thái phiếu' | localize }}</span>
                     </label>
@@ -126,8 +126,8 @@
                     </select>
                 </div>
 
-                <div class="col-xl-2 col-md-2">
-                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                <div class="col-xl-2 col-lg-4 col-md-4">
+                    <label class="form-filter-label">
                         <i class="fa-solid fa-calendar-minus text-indigo"></i>
                         <span>{{ 'Từ ngày tạo' | localize }}</span>
                     </label>
@@ -141,8 +141,8 @@
                     ></date-picker>
                 </div>
 
-                <div class="col-xl-2 col-md-2">
-                    <label class="form-filter-label d-inline-flex align-items-center gap-2">
+                <div class="col-xl-2 col-lg-4 col-md-4">
+                    <label class="form-filter-label">
                         <i class="fa-solid fa-calendar-plus text-indigo"></i>
                         <span>{{ 'Đến ngày tạo' | localize }}</span>
                     </label>
@@ -156,7 +156,7 @@
                     ></date-picker>
                 </div>
 
-                <div class="col-xl-2 col-md-12">
+                <div class="col-xl-2 col-lg-4 col-md-4">
                     <button
                         class="btn btn-premium-indigo w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
                         (click)="refreshList()"
@@ -169,13 +169,94 @@
         </div>
 
         <div class="premium-card shadow-sm border-0">
+            <div class="tp-view-toolbar">
+                <span class="tp-view-count">
+                    <i class="fa-solid fa-file-medical text-indigo"></i>
+                    <span>{{ primengTableHelper.totalRecordsCount || 0 }} {{ 'hồ sơ điều trị' | localize }}</span>
+                </span>
+                <div class="tp-view-switcher">
+                    <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'card'"
+                        (click)="setViewMode('card')">
+                        <i class="fa-solid fa-table-cells-large"></i>
+                        <span>{{ 'Dạng thẻ' | localize }}</span>
+                    </button>
+                    <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'table'"
+                        (click)="setViewMode('table')">
+                        <i class="fa-solid fa-table-list"></i>
+                        <span>{{ 'Dạng lưới' | localize }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dạng Thẻ (< 13 inch: Tablet / Mobile) -->
+            <div class="tp-view-panel tp-cards-grid" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+                <div class="tp-data-card" *ngFor="let record of primengTableHelper.records">
+                    <div class="tp-card-top">
+                        <div>
+                            <span
+                                class="badge-code font-monospace mb-2 d-inline-block"
+                                [class.clickable-code-link]="isGranted('Pages.Medical.Examination.Update')"
+                                (click)="isGranted('Pages.Medical.Examination.Update') && viewDetail(record.exM_ID)"
+                            >
+                                #{{ record.exM_CODE }}
+                            </span>
+                            <div class="tp-card-title clickable-patient-link"
+                                (click)="viewPatientDetail(record.exM_PATIENT_ID)">
+                                {{ record.patienT_NAME }}
+                            </div>
+                            <div class="tp-card-sub mt-1">
+                                <i class="fa-solid fa-phone-flip text-success me-1"></i>{{ record.patienT_PHONE }}
+                            </div>
+                        </div>
+                        <span [class]="getStatusClass(record.exM_STATUS)">
+                            <span class="status-dot"></span>
+                            {{ getStatusLabel(record.exM_STATUS) }}
+                        </span>
+                    </div>
+
+                    <div class="tp-card-meta-grid">
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'Ngày điều trị' | localize }}</span>
+                            <span class="tp-meta-val">{{ record.exM_DATE | date: 'dd/MM/yyyy HH:mm' }}</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'Tổng chi phí' | localize }}</span>
+                            <span class="tp-meta-val">{{ record.exM_FINAL_AMOUNT | number: '1.0-0' }}đ</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'Đã trả' | localize }}</span>
+                            <span class="tp-meta-val text-success" *ngIf="record.totaL_PAID > 0">{{ record.totaL_PAID | number: '1.0-0' }}đ</span>
+                            <span class="tp-meta-val text-danger" *ngIf="record.totaL_PAID <= 0">{{ 'Chưa trả' | localize }}</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">{{ 'Còn lại' | localize }}</span>
+                            <span class="tp-meta-val text-danger" *ngIf="remainingAmount(record) > 0">{{ remainingAmount(record) | number: '1.0-0' }}đ</span>
+                            <span class="tp-meta-val text-success" *ngIf="remainingAmount(record) <= 0">{{ 'Đã thu đủ' | localize }}</span>
+                        </div>
+                    </div>
+
+                    <div class="tp-card-footer">
+                        <button *ngIf="isGranted('Pages.Medical.Examination.Update')" type="button"
+                            class="btn btn-sm btn-light border fw-bold text-indigo" (click)="viewDetail(record.exM_ID)">
+                            <i class="fa-regular fa-pen-to-square me-1"></i>{{ 'Mở hồ sơ' | localize }}
+                        </button>
+                        <button *ngIf="isGranted('Pages.Medical.Examination.Delete')" type="button"
+                            class="btn-action-table delete d-inline-flex align-items-center justify-content-center"
+                            [title]="'Xoá trực tiếp' | localize" (click)="deleteDirectly(record)">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="col primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
                 <p-table
                     #dataTable
                     sortMode="multiple"
                     (onLazyLoad)="getExaminations($event)"
                     [value]="primengTableHelper.records"
-                    rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+                    [rows]="paginator?.rows || primengTableHelper.defaultRecordsCountPerPage"
                     [paginator]="false"
                     [lazy]="true"
                     [tableStyle]="{ 'min-width': '60rem' }"
@@ -183,84 +264,87 @@
                 >
                     <ng-template pTemplate="header">
                         <tr>
-                            <th class="center">
-                                <span style="width: 40px">{{ 'STT' | localize }}</span>
+                            <th style="width: 56px" class="text-center">{{ 'STT' | localize }}</th>
+                            <th style="width: 14%" class="text-center">{{ 'Mã phiếu' | localize }}</th>
+                            <th style="width: 21%" class="text-start">{{ 'Bệnh nhân / Liên hệ' | localize }}</th>
+                            <th style="width: 15%" class="text-center">{{ 'Ngày điều trị' | localize }}</th>
+                            <th style="width: 11%" class="text-end">{{ 'Tổng chi phí' | localize }}</th>
+                            <th style="width: 11%" class="text-end">{{ 'Đã trả' | localize }}</th>
+                            <th style="width: 12%" class="text-end text-indigo">
+                                {{ 'Còn lại' | localize }}
                             </th>
-                            <th style="width: 17%; text-align: center">{{ 'Mã phiếu' | localize }}</th>
-                            <th style="width: 20%; text-align: center">{{ 'Bệnh nhân / Liên hệ' | localize }}</th>
-                            <th style="width: 16%; text-align: center">{{ 'Ngày điều trị' | localize }}</th>
-                            <th style="width: 12%; text-align: center" class="text-end">{{ 'Tổng chi phí' | localize }}</th>
-                            <th style="width: 12%; text-align: center" class="text-end">{{ 'Đã trả' | localize }}</th>
-                            <th style="width: 12%; text-align: center" class="text-end text-indigo">
-                                {{ 'Còn lại (Chưa thu)' | localize }}
-                            </th>
-                            <th style="width: 11%; text-align: center" class="text-center">{{ 'Trạng thái' | localize }}</th>
-                            <th style="width: 8%; text-align: center" class="text-center">{{ 'Thao tác' | localize }}</th>
+                            <th style="width: 10%" class="text-center">{{ 'Trạng thái' | localize }}</th>
+                            <th style="width: 96px" class="text-center">{{ 'Thao tác' | localize }}</th>
                         </tr>
                     </ng-template>
 
                     <ng-template pTemplate="body" let-record>
                         <tr class="text-large-size">
-                            <td class="center">
-                                <span class="mo-header"></span>
+                            <td class="text-center text-muted fw-semibold">
                                 {{ filterInput.skipCount + primengTableHelper.records.indexOf(record) + 1 }}
                             </td>
-                            <td style="text-align: center">
-                                <span class="badge-code font-monospace">#{{ record.exM_CODE }}</span>
+                            <td class="text-center">
+                                <span
+                                    class="badge-code font-monospace"
+                                    [class.clickable-code-link]="isGranted('Pages.Medical.Examination.Update')"
+                                    [title]="isGranted('Pages.Medical.Examination.Update') ? ('Mở hồ sơ điều trị' | localize) : ''"
+                                    (click)="isGranted('Pages.Medical.Examination.Update') && viewDetail(record.exM_ID)"
+                                >
+                                    #{{ record.exM_CODE }}
+                                </span>
                             </td>
-                            <td style="text-align: center">
+                            <td class="text-start">
                                 <div
                                     class="patient-profile-cell clickable-patient-link"
                                     (click)="$event.stopPropagation(); viewPatientDetail(record.exM_PATIENT_ID)"
                                 >
                                     <div class="patient-name">{{ record.patienT_NAME }}</div>
-                                    <div class="patient-phone d-flex align-items-center justify-content-center gap-1.5">
+                                    <div class="patient-phone d-inline-flex align-items-center gap-2">
                                         <i class="fa-solid fa-phone-flip text-success"></i>
                                         <span>{{ record.patienT_PHONE }}</span>
                                     </div>
                                 </div>
                             </td>
-                            <td style="text-align: center">
-                                <span class="text-date fw-bold text-slate d-inline-flex align-items-center gap-1.5">
+                            <td class="text-center">
+                                <span class="text-date fw-semibold text-slate d-inline-flex align-items-center gap-2">
                                     <i class="fa-regular fa-clock text-slate-500"></i>
                                     <span>{{ record.exM_DATE | date: 'dd/MM/yyyy HH:mm' }}</span>
                                 </span>
                             </td>
-                            <td style="text-align: center" class="text-end fw-bold text-muted">
+                            <td class="text-end fw-bold text-slate">
                                 {{ record.exM_FINAL_AMOUNT | number: '1.0-0' }}đ
                             </td>
                             <td
-                                style="text-align: center"
-                                class="text-end fw-black"
+                                class="text-end fw-bold"
                                 [class.text-success]="record.totaL_PAID > 0"
                                 [class.text-muted]="record.totaL_PAID <= 0"
                             >
                                 <span *ngIf="record.totaL_PAID > 0">{{ record.totaL_PAID | number: '1.0-0' }}đ</span>
 
-                                <span *ngIf="record.totaL_PAID <= 0" class="text-danger">{{ 'Chưa trả' | localize }}</span>
+                                <span *ngIf="record.totaL_PAID <= 0" class="amount-pill-danger">{{ 'Chưa trả' | localize }}</span>
                             </td>
-                            <td style="text-align: center" class="text-end">
-                                <span *ngIf="remainingAmount(record) > 0" class="text-danger font-weight-bold">
+                            <td class="text-end">
+                                <span *ngIf="remainingAmount(record) > 0" class="amount-pill-danger fw-bold">
                                     {{ remainingAmount(record) | number: '1.0-0' }}đ
                                 </span>
 
-                                <span *ngIf="remainingAmount(record) <= 0" class="text-success">{{ 'Đã thu đủ' | localize }}</span>
+                                <span *ngIf="remainingAmount(record) <= 0" class="text-success fw-semibold">{{ 'Đã thu đủ' | localize }}</span>
                             </td>
-                            <td style="text-align: center" class="text-center">
+                            <td class="text-center">
                                 <span [class]="getStatusClass(record.exM_STATUS)">
                                     <span class="status-dot"></span>
                                     {{ getStatusLabel(record.exM_STATUS) }}
                                 </span>
                             </td>
-                            <td style="text-align: center" class="text-center" (click)="$event.stopPropagation()">
-                                <div class="d-flex justify-content-center gap-1.5">
+                            <td class="text-center" (click)="$event.stopPropagation()">
+                                <div class="d-flex justify-content-center gap-2">
                                     <button
                                         *ngIf="isGranted('Pages.Medical.Examination.Update')"
                                         class="btn-action-table edit d-inline-flex align-items-center justify-content-center"
                                         [title]="'Sửa hồ sơ' | localize"
                                         (click)="viewDetail(record.exM_ID)"
                                     >
-                                        <i class="fa-regular fa-pen-to-square text-primary"></i>
+                                        <i class="fa-regular fa-pen-to-square"></i>
                                     </button>
                                     <button
                                         *ngIf="isGranted('Pages.Medical.Examination.Delete')"
@@ -268,13 +352,14 @@
                                         [title]="'Xoá trực tiếp' | localize"
                                         (click)="deleteDirectly(record)"
                                     >
-                                        <i class="fa-regular fa-trash-can text-danger"></i>
+                                        <i class="fa-regular fa-trash-can"></i>
                                     </button>
                                 </div>
                             </td>
                         </tr>
                     </ng-template>
                 </p-table>
+                </div>
 
                 <div
                     class="primeng-no-data py-5 text-center text-muted border-top"
@@ -293,13 +378,13 @@
             <div class="card-footer-premium d-flex justify-content-between align-items-center py-3 px-4">
                 <div class="text-pagination-info small text-muted fw-bold">
                     {{ 'Hiển thị từ' | localize }}
-                    <strong>{{ primengTableHelper.totalRecordsCount == 0 ? 0 : dataTable.first + 1 }}</strong>
+                    <strong>{{ primengTableHelper.totalRecordsCount == 0 ? 0 : (filterInput.skipCount || 0) + 1 }}</strong>
                     -
                     <strong>
                         {{
-                            dataTable.first + dataTable.rows > primengTableHelper.totalRecordsCount
-                                ? primengTableHelper.totalRecordsCount
-                                : dataTable.first + dataTable.rows
+                            primengTableHelper.totalRecordsCount == 0
+                                ? 0
+                                : (filterInput.skipCount || 0) + (primengTableHelper.records?.length || 0)
                         }}
                     </strong>
                     {{ 'trên tổng số' | localize }}

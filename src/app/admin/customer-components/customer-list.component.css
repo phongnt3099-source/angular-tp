@@ -14,7 +14,7 @@
 
 /* 2. Tiêu đề bộ lọc tìm kiếm */
 .form-label-luxury {
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     font-weight: 700;
     color: #1e293b;
     text-transform: uppercase;
@@ -38,7 +38,7 @@
 .input-group-luxury .form-control {
     border: none !important;
     padding: 12px 16px;
-    font-size: 15px;
+    font-size: var(--tp-fs-td);
     font-weight: 500;
 }
 .input-group-luxury .input-group-text {
@@ -51,7 +51,7 @@
     color: white;
     border: none;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     transition: all 0.2s;
 }
 .btn-luxury-primary:hover {
@@ -63,7 +63,7 @@
 .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th {
     background-color: #f1f5f9 !important;
     color: #334155 !important;
-    font-size: 13px !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.75px !important;
@@ -82,7 +82,7 @@
     padding: 16px 14px !important;
     border-bottom: 1px solid #f1f5f9 !important;
     vertical-align: middle !important;
-    font-size: 15px;
+    font-size: var(--tp-fs-td);
     color: #334155;
 }
 
@@ -90,15 +90,16 @@
 .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td.patient-sn-luxury {
     color: #334155 !important;
     font-weight: 600 !important;
-    font-size: 15px !important;
+    font-size: var(--tp-fs-td) !important;
 }
 
 /* Nổi bật cột Điện thoại */
 .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td.patient-phone-luxury {
     color: #0f172a !important;
     font-weight: 700 !important;
-    font-size: 15.5px !important;
+    font-size: var(--tp-fs-body) !important;
     letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 /* ==========================================
@@ -125,14 +126,14 @@
   position: relative;
   z-index: 10;
   font-weight: 900;
-  font-size: 1rem;
+  font-size: var(--tp-fs-body);
   color: #1e293b;
   letter-spacing: -0.3px;
   transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
 .patient-name-luxury {
-  font-size: 1.05rem;
+  font-size: var(--tp-fs-h3);
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.1px;
@@ -148,7 +149,7 @@
     gap: 6px;
     padding: 4px 12px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: var(--tp-fs-label);
     font-weight: 600;
 }
 .gender-male { background-color: #e0f2fe; color: #0369a1; }
@@ -162,7 +163,7 @@
     text-overflow: ellipsis;
 }
 .small-text-luxury {
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     color: #64748b;
 }
 
@@ -180,9 +181,9 @@
     border: 1px solid transparent;
     box-shadow: 0 2px 4px rgba(0,0,0,0.02);
 }
-.time-row-luxury { font-size: 15px; font-weight: 700; line-height: 1.2; margin-bottom: 2px; }
-.date-row-luxury { font-size: 12px; font-weight: 600; opacity: 0.85; margin-bottom: 5px; }
-.status-badge-luxury { font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+.time-row-luxury { font-size: var(--tp-fs-td); font-weight: 700; line-height: 1.2; margin-bottom: 2px; }
+.date-row-luxury { font-size: var(--tp-fs-caption); font-weight: 600; opacity: 0.85; margin-bottom: 5px; }
+.status-badge-luxury { font-size: var(--tp-fs-caption); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
 .pulse-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 
 .card-luxury-late { background-color: #f8fafc; border-color: #cbd5e1; color: #475569; }
@@ -209,7 +210,7 @@
     padding: 6px 14px;
     border-radius: 8px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     letter-spacing: 0.2px;
 }
 .debt-luxury { background-color: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
@@ -418,12 +419,12 @@
     justify-content: space-between;
 }
 .primeng-paging-container-luxury ::ng-deep .p-paginator .p-paginator-current {
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     font-weight: 600;
     color: #64748b;
 }
 .primeng-paging-container-luxury ::ng-deep .p-paginator-pages .p-paginator-page {
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     font-weight: 600;
     border-radius: 8px !important;
     min-width: 36px;
@@ -441,7 +442,7 @@
 .primeng-no-data-luxury {
     text-align: center;
     padding: 48px 16px;
-    font-size: 16px;
+    font-size: var(--tp-fs-body);
     font-weight: 600;
     color: #94a3b8;
 }
@@ -452,8 +453,8 @@
     .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th,
     .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
         padding: 12px 8px !important;
-        font-size: 13.5px !important;
+        font-size: var(--tp-fs-label) !important;
     }
     .appointment-card-luxury { padding: 6px 8px !important; }
-    .time-row-luxury { font-size: 13px !important; }
+    .time-row-luxury { font-size: var(--tp-fs-label) !important; }
 }

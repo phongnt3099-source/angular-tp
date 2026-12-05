@@ -1,12 +1,66 @@
-<p-autoComplete
-    [(ngModel)]="selected"
-    [suggestions]="searchMenuResults"
-    (completeMethod)="searchMenuItem($event)"
-    *ngIf="isMenuSearchActive"
-    (onSelect)="selectMenuItem($event)"
-    field="name"
-    placeholder="{{ 'QuickNav' | localize }}"
-    [minLength]="1"
-    inputStyleClass="form-control menuSearchBarInput"
-    styleClass="menuSearchBarContainer"
-></p-autoComplete>
+<div class="tp-menu-search" *ngIf="isMenuSearchActive" [class.is-open]="isDropdownOpen">
+    <div class="tp-search-box" (click)="focusSearch()">
+        <i class="fa-solid fa-magnifying-glass tp-search-icon"></i>
+        <input
+            #searchInput
+            type="text"
+            class="tp-search-input"
+            [ngModel]="query"
+            (ngModelChange)="onQueryChange($event)"
+            (focus)="onInputFocus()"
+            (keydown)="onInputKeydown($event)"
+            [placeholder]="'Tìm chức năng...' | localize"
+            autocomplete="off"
+            aria-label="Tìm nhanh chức năng"
+        />
+        <button
+            *ngIf="query"
+            type="button"
+            class="tp-search-clear"
+            (click)="clearQuery($event)"
+            [title]="'Xóa từ khóa' | localize"
+        >
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <kbd *ngIf="!query" class="tp-search-kbd">Ctrl K</kbd>
+    </div>
+
+    <div class="tp-search-dropdown" *ngIf="isDropdownOpen">
+        <div class="tp-search-dropdown-header">
+            <span>{{ (query ? 'Kết quả tìm kiếm' : 'Truy cập nhanh') | localize }}</span>
+            <span class="tp-search-count">{{ searchMenuResults.length }}</span>
+        </div>
+
+        <ul class="tp-search-list" *ngIf="searchMenuResults.length > 0; else emptyState">
+            <li
+                *ngFor="let item of searchMenuResults; let i = index"
+                class="tp-search-item"
+                [class.is-active]="i === activeIndex"
+                (mouseenter)="activeIndex = i"
+                (mousedown)="selectMenuItem(item)"
+            >
+                <span class="tp-search-item-icon">
+                    <i [ngClass]="item.icon"></i>
+                </span>
+                <span class="tp-search-item-body">
+                    <span class="tp-search-item-title">{{ item.name }}</span>
+                    <span class="tp-search-item-parent" *ngIf="item.parentName">{{ item.parentName }}</span>
+                </span>
+                <i class="fa-solid fa-arrow-turn-down fa-rotate-90 tp-search-enter-hint"></i>
+            </li>
+        </ul>
+
+        <ng-template #emptyState>
+            <div class="tp-search-empty">
+                <i class="fa-regular fa-compass"></i>
+                <span>{{ 'Không tìm thấy chức năng phù hợp' | localize }}</span>
+            </div>
+        </ng-template>
+
+        <div class="tp-search-footer" *ngIf="searchMenuResults.length > 0">
+            <span><kbd>↑↓</kbd> {{ 'Chọn' | localize }}</span>
+            <span><kbd>Enter</kbd> {{ 'Mở' | localize }}</span>
+            <span><kbd>Esc</kbd> {{ 'Đóng' | localize }}</span>
+        </div>
+    </div>
+</div>

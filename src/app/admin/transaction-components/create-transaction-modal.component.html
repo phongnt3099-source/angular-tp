@@ -225,8 +225,8 @@
                                             suggestedAmountFromPlan | number }}đ)
                                         </button>
                                     </div>
-                                    <div class="text-muted fs-11 mt-2 d-flex align-items-center">
-                                        <span class="pulse-dot-indicator me-1.5"></span>
+                                    <div class="text-muted mt-2 d-flex align-items-center" style="font-size: var(--tp-fs-caption);">
+                                        <span class="pulse-dot-indicator me-2"></span>
                                         Dư nợ dự kiến sau lượt này:
                                         <strong class="text-dark ms-1 font-mono">
                                             {{ currentDebtInfo.remainingDebt - transactionForm.totaL_AMOUNT | number }}
@@ -239,7 +239,7 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 bg-white p-4">
+                <div class="modal-footer border-0 bg-white p-4 d-flex flex-wrap justify-content-end gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-bold text-muted shadow-none m-0"
                         (click)="close()">
                         {{ 'HỦY BỎ' | localize }}

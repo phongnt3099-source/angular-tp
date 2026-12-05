@@ -47,6 +47,7 @@ import { printExaminationDocument } from './examination-print.helper';
 import { TreatmentPlanComponent } from './treatment-plan/treatment-plan.component';
 import { MedicalAttachmentComponent } from '../medical-attachment/medical-attachment.component';
 import { ExaminationDraftService, ExaminationDraftPayload } from './examination-draft.service';
+import { EmrPendingBadgeService } from '@app/shared/layout/nav/emr-pending-badge.service';
 
 @Component({
   templateUrl: './examination-edit.component.html',
@@ -81,6 +82,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   invoiceCreationDate = '';
   rawCreationDate: Date = new Date();
   maxCurrentDate = '';
+  rawMaxCurrentDate: Date = new Date();
   patientInfo: CM_CUSTOMER_ENTITY = new CM_CUSTOMER_ENTITY();
   examination: MED_EXAMINATION_ENTITY = new MED_EXAMINATION_ENTITY();
 
@@ -120,16 +122,19 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   paymentLogs: FIN_TRANSACTION_ENTITY[] = [];
   isAdminBypass = false;
 
-  // Chế độ hiển thị danh sách dịch vụ: 'card' (thẻ cảm ứng tối ưu Mobile/Tablet) hoặc 'table' (bảng chi tiết)
+  // Chế độ hiển thị danh sách dịch vụ: 'card' (thẻ cảm ứng tối ưu <13 inch) hoặc 'table' (bảng chi tiết >=13 inch)
   treatmentViewMode: 'card' | 'table' = 'card';
+  private isManualTreatmentViewMode = false;
 
   // Quản lý Phiếu Đồng Ý Thủ Thuật Nha Khoa ("Làm thủ thuật nào sẽ ký thủ thuật đó" & Ký hàng loạt)
   isConsentModalOpen = false;
   isConsentBatchMode = false;
   selectedTreatmentForConsent: ExtendedTreatmentDetail | null = null;
 
-  // Tự động lưu nháp vào localStorage (Debounce 1.8s + beforeunload + visibilitychange)
+  // Tự động lưu nháp vào localStorage theo this.id (Debounce 1.8s + beforeunload + visibilitychange + ngOnDestroy)
   lastDraftSavedAt: Date | null = null;
+  pendingRecoveryDraft: ExaminationDraftPayload | null = null;
+  private isDestroyed = false;
   private draftSaveTrigger$ = new Subject<void>();
   private draftSaveSub?: Subscription;
   private baselineSnapshot = '';
@@ -157,18 +162,15 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     private _currencyPipe: CurrencyPipe,
     private _consentSyncService: ProcedureConsentSyncService,
     private medConsentService: MedConsentServiceProxy,
-    private _examDraftService: ExaminationDraftService
+    private _examDraftService: ExaminationDraftService,
+    private _emrPendingBadgeService: EmrPendingBadgeService
   ) {
     super(injector);
     this.id = this.getRouteParam('id');
   }
 
   ngOnInit(): void {
-    if (typeof window !== 'undefined' && window.innerWidth >= 1200) {
-      this.treatmentViewMode = 'table';
-    } else {
-      this.treatmentViewMode = 'card';
-    }
+    this.syncTreatmentViewModeByViewport();
     this.loadData();
     this.initConsentSyncListeners();
     this.startDraftAutoSave();
@@ -212,6 +214,24 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   /**
    * Đóng popover giảm giá khi click ra ngoài
    */
+  @HostListener('window:resize')
+  onViewportResize(): void {
+    if (!this.isManualTreatmentViewMode) {
+      this.syncTreatmentViewModeByViewport();
+    }
+  }
+
+  setTreatmentViewMode(mode: 'card' | 'table'): void {
+    this.isManualTreatmentViewMode = true;
+    this.treatmentViewMode = mode;
+  }
+
+  private syncTreatmentViewModeByViewport(): void {
+    if (typeof window !== 'undefined') {
+      this.treatmentViewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(): void {
     if (this.treatmentDetails && this.treatmentDetails.length) {
@@ -247,6 +267,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       })
         .pipe(finalize(() => (this.saving = false)))
         .subscribe((res) => {
+          if (this.isDestroyed) return;
           this.patientInfo = res.customer;
           this.examination.exM_PATIENT_ID = this.id;
           this.alertVisible = true;
@@ -282,6 +303,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: (res) => {
+          if (this.isDestroyed) return;
           this.cachedServices = res.services || [];
           this.alertVisible = true;
 
@@ -966,6 +988,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
           next: async (result) => {
             if (result.result === '0') {
               this._examDraftService.clearDraft(this.appSession.userId, this.id);
+              this.pendingRecoveryDraft = null;
               this.lastDraftSavedAt = null;
               this.examination.exM_CODE = result.ids;
               this.examination.exM_ID = result.id;
@@ -980,6 +1003,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
                 this.ensureDraftPlansSaved(this.examination.exM_ID, pendingDraftPlans);
               }
               this.captureBaselineSnapshot();
+              this._emrPendingBadgeService.refresh();
               this.notify.success(this.l('Thêm mới phiếu điều trị thành công'));
             } else {
               this.notify.error('Thêm mới thất bại!.' + result.errorDesc);
@@ -998,8 +1022,10 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
           next: (result) => {
             if (result.result === '0') {
               this._examDraftService.clearDraft(this.appSession.userId, this.id);
+              this.pendingRecoveryDraft = null;
               this.lastDraftSavedAt = null;
               this.captureBaselineSnapshot();
+              this._emrPendingBadgeService.refresh();
               this.notify.success(this.l('Chỉnh sửa phiếu điều trị thành công'));
             } else {
               this.notify.error('Chỉnh sửa thất bại!.' + result.errorDesc);
@@ -1258,13 +1284,23 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     }
   }
 
+  private formatLocalDateYmd(d: Date): string {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   onSetCreateDT(): void {
     const today = new Date();
-    this.maxCurrentDate = today.toISOString().split('T')[0];
+    this.rawMaxCurrentDate = today;
+    this.maxCurrentDate = this.formatLocalDateYmd(today);
 
     if (this.examination && this.examination.exM_DATE) {
       this.rawCreationDate = new Date(this.examination.exM_DATE);
-      this.invoiceCreationDate = this.rawCreationDate.toISOString().split('T')[0];
+      this.invoiceCreationDate = !isNaN(this.rawCreationDate.getTime())
+        ? this.formatLocalDateYmd(this.rawCreationDate)
+        : this.maxCurrentDate;
     } else {
       this.rawCreationDate = today;
       this.invoiceCreationDate = this.maxCurrentDate;
@@ -1277,24 +1313,37 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
   onCreationDateChange(newDateStr: string): void {
     if (!newDateStr) return;
-    const selectedDate = new Date(newDateStr);
+    const parts = newDateStr.split('-').map((n) => parseInt(n, 10));
     const now = new Date();
-    selectedDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+    let selectedDate =
+      parts.length === 3 && parts.every((n) => !isNaN(n))
+        ? new Date(parts[0], parts[1] - 1, parts[2], now.getHours(), now.getMinutes(), now.getSeconds())
+        : new Date(newDateStr);
+
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    if (selectedDate.getTime() > todayEnd.getTime()) {
+      selectedDate = now;
+      this.invoiceCreationDate = this.formatLocalDateYmd(now);
+      this.notify.warn(this.l('Không thể chọn ngày lùi vượt quá ngày hiện tại.'));
+    }
+
+    this.rawCreationDate = selectedDate;
     this.examination.exM_DATE = selectedDate.toString();
     this.scheduleDraftSave();
   }
 
-  triggerDatePickerClick(): void {
-    const picker = document.querySelector<HTMLInputElement>('.invisible-absolute-date-picker');
-    if (picker) {
-      if ('showPicker' in HTMLInputElement.prototype) {
+  triggerDatePickerClick(pickerEl?: HTMLInputElement): void {
+    const picker = pickerEl || document.querySelector<HTMLInputElement>('.invisible-absolute-date-picker');
+    if (picker && !picker.disabled) {
+      if (typeof (picker as any).showPicker === 'function') {
         try {
-          picker.showPicker();
+          (picker as any).showPicker();
           return;
-        } catch (e) {
-          // Fallback to click if showPicker fails
+        } catch {
+          // Fallback bên dưới nếu trình duyệt chặn showPicker
         }
       }
+      picker.focus();
       picker.click();
     }
   }
@@ -1651,6 +1700,8 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   // TỰ ĐỘNG LƯU NHÁP VÀO LOCALSTORAGE (DEBOUNCE + BEFOREUNLOAD + VISIBILITYCHANGE)
   // =================================================================
   ngOnDestroy(): void {
+    this.isDestroyed = true;
+    this.pendingRecoveryDraft = null;
     this.draftSaveSub?.unsubscribe();
     this.draftSaveTrigger$.complete();
     if (!this.saving && !this.isInitializingDraftBaseline && this.hasUnsavedChanges()) {
@@ -1781,38 +1832,32 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   private checkAndHandleDraftOnLoad(): void {
-    if (this.draftCheckedOnInit || !this.id) return;
+    if (this.isDestroyed || this.draftCheckedOnInit || !this.id) return;
     this.draftCheckedOnInit = true;
 
     const draft = this._examDraftService.getDraftByKey(this.appSession.userId, this.id);
     if (!draft) return;
 
-    const restoreFlag = this.activeRoute.snapshot.queryParamMap.get('restoreDraft');
-    if (restoreFlag === '1') {
-      this.applyDraftRecovery(draft);
-      return;
-    }
+    // Hiển thị thông báo khôi phục gắn trực tiếp trong component (tự biến mất ngay khi rời trang, khôi phục tại chỗ không mở tab mới)
+    this.pendingRecoveryDraft = draft;
+  }
 
-    const savedTimeStr = draft.savedAt ? new Date(draft.savedAt).toLocaleString('vi-VN') : '';
-    const patientLabel = draft.patientName || this.patientInfo?.cuS_NAME || this.id;
+  confirmRestoreDraft(): void {
+    const draft = this.pendingRecoveryDraft;
+    if (!draft) return;
+    this.pendingRecoveryDraft = null;
+    this.applyDraftRecovery(draft);
+  }
 
-    setTimeout(() => {
-      this.message.confirm(
-        `Phát hiện dữ liệu phiếu khám chưa lưu của bệnh nhân "${patientLabel}" (lưu nháp lúc ${savedTimeStr}). Bác sĩ có muốn khôi phục dữ liệu dang dở không?`,
-        'Khôi phục dữ liệu dang dở',
-        (isConfirmed: boolean) => {
-          if (isConfirmed) {
-            const basePath = (draft.routeUrl || this._router.url || '').split('?')[0];
-            const targetUrl = `${window.location.origin}${basePath}?restoreDraft=1`;
-            window.open(targetUrl, '_blank');
-          } else {
-            this._examDraftService.clearDraft(this.appSession.userId, this.id);
-            this.lastDraftSavedAt = null;
-            this.notify.info(this.l('Đã xóa dữ liệu nháp chưa lưu.'));
-          }
-        }
-      );
-    }, 300);
+  dismissAndClearDraft(): void {
+    this.pendingRecoveryDraft = null;
+    this._examDraftService.clearDraft(this.appSession.userId, this.id);
+    this.lastDraftSavedAt = null;
+    this.notify.info(this.l('Đã xóa dữ liệu nháp chưa lưu.'));
+  }
+
+  hideRecoveryBanner(): void {
+    this.pendingRecoveryDraft = null;
   }
 
   private applyDraftRecovery(draft: ExaminationDraftPayload): void {

@@ -1,4 +1,4 @@
-/* ====================================================================
+﻿/* ====================================================================
    LAYOUT TỔNG THỂ & CONTAINER SYSTEM
    ==================================================================== */
 .customer-detail-container {
@@ -62,7 +62,7 @@
 
 /* Tiêu đề lớn hoành tráng */
 .ultimate-title {
-    font-size: 1.25rem !important;
+    font-size: var(--tp-fs-h2) !important;
     letter-spacing: -0.015em !important;
     color: #0f172a !important;
     font-weight: 900 !important;
@@ -70,7 +70,7 @@
 
 .ultimate-title .text-indigo-ultimate {
     color: #4f46e5 !important;
-    font-size: 1.35rem !important;
+    font-size: var(--tp-fs-h2) !important;
     margin-right: 18px !important;
     /* Đồng bộ khoảng cách 18px */
     filter: drop-shadow(0 2px 4px rgba(79, 70, 229, 0.15)) !important;
@@ -95,7 +95,7 @@
 
 /* Đồng bộ toàn bộ font-size label kịch trần 1.05rem */
 .ultimate-admin-dot-tag {
-    font-size: 1.05rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 800 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -145,7 +145,7 @@
 
 /* Đồng bộ font-size value 1.15rem siêu to rõ */
 .ultimate-admin-value-zone {
-    font-size: 1.15rem !important;
+    font-size: var(--tp-fs-h3) !important;
     color: #1e293b !important;
 }
 
@@ -170,13 +170,13 @@
 
 .ultimate-gender-icon {
     color: #475569;
-    font-size: 1.15rem;
+    font-size: var(--tp-fs-h3);
 }
 
 .ultimate-age-pill {
     background: rgba(99, 102, 241, 0.08) !important;
     color: #4f46e5 !important;
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800;
     padding: 4px 12px;
     border-radius: 100px !important;
@@ -215,7 +215,7 @@
    HUY HIỆU GIỚI TÍNH BỎ CHẤM TRÒN TỐI GIẢN
    ==================================================================== */
 .ultimate-gender-luxury-badge {
-    font-size: 1.15rem !important;
+    font-size: var(--tp-fs-h3) !important;
     font-weight: 800 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -253,13 +253,13 @@
 }
 
 .ultimate-customer-code-badge .code-label {
-    font-size: 0.95rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 700 !important;
     color: #64748b !important;
 }
 
 .ultimate-customer-code-badge .code-value {
-    font-size: 1.15rem !important;
+    font-size: var(--tp-fs-h3) !important;
     font-weight: 900 !important;
     color: #4f46e5 !important;
     letter-spacing: 0.04em !important;
@@ -273,7 +273,7 @@
 }
 
 .ultimate-rel-header {
-    font-size: 1.05rem !important;
+    font-size: var(--tp-fs-body) !important;
     /* Đồng bộ kích thước chuẩn 1.05rem */
     text-transform: uppercase !important;
     letter-spacing: 0.08em !important;
@@ -293,7 +293,7 @@
 .ultimate-counter {
     background-color: #f8fafc !important;
     color: #475569 !important;
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800 !important;
     padding: 3px 10px !important;
     border-radius: 8px !important;
@@ -340,7 +340,7 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 800 !important;
     flex-shrink: 0 !important;
     margin-right: 18px !important;
@@ -351,20 +351,20 @@
 }
 
 .ultimate-rel-name {
-    font-size: 1.15rem !important;
+    font-size: var(--tp-fs-h3) !important;
     color: #0f172a !important;
     font-weight: 800 !important;
 }
 
 /* Đồng bộ size 1.15rem */
 .ultimate-rel-code {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     color: #94a3b8 !important;
     font-weight: 600;
 }
 
 .ultimate-role-pill {
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -398,7 +398,7 @@
 }
 
 .ultimate-arrow-nav {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     color: #4f46e5 !important;
     opacity: 0;
     transform: translateX(-5px);
@@ -416,7 +416,7 @@
     background: linear-gradient(135deg, #0f172a, #1e293b) !important;
     color: #ffffff !important;
     border: none !important;
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 900 !important;
     letter-spacing: 0.05em !important;
     border-radius: 16px !important;
@@ -457,13 +457,13 @@
 .stat-card .info-value {
     line-height: 1.2;
     margin-bottom: 0;
-    font-size: 15px !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 700;
 }
 
 .stat-card .info-label {
     margin-bottom: 5px;
-    font-size: 11px;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
 }
 
@@ -472,7 +472,7 @@
 }
 
 .small-text {
-    font-size: 11px;
+    font-size: var(--tp-fs-caption);
 }
 
 .bg-light-blue {
@@ -494,7 +494,7 @@ textarea.form-control:focus {
 }
 
 .note-content-text {
-    font-size: 18px !important;
+    font-size: var(--tp-fs-h3) !important;
     color: #0f172a !important;
     font-weight: 500;
     line-height: 1.5;
@@ -598,7 +598,7 @@ textarea.form-control:focus {
 
 .back-text {
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
     color: #64748b;
     margin-left: 0;
     max-width: 0;
@@ -642,7 +642,7 @@ textarea.form-control:focus {
     .avatar-large {
         width: 50px;
         height: 50px;
-        font-size: 20px;
+        font-size: var(--tp-fs-h2);
     }
 
     .back-icon {
@@ -674,7 +674,7 @@ textarea.form-control:focus {
     /* Phủ sương xám mờ tối giản */
     color: #475569 !important;
     /* Tông màu Slate thanh lịch */
-    font-size: 0.78rem !important;
+    font-size: var(--tp-fs-caption) !important;
     /* Size chữ nhỏ gọn tinh tế */
     font-weight: 800 !important;
     padding: 2px 8px !important;
@@ -699,7 +699,7 @@ textarea.form-control:focus {
     /* Cho phép xuống hàng tự nhiên */
     line-height: 1.4 !important;
     /* Tạo khoảng cách giãn dòng thoáng đãng, dễ đọc */
-    font-size: 1.12rem !important;
+    font-size: var(--tp-fs-h3) !important;
     color: #334155 !important;
 }
 
@@ -709,13 +709,13 @@ textarea.form-control:focus {
 }
 
 .luxury-label-text {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     color: #64748b !important;
 }
 
 .luxury-phone-number {
-    font-size: 1.05rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 800 !important;
     color: #0f172a !important;
     letter-spacing: -0.2px;
@@ -723,12 +723,12 @@ textarea.form-control:focus {
 
 .text-luxury-indigo {
     color: #5c59e8 !important;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
 }
 
 /* TAG INLINE TỐI GIẢN */
 .luxury-inline-tag {
-    font-size: 0.72rem !important;
+    font-size: var(--tp-fs-caption) !important;
     font-weight: 800 !important;
     padding: 2px 10px !important;
     border-radius: 6px !important;
@@ -772,7 +772,7 @@ textarea.form-control:focus {
 /* Biểu tượng độc quyền đồng bộ khoảng cách tỉ lệ vàng */
 .text-indigo-ultimate-icon {
     color: #4f46e5 !important;
-    font-size: 1.25rem !important;
+    font-size: var(--tp-fs-h2) !important;
     margin-right: 14px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -792,13 +792,13 @@ textarea.form-control:focus {
 }
 
 .ultimate-counter-badge .counter-num {
-    font-size: 1.05rem !important;
+    font-size: var(--tp-fs-body) !important;
     font-weight: 900 !important;
     color: #0f172a !important;
 }
 
 .ultimate-counter-badge .counter-lbl {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     color: #64748b !important;
 }
@@ -868,7 +868,7 @@ textarea.form-control:focus {
 
 /* Viên thuốc chứa ngày tháng sắc nét tinh tế */
 .ultimate-date-pill {
-    font-size: 0.9rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 800 !important;
     color: #475569 !important;
     background: #f1f5f9 !important;
@@ -887,7 +887,7 @@ textarea.form-control:focus {
 }
 
 .ultimate-services-text {
-    font-size: 1.1rem !important;
+    font-size: var(--tp-fs-h3) !important;
     font-weight: 700 !important;
     color: #334155 !important;
     line-height: 1.8 !important;
@@ -901,7 +901,7 @@ textarea.form-control:focus {
     background: rgba(15, 23, 42, 0.03) !important;
     padding: 6px 14px !important;
     border-radius: 10px !important;
-    font-size: 0.95rem !important;
+    font-size: var(--tp-fs-td) !important;
     display: inline-flex;
     align-items: center;
 }
@@ -919,7 +919,7 @@ textarea.form-control:focus {
     gap: 6px !important;
     padding: 2px 10px !important;
     border-radius: 6px !important;
-    font-size: 0.78rem !important;
+    font-size: var(--tp-fs-caption) !important;
     font-weight: 800 !important;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -994,7 +994,7 @@ textarea.form-control:focus {
     border: 1px solid #e2e8f0 !important;
     border-radius: 14px !important;
     background-color: #ffffff !important;
-    font-size: 0.95rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 500 !important;
     color: #1e293b !important;
     line-height: 1.6 !important;
@@ -1015,7 +1015,7 @@ textarea.form-control:focus {
     border: none !important;
     border-radius: 12px !important;
     padding: 10px 24px !important;
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800 !important;
     letter-spacing: 0.05em !important;
     box-shadow: 0 4px 12px rgba(13, 202, 240, 0.2) !important;
@@ -1053,7 +1053,7 @@ textarea.form-control:focus {
 
 /* Nội dung chữ ghi chú */
 .luxury-note-text {
-    font-size: 0.92rem !important;
+    font-size: var(--tp-fs-td) !important;
     color: #334155 !important;
     line-height: 1.6 !important;
     white-space: pre-line;
@@ -1062,7 +1062,7 @@ textarea.form-control:focus {
 
 /* Pill hiển thị thời gian */
 .luxury-time-pill {
-    font-size: 0.78rem !important;
+    font-size: var(--tp-fs-caption) !important;
     font-weight: 700;
     color: #94a3b8 !important;
     background: #ffffff;
@@ -1082,7 +1082,7 @@ textarea.form-control:focus {
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 0.75rem;
+    font-size: var(--tp-fs-caption);
 }
 
 /* Badge đếm số lượng */
@@ -1125,7 +1125,7 @@ textarea.form-control:focus {
     background: none;
     border: none;
     padding: 4px 8px;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     cursor: pointer;
     transition: transform 0.2s;
 }
@@ -1138,7 +1138,7 @@ textarea.form-control:focus {
 @media (max-width: 576px) {
     .ultimate-address-multiline {
         max-width: 60%;
-        font-size: 1.05rem !important;
+        font-size: var(--tp-fs-body) !important;
     }
 }
 
@@ -1190,7 +1190,7 @@ textarea.form-control:focus {
     align-items: center;
     margin: 0 !important;
     gap: 8px;
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     color: #475569 !important;
     box-shadow: 0 2px 4px rgba(148, 163, 184, 0.05) !important;
@@ -1198,7 +1198,7 @@ textarea.form-control:focus {
 }
 
 .btn-luxury-icon-wrapper {
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1259,7 +1259,7 @@ textarea.form-control:focus {
     border: none !important;
     border-radius: 12px !important;
     padding: 9px 20px !important;
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800 !important;
     letter-spacing: 0.02em !important;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3) !important;
@@ -1277,7 +1277,7 @@ textarea.form-control:focus {
 }
 
 .dropdown-arrow-icon {
-    font-size: 0.75rem;
+    font-size: var(--tp-fs-caption);
     opacity: 0.8;
 }
 
@@ -1319,7 +1319,7 @@ textarea.form-control:focus {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
     flex-shrink: 0;
     transition: transform 0.2s ease;
 }
@@ -1351,14 +1351,14 @@ textarea.form-control:focus {
 }
 
 .menu-item-title {
-    font-size: 0.9rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 700 !important;
     color: #1e293b !important;
     line-height: 1.2 !important;
 }
 
 .menu-item-desc {
-    font-size: 0.75rem !important;
+    font-size: var(--tp-fs-caption) !important;
     font-weight: 500;
     color: #64748b !important;
     margin-top: 3px !important;
@@ -1414,7 +1414,7 @@ textarea.form-control:focus {
     border: 1px solid #e2e8f0 !important;
     border-radius: 10px !important;
     color: #334155 !important;
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 700 !important;
     letter-spacing: 0.02em;
     width: 100%;
@@ -1422,13 +1422,13 @@ textarea.form-control:focus {
 }
 
 .luxury-code-pill .code-text {
-    font-size: 0.95rem !important;
+    font-size: var(--tp-fs-td) !important;
     /* Mã hồ sơ to, nổi bật */
     font-weight: 800 !important;
 }
 
 .appointment-empty-title {
-    font-size: 0.9rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 950 !important;
     letter-spacing: 0.06em !important;
 }
@@ -1534,7 +1534,7 @@ textarea.form-control:focus {
     width: 100% !important;
     color: #ffffff !important;
     font-weight: 700 !important;
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     line-height: 1.5 !important;
     text-align: left !important;
     margin: 0 0 8px 0 !important;
@@ -1553,7 +1553,7 @@ textarea.form-control:focus {
     align-items: center;
     color: #38bdf8 !important;
     font-weight: 700 !important;
-    font-size: 0.76rem !important;
+    font-size: var(--tp-fs-caption) !important;
 }
 
 .luxury-tooltip ul {
@@ -1570,7 +1570,7 @@ textarea.form-control:focus {
     color: #38bdf8 !important;
     /* Màu xanh Cyan dịu mắt cho ngày tháng */
     font-weight: 600 !important;
-    font-size: 0.78rem !important;
+    font-size: var(--tp-fs-caption) !important;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1638,7 +1638,7 @@ textarea.form-control:focus {
     gap: 8px !important;
     padding: 6px 12px !important;
     border-radius: 8px !important;
-    font-size: 0.74rem !important;
+    font-size: var(--tp-fs-caption) !important;
     font-weight: 800 !important;
     text-uppercase: uppercase;
     letter-spacing: 0.04em;
@@ -1646,7 +1646,7 @@ textarea.form-control:focus {
 }
 
 .luxury-badge .badge-text {
-    font-size: 0.88rem !important;
+    font-size: var(--tp-fs-label) !important;
     /* Tăng từ 0.74rem lên 0.88rem siêu nét */
     font-weight: 850 !important;
     /* Chữ siêu đậm đà */
@@ -1657,11 +1657,11 @@ textarea.form-control:focus {
     display: flex !important;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem !important;
+    font-size: var(--tp-fs-label) !important;
     flex-shrink: 0;
     width: 24px !important;
     height: 24px !important;
-    font-size: 0.9rem !important;
+    font-size: var(--tp-fs-td) !important;
 }
 
 .badge-text {
@@ -1689,14 +1689,14 @@ textarea.form-control:focus {
 }
 
 .super-luxury-unit {
-    font-size: 1rem !important;
+    font-size: var(--tp-fs-body) !important;
     /* Đơn vị chữ "lần" to rõ ràng */
     font-weight: 800 !important;
     margin-left: 4px;
 }
 
 .super-luxury-desc {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     /* Chữ mô tả dòng dưới to và dễ đọc hơn */
     font-weight: 600 !important;
     color: #64748b !important;
@@ -1720,7 +1720,7 @@ textarea.form-control:focus {
 }
 
 .vault-lbl {
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     /* Chữ nhãn "Đã trả", "Còn nợ" to rõ */
     font-weight: 800 !important;
     color: #64748b;
@@ -1737,7 +1737,7 @@ textarea.form-control:focus {
 }
 
 .vault-value {
-    font-size: 1.5rem !important;
+    font-size: var(--tp-fs-h1) !important;
     /* Số tiền to, sắc sảo, không lo bị nhỏ */
     font-weight: 900 !important;
     line-height: 1.2 !important;
@@ -1745,7 +1745,7 @@ textarea.form-control:focus {
 }
 
 .vault-unit {
-    font-size: 0.95rem !important;
+    font-size: var(--tp-fs-td) !important;
     font-weight: 800 !important;
 }
 
@@ -1784,7 +1784,7 @@ textarea.form-control:focus {
 }
 
 .appointment-hour-pills {
-    font-size: 0.9rem !important;
+    font-size: var(--tp-fs-td) !important;
     color: rgba(255, 255, 255, 0.7);
     font-weight: 700 !important;
     background: rgba(255, 255, 255, 0.05);
@@ -1814,7 +1814,7 @@ textarea.form-control:focus {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: var(--tp-fs-h3);
     box-shadow: 0 0 15px rgba(234, 179, 8, 0.05);
 }
 
@@ -1829,7 +1829,7 @@ textarea.form-control:focus {
 }
 
 .micro-text {
-    font-size: 0.8rem !important;
+    font-size: var(--tp-fs-label) !important;
     /* Dòng mô tả trạng thái trống */
     font-weight: 600 !important;
 }
@@ -1943,7 +1943,7 @@ textarea.form-control:focus {
 .text-icon-gold {
     color: #eab308 !important;
     filter: drop-shadow(0 2px 6px rgba(234, 179, 8, 0.4)) !important;
-    font-size: 1.1rem !important;
+    font-size: var(--tp-fs-h3) !important;
     transition: transform 0.25s ease !important;
 }
 
@@ -1982,14 +1982,14 @@ textarea.form-control:focus {
     box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.04);
 
     i {
-        font-size: 16px;
+        font-size: var(--tp-fs-body);
         color: #94a3b8;
         /* Màu xám bạc sang trọng */
     }
 }
 
 .no-permission-text {
-    font-size: 12px;
+    font-size: var(--tp-fs-caption);
     font-weight: 500;
     color: #94a3b8;
     margin-top: 4px;
@@ -2019,7 +2019,7 @@ textarea.form-control:focus {
     border-radius: 13px;
     background: transparent;
     color: #64748b;
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
     font-weight: 800;
     white-space: nowrap;
     cursor: pointer;
@@ -2035,7 +2035,7 @@ textarea.form-control:focus {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
+    font-size: var(--tp-fs-td);
     transition: all 0.2s ease;
 }
 
@@ -2058,7 +2058,7 @@ textarea.form-control:focus {
 .tab-count-badge {
     padding: 2px 9px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 900;
     background: rgba(15, 23, 42, 0.06);
     color: #334155;
@@ -2091,7 +2091,7 @@ textarea.form-control:focus {
     border: 1px solid #e2e8f0;
     color: #4f46e5;
     font-weight: 800;
-    font-size: 0.9rem;
+    font-size: var(--tp-fs-td);
     padding: 10px 24px;
     border-radius: 14px;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
@@ -2137,7 +2137,7 @@ textarea.form-control:focus {
     border: 1px solid transparent;
     background: transparent;
     color: #475569;
-    font-size: 0.98rem;
+    font-size: var(--tp-fs-td);
     font-weight: 800;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -2154,7 +2154,7 @@ textarea.form-control:focus {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
     transition: all 0.22s ease;
 }
 
@@ -2215,7 +2215,7 @@ textarea.form-control:focus {
 .seg-badge {
     padding: 3px 10px;
     border-radius: 100px;
-    font-size: 0.82rem;
+    font-size: var(--tp-fs-label);
     font-weight: 900;
     background: rgba(15, 23, 42, 0.04);
     color: #0f172a;
@@ -2242,7 +2242,7 @@ textarea.form-control:focus {
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #475569;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     font-weight: 800;
     box-shadow: 0 2px 4px rgba(148, 163, 184, 0.05);
     cursor: pointer;

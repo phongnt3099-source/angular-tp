@@ -76,7 +76,7 @@
                     <i class="fa-solid fa-filter text-indigo me-1"></i>
                     Bộ lọc sổ quỹ nâng cao
                 </span>
-                <span class="badge bg-indigo-light text-indigo fw-bold" style="font-size: 11px">
+                <span class="badge bg-indigo-light text-indigo fw-bold" style="font-size: var(--tp-fs-badge)">
                     <i class="fa-solid fa-clock-rotate-left me-1"></i>
                     Dữ liệu tài chính cập nhật thời gian thực
                 </span>
@@ -163,7 +163,7 @@
             </div>
 
             <div class="row g-3 align-items-end mt-1 pt-2 border-top border-dashed" *ngIf="datePresetMode === 'custom'">
-                <div class="col-xl-5 col-md-5">
+                <div class="col-xl-5 col-lg-4 col-md-6">
                     <label class="form-filter-label">
                         <i class="fa-solid fa-calendar-minus me-1 text-indigo"></i>
                         Từ ngày tạo
@@ -177,7 +177,7 @@
                     ></date-picker>
                 </div>
 
-                <div class="col-xl-5 col-md-5">
+                <div class="col-xl-5 col-lg-4 col-md-6">
                     <label class="form-filter-label">
                         <i class="fa-solid fa-calendar-plus me-1 text-indigo"></i>
                         Đến ngày tạo
@@ -191,7 +191,7 @@
                     ></date-picker>
                 </div>
 
-                <div class="col-xl-2 col-md-2">
+                <div class="col-xl-2 col-lg-4 col-md-12">
                     <button
                         class="btn btn-premium-indigo w-100 fw-bold d-flex align-items-center justify-content-center"
                         (click)="refreshAllData()"
@@ -204,11 +204,85 @@
         </div>
 
         <div class="premium-card shadow-sm border-0">
+            <div class="tp-view-toolbar">
+                <span class="tp-view-count">
+                    <i class="fa-solid fa-receipt text-indigo"></i>
+                    <span>{{ transactions.length || 0 }} giao dịch tài chính</span>
+                </span>
+                <div class="tp-view-switcher">
+                    <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'card'"
+                        (click)="setViewMode('card')">
+                        <i class="fa-solid fa-table-cells-large"></i>
+                        <span>Dạng thẻ</span>
+                    </button>
+                    <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'table'"
+                        (click)="setViewMode('table')">
+                        <i class="fa-solid fa-table-list"></i>
+                        <span>Dạng lưới</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dạng Thẻ (< 13 inch) -->
+            <div class="tp-view-panel tp-cards-grid" *ngIf="viewMode === 'card' && transactions?.length > 0">
+                <div class="tp-data-card" *ngFor="let item of transactions">
+                    <div class="tp-card-top">
+                        <div>
+                            <span class="badge-code font-monospace clickable-code-link mb-2 d-inline-block"
+                                title="Xem chi tiết / Sửa chứng từ" (click)="edit(item)">
+                                #{{ item.fT_ID }}
+                            </span>
+                            <div class="tp-card-title" *ngIf="item.patienT_ID; else sysTxTitle"
+                                (click)="filterByPatient(item.cuS_NAME)" style="cursor: pointer;">
+                                {{ item.cuS_NAME }}
+                            </div>
+                            <ng-template #sysTxTitle>
+                                <div class="tp-card-title text-muted">Giao dịch hệ thống</div>
+                            </ng-template>
+                            <div class="tp-card-sub mt-1" *ngIf="item.notes && item.notes.trim() !== ''">
+                                {{ item.notes }}
+                            </div>
+                        </div>
+                        <span class="badge-soft-status" [ngClass]="item.methoD_ID === 1 ? 'waiting' : 'doing'">
+                            <span class="status-dot"></span>
+                            {{ item.methoD_ID === 1 ? 'Tiền mặt' : 'Chuyển khoản' }}
+                        </span>
+                    </div>
+
+                    <div class="tp-card-meta-grid">
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">Thời gian</span>
+                            <span class="tp-meta-val">{{ item.documenT_DATE | date: 'dd/MM/yyyy HH:mm' }}</span>
+                        </div>
+                        <div class="tp-meta-item">
+                            <span class="tp-meta-lbl">Người lập</span>
+                            <span class="tp-meta-val">{{ item.makeR_ID || '-' }}</span>
+                        </div>
+                        <div class="tp-meta-item span-2">
+                            <span class="tp-meta-lbl">{{ item.fT_TYPE == 1 ? 'Số tiền Thu (In)' : 'Số tiền Chi (Out)' }}</span>
+                            <span class="tp-meta-val font-monospace" [ngClass]="item.fT_TYPE == 1 ? 'text-success' : 'text-danger'">
+                                {{ item.fT_TYPE == 1 ? '+' : '-' }}{{ item.totaL_AMOUNT | number: '1.0-0' }}đ
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="tp-card-footer">
+                        <button type="button" class="btn btn-sm btn-light border fw-bold text-indigo" (click)="edit(item)">
+                            <i class="fa-regular fa-pen-to-square me-1"></i>Xem / Sửa
+                        </button>
+                        <button type="button" class="btn-action-table delete" title="Xóa / Hủy phiếu" (click)="delete(item)">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="col primeng-datatable-container" [busyIf]="isTableLoading">
+                <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
                 <p-table
                     #dataTable
                     [value]="transactions"
-                    rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+                    [rows]="paginator?.rows || primengTableHelper.defaultRecordsCountPerPage"
                     [paginator]="false"
                     [lazy]="true"
                     [rowHover]="true"
@@ -222,7 +296,7 @@
                         <tr>
                             <th style="width: 60px" class="text-center">STT</th>
                             <th style="width: 130px" class="text-center">Mã chứng từ</th>
-                            <th style="width: 240px; text-align: center">Bệnh nhân / Đối tác</th>
+                            <th style="width: 240px" class="text-start">Bệnh nhân / Đối tác</th>
                             <th style="width: 160px" class="text-center">Thời gian</th>
                             <th style="width: 140px" class="text-center">Hình thức</th>
                             <th style="width: 130px" class="text-end">Thu (In)</th>
@@ -236,9 +310,15 @@
                         <tr class="text-large-size" [class.selected-row]="item.fT_ID === selectedId">
                             <td class="text-center text-muted small">{{ i + 1 }}</td>
                             <td class="text-center">
-                                <span class="badge-code font-monospace">#{{ item.fT_ID }}</span>
+                                <span
+                                    class="badge-code font-monospace clickable-code-link"
+                                    title="Xem chi tiết / Sửa chứng từ"
+                                    (click)="$event.stopPropagation(); edit(item)"
+                                >
+                                    #{{ item.fT_ID }}
+                                </span>
                             </td>
-                            <td style="text-align: center">
+                            <td class="text-start">
                                 <div class="patient-cell" *ngIf="item.patienT_ID; else noPatient">
                                     <div class="patient-profile-cell">
                                         <div class="patient-name-row mb-1">
@@ -292,7 +372,7 @@
                             </td>
                             <td class="text-center text-muted small">{{ item.makeR_ID }}</td>
                             <td class="text-center" (click)="$event.stopPropagation()">
-                                <div class="d-flex justify-content-center gap-1">
+                                <div class="d-flex justify-content-center gap-2">
                                     <button
                                         class="btn-action-table edit"
                                         title="Xem chi tiết / Sửa chứng từ"
@@ -314,7 +394,7 @@
 
                     <ng-template pTemplate="emptymessage">
                         <tr>
-                            <td colspan="8" class="text-center empty-state-row">
+                            <td colspan="9" class="text-center empty-state-row">
                                 <div class="empty-state-container py-5">
                                     <i class="fa-solid fa-receipt fs-1 mb-3 opacity-25 text-indigo"></i>
                                     <p class="fw-bold text-secondary mb-1">Không tìm thấy dữ liệu giao dịch</p>
@@ -326,6 +406,7 @@
                         </tr>
                     </ng-template>
                 </p-table>
+                </div>
             </div>
 
             <div class="card-footer-premium d-flex justify-content-between align-items-center py-3 px-4">

@@ -1,5 +1,5 @@
-﻿/* eslint-disable eol-last */
-import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+/* eslint-disable eol-last */
+import { Component, HostListener, Injector, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { LazyLoadEvent } from 'primeng/api';
@@ -37,6 +37,8 @@ export class TransactionListComponent extends AppComponentBase implements OnInit
   dashboardData: FinancialDashboardDto = new FinancialDashboardDto();
   transactions: FIN_TRANSACTION_ENTITY[] = [];
   datePresetMode: 'today' | 'week' | 'month' | 'year' | 'yesterday' | 'custom' = 'today';
+  viewMode: 'card' | 'table' = 'table';
+  private isManualViewMode = false;
 
   constructor(
     injector: Injector,
@@ -46,6 +48,7 @@ export class TransactionListComponent extends AppComponentBase implements OnInit
   }
 
   ngOnInit(): void {
+    this.syncViewMode();
     // 1. Khởi tạo giá trị bộ lọc mặc định ban đầu
     this.resetFilters();
 
@@ -66,6 +69,24 @@ export class TransactionListComponent extends AppComponentBase implements OnInit
   }
   onFilterChange(): void {
     this.refreshAllData();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (!this.isManualViewMode) {
+      this.syncViewMode();
+    }
+  }
+
+  setViewMode(mode: 'card' | 'table'): void {
+    this.isManualViewMode = true;
+    this.viewMode = mode;
+  }
+
+  private syncViewMode(): void {
+    if (typeof window !== 'undefined') {
+      this.viewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+    }
   }
 
   resetFilters(): void {

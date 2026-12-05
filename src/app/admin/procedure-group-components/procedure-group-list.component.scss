@@ -1,4 +1,4 @@
-$gold-premium: #bd9a5f;
+﻿$gold-premium: #bd9a5f;
 $gold-hover: #d4b27a;
 $deep-black: #000000;
 $dark-gray: #1a1a1a;
@@ -27,7 +27,7 @@ $border-premium: #e8ebf0;
       }
       .subtitle {
         color: #555555;
-        font-size: 0.95rem;
+        font-size: var(--tp-fs-td);
         font-weight: 500;
         margin: 0;
       }
@@ -38,7 +38,7 @@ $border-premium: #e8ebf0;
       color: $gold-premium;
       border: 2px solid $deep-black;
       padding: 14px 32px;
-      font-size: 0.85rem;
+      font-size: var(--tp-fs-label);
       text-transform: uppercase;
       letter-spacing: 1.5px;
       font-weight: 700;
@@ -88,14 +88,14 @@ $border-premium: #e8ebf0;
           top: 50%;
           transform: translateY(-50%);
           color: $deep-black;
-          font-size: 1rem;
+          font-size: var(--tp-fs-body);
         }
 
         .input-search {
           width: 100%;
           border: none;
           padding: 12px 10px 12px 35px;
-          font-size: 0.95rem;
+          font-size: var(--tp-fs-td);
           font-weight: 500;
           outline: none;
           color: $deep-black;
@@ -116,7 +116,7 @@ $border-premium: #e8ebf0;
         gap: 15px;
 
         .status-label {
-          font-size: 0.85rem;
+          font-size: var(--tp-fs-label);
           color: #444444;
           font-weight: 700;
           text-transform: uppercase;
@@ -126,7 +126,7 @@ $border-premium: #e8ebf0;
         .select-luxury {
           border: 1px solid #ccc;
           background: $pure-white;
-          font-size: 0.95rem;
+          font-size: var(--tp-fs-td);
           color: $deep-black;
           font-weight: 600;
           cursor: pointer;
@@ -150,7 +150,7 @@ $border-premium: #e8ebf0;
   .p-datatable-thead > tr > th {
     background: #f8fafc !important; // Nền header đậm hơn
     color: $dark-gray !important;
-    font-size: 0.8rem;
+    font-size: var(--tp-fs-label);
     text-transform: uppercase;
     letter-spacing: 1.5px;
     font-weight: 800; // Tiêu đề bảng siêu đậm rõ ràng
@@ -180,7 +180,7 @@ $border-premium: #e8ebf0;
     > td {
       padding: 26px 20px; // Padding lớn tạo sự sang trọng thoáng đạt
       border: none !important;
-      font-size: 1rem; // Chữ to rõ ràng hơn hẳn
+      font-size: var(--tp-fs-body); // Chữ to rõ ràng hơn hẳn
       vertical-align: middle;
     }
   }
@@ -190,13 +190,13 @@ $border-premium: #e8ebf0;
 .text-dark-bold {
   color: $deep-black;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--tp-fs-body);
   letter-spacing: 0.3px;
 }
 
 /* STT to rõ */
 .font-stt {
-  font-size: 1.05rem;
+  font-size: var(--tp-fs-body);
   font-weight: 700;
   color: #666666;
 }
@@ -206,7 +206,7 @@ $border-premium: #e8ebf0;
   width: 100%;
   border: 1px solid $gold-premium;
   padding: 10px 14px;
-  font-size: 1rem;
+  font-size: var(--tp-fs-body);
   background: $pure-white;
   outline: none;
   border-radius: 6px;
@@ -217,7 +217,7 @@ $border-premium: #e8ebf0;
 
 /* Badge số lượng thủ thuật tương phản cao */
 .count-badge {
-  font-size: 0.85rem;
+  font-size: var(--tp-fs-label);
   font-weight: 700;
   color: #1e3a8a;
   background: #eff6ff;
@@ -236,7 +236,7 @@ $border-premium: #e8ebf0;
   background: #fef2f2;
   border: 1px solid #fee2e2;
   padding: 8px 18px;
-  font-size: 0.8rem;
+  font-size: var(--tp-fs-label);
   font-weight: 700;
   border-radius: 30px;
   color: #dc2626;
@@ -272,7 +272,7 @@ $border-premium: #e8ebf0;
     background: #f1f5f9;
     border: none;
     color: #475569;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
     font-weight: 700;
     cursor: pointer;
     padding: 10px 14px;
@@ -301,14 +301,14 @@ $border-premium: #e8ebf0;
     &.save {
       background: #16a34a;
       color: $pure-white;
-      font-size: 0.8rem;
+      font-size: var(--tp-fs-label);
       padding: 8px 14px;
       &:hover { background: #15803d; }
     }
     &.cancel {
       background: #64748b;
       color: $pure-white;
-      font-size: 0.8rem;
+      font-size: var(--tp-fs-label);
       padding: 8px 14px;
       &:hover { background: #475569; }
     }
@@ -355,7 +355,7 @@ $border-premium: #e8ebf0;
           position: absolute;
           top: 12px;
           right: 12px;
-          font-size: 1rem;
+          font-size: var(--tp-fs-body);
           color: #c5a059; /* Điểm xuyết sắc vàng kim của phòng khám */
           animation: pulseGlow 3s infinite ease-in-out;
         }
@@ -363,7 +363,7 @@ $border-premium: #e8ebf0;
     }
 
     h3 {
-      font-size: 0.95rem;
+      font-size: var(--tp-fs-td);
       font-weight: 700;
       letter-spacing: 2px;
       color: #1e293b;
@@ -371,7 +371,7 @@ $border-premium: #e8ebf0;
     }
 
     p {
-      font-size: 0.85rem;
+      font-size: var(--tp-fs-label);
       color: #94a3b8;
       font-weight: 400;
       max-width: 360px;
@@ -385,7 +385,7 @@ $border-premium: #e8ebf0;
       border: 1px solid #e2e8f0;
       color: #64748b;
       padding: 10px 24px;
-      font-size: 0.78rem;
+      font-size: var(--tp-fs-caption);
       font-weight: 700;
       letter-spacing: 0.5px;
       border-radius: 6px;
@@ -409,7 +409,7 @@ $border-premium: #e8ebf0;
     align-items: center;
     justify-content: center;
     padding: 6px 16px;
-    font-size: 0.72rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     letter-spacing: 1px;
     border-radius: 20px;

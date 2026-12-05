@@ -8,6 +8,22 @@ $gold-luxury: #C5A880;
 .text-success { color: $emerald !important; }
 .text-danger { color: $rose !important; }
 
+.treatment-list-wrapper {
+    i:not([class*="text-"]) {
+        color: inherit !important;
+    }
+
+    .btn-action-table.edit {
+        background-color: #eef2ff;
+        color: #4f46e5;
+    }
+
+    .btn-action-table.delete {
+        background-color: #fef2f2;
+        color: #dc2626;
+    }
+}
+
 /* Tùy chỉnh riêng cho Sổ quỹ */
 .badge-income {
     background-color: rgba($emerald, 0.1);

@@ -1,4 +1,4 @@
-// =================================================================
+﻿// =================================================================
 // LUXURY SUPER DESIGN SYSTEM - PROCEDURE CONSENT MODAL
 // =================================================================
 
@@ -54,7 +54,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: var(--tp-fs-body);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   z-index: 10;
@@ -93,7 +93,7 @@
 }
 
 .consent-title {
-  font-size: 1.28rem;
+  font-size: var(--tp-fs-h2);
   font-weight: 900;
   color: #0f172a;
   letter-spacing: -0.02em;
@@ -106,7 +106,7 @@
   gap: 7px; // Icon cách chữ 7px
   padding: 5px 13px;
   border-radius: 999px;
-  font-size: 0.86rem;
+  font-size: var(--tp-fs-label);
   font-weight: 800;
 }
 
@@ -155,7 +155,7 @@
     border: none;
     background: transparent;
     color: #475569;
-    font-size: 0.92rem;
+    font-size: var(--tp-fs-td);
     font-weight: 800;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
@@ -215,7 +215,7 @@
 }
 
 .ultimate-section-title {
-  font-size: 1.15rem;
+  font-size: var(--tp-fs-h3);
   font-weight: 900;
   color: #0f172a;
   letter-spacing: -0.015em;
@@ -223,7 +223,7 @@
 
 .text-indigo-ultimate-icon {
   color: #4f46e5;
-  font-size: 1.25rem;
+  font-size: var(--tp-fs-h2);
   margin-right: 12px;
   filter: drop-shadow(0 2px 6px rgba(79, 70, 229, 0.2));
 }
@@ -267,7 +267,7 @@
   align-items: center;
   padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: var(--tp-fs-label);
   font-weight: 800;
   letter-spacing: 0.01em;
 
@@ -311,7 +311,7 @@
 .ultimate-age-pill {
   background: rgba(99, 102, 241, 0.1);
   color: #4f46e5;
-  font-size: 0.85rem;
+  font-size: var(--tp-fs-label);
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 100px;
@@ -328,7 +328,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 0.92rem;
+  font-size: var(--tp-fs-td);
   font-weight: 700;
   color: #334155;
   box-shadow: 0 2px 4px rgba(148, 163, 184, 0.06);
@@ -375,7 +375,7 @@
   border: none;
   border-radius: 14px;
   padding: 11px 22px;
-  font-size: 0.98rem;
+  font-size: var(--tp-fs-td);
   font-weight: 800;
   letter-spacing: 0.01em;
   box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
@@ -399,7 +399,7 @@
   border: none;
   border-radius: 14px;
   padding: 12px 24px;
-  font-size: 1rem;
+  font-size: var(--tp-fs-body);
   font-weight: 900;
   letter-spacing: 0.02em;
   box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
@@ -423,7 +423,7 @@
   border: none;
   border-radius: 12px;
   padding: 10px 20px;
-  font-size: 0.95rem;
+  font-size: var(--tp-fs-td);
   font-weight: 800;
   box-shadow: 0 4px 14px rgba(225, 29, 72, 0.28);
   cursor: pointer;
@@ -436,7 +436,7 @@
 
 .btn-luxury-lg {
   padding: 13px 26px;
-  font-size: 1.02rem;
+  font-size: var(--tp-fs-body);
 }
 
 // 9. Guide Box & Alert Banners
@@ -460,12 +460,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: var(--tp-fs-h2);
     flex-shrink: 0;
   }
 
   .guide-text {
-    font-size: 0.98rem;
+    font-size: var(--tp-fs-td);
     line-height: 1.6;
     color: #334155;
   }
@@ -518,7 +518,7 @@
   height: 100%;
 
   .luxury-tile-value {
-    font-size: 1.08rem;
+    font-size: var(--tp-fs-body);
     font-weight: 800;
     color: #0f172a;
     line-height: 1.35;
@@ -526,7 +526,7 @@
 }
 
 .ultimate-admin-dot-tag {
-  font-size: 0.92rem;
+  font-size: var(--tp-fs-td);
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -558,7 +558,7 @@
 }
 
 .form-label-luxury {
-  font-size: 0.92rem;
+  font-size: var(--tp-fs-td);
   font-weight: 800;
   color: #1e293b;
   text-transform: uppercase;
@@ -571,7 +571,7 @@
   border-radius: 12px !important;
   border: 1px solid #cbd5e1 !important;
   padding: 11px 16px !important;
-  font-size: 1rem !important;
+  font-size: var(--tp-fs-body) !important;
   font-weight: 600 !important;
   color: #0f172a !important;
   background-color: #ffffff !important;
@@ -593,7 +593,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--tp-fs-body);
   font-weight: 700;
   color: #0f172a;
   cursor: pointer;
@@ -634,7 +634,7 @@
   thead th {
     background-color: #f1f5f9 !important;
     color: #334155 !important;
-    font-size: 0.85rem !important;
+    font-size: var(--tp-fs-label) !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
@@ -644,7 +644,7 @@
 
   tbody td {
     padding: 14px 16px !important;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
     border-bottom: 1px solid #f1f5f9 !important;
   }
 
@@ -669,7 +669,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: var(--tp-fs-td);
   font-weight: 900;
 
   &.tier-a {
@@ -719,7 +719,7 @@
   }
 
   .risk-item-label {
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
     font-weight: 600;
     line-height: 1.55;
     color: #1e293b;
@@ -734,7 +734,7 @@
   }
 
   .legal-statement-text {
-    font-size: 1.08rem;
+    font-size: var(--tp-fs-body);
     line-height: 1.75;
     color: #1e293b;
     text-align: justify;
@@ -765,7 +765,7 @@
   border: 1px solid #e2e8f0;
 
   .risk-tablet-list {
-    font-size: 1.04rem;
+    font-size: var(--tp-fs-body);
     line-height: 1.7;
     color: #0f172a;
     font-weight: 500;
@@ -795,7 +795,7 @@
   }
 
   .agree-label-text {
-    font-size: 1.02rem;
+    font-size: var(--tp-fs-body);
     font-weight: 700;
     line-height: 1.5;
     color: #0f172a;
@@ -836,7 +836,7 @@
   pointer-events: none;
 
   span {
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
     font-weight: 600;
     color: #94a3b8;
     background: #ffffff;
@@ -953,7 +953,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--tp-fs-td);
   transition: all 0.2s ease;
   cursor: pointer;
 
@@ -977,20 +977,20 @@
   color: #4f46e5;
 
   .badge-text {
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     font-weight: 850;
   }
 }
 
 .qr-ultimate-title {
-  font-size: 1.3rem;
+  font-size: var(--tp-fs-h2);
   font-weight: 900;
   color: #0f172a;
   letter-spacing: -0.02em;
 }
 
 .qr-ultimate-subtitle {
-  font-size: 0.92rem;
+  font-size: var(--tp-fs-td);
   font-weight: 600;
   color: #64748b;
 }
@@ -1080,7 +1080,7 @@
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
 
   .pin-lbl {
-    font-size: 0.78rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 800;
     letter-spacing: 0.06em;
     color: #94a3b8;
@@ -1088,7 +1088,7 @@
 
   .pin-code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 1.15rem;
+    font-size: var(--tp-fs-h3);
     font-weight: 900;
     letter-spacing: 0.16em;
     color: #eab308;
@@ -1111,7 +1111,7 @@
   border: 1px solid #f1f5f9;
 
   .qr-flat-val {
-    font-size: 0.98rem;
+    font-size: var(--tp-fs-td);
     font-weight: 700;
     color: #0f172a;
     max-width: 220px;
@@ -1123,7 +1123,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: var(--tp-fs-td);
   font-weight: 800;
   color: #059669;
 
@@ -1161,13 +1161,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
+    font-size: var(--tp-fs-h3);
     flex-shrink: 0;
     box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
   }
 
   .patient-legal-kicker {
-    font-size: 0.75rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 800;
     letter-spacing: 0.06em;
     color: #64748b;
@@ -1175,7 +1175,7 @@
   }
 
   .patient-legal-fullname {
-    font-size: 1.25rem;
+    font-size: var(--tp-fs-h2);
     font-weight: 900;
     color: #0f172a;
     letter-spacing: -0.015em;
@@ -1187,7 +1187,7 @@
     color: #4f46e5;
     border: 1px solid rgba(79, 70, 229, 0.18);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
     font-weight: 800;
     padding: 6px 14px;
     border-radius: 10px;
@@ -1214,13 +1214,13 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 0.84rem;
+        font-size: var(--tp-fs-label);
         font-weight: 700;
         color: #64748b;
       }
 
       .cell-value {
-        font-size: 1.04rem;
+        font-size: var(--tp-fs-body);
         font-weight: 700;
         color: #1e293b;
         line-height: 1.45;
@@ -1240,7 +1240,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.88rem;
+      font-size: var(--tp-fs-label);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -1249,7 +1249,7 @@
     }
 
     .diag-value {
-      font-size: 1.05rem;
+      font-size: var(--tp-fs-body);
       font-weight: 800;
       color: #0f172a;
       line-height: 1.45;
@@ -1268,7 +1268,7 @@
     padding: 12px 16px;
 
     .diag-tag {
-      font-size: 0.85rem;
+      font-size: var(--tp-fs-label);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -1277,7 +1277,7 @@
     }
 
     .diag-text {
-      font-size: 1.04rem;
+      font-size: var(--tp-fs-body);
       font-weight: 800;
       color: #0f172a;
     }
@@ -1450,7 +1450,7 @@
     border-radius: 10px;
 
     .dock-label {
-      font-size: 0.72rem;
+      font-size: var(--tp-fs-caption);
       font-weight: 800;
       letter-spacing: 0.08em;
       color: #94a3b8;
@@ -1458,7 +1458,7 @@
 
     .dock-pin-digits {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.12rem;
+      font-size: var(--tp-fs-h3);
       font-weight: 900;
       letter-spacing: 0.16em;
       color: #fbbf24;
@@ -1480,7 +1480,7 @@
     padding: 7px 14px;
     border-radius: 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 1rem;
+    font-size: var(--tp-fs-body);
     font-weight: 800;
     color: #4f46e5;
     background: rgba(79, 70, 229, 0.06);
@@ -1522,7 +1522,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    font-size: var(--tp-fs-h2);
   }
 }
 
@@ -1575,7 +1575,7 @@
   }
 
   .consent-title {
-    font-size: 1.1rem;
+    font-size: var(--tp-fs-h3);
   }
 
   .consent-body {

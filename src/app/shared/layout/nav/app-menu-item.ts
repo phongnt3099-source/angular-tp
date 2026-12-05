@@ -1,4 +1,4 @@
-﻿export class AppMenuItem {
+export class AppMenuItem {
     name = '';
     permissionName = '';
     icon = '';
@@ -9,6 +9,8 @@
     requiresAuthentication: boolean;
     featureDependency: any;
     parameters: {};
+    badge?: { type: string; value: string | number };
+    sectionLabel?: string;
 
     constructor(
         name: string,

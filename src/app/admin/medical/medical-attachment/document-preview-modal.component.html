@@ -26,15 +26,15 @@
             <!-- Cụm thao tác bên phải -->
             <div class="doc-header-actions">
                 <button *ngIf="showDownloadButton" type="button" class="doc-btn-secondary"
-                    [disabled]="isLoading || !!errorMessage" (click)="downloadClick.emit()">
+                    [disabled]="isLoading || !!errorMessage" (click)="downloadClick.emit()" title="Tải về">
                     <i class="fa-solid fa-cloud-arrow-down"></i>
-                    <span>Tải về</span>
+                    <span class="d-none d-sm-inline">Tải về</span>
                 </button>
 
                 <button *ngIf="showPrintButton" type="button" class="doc-btn-primary"
-                    [disabled]="isLoading || !!errorMessage" (click)="printDocument()">
+                    [disabled]="isLoading || !!errorMessage" (click)="printDocument()" title="In tài liệu">
                     <i class="fa-solid fa-print"></i>
-                    <span>In tài liệu</span>
+                    <span class="d-none d-sm-inline">In tài liệu</span>
                 </button>
 
                 <button type="button" class="doc-close-orb" (click)="onClose()" title="Đóng (ESC)">

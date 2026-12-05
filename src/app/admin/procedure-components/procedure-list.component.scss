@@ -35,7 +35,7 @@ $gold-hover: #d4af37;
         margin: 0 0 4px 0;
         font-size: 1.6rem;
       }
-      p { color: #555; font-size: 0.9rem; font-weight: 500; margin: 0; }
+      p { color: #555; font-size: var(--tp-fs-td); font-weight: 500; margin: 0; }
     }
 
     .btn-premium-dark {
@@ -43,7 +43,7 @@ $gold-hover: #d4af37;
       color: $gold-premium;
       border: 2px solid $deep-black;
       padding: 12px 28px;
-      font-size: 0.85rem;
+      font-size: var(--tp-fs-label);
       text-transform: uppercase;
       letter-spacing: 1px;
       font-weight: 700;
@@ -84,7 +84,7 @@ $gold-hover: #d4af37;
             width: 100%;
             border: 1px solid #ced4da;
             padding: 12px 12px 12px 42px;
-            font-size: 0.95rem;
+            font-size: var(--tp-fs-td);
             font-weight: 500;
             background: #f8fafc;
             border-radius: 6px;
@@ -98,10 +98,10 @@ $gold-hover: #d4af37;
           display: flex;
           align-items: center;
           gap: 12px;
-          .status-label { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; }
+          .status-label { font-weight: 700; font-size: var(--tp-fs-label); text-transform: uppercase; }
           .select-luxury {
             border: 1px solid #ced4da;
-            font-size: 0.95rem;
+            font-size: var(--tp-fs-td);
             color: $deep-black;
             font-weight: 600;
             padding: 11px 16px;
@@ -125,7 +125,7 @@ $gold-hover: #d4af37;
         padding: 20px;
         border: none !important;
         border-bottom: 2px solid $border-premium !important;
-        font-size: 0.8rem;
+        font-size: var(--tp-fs-label);
       }
       .p-datatable-tbody > tr {
         background: $pure-white !important;
@@ -135,19 +135,19 @@ $gold-hover: #d4af37;
         &.row-active-editing { background: #fffbf0 !important; }
         &.row-archived td { opacity: 0.35; }
 
-        td { padding: 24px 20px; border: none !important; font-size: 0.95rem; vertical-align: middle; }
+        td { padding: 24px 20px; border: none !important; font-size: var(--tp-fs-td); vertical-align: middle; }
       }
     }
 
-    .font-index { font-family: monospace; color: #888; font-size: 1rem; }
-    .badge-unit { background: #f1f5f9; padding: 4px 12px; border-radius: 4px; font-weight: 600; font-size: 0.85rem; }
+    .font-index { font-family: monospace; color: #888; font-size: var(--tp-fs-body); }
+    .badge-unit { background: #f1f5f9; padding: 4px 12px; border-radius: 4px; font-weight: 600; font-size: var(--tp-fs-label); }
 
     /* Trạng thái hoạt động dạng viên thuốc mờ */
     .premium-status-dot {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.75rem;
+      font-size: var(--tp-fs-caption);
       font-weight: 700;
       letter-spacing: 1px;
       color: #dc2626;
@@ -195,9 +195,9 @@ $gold-hover: #d4af37;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        h3 { font-size: 1.25rem; font-weight: 800; color: $deep-black; margin: 0; letter-spacing: 0.5px; }
-        small { color: #888; font-size: 0.78rem; }
-        .btn-close-drawer { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #999; &:hover { color: #000; } }
+        h3 { font-size: var(--tp-fs-h2); font-weight: 800; color: $deep-black; margin: 0; letter-spacing: 0.5px; }
+        small { color: #888; font-size: var(--tp-fs-caption); }
+        .btn-close-drawer { background: none; border: none; font-size: var(--tp-fs-h2); cursor: pointer; color: #999; &:hover { color: #000; } }
       }
 
       .drawer-body {
@@ -207,24 +207,32 @@ $gold-hover: #d4af37;
 
         .form-grid-luxury {
           display: grid;
-          grid-template-columns: repeat(12, 12fr);
-          gap: 20px;
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          gap: 18px;
 
           .field-item {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            label { font-size: 0.7rem; font-weight: 800; color: #444; letter-spacing: 0.5px; }
+            min-width: 0;
+            label { font-size: var(--tp-fs-caption); font-weight: 800; color: #444; letter-spacing: 0.5px; }
             &.span-12 { grid-column: span 12; }
             &.span-6 { grid-column: span 6; }
             &.span-4 { grid-column: span 4; }
+
+            @media (max-width: 767.98px) {
+              &.span-6,
+              &.span-4 {
+                grid-column: span 12;
+              }
+            }
           }
 
           .drawer-input-luxury {
             width: 100%;
             border: 1px solid #ced4da;
             padding: 12px 14px;
-            font-size: 0.95rem;
+            font-size: var(--tp-fs-td);
             font-weight: 600;
             border-radius: 6px;
             outline: none;
@@ -256,14 +264,14 @@ $gold-hover: #d4af37;
               flex: 1;
               
               .toggle-title {
-                font-size: 0.78rem;
+                font-size: var(--tp-fs-caption);
                 font-weight: 800;
                 color: #000000;
                 letter-spacing: 0.5px;
               }
               small {
                 color: #777;
-                font-size: 0.72rem;
+                font-size: var(--tp-fs-caption);
                 margin-top: 2px;
               }
             }
@@ -295,7 +303,7 @@ $gold-hover: #d4af37;
         gap: 12px;
         background: #f8fafc;
         .btn-footer {
-          flex: 1; padding: 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; letter-spacing: 0.5px;
+          flex: 1; padding: 14px; border-radius: 6px; font-size: var(--tp-fs-label); font-weight: 700; cursor: pointer; letter-spacing: 0.5px;
           &.cancel { background: transparent; border: 1px solid #ced4da; color: #555; &:hover { background: #eee; } }
           &.confirm { 
               background: linear-gradient(135deg, #4f46e5, #0ea5e9); 
@@ -359,7 +367,7 @@ $gold-hover: #d4af37;
           position: absolute;
           top: 12px;
           right: 12px;
-          font-size: 1rem;
+          font-size: var(--tp-fs-body);
           color: #c5a059; /* Điểm xuyết sắc vàng kim của phòng khám */
           animation: pulseGlow 3s infinite ease-in-out;
         }
@@ -367,7 +375,7 @@ $gold-hover: #d4af37;
     }
 
     h3 {
-      font-size: 0.95rem;
+      font-size: var(--tp-fs-td);
       font-weight: 700;
       letter-spacing: 2px;
       color: #1e293b;
@@ -375,7 +383,7 @@ $gold-hover: #d4af37;
     }
 
     p {
-      font-size: 0.85rem;
+      font-size: var(--tp-fs-label);
       color: #94a3b8;
       font-weight: 400;
       max-width: 360px;
@@ -389,7 +397,7 @@ $gold-hover: #d4af37;
       border: 1px solid #e2e8f0;
       color: #64748b;
       padding: 10px 24px;
-      font-size: 0.78rem;
+      font-size: var(--tp-fs-caption);
       font-weight: 700;
       letter-spacing: 0.5px;
       border-radius: 6px;
@@ -413,7 +421,7 @@ $gold-hover: #d4af37;
     align-items: center;
     justify-content: center;
     padding: 6px 16px;
-    font-size: 0.72rem;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     letter-spacing: 1px;
     border-radius: 20px;
@@ -462,7 +470,7 @@ $gold-hover: #d4af37;
     background-color: #fdfaf2 !important;
     color: $gold-icon !important;
     border: 1px solid #f3ebd3;
-    font-size: 0.75rem;
+    font-size: var(--tp-fs-caption);
     padding: 6px 12px;
     border-radius: 6px;
     display: inline-flex;

@@ -1,14 +1,18 @@
-﻿import { PermissionCheckerService } from 'abp-ng2-module';
+import { PermissionCheckerService } from 'abp-ng2-module';
 import {
+    ChangeDetectorRef,
     Injector,
     ElementRef,
     Component,
+    OnDestroy,
     OnInit,
     ViewEncapsulation,
     Renderer2,
     AfterViewInit,
     Input,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { EmrPendingBadgeService } from './emr-pending-badge.service';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { AppMenu } from './app-menu';
 import { AppNavigationService } from './app-navigation.service';
@@ -24,7 +28,7 @@ import { MenuComponent, DrawerComponent, ToggleComponent, ScrollComponent } from
     selector: 'side-bar-menu',
     encapsulation: ViewEncapsulation.None,
 })
-export class SideBarMenuComponent extends AppComponentBase implements OnInit, AfterViewInit {
+export class SideBarMenuComponent extends AppComponentBase implements OnInit, AfterViewInit, OnDestroy {
     @Input() iconMenu = false;
     @Input() menuClass = 'menu menu-column menu-sub-indention px-3 luxury-sidebar-menu';
 
@@ -32,6 +36,9 @@ export class SideBarMenuComponent extends AppComponentBase implements OnInit, Af
     currentRouteUrl = '';
     insideTm: any;
     outsideTm: any;
+    emrPendingCount = 0;
+    private emrBadgeSub?: Subscription;
+    private readonly emrRoutePrefix = '/app/admin/medical/electronic-medical-record';
 
     constructor(
         injector: Injector,
@@ -39,13 +46,23 @@ export class SideBarMenuComponent extends AppComponentBase implements OnInit, Af
         private router: Router,
         public permission: PermissionCheckerService,
         private _appNavigationService: AppNavigationService,
-        private render: Renderer2
+        private render: Renderer2,
+        private _emrPendingBadgeService: EmrPendingBadgeService,
+        private _cdr: ChangeDetectorRef
     ) {
         super(injector);
     }
 
     ngOnInit() {
         this.menu = this._appNavigationService.getMenu();
+        this.applyDynamicBadges();
+
+        this._emrPendingBadgeService.init();
+        this.emrBadgeSub = this._emrPendingBadgeService.pendingCount$.subscribe((count) => {
+            this.emrPendingCount = count;
+            this.applyDynamicBadges();
+            this._cdr.markForCheck();
+        });
 
         this.currentRouteUrl = this.router.url.split(/[?#]/)[0];
 
@@ -60,12 +77,17 @@ export class SideBarMenuComponent extends AppComponentBase implements OnInit, Af
             });
     }
 
+    ngOnDestroy(): void {
+        this.emrBadgeSub?.unsubscribe();
+    }
+
     ngAfterViewInit(): void {
         this.scrollToCurrentMenuElement();
     }
 
     reinitializeMenu(): void {
         this.menu = this._appNavigationService.getMenu();
+        this.applyDynamicBadges();
         this.currentRouteUrl = this.router.url.split(/[?#]/)[0];
 
         setTimeout(() => {
@@ -74,6 +96,34 @@ export class SideBarMenuComponent extends AppComponentBase implements OnInit, Af
             ToggleComponent.reinitialization();
             ScrollComponent.reinitialization();
         }, 50);
+    }
+
+    private applyDynamicBadges(): void {
+        if (!this.menu?.items) {
+            return;
+        }
+        const badge = this.emrPendingCount > 0
+            ? {
+                type: 'tp-menu-pending-badge',
+                value: this._emrPendingBadgeService.formatBadgeValue(this.emrPendingCount),
+            }
+            : undefined;
+
+        const updateRecursive = (items: AppMenuItem[]): boolean => {
+            let containsEmr = false;
+            for (const item of items) {
+                const normalizedRoute = (item.route || '').replace(/\/$/, '').toLowerCase();
+                const isEmrLeaf = normalizedRoute.startsWith(this.emrRoutePrefix);
+                const childContainsEmr = item.items && item.items.length > 0 ? updateRecursive(item.items) : false;
+                if (isEmrLeaf || childContainsEmr) {
+                    item.badge = badge;
+                    containsEmr = true;
+                }
+            }
+            return containsEmr;
+        };
+
+        updateRecursive(this.menu.items);
     }
 
     showMenuItem(menuItem): boolean {

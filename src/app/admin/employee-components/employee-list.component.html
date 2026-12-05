@@ -15,7 +15,7 @@
                     type="text"
                     [placeholder]="'Tìm tên, số điện thoại, CCCD nhân viên...' | localize"
                     [(ngModel)]="filterInput.emP_NAME"
-                    (input)="loadData()"
+                    (input)="onSearchInput()"
                     class="search-input-premium"
                 />
             </div>
@@ -37,13 +37,87 @@
 
         <div class="row align-items-center">
             <div class="col primeng-datatable-container custom-luxury-table" [busyIf]="primengTableHelper.isLoading">
-                <!-- THAY THẾ BẰNG BẢNG PRIMENG NHƯNG GIỮ NGUYÊN CLASS GỐC LUXURY-TABLE -->
+                <div class="tp-view-toolbar rounded-top">
+                    <span class="tp-view-count">
+                        <i class="fa-solid fa-user-doctor text-primary"></i>
+                        <span>{{ primengTableHelper.totalRecordsCount || 0 }} {{ 'nhân sự' | localize }}</span>
+                    </span>
+                    <div class="tp-view-switcher">
+                        <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'card'"
+                            (click)="setViewMode('card')">
+                            <i class="fa-solid fa-table-cells-large"></i>
+                            <span>{{ 'Dạng thẻ' | localize }}</span>
+                        </button>
+                        <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'table'"
+                            (click)="setViewMode('table')">
+                            <i class="fa-solid fa-table-list"></i>
+                            <span>{{ 'Dạng lưới' | localize }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dạng Thẻ (< 13 inch) -->
+                <div class="tp-view-panel tp-cards-grid" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+                    <div class="tp-data-card" *ngFor="let record of primengTableHelper.records">
+                        <div class="tp-card-top">
+                            <div class="emp-profile-cell">
+                                <div class="avatar-gradient">{{ getInitials(record.emP_NAME) }}</div>
+                                <div class="emp-info-meta">
+                                    <span class="emp-name-text">{{ record.emP_NAME }}</span>
+                                    <span class="emp-cccd-text">
+                                        <i class="fa-solid fa-id-card"></i>
+                                        {{ record.emP_CCCD || '-' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="badge-role-tag" *ngIf="record.emP_ROLE_NAME">{{ record.emP_ROLE_NAME }}</span>
+                        </div>
+
+                        <div class="tp-card-meta-grid">
+                            <div class="tp-meta-item">
+                                <span class="tp-meta-lbl">{{ 'Điện thoại' | localize }}</span>
+                                <span class="tp-meta-val font-monospace">{{ formatPhoneNumber(record.emP_PHONE) }}</span>
+                            </div>
+                            <div class="tp-meta-item">
+                                <span class="tp-meta-lbl">{{ 'Tài khoản' | localize }}</span>
+                                <span class="tp-meta-val">
+                                    {{ (record.isSynced || record.useR_NAME) ? record.useR_NAME : ('Chưa có / Đã nghỉ' | localize) }}
+                                </span>
+                            </div>
+                            <div class="tp-meta-item span-2" *ngIf="record.emP_ADDRESS_FULL">
+                                <span class="tp-meta-lbl">{{ 'Địa chỉ' | localize }}</span>
+                                <span class="tp-meta-val">{{ record.emP_ADDRESS_FULL }}</span>
+                            </div>
+                        </div>
+
+                        <div class="tp-card-footer">
+                            <span *ngIf="record.isSynced || record.useR_NAME" class="status-badge synced">
+                                <i class="fa-solid fa-circle-check"></i> {{ record.useR_NAME }}
+                            </span>
+                            <span *ngIf="!record.isSynced && !record.useR_NAME" class="status-badge resigned">
+                                <i class="fa-solid fa-user-slash"></i> {{ 'Đã nghỉ việc' | localize }}
+                            </span>
+                            <div class="luxury-action-dock-always">
+                                <button class="btn-premium-action edit" (click)="openDrawer(record)" [title]="'Chỉnh sửa thông tin' | localize">
+                                    <i class="fa-solid fa-user-pen"></i>
+                                </button>
+                                <div class="action-divider"></div>
+                                <button class="btn-premium-action delete" (click)="deleteEmployee(record.emP_ID)" [title]="'Xóa nhân sự' | localize">
+                                    <i class="fa-solid fa-user-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dạng Lưới (>= 13 inch) -->
+                <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
                 <p-table
                     #dataTable
                     sortMode="multiple"
                     (onLazyLoad)="loadData($event)"
                     [value]="primengTableHelper.records"
-                    rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+                    [rows]="paginator?.rows || primengTableHelper.defaultRecordsCountPerPage"
                     [paginator]="false"
                     [lazy]="true"
                     [rowHover]="true"
@@ -52,24 +126,24 @@
                     <!-- Khung tiêu đề bảng (Header) -->
                     <ng-template pTemplate="header">
                         <tr>
-                            <th class="text-center" style="width: 65px">{{ l('STT') }}</th>
-                            <th style="width: 250px">{{ 'Thông Tin Nhân Viên' | localize }}</th>
-                            <th style="width: 220px">{{ 'Liên Hệ' | localize }}</th>
-                            <th style="width: 150px">{{ 'Chức Vụ' | localize }}</th>
-                            <th style="width: 180px">{{ 'Tài Khoản Hệ Thống' | localize }}</th>
+                            <th class="text-center" style="width: 64px">{{ l('STT') }}</th>
+                            <th style="width: 26%">{{ 'Thông Tin Nhân Viên' | localize }}</th>
+                            <th style="width: 30%">{{ 'Liên Hệ' | localize }}</th>
+                            <th class="text-center" style="width: 15%">{{ 'Chức Vụ' | localize }}</th>
+                            <th class="text-center" style="width: 17%">{{ 'Tài Khoản Hệ Thống' | localize }}</th>
                             <th class="text-center" style="width: 120px">{{ 'Thao Tác' | localize }}</th>
                         </tr>
                     </ng-template>
 
-                    <!-- Khung nội dung dòng (Body) - Giữ nguyên toàn bộ class style cũ -->
+                    <!-- Khung nội dung dòng (Body) -->
                     <ng-template pTemplate="body" let-record="$implicit" let-recordIndex="index">
                         <tr class="luxury-row luxury-row-clickable">
                             <!-- Số thứ tự -->
-                            <td class="text-center fw-bold text-muted" style="width: 65px">
+                            <td class="text-center fw-bold text-muted">
                                 {{ filterInput.skipCount + primengTableHelper.records.indexOf(record) + 1 }}
                             </td>
                             <!-- Thông Tin Nhân Viên (emp-profile-cell) -->
-                            <td style="width: 250px">
+                            <td>
                                 <div class="emp-profile-cell">
                                     <div class="avatar-gradient">{{ getInitials(record.emP_NAME) }}</div>
                                     <div class="emp-info-meta">
@@ -94,11 +168,11 @@
                             </td>
 
                             <!-- Liên Hệ (contact-meta) -->
-                            <td style="width: 220px">
+                            <td>
                                 <div class="contact-meta">
                                     <span>
                                         <i class="fa-solid fa-phone"></i>
-                                        {{ record.emP_PHONE }}
+                                        {{ formatPhoneNumber(record.emP_PHONE) }}
                                     </span>
                                     <span
                                         class="sub-address text-truncate d-block"
@@ -110,12 +184,12 @@
                             </td>
 
                             <!-- Chức Vụ (badge-role-tag) -->
-                            <td style="width: 150px">
-                                <span class="badge-role-tag">{{ record.emP_ROLE_NAME }}</span>   
+                            <td class="text-center">
+                                <span class="badge-role-tag">{{ record.emP_ROLE_NAME || '-' }}</span>
                             </td>
 
                             <!-- Tài Khoản Hệ Thống (status-badge) -->
-                            <td style="width: 180px">
+                            <td class="text-center">
                                 @if (record.isSynced || record.useR_NAME) {
                                     <span class="status-badge synced">
                                         <i class="fa-solid fa-circle-check"></i>
@@ -130,7 +204,7 @@
                             </td>
 
                             <!-- Thao Tác (luxury-action-dock-always) -->
-                            <td class="text-center" style="width: 120px">
+                            <td class="text-center">
                                 <div class="luxury-action-dock-always">
                                     <button
                                         class="btn-premium-action edit"
@@ -152,6 +226,7 @@
                         </tr>
                     </ng-template>
                 </p-table>
+                </div>
 
                 <!-- Trạng thái trống dữ liệu -->
                 <div class="primeng-no-data-luxury text-center p-5" *ngIf="primengTableHelper.totalRecordsCount == 0">
@@ -449,14 +524,14 @@
                                         <div class="d-flex flex-column py-1 w-100">
                                             <div class="d-flex align-items-center justify-content-between">
                                             <!-- Ép màu chữ chính rõ ràng -->
-                                            <span style="font-size: 13.5px; font-weight: 600; color: #0f172a;">
+                                            <span style="font-size: var(--tp-fs-td); font-weight: 600; color: #0f172a;">
                                                 {{ role.roleDisplayName || role.displayName }}
                                             </span>
 
                                             <!-- Tag OU với nền, viền rõ nét và icon tách biệt -->
                                             <span 
                                                 *ngIf="role.inheritedFromOrganizationUnit === true" 
-                                                style="display: inline-flex; align-items: center; gap: 5px; background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600;"
+                                                style="display: inline-flex; align-items: center; gap: 5px; background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; font-size: var(--tp-fs-badge); padding: 2px 8px; border-radius: 6px; font-weight: 600;"
                                             >
                                                 <i class="fas fa-sitemap"></i>
                                                 <span>{{ 'Kế thừa từ OU' | localize }}</span>
@@ -466,7 +541,7 @@
                                         <!-- Dòng ghi chú màu xám rõ, không dùng class text-muted mờ -->
                                         <small 
                                             *ngIf="role.inheritedFromOrganizationUnit === true" 
-                                            style="color: #64748b; font-size: 11.5px; margin-top: 2px;"
+                                            style="color: #64748b; font-size: var(--tp-fs-caption); margin-top: 2px;"
                                         >
                                             {{ '(Được kế thừa từ đơn vị tổ chức, không thể bỏ chọn)' | localize }}
                                         </small>
@@ -479,7 +554,7 @@
                                             <span 
                                                 *ngFor="let id of selectedRoleIds" 
                                                 class="badge badge-soft-info d-inline-flex align-items-center py-1 px-2"
-                                                style="font-size: 12px; font-weight: 500;"
+                                                style="font-size: var(--tp-fs-caption); font-weight: 500;"
                                             >
                                                 {{ getRoleDisplayName(id) }}
                                             </span>

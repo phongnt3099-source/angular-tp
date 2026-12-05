@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { ExaminationServiceProxy, ExaminationStatusCountDto, MED_EXAMINATION_ENTITY } from '@shared/service-proxies/service-proxies';
@@ -26,6 +26,8 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     countCancel = 0;
     statsLoading = false;
     statusData: ExaminationStatusCountDto = new ExaminationStatusCountDto();
+    viewMode: 'card' | 'table' = 'table';
+    private isManualViewMode = false;
 
     constructor(
         injector: Injector,
@@ -36,9 +38,27 @@ export class ExaminationListComponent extends AppComponentBase implements OnInit
     }
 
     ngOnInit(): void {
-        // this.getExaminations();
+        this.syncViewMode();
         this.initDefaultSevenDaysPeriod();
         this.calculateStatusStatistics();
+    }
+
+    @HostListener('window:resize')
+    onWindowResize(): void {
+        if (!this.isManualViewMode) {
+            this.syncViewMode();
+        }
+    }
+
+    setViewMode(mode: 'card' | 'table'): void {
+        this.isManualViewMode = true;
+        this.viewMode = mode;
+    }
+
+    private syncViewMode(): void {
+        if (typeof window !== 'undefined') {
+            this.viewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+        }
     }
 
     getExaminations(event?: any): void {

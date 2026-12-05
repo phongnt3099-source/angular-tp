@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-inferrable-types */
-import { Component, Input, forwardRef, OnInit,ViewEncapsulation } from '@angular/core';
+import { Component, Input, forwardRef, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { CalendarModule } from 'primeng/calendar';
+import { Calendar, CalendarModule } from 'primeng/calendar';
 import { PrimeNGConfig } from 'primeng/api';
 
 @Component({
@@ -21,6 +21,7 @@ import { PrimeNGConfig } from 'primeng/api';
     ]
 })
 export class DatePickerComponent implements ControlValueAccessor, OnInit {
+    @ViewChild('calendar') calendar?: Calendar;
     @Input() placeholder: string = 'Chọn ngày sinh (DD/MM/YYYY)';
     @Input() required: boolean = false;
     @Input() disabled: boolean = false;
@@ -43,6 +44,14 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
             today: 'Hôm nay',
             clear: 'Xóa'
         });
+    }
+
+    openPicker(): void {
+        if (this.disabled || !this.calendar) {
+            return;
+        }
+        this.calendar.showOverlay();
+        this.calendar.inputfieldViewChild?.nativeElement?.focus();
     }
 
     onChange: any = () => {};
@@ -80,6 +89,12 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
     }
 
     onModelChange(value: any) {
+        if (value && this.maxDate && this.isAfterMaxDate(value)) {
+            this.innerValue = new Date(this.maxDate);
+            this.onChange(this.formatDateOutput(this.innerValue));
+            this.onTouched();
+            return;
+        }
         this.innerValue = value;
         // Trả về chuỗi YYYY-MM-DD ra bên ngoài form
         this.onChange(this.formatDateOutput(value));
@@ -87,9 +102,29 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
     }
 
     onDateSelect(event: any) {
+        if (event && this.maxDate && this.isAfterMaxDate(event)) {
+            this.innerValue = new Date(this.maxDate);
+            this.onChange(this.formatDateOutput(this.innerValue));
+            this.onTouched();
+            return;
+        }
         this.innerValue = event;
         this.onChange(this.formatDateOutput(this.innerValue));
         this.onTouched();
+    }
+
+    private isAfterMaxDate(candidate: any): boolean {
+        if (!this.maxDate || !candidate) {
+            return false;
+        }
+        const d = new Date(candidate);
+        const max = new Date(this.maxDate);
+        if (isNaN(d.getTime()) || isNaN(max.getTime())) {
+            return false;
+        }
+        const dDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const maxDay = new Date(max.getFullYear(), max.getMonth(), max.getDate()).getTime();
+        return dDay > maxDay;
     }
     onInputChange(event: Event) {
         const inputElement = event.target as HTMLInputElement;
@@ -144,8 +179,15 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
 
             const parsedDate = new Date(year, month, day);
             if (parsedDate.getFullYear() === year && parsedDate.getMonth() === month && parsedDate.getDate() === day) {
-                this.innerValue = parsedDate;
-                this.onChange(this.formatDateOutput(this.innerValue));
+                if (this.maxDate && this.isAfterMaxDate(parsedDate)) {
+                    const clamped = new Date(this.maxDate);
+                    this.innerValue = clamped;
+                    inputElement.value = `${String(clamped.getDate()).padStart(2, '0')}/${String(clamped.getMonth() + 1).padStart(2, '0')}/${clamped.getFullYear()}`;
+                    this.onChange(this.formatDateOutput(clamped));
+                } else {
+                    this.innerValue = parsedDate;
+                    this.onChange(this.formatDateOutput(this.innerValue));
+                }
             }
         } else if (value.length === 0) {
             this.innerValue = null;

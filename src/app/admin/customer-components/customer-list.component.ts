@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { CreateCustomerModalComponent } from './create-customer-modal.component';
@@ -19,6 +19,9 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
   @ViewChild('paginator', { static: true }) paginator!: Paginator;
   alertVisible = true;
   filterInput: CM_CUSTOMER_ENTITY = new CM_CUSTOMER_ENTITY();
+  viewMode: 'card' | 'table' = 'table';
+  private isManualViewMode = false;
+
   constructor(
     injector: Injector,
     private _customerService: CustomerServiceProxy,
@@ -27,6 +30,25 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
     super(injector);
   }
   ngOnInit(): void {
+    this.syncViewMode();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (!this.isManualViewMode) {
+      this.syncViewMode();
+    }
+  }
+
+  setViewMode(mode: 'card' | 'table'): void {
+    this.isManualViewMode = true;
+    this.viewMode = mode;
+  }
+
+  private syncViewMode(): void {
+    if (typeof window !== 'undefined') {
+      this.viewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+    }
   }
   createCustomer(): void {
     this.createCustomerModal.show();
@@ -67,5 +89,19 @@ export class CustomerComponentsComponent extends AppComponentBase implements OnI
         this.primengTableHelper.records = result.items ?? [];
         this.primengTableHelper.hideLoadingIndicator();
       });
+  }
+
+  formatPhoneNumber(phone?: string): string {
+    if (!phone) {
+      return '-';
+    }
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length === 10) {
+      return `${digits.slice(0, 4)}.${digits.slice(4, 7)}.${digits.slice(7, 10)}`;
+    }
+    if (digits.length === 11) {
+      return `${digits.slice(0, 4)}.${digits.slice(4, 7)}.${digits.slice(7, 11)}`;
+    }
+    return phone.trim();
   }
 }

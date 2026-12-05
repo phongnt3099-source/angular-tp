@@ -8,7 +8,7 @@
 
     <!-- Quick Section Jump Navigation Bar for Mobile & Tablet (< 1200px) -->
     <div class="mobile-jump-nav-bar d-xl-none sticky-top">
-        <div class="d-flex align-items-center gap-2 px-3 py-2.5 overflow-auto text-nowrap jump-scroll-track">
+        <div class="d-flex align-items-center gap-2 px-3 py-2 overflow-auto text-nowrap jump-scroll-track">
             <button type="button" class="btn-nav-pill active-pill" (click)="scrollToSection('section-clinical')">
                 <i class="fa-solid fa-stethoscope nav-icon text-indigo"></i>
                 <span>{{ 'Khám lâm sàng' | localize }}</span>
@@ -41,6 +41,45 @@
         </div>
     </div>
 
+    <!-- Banner Khôi Phục Bản Nháp Tại Chỗ (Tự ẩn khi chuyển sang trang khác) -->
+    <div class="draft-recovery-container" *ngIf="pendingRecoveryDraft">
+        <div class="draft-recovery-banner">
+            <div class="d-flex align-items-start align-items-md-center gap-3 flex-grow-1 min-w-0">
+                <div class="draft-recovery-orb flex-shrink-0">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="draft-recovery-title">
+                        {{ 'Phát hiện dữ liệu phiếu khám chưa lưu' | localize }}
+                    </div>
+                    <div class="draft-recovery-desc">
+                        <span>Bệnh nhân: <strong>{{ pendingRecoveryDraft.patientName || patientInfo?.cuS_NAME || id }}</strong></span>
+                        <span class="mx-2">•</span>
+                        <span>Lưu lúc: <strong>{{ pendingRecoveryDraft.savedAt | date:'HH:mm:ss dd/MM/yyyy' }}</strong></span>
+                        <span class="mx-2" *ngIf="pendingRecoveryDraft.treatmentDetails?.length">•</span>
+                        <span *ngIf="pendingRecoveryDraft.treatmentDetails?.length">
+                            <strong>{{ pendingRecoveryDraft.treatmentDetails.length }}</strong> dịch vụ
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="draft-recovery-actions flex-shrink-0">
+                <button type="button" class="btn-draft-restore" (click)="confirmRestoreDraft()">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>{{ 'Khôi phục tại đây' | localize }}</span>
+                </button>
+                <button type="button" class="btn-draft-discard" (click)="dismissAndClearDraft()">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>{{ 'Xóa nháp' | localize }}</span>
+                </button>
+                <button type="button" class="btn-draft-close" (click)="hideRecoveryBanner()" title="Đóng thông báo">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Clinical Dashboard -->
     <div class="clinical-dashboard">
         <!-- Vùng nội dung chính bên trái -->
@@ -69,7 +108,7 @@
                             </div>
                         </div>
                         <a [href]="'tel:' + patientInfo.cuS_PHONE"
-                            class="btn-luxury-action btn-luxury-phone rounded-pill px-3.5 py-2"
+                            class="btn-luxury-action btn-luxury-phone rounded-pill px-3 py-2"
                             *ngIf="patientInfo.cuS_PHONE">
                             <i class="fa-solid fa-phone text-emerald"></i>
                             <span class="fw-black">{{ formatPhoneNumber(patientInfo.cuS_PHONE) }}</span>
@@ -124,8 +163,8 @@
 
                 <div class="p-3 p-md-4">
                     <div class="row g-3 g-md-4">
-                        <!-- Hàng Bác sĩ điều trị chính & Ngày khám -->
-                        <div class="col-12">
+                        <!-- Hàng Bác sĩ điều trị chính & Ngày khám (Ẩn trên Desktop >=1200px vì đã có ở Sidebar phải; hiện trên Tablet/Mobile khi Sidebar xuống dưới) -->
+                        <div class="col-12 d-xl-none">
                             <div class="clinic-doctor-field-inline p-3 p-md-4 rounded-4">
                                 <div class="row g-3 align-items-center">
                                     <div class="col-lg-7 col-md-12">
@@ -152,7 +191,7 @@
                                                     class="fa-solid fa-calendar-day"></i></span>
                                             <span>{{ 'Ngày khám bệnh' | localize }}</span>
                                         </label>
-                                        <div class="d-flex align-items-center gap-2">
+                                        <div class="d-flex align-items-center gap-2 position-relative">
                                             <div class="luxury-date-display-box flex-grow-1">
                                                 <i class="fa-regular fa-calendar text-indigo me-2"></i>
                                                 <span>
@@ -162,11 +201,15 @@
                                                 </span>
                                             </div>
                                             <button type="button" class="btn-luxury-action btn-luxury-edit"
-                                                (click)="triggerDatePickerClick()" *ngIf="!examination?.exM_CODE"
+                                                (click)="mobileCreationDatePicker.openPicker()" *ngIf="!examination?.exM_CODE"
                                                 title="{{ 'Đổi ngày tạo' | localize }}">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                                 <span>{{ 'Đổi ngày' | localize }}</span>
                                             </button>
+                                            <date-picker #mobileCreationDatePicker class="creation-date-picker-hidden"
+                                                [(ngModel)]="invoiceCreationDate" (ngModelChange)="onCreationDateChange($event)"
+                                                [maxDate]="rawMaxCurrentDate" [disabled]="!!examination?.exM_CODE"
+                                                name="mobileInvoiceCreationDate"></date-picker>
                                         </div>
                                     </div>
                                 </div>
@@ -248,13 +291,13 @@
                         <!-- Toggle Chế độ xem Thẻ / Bảng -->
                         <div class="luxury-segmented-control">
                             <button type="button" class="segment-btn" [class.active]="treatmentViewMode === 'card'"
-                                (click)="treatmentViewMode = 'card'"
+                                (click)="setTreatmentViewMode('card')"
                                 title="{{ 'Chế độ thẻ cảm ứng (Tối ưu Mobile/Tablet)' | localize }}">
                                 <i class="fa-solid fa-table-cells-large"></i>
                                 <span class="d-none d-sm-inline">{{ 'Thẻ' | localize }}</span>
                             </button>
                             <button type="button" class="segment-btn" [class.active]="treatmentViewMode === 'table'"
-                                (click)="treatmentViewMode = 'table'" title="{{ 'Chế độ bảng chi tiết' | localize }}">
+                                (click)="setTreatmentViewMode('table')" title="{{ 'Chế độ bảng chi tiết' | localize }}">
                                 <i class="fa-solid fa-table-list"></i>
                                 <span class="d-none d-sm-inline">{{ 'Bảng' | localize }}</span>
                             </button>
@@ -301,7 +344,7 @@
                                                     <span>{{ 'Răng:' | localize }}</span>
                                                 </span>
                                                 <span
-                                                    class="badge premium-tooth-badge d-inline-flex align-items-center gap-1.5"
+                                                    class="badge premium-tooth-badge d-inline-flex align-items-center gap-2"
                                                     [class.cursor-pointer]="+item.tD_STATUS === 0"
                                                     [class.disabled-badge]="+item.tD_STATUS !== 0"
                                                     (click)="+item.tD_STATUS === 0 && openToothChart(item)">
@@ -319,7 +362,7 @@
                                                         <i class="fa-solid fa-circle-check"></i>
                                                         <span class="font-monospace">{{ item.consenT_DOC_ID || 'Đã ký'
                                                             }}</span>
-                                                        <i class="fa-solid fa-eye ms-0.5"></i>
+                                                        <i class="fa-solid fa-eye ms-1"></i>
                                                     </span>
 
                                                     <span *ngSwitchCase="'REJECTED'"
@@ -380,7 +423,7 @@
                                                 </div>
 
                                                 <button type="button"
-                                                    class="btn btn-luxury-tag mt-1.5 d-inline-flex align-items-center gap-1.5"
+                                                    class="btn btn-luxury-tag mt-2 d-inline-flex align-items-center gap-2"
                                                     [class.tag-danger]="item.discountValue > 0 && +item.tD_STATUS === 0"
                                                     [disabled]="+item.tD_STATUS !== 0"
                                                     (click)="toggleDiscountPanel(item, $event)">
@@ -398,7 +441,7 @@
                                                 <!-- Popover panel giảm giá -->
                                                 <div class="discount-popover-panel premium-popover shadow-lg p-2.5 rounded-3 border"
                                                     *ngIf="item.showDiscountPanel" (click)="$event.stopPropagation()">
-                                                    <div class="d-flex align-items-center gap-1.5">
+                                                    <div class="d-flex align-items-center gap-2">
                                                         <input type="text"
                                                             class="form-control form-control-sm text-end fw-bold"
                                                             [ngModel]="item.discountValue === 0 ? '' : (item.discountValue | number)"
@@ -457,7 +500,7 @@
                                             <div *ngIf="item.tD_HAS_WARRANTY" class="warranty-badge-container">
                                                 <ng-container *ngIf="+item.tD_STATUS === 2; else statusNotDone">
                                                     <span
-                                                        class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-1.5 mb-1">
+                                                        class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-2 mb-1">
                                                         <i class="fa-solid fa-shield-halved text-luxury-gold"></i>
                                                         <span>{{ convertMonthsToYears(item) }}</span>
                                                     </span>
@@ -519,7 +562,7 @@
                                         <span class="service-index-badge me-2">#{{ i + 1 }}</span>
                                         <span class="fw-black text-slate-dark fs-5 lh-base">{{ item.srV_NAME }}</span>
                                     </div>
-                                    <button type="button" class="btn-luxury-action btn-luxury-delete py-1.5 px-2.5"
+                                    <button type="button" class="btn-luxury-action btn-luxury-delete py-2 px-3"
                                         [disabled]="+item.tD_STATUS !== 0"
                                         (click)="+item.tD_STATUS === 0 && removeRow(i)" title="{{ 'Xóa' | localize }}">
                                         <i class="fa-regular fa-trash-can"></i>
@@ -531,11 +574,11 @@
                                     <!-- Hàng 1: Răng FDI & Trạng thái điều trị -->
                                     <div class="row g-3 mb-3 pb-3 border-bottom">
                                         <div class="col-12 col-sm-6">
-                                            <label class="form-label-luxury mb-1.5">
-                                                <i class="fa-solid fa-tooth text-cyan me-1.5"></i>
+                                            <label class="form-label-luxury mb-2">
+                                                <i class="fa-solid fa-tooth text-cyan me-2"></i>
                                                 <span>{{ 'Vị trí răng (FDI):' | localize }}</span>
                                             </label>
-                                            <div class="badge premium-tooth-badge w-100 py-2.5 px-3 d-flex align-items-center justify-content-between"
+                                            <div class="badge premium-tooth-badge w-100 py-2 px-3 d-flex align-items-center justify-content-between"
                                                 [class.cursor-pointer]="+item.tD_STATUS === 0"
                                                 [class.disabled-badge]="+item.tD_STATUS !== 0"
                                                 (click)="+item.tD_STATUS === 0 && openToothChart(item)">
@@ -547,8 +590,8 @@
                                             </div>
                                         </div>
                                         <div class="col-12 col-sm-6">
-                                            <label class="form-label-luxury mb-1.5">
-                                                <i class="fa-solid fa-wave-square text-indigo me-1.5"></i>
+                                            <label class="form-label-luxury mb-2">
+                                                <i class="fa-solid fa-wave-square text-indigo me-2"></i>
                                                 <span>{{ 'Trạng thái:' | localize }}</span>
                                             </label>
                                             <select class="form-select luxury-status-select w-100 max-w-none py-2"
@@ -569,7 +612,7 @@
                                     <!-- Hàng 2: Số lượng & Đơn giá & Giảm giá -->
                                     <div class="row g-3 mb-3 pb-3 border-bottom">
                                         <div class="col-4 col-sm-3">
-                                            <label class="form-label-luxury mb-1.5">
+                                            <label class="form-label-luxury mb-2">
                                                 <span>{{ 'SL:' | localize }}</span>
                                             </label>
                                             <input type="number" class="form-control text-center fw-black fs-6 py-2"
@@ -577,7 +620,7 @@
                                                 [name]="'m_qty_' + i" min="1" [disabled]="+item.tD_STATUS !== 0" />
                                         </div>
                                         <div class="col-8 col-sm-9">
-                                            <label class="form-label-luxury mb-1.5">
+                                            <label class="form-label-luxury mb-2">
                                                 <span>{{ 'Đơn giá gốc:' | localize }}</span>
                                             </label>
                                             <div class="d-flex align-items-center gap-2 position-relative">
@@ -602,7 +645,7 @@
                                                 <div class="discount-popover-panel premium-popover shadow-lg p-2.5 rounded-3 border"
                                                     *ngIf="item.showDiscountPanel" (click)="$event.stopPropagation()"
                                                     style="position: absolute; right: 0; left: auto; top: 100%; z-index: 100;">
-                                                    <div class="d-flex align-items-center gap-1.5">
+                                                    <div class="d-flex align-items-center gap-2">
                                                         <input type="text"
                                                             class="form-control form-control-sm text-end fw-bold"
                                                             [ngModel]="item.discountValue === 0 ? '' : (item.discountValue | number)"
@@ -646,7 +689,7 @@
                                     <!-- Hàng Cam kết đồng ý thủ thuật trên Mobile & Tablet Card -->
                                     <div
                                         class="mt-3 pt-3 border-top-dashed d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                        <span class="fw-bold text-slate-deep d-inline-flex align-items-center gap-1.5">
+                                        <span class="fw-bold text-slate-deep d-inline-flex align-items-center gap-2">
                                             <i class="fa-solid fa-file-contract text-indigo"></i>
                                             <span>{{ 'Cam kết thủ thuật:' | localize }}</span>
                                         </span>
@@ -684,10 +727,10 @@
                                     </div>
 
                                     <!-- Hàng 4: Bảo hành nếu có -->
-                                    <div class="mt-3 pt-2.5 border-top-dashed d-flex justify-content-between align-items-center"
+                                    <div class="mt-3 pt-3 border-top-dashed d-flex justify-content-between align-items-center"
                                         *ngIf="item.tD_HAS_WARRANTY">
                                         <span
-                                            class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-1.5">
+                                            class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-2">
                                             <i class="fa-solid fa-shield-halved text-luxury-gold"></i>
                                             <span>{{ convertMonthsToYears(item) }}</span>
                                         </span>
@@ -714,7 +757,7 @@
                         <p class="text-muted fs-6 mb-4">{{ 'Nhấn nút bên dưới để chọn các dịch vụ từ danh mục phòng
                             khám' | localize }}</p>
                         <button type="button"
-                            class="btn-luxury-primary px-4 py-2.5 d-inline-flex align-items-center gap-2"
+                            class="btn-luxury-primary px-4 py-2 d-inline-flex align-items-center gap-2"
                             (click)="openServiceModal()">
                             <i class="fa-solid fa-layer-group text-gold"></i>
                             <span>{{ 'Chọn dịch vụ từ danh mục' | localize }}</span>
@@ -848,7 +891,7 @@
                             <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Giới tính' | localize }}</span>
                             <span class="ultimate-gender-luxury-badge"
                                 [ngClass]="patientInfo.cuS_GENDER === 1 ? 'gender-sapphire-male' : patientInfo.cuS_GENDER === 2 ? 'gender-rose-female' : 'gender-slate-other'">
-                                <i class="fas me-1.5" [class.fa-mars]="patientInfo.cuS_GENDER === 1"
+                                <i class="fas me-2" [class.fa-mars]="patientInfo.cuS_GENDER === 1"
                                     [class.fa-venus]="patientInfo.cuS_GENDER === 2"></i>
                                 {{ patientInfo.cuS_GENDER === 1 ? 'Nam' : patientInfo.cuS_GENDER === 2 ? 'Nữ' :
                                 'Khác'
@@ -937,16 +980,17 @@
 
                                 <div class="d-flex align-items-center position-relative target-actions-zone">
                                     <button type="button"
-                                        class="btn btn-sm btn-light border fw-bold shadow-sm text-dark d-inline-flex align-items-center gap-1.5 px-2.5 py-2 btn-action-trigger"
-                                        [disabled]="!!examination?.exM_CODE">
+                                        class="btn btn-sm btn-light border fw-bold shadow-sm text-dark d-inline-flex align-items-center gap-2 px-3 py-2 btn-action-trigger"
+                                        [disabled]="!!examination?.exM_CODE"
+                                        (click)="creationDatePicker.openPicker()">
                                         <i class="fa-solid fa-arrow-rotate-left text-indigo"></i>
                                         <span>{{ 'Lùi ngày' | localize }}</span>
                                     </button>
 
-                                    <input type="date" class="invisible-absolute-date-picker"
+                                    <date-picker #creationDatePicker class="creation-date-picker-hidden"
                                         [(ngModel)]="invoiceCreationDate" (ngModelChange)="onCreationDateChange($event)"
-                                        [max]="maxCurrentDate" [disabled]="!!examination?.exM_CODE"
-                                        name="invoiceCreationDate" />
+                                        [maxDate]="rawMaxCurrentDate" [disabled]="!!examination?.exM_CODE"
+                                        name="invoiceCreationDate"></date-picker>
                                 </div>
                             </div>
                         </div>
@@ -1043,7 +1087,7 @@
                             </label>
 
                             <button *ngIf="isGranted('Pages.Finance_Transaction.AdminBypass')" type="button"
-                                class="btn btn-xs rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1"
+                                class="btn btn-xs rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1"
                                 [ngClass]="isAdminBypass ? 'btn-danger' : 'btn-outline-secondary'"
                                 (click)="toggleAdminBypass()">
                                 <i class="fa-solid"
@@ -1055,7 +1099,7 @@
                         <div class="history-timeline" *ngIf="paymentLogs && paymentLogs.length > 0; else noHistory">
                             <div class="timeline-item d-flex justify-content-between align-items-center py-2 border-bottom-dashed"
                                 *ngFor="let log of paymentLogs; let i = index; let isLast = last">
-                                <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
                                     <span class="timeline-indicator-dot"
                                         [ngClass]="log.fT_TYPE === 1 ? 'bg-success' : 'bg-danger'"></span>
 
@@ -1304,7 +1348,7 @@
                             </div>
 
                             <div class="mobile-swipe-hint d-xl-none text-muted fw-bold small text-center mb-2">
-                                <i class="fa-solid fa-arrows-left-right text-indigo me-1.5"></i>
+                                <i class="fa-solid fa-arrows-left-right text-indigo me-2"></i>
                                 <span>{{ 'Vuốt ngang để xem đủ cung hàm' | localize }}</span>
                             </div>
 
@@ -1669,7 +1713,7 @@
                                             class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
                                             <div class="d-flex align-items-center gap-2">
                                                 <span
-                                                    class="badge bg-indigo-subtle text-indigo fw-black px-2.5 py-1.5 rounded-pill fs-6">
+                                                    class="badge bg-indigo-subtle text-indigo fw-black px-3 py-2 rounded-pill fs-6">
                                                     Răng {{ activeToothForSurface }}
                                                 </span>
                                                 <span class="small fw-bold text-slate-deep">
@@ -1766,7 +1810,7 @@
                                                     <text x="90" y="95" class="surface-svg-label center-label">O</text>
                                                 </svg>
                                             </div>
-                                            <small class="text-muted mt-1.5" style="font-size: 0.78rem;">
+                                            <small class="text-muted mt-2" style="font-size: var(--tp-fs-caption);">
                                                 {{ 'Bấm trực tiếp vào từng ô trên hình' | localize }}
                                             </small>
                                         </div>
@@ -1786,12 +1830,12 @@
 
                                     <!-- Chuyển nhanh giữa các răng đã chọn -->
                                     <div class="pt-2 mt-3 border-top" *ngIf="selectedTeethList.length > 1">
-                                        <small class="text-muted fw-bold d-block mb-1.5">
+                                        <small class="text-muted fw-bold d-block mb-2">
                                             {{ 'Răng đang chọn:' | localize }}
                                         </small>
                                         <div class="d-flex flex-wrap gap-1">
                                             <button type="button" *ngFor="let tooth of selectedTeethList"
-                                                class="btn btn-sm rounded-pill fw-bold px-2.5 py-0.5"
+                                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"
                                                 [ngClass]="activeToothForSurface === tooth ? 'btn-primary' : 'btn-outline-secondary'"
                                                 (click)="activeToothForSurface = tooth; updateAvailableSurfaces()">
                                                 R{{ tooth }}
@@ -1836,17 +1880,17 @@
                 <div
                     class="modal-footer bg-light p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div class="quick-select-btns d-flex flex-wrap gap-2 me-auto">
-                        <button type="button" class="btn-luxury-action btn-luxury-edit py-1.5 px-3"
+                        <button type="button" class="btn-luxury-action btn-luxury-edit py-2 px-3"
                             (click)="selectUpperJaw()">
                             <i class="fa-solid fa-arrow-up text-indigo"></i>
                             <span>{{ 'Hàm trên' | localize }}</span>
                         </button>
-                        <button type="button" class="btn-luxury-action btn-luxury-edit py-1.5 px-3"
+                        <button type="button" class="btn-luxury-action btn-luxury-edit py-2 px-3"
                             (click)="selectLowerJaw()">
                             <i class="fa-solid fa-arrow-down text-indigo"></i>
                             <span>{{ 'Hàm dưới' | localize }}</span>
                         </button>
-                        <button type="button" class="btn-luxury-action btn-luxury-edit py-1.5 px-3"
+                        <button type="button" class="btn-luxury-action btn-luxury-edit py-2 px-3"
                             (click)="selectAllTeeth()">
                             <i class="fa-solid fa-check-double text-indigo"></i>
                             <span>{{ 'Tất cả' | localize }}</span>
@@ -1860,7 +1904,7 @@
                             <span>{{ 'Xóa chọn' | localize }}</span>
                         </button>
                         <button type="button"
-                            class="btn-luxury-primary py-2 px-4 d-inline-flex align-items-center gap-1.5"
+                            class="btn-luxury-primary py-2 px-4 d-inline-flex align-items-center gap-2"
                             (click)="closeToothChart()">
                             <i class="fa-solid fa-check"></i>
                             <span>{{ 'Áp dụng' | localize }}</span>
@@ -1874,7 +1918,7 @@
         <!-- STICKY BOTTOM BAR FOR MOBILE & TABLET (< 1200px)                  -->
         <!-- ================================================================= -->
         <div class="mobile-sticky-bottom-bar d-xl-none">
-            <div class="d-flex align-items-center justify-content-between px-3 py-2.5">
+            <div class="d-flex align-items-center justify-content-between px-3 py-2">
                 <div class="mobile-summary-glance">
                     <div class="d-flex flex-wrap align-items-baseline gap-2">
                         <span class="fw-black text-indigo fs-5">
@@ -1891,11 +1935,11 @@
                         }}</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn-luxury-action px-3 py-2.5" (click)="printExamination()"
+                    <button type="button" class="btn-luxury-action px-3 py-2" (click)="printExamination()"
                         [disabled]="saving" title="{{ 'In phiếu' | localize }}">
                         <i class="fa-solid fa-print text-indigo fs-6"></i>
                     </button>
-                    <button type="button" class="btn-luxury-primary px-4 py-2.5 d-flex align-items-center gap-2"
+                    <button type="button" class="btn-luxury-primary px-4 py-2 d-flex align-items-center gap-2"
                         (click)="onSaveExamination()" [disabled]="saving">
                         <i class="fa-solid fa-floppy-disk"></i>
                         <span>{{ 'Lưu phiếu' | localize }}</span>

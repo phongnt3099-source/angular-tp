@@ -30,7 +30,96 @@
                 </div>
             </div>
 
-            <p-table
+            <div class="tp-view-toolbar">
+                <div class="tp-view-count">
+                    {{ 'Hiển thị' | localize }} <strong>{{ primengTableHelper.records?.length || 0 }}</strong> {{ 'thủ thuật' | localize }}
+                </div>
+                <div class="tp-view-switcher">
+                    <button
+                        type="button"
+                        class="tp-switch-btn"
+                        [class.active]="viewMode === 'card'"
+                        (click)="setViewMode('card')"
+                    >
+                        <i class="fa-solid fa-grid-2"></i> {{ 'Dạng thẻ' | localize }}
+                    </button>
+                    <button
+                        type="button"
+                        class="tp-switch-btn"
+                        [class.active]="viewMode === 'table'"
+                        (click)="setViewMode('table')"
+                    >
+                        <i class="fa-solid fa-table-list"></i> {{ 'Dạng lưới' | localize }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="tp-view-panel" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+                <div class="tp-cards-grid">
+                    <div class="tp-data-card" *ngFor="let record of primengTableHelper.records">
+                        <div class="tp-card-top">
+                            <div>
+                                <div class="tp-card-title">{{ record.srV_NAME }}</div>
+                                <div class="tp-card-sub">
+                                    <span>{{ record.srV_CODE }}</span>
+                                    <span *ngIf="record.servicE_TYPE_NAME"> · {{ record.servicE_TYPE_NAME }}</span>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-status-toggle flex-shrink-0 text-nowrap"
+                                [class.is-active]="record.isactive"
+                                (click)="toggleActive(record)"
+                            >
+                                <i
+                                    class="fa-solid me-1.5"
+                                    [ngClass]="record.isactive ? 'fa-circle-check status-active-breath' : 'fa-eye-slash text-muted'"
+                                ></i>
+                                <span class="status-text-label">{{ record.isactive ? ('ĐANG HIỂN THỊ' | localize) : ('ĐÃ ẨN' | localize) }}</span>
+                            </button>
+                        </div>
+
+                        <div class="tp-card-meta-grid">
+                            <div class="tp-meta-item">
+                                <span class="meta-label">{{ 'Đơn giá' | localize }}</span>
+                                <span class="meta-val">
+                                    {{ record.srV_PRICE | number:'1.0-0' }} đ
+                                    <ng-container *ngIf="record.srV_PRICE_TO && record.srV_PRICE_TO > record.srV_PRICE">
+                                        - {{ record.srV_PRICE_TO | number:'1.0-0' }} đ
+                                    </ng-container>
+                                </span>
+                            </div>
+                            <div class="tp-meta-item">
+                                <span class="meta-label">{{ 'Đơn vị' | localize }}</span>
+                                <span class="meta-val">{{ record.srV_UNIT || '---' }}</span>
+                            </div>
+                            <div class="tp-meta-item" *ngIf="record.haS_WARRANTY">
+                                <span class="meta-label">{{ 'Bảo hành' | localize }}</span>
+                                <span class="meta-val">{{ record.warrantY_PERIOD }} {{ 'tháng' | localize }}</span>
+                            </div>
+                            <div class="tp-meta-item" *ngIf="record.srV_NOTE">
+                                <span class="meta-label">{{ 'Ghi chú' | localize }}</span>
+                                <span class="meta-val">{{ record.srV_NOTE }}</span>
+                            </div>
+                        </div>
+
+                        <div class="tp-card-footer">
+                            <span class="text-muted small">{{ record.servicE_TYPE_NAME || ('Chưa phân nhóm' | localize) }}</span>
+                            <div class="action-icons-group">
+                                <button type="button" class="btn-icon edit" [title]="'Sửa thông tin' | localize" (click)="openEditDrawer(record)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="btn-icon delete" [title]="'Xóa dữ liệu' | localize" (click)="delete(record)">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
+                <p-table
                 #dataTable
                 [value]="primengTableHelper.records"
                 styleClass="p-datatable-luxury"
@@ -65,14 +154,14 @@
                         </td>
 
                         <td class="fw-bold text-dark">
-                            <i class="fas fa-fingerprint me-2 text-muted" style="font-size: 0.85rem"></i>
+                            <i class="fas fa-fingerprint me-2 text-muted" style="font-size: var(--tp-fs-label)"></i>
                             {{ record.srV_CODE || ('---' | localize) }}
                         </td>
 
                         <td>
                             <div class="fw-bold text-dark">{{ record.srV_NAME }}</div>
                             <small class="text-muted d-block mt-1" *ngIf="record.srV_NOTE">
-                                <i class="fas fa-align-left me-1" style="font-size: 0.75rem"></i>
+                                <i class="fas fa-align-left me-1" style="font-size: var(--tp-fs-caption)"></i>
                                 {{ record.srV_NOTE }}
                             </small>
                         </td>
@@ -89,7 +178,7 @@
 
                         <td class="text-end fw-bold text-dark">
                             <span *ngIf="record.srV_PRICE_TO">{{ record.srV_PRICE_TO | number: '1.0-0' }}đ</span>
-                            <span *ngIf="!record.srV_PRICE_TO" class="text-muted fw-normal" style="font-size: 0.9rem">
+                            <span *ngIf="!record.srV_PRICE_TO" class="text-muted fw-normal" style="font-size: var(--tp-fs-td)">
                                 {{ 'Cố định' | localize }}
                             </span>
                         </td>
@@ -132,6 +221,7 @@
                     </tr>
                 </ng-template>
             </p-table>
+            </div>
             <div
                 class="no-data-luxury"
                 *ngIf="primengTableHelper.records?.length === 0 && !primengTableHelper.isLoading"

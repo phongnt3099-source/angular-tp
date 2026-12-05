@@ -14,13 +14,13 @@
                     <span class="pacs-total-pill" *ngIf="savedFiles?.length">
                         {{ savedFiles.length }} {{ 'tệp lưu trữ' | localize }}
                     </span>
-                    <span class="pacs-collapse-hint d-none d-md-inline-flex align-items-center gap-1"
+                    <span class="pacs-collapse-hint d-none d-xl-inline-flex align-items-center gap-1"
                         *ngIf="collapsible && !isExpanded">
                         <i class="fa-solid fa-hand-pointer"></i>
                         <span>{{ 'Bấm để mở Studio X-Quang' | localize }}</span>
                     </span>
                 </div>
-                <div class="pacs-subtitle mt-0.5">
+                <div class="pacs-subtitle mt-1">
                     Chuẩn lưu trữ PACS • Hỗ trợ ảnh X-Quang, PDF, DICOM (.dcm) tối đa 200MB
                 </div>
             </div>
@@ -96,11 +96,11 @@
             <div *ngFor="let item of pendingQueue" class="pacs-upload-item mb-2">
                 <div class="d-flex align-items-center justify-content-between gap-3">
                     <div class="flex-grow-1 min-w-0">
-                        <div class="d-flex justify-content-between align-items-center mb-1.5">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-slate-dark text-truncate small">
-                                <i class="fas fa-circle-notch fa-spin text-primary me-1.5"
+                                <i class="fas fa-circle-notch fa-spin text-primary me-2"
                                     *ngIf="item.status === 'uploading'"></i>
-                                <i class="fas fa-check-circle text-success me-1.5" *ngIf="item.status === 'ready'"></i>
+                                <i class="fas fa-check-circle text-success me-2" *ngIf="item.status === 'ready'"></i>
                                 {{ item.fileName }}
                             </span>
                             <div class="d-flex align-items-center gap-2 flex-shrink-0">

@@ -13,6 +13,7 @@ import {
     MOCK_DEPARTMENTS,
 } from './mock-data';
 import { ElectronicMedicalRecordDetailComponent, InvoiceSendOptions } from './electronic-medical-record-detail.component';
+import { EmrPendingBadgeService } from '@app/shared/layout/nav/emr-pending-badge.service';
 import {
     BatchCreateInvoiceRequest,
     BatchInvoiceOptions,
@@ -72,6 +73,8 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
     signingStatus: any[] = [];
     invoiceStatus: any[] = [];
     selectedSigningStatus: string | null = null;
+    viewMode: 'card' | 'table' = 'table';
+    private isManualViewMode = false;
 
     // Filter state
     filterInput: {
@@ -164,6 +167,8 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
         buyerAddress: '',
     };
     signalRSub: Subscription = new Subscription();
+    pendingRecordsCount = 0;
+    private hasInitialPendingCount = false;
     private batchResetTimer: any = null;
     private isBatchFinished = false;
 
@@ -176,7 +181,8 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
         private _emrService: EMRServiceProxy,
         private _invoiceService: InvoiceServiceProxy,
         private _cdr: ChangeDetectorRef,
-        private _ngZone: NgZone
+        private _ngZone: NgZone,
+        private _emrPendingBadgeService: EmrPendingBadgeService
     ) {
         super(injector);
     }
@@ -251,8 +257,63 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
     }
 
     ngOnInit(): void {
+        this.syncViewMode();
         this.loadDropdowns();
         this.registerSignalREvents();
+        this._emrPendingBadgeService.init();
+        this.signalRSub.add(
+            this._emrPendingBadgeService.pendingCount$.subscribe((count) => {
+                const changed = this.hasInitialPendingCount && count !== this.pendingRecordsCount;
+                this.pendingRecordsCount = count;
+                this.hasInitialPendingCount = true;
+                this._cdr.markForCheck();
+                if (changed && !this.batchInvoiceProcessing && !this.showBatchInvoiceModal && !this.showCancelModal && !this.showDeleteModal) {
+                    this.getRecords();
+                }
+            })
+        );
+    }
+
+    get isPendingQuickFilterActive(): boolean {
+        return (
+            String(this.filterInput.invoiceStatus) === '0' &&
+            !this.filterInput.fromDate &&
+            !this.filterInput.toDate
+        );
+    }
+
+    togglePendingQuickFilter(): void {
+        if (this.isPendingQuickFilterActive) {
+            this.filterInput.invoiceStatus = 255;
+            this.filterInput.signingStatus = 255;
+            this.filterInput.fromDate = this.formatDate(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000));
+            this.filterInput.toDate = this.formatDate(new Date());
+        } else {
+            this.filterInput.keyword = '';
+            this.filterInput.signingStatus = 255;
+            this.filterInput.invoiceStatus = '0';
+            this.filterInput.fromDate = '';
+            this.filterInput.toDate = '';
+        }
+        this.refreshList();
+    }
+
+    @HostListener('window:resize')
+    onWindowResize(): void {
+        if (!this.isManualViewMode) {
+            this.syncViewMode();
+        }
+    }
+
+    setViewMode(mode: 'card' | 'table'): void {
+        this.isManualViewMode = true;
+        this.viewMode = mode;
+    }
+
+    private syncViewMode(): void {
+        if (typeof window !== 'undefined') {
+            this.viewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+        }
     }
 
     /**
@@ -323,6 +384,7 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
      * Làm mới hoặc tìm kiếm lại danh sách (về trang đầu)
      */
     refreshList(): void {
+        this._emrPendingBadgeService.refresh();
         if (this.paginator) {
             this.paginator.changePage(0);
         } else {

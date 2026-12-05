@@ -1,3 +1,9 @@
+﻿:host {
+  i:not([class*="text-"]) {
+    color: inherit !important;
+  }
+}
+
 /* Tông màu nền đặc trưng phân hệ Tài chính */
 .bg-light-gray {
     background-color: #F8FAFC;
@@ -20,19 +26,19 @@
 }
 
 .fs-11 {
-    font-size: 11px;
+    font-size: var(--tp-fs-caption);
 }
 
 .fs-13 {
-    font-size: 13px;
+    font-size: var(--tp-fs-label);
 }
 
 .fs-14 {
-    font-size: 14px;
+    font-size: var(--tp-fs-label);
 }
 
 .fs-18 {
-    font-size: 18px;
+    font-size: var(--tp-fs-h3);
 }
 
 .text-amber {
@@ -118,7 +124,7 @@
 
 /* Điều biến các ô nhập liệu của Form */
 .form-label-custom {
-    font-size: 11px;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     color: #64748B;
     text-transform: uppercase;
@@ -133,7 +139,7 @@
     border: 1px solid #E2E8F0;
     border-radius: 10px;
     padding: 11px 14px;
-    font-size: 13.5px;
+    font-size: var(--tp-fs-label);
     color: #1E293B;
     outline: none;
     transition: all 0.2s ease;
@@ -161,7 +167,7 @@
     border: 1px solid #E2E8F0;
     border-radius: 10px;
     padding: 11px;
-    font-size: 13px;
+    font-size: var(--tp-fs-label);
     font-weight: 600;
     color: #475569;
     transition: all 0.2s ease;
@@ -202,7 +208,7 @@
 .badge-status-collected {
     background-color: #F0FDF4;
     color: #10B981;
-    font-size: 12px;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 30px;
@@ -231,7 +237,7 @@
 .currency-label-absolute {
     position: absolute;
     right: 18px;
-    font-size: 18px;
+    font-size: var(--tp-fs-h3);
 }
 
 .pulse-dot-indicator {
@@ -276,7 +282,7 @@
     border: 1px solid #cbd5e1;
     background: #f8fafc;
     color: #334155;
-    font-size: 11.5px;
+    font-size: var(--tp-fs-caption);
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 999px;

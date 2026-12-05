@@ -44,6 +44,83 @@
                         class="col primeng-datatable-container custom-luxury-table"
                         [busyIf]="primengTableHelper.isLoading"
                     >
+                        <div class="tp-view-toolbar rounded-top">
+                            <span class="tp-view-count">
+                                <i class="fa-solid fa-users text-primary"></i>
+                                <span>{{ primengTableHelper.totalRecordsCount || 0 }} {{ 'khách hàng' | localize }}</span>
+                            </span>
+                            <div class="tp-view-switcher">
+                                <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'card'"
+                                    (click)="setViewMode('card')">
+                                    <i class="fa-solid fa-table-cells-large"></i>
+                                    <span>{{ 'Dạng thẻ' | localize }}</span>
+                                </button>
+                                <button type="button" class="tp-switch-btn" [class.active]="viewMode === 'table'"
+                                    (click)="setViewMode('table')">
+                                    <i class="fa-solid fa-table-list"></i>
+                                    <span>{{ 'Dạng lưới' | localize }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dạng Thẻ (< 13 inch: Tablet / Mobile) -->
+                        <div class="tp-view-panel tp-cards-grid" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+                            <div
+                                class="tp-data-card"
+                                *ngFor="let record of primengTableHelper.records; let idx = index"
+                                (click)="viewDetail(record)"
+                                [class.is-clickable]="isGranted('Pages.Common.Customer.ViewDetail')"
+                            >
+                                <div class="tp-card-top">
+                                    <div>
+                                        <div class="tp-card-title">{{ record.cuS_NAME }}</div>
+                                        <div class="tp-card-sub mt-1">
+                                            #{{ record.cuS_CODE }} • {{ record.cuS_GENDER === 1 ? 'Nam' : record.cuS_GENDER === 2 ? 'Nữ' : '-' }}
+                                            <span *ngIf="record.age">• {{ record.age }} tuổi</span>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-light text-dark border fw-bold">#{{ filterInput.skipCount + idx + 1 }}</span>
+                                </div>
+
+                                <div class="tp-card-meta-grid">
+                                    <div class="tp-meta-item">
+                                        <span class="tp-meta-lbl">{{ 'Điện thoại' | localize }}</span>
+                                        <span class="tp-meta-val font-monospace">{{ formatPhoneNumber(record.cuS_PHONE) }}</span>
+                                    </div>
+                                    <div class="tp-meta-item">
+                                        <span class="tp-meta-lbl">{{ 'Năm sinh' | localize }}</span>
+                                        <span class="tp-meta-val">{{ record.cuS_DOB ? (record.cuS_DOB | date: 'yyyy') : '-' }}</span>
+                                    </div>
+                                    <div class="tp-meta-item span-2" *ngIf="record.cuS_MEDICAL_HISTORY_NOTES">
+                                        <span class="tp-meta-lbl">{{ 'Trạng thái khám' | localize }}</span>
+                                        <span class="tp-meta-val">{{ record.cuS_MEDICAL_HISTORY_NOTES }}</span>
+                                    </div>
+                                    <div class="tp-meta-item span-2" *ngIf="record.timE_DISTANCE">
+                                        <span class="tp-meta-lbl">{{ 'Lịch hẹn tới' | localize }}</span>
+                                        <span class="tp-meta-val text-primary">
+                                            {{ record.onlY_TIME }} • {{ record.formatteD_DATE }} ({{ record.timE_DISTANCE }})
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="tp-card-footer">
+                                    <div>
+                                        <span class="tp-meta-lbl d-block">{{ 'Còn nợ' | localize }}</span>
+                                        <span *ngIf="record.debtAmount > 0" class="badge-luxury debt-luxury font-monospace">
+                                            {{ record.debtAmount | number }}đ
+                                        </span>
+                                        <span *ngIf="!record.debtAmount || record.debtAmount === 0" class="text-muted fw-bold">0đ</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="tp-meta-lbl d-block">{{ 'Đã thanh toán' | localize }}</span>
+                                        <span class="badge-luxury paid-luxury font-monospace">{{ record.totalPayment | number }}đ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dạng Lưới (>= 13 inch: Laptop / Desktop) -->
+                        <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
                         <p-table
                             #dataTable
                             sortMode="multiple"
@@ -154,7 +231,7 @@
 
                                     <!-- Điện thoại -->
                                     <td class="text-center patient-phone-luxury font-monospace">
-                                        {{ record.cuS_PHONE }}
+                                        {{ formatPhoneNumber(record.cuS_PHONE) }}
                                     </td>
 
                                     <!-- Đang khám -->
@@ -211,6 +288,7 @@
                                 </tr>
                             </ng-template>
                         </p-table>
+                        </div>
 
                         <!-- Trạng thái không có dữ liệu -->
                         <div class="primeng-no-data-luxury" *ngIf="primengTableHelper.totalRecordsCount == 0">

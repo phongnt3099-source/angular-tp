@@ -1,4 +1,4 @@
-﻿import { PermissionCheckerService } from 'abp-ng2-module';
+import { PermissionCheckerService } from 'abp-ng2-module';
 import { AppSessionService } from '@shared/common/session/app-session.service';
 
 import { Injectable } from '@angular/core';
@@ -14,90 +14,99 @@ export class AppNavigationService {
 
     getMenu(): AppMenu {
         return new AppMenu('MainMenu', 'MainMenu', [
-            new AppMenuItem(
-                'Dashboard',
-                'Pages.Administration.Host.Dashboard',
-                'flaticon-line-graph',
-                '/app/admin/hostDashboard'
+            Object.assign(
+                new AppMenuItem(
+                    'Dashboard',
+                    'Pages.Administration.Host.Dashboard',
+                    'fa-solid fa-chart-pie',
+                    '/app/admin/hostDashboard'
+                ),
+                { sectionLabel: 'Tổng quan' }
             ),
-            new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'flaticon-line-graph', '/app/main/dashboard'),
-            new AppMenuItem('Tenants', 'Pages.Tenants', 'flaticon-list-3', '/app/admin/tenants'),
-            new AppMenuItem('Editions', 'Pages.Editions', 'flaticon-app', '/app/admin/editions'),
+            Object.assign(
+                new AppMenuItem('Dashboard', 'Pages.Tenant.Dashboard', 'fa-solid fa-chart-pie', '/app/main/dashboard'),
+                { sectionLabel: 'Tổng quan' }
+            ),
+            Object.assign(
+                new AppMenuItem('Tenants', 'Pages.Tenants', 'fa-solid fa-building', '/app/admin/tenants'),
+                { sectionLabel: 'Quản trị hệ thống' }
+            ),
+            new AppMenuItem('Editions', 'Pages.Editions', 'fa-solid fa-cubes', '/app/admin/editions'),
             new AppMenuItem(
                 'Administration',
                 '',
-                'flaticon-interface-8',
+                'fa-solid fa-sliders',
                 '',
                 [],
                 [
                     new AppMenuItem(
                         'OrganizationUnits',
                         'Pages.Administration.OrganizationUnits',
-                        'flaticon-map',
+                        'fa-solid fa-sitemap',
                         '/app/admin/organization-units'
                     ),
-                    new AppMenuItem('Roles', 'Pages.Administration.Roles', 'flaticon-suitcase', '/app/admin/roles'),
-                    new AppMenuItem('Users', 'Pages.Administration.Users', 'flaticon-users', '/app/admin/users'),
+                    new AppMenuItem('Roles', 'Pages.Administration.Roles', 'fa-solid fa-user-shield', '/app/admin/roles'),
+                    new AppMenuItem('Users', 'Pages.Administration.Users', 'fa-solid fa-user-gear', '/app/admin/users'),
                     new AppMenuItem(
                         'Languages',
                         'Pages.Administration.Languages',
-                        'flaticon-tabs',
+                        'fa-solid fa-language',
                         '/app/admin/languages',
                         ['/app/admin/languages/{name}/texts']
                     ),
                     new AppMenuItem(
                         'AuditLogs',
                         'Pages.Administration.AuditLogs',
-                        'flaticon-folder-1',
+                        'fa-solid fa-clock-rotate-left',
                         '/app/admin/auditLogs'
                     ),
                     new AppMenuItem(
                         'Maintenance',
                         'Pages.Administration.Host.Maintenance',
-                        'flaticon-lock',
+                        'fa-solid fa-screwdriver-wrench',
                         '/app/admin/maintenance'
                     ),
                     new AppMenuItem(
                         'Subscription',
                         'Pages.Administration.Tenant.SubscriptionManagement',
-                        'flaticon-refresh',
+                        'fa-solid fa-crown',
                         '/app/admin/subscription-management'
                     ),
                     new AppMenuItem(
                         'VisualSettings',
                         'Pages.Administration.UiCustomization',
-                        'flaticon-medical',
+                        'fa-solid fa-palette',
                         '/app/admin/ui-customization'
                     ),
                     new AppMenuItem(
                         'WebhookSubscriptions',
                         'Pages.Administration.WebhookSubscription',
-                        'flaticon2-world',
+                        'fa-solid fa-plug',
                         '/app/admin/webhook-subscriptions'
                     ),
                     new AppMenuItem(
                         'DynamicProperties',
                         'Pages.Administration.DynamicProperties',
-                        'flaticon-interface-8',
+                        'fa-solid fa-tags',
                         '/app/admin/dynamic-property'
                     ),
                     new AppMenuItem(
                         'Notifications',
                         '',
-                        'flaticon-alarm',
+                        'fa-solid fa-bell',
                         '',
                         [],
                         [
                             new AppMenuItem(
                                 'Inbox',
                                 '',
-                                'flaticon-mail-1',
+                                'fa-solid fa-inbox',
                                 '/app/notifications'
                             ),
                             new AppMenuItem(
                                 'MassNotifications',
                                 'Pages.Administration.MassNotification',
-                                'flaticon-paper-plane',
+                                'fa-solid fa-paper-plane',
                                 '/app/admin/mass-notifications'
                             )
                         ]
@@ -105,33 +114,36 @@ export class AppNavigationService {
                     new AppMenuItem(
                         'Settings',
                         'Pages.Administration.Host.Settings',
-                        'flaticon-settings',
+                        'fa-solid fa-gear',
                         '/app/admin/hostSettings'
                     ),
                     new AppMenuItem(
                         'Settings',
                         'Pages.Administration.Tenant.Settings',
-                        'flaticon-settings',
+                        'fa-solid fa-gear',
                         '/app/admin/tenantSettings'
                     )
                 ]
             ),
-            new AppMenuItem(
-                'Lịch hẹn',
-                'Pages.Medical.Appointment',
-                'fas fa-calendar-alt',
-                '/app/admin/appointment-list'
+            Object.assign(
+                new AppMenuItem(
+                    'Lịch hẹn',
+                    'Pages.Medical.Appointment',
+                    'fa-solid fa-calendar-check',
+                    '/app/admin/appointment-list'
+                ),
+                { sectionLabel: 'Lâm sàng & Khám' }
             ),
             new AppMenuItem(
                 'Khách Hàng',
                 'Pages.Common.Customer',
-                'fas fa-users',
+                'fa-solid fa-hospital-user',
                 '/app/admin/customer-list'
             ),
             new AppMenuItem(
                 'Y khoa',
                 '',
-                'flaticon-medical',
+                'fa-solid fa-stethoscope',
                 '',
                 [], // <-- tham số thứ 5: routeTemplates (menu cha để rỗng)
                 [   // <-- tham số thứ 6: items (danh sách menu con)
@@ -139,7 +151,7 @@ export class AppNavigationService {
                     new AppMenuItem(
                         'Khám & điều trị',
                         'Pages.Medical.Examination',
-                        'flaticon-list',
+                        'fa-solid fa-notes-medical',
                         '/app/admin/medical/examination',
                         [ // <-- tham số thứ 5: routeTemplates
                             '/app/admin/medical/examination/examination-create',
@@ -152,49 +164,52 @@ export class AppNavigationService {
                     new AppMenuItem(
                         'Bệnh án lưu tạm',
                         '',
-                        'flaticon-folder-1',
-                        '/app/admin/medical/electronic-medical-records',
+                        'fa-solid fa-file-medical',
+                        '/app/admin/medical/electronic-medical-record',
                         [ // <-- tham số thứ 5: routeTemplates
-                            '/app/admin/medical/electronic-medical-records/{id}',
+                            '/app/admin/medical/electronic-medical-record/{id}',
                         ]
                     ),
                 ]
             ),
-            new AppMenuItem(
-                'Thu & Chi',
-                'Pages.Finance.Transaction',
-                'fas fa-chart-line',
-                '/app/admin/transaction'
+            Object.assign(
+                new AppMenuItem(
+                    'Thu & Chi',
+                    'Pages.Finance.Transaction',
+                    'fa-solid fa-wallet',
+                    '/app/admin/transaction'
+                ),
+                { sectionLabel: 'Vận hành & Danh mục' }
             ),
             new AppMenuItem(
                 'Nhân sự',
                 'Pages.Common.Employee',
-                'fas fa-users',
+                'fa-solid fa-user-doctor',
                 '/app/admin/employee'
             ),
             new AppMenuItem(
                 'Cấu hình chấm công',
                 'Pages.Common.Holiday',
-                'fas fa-clock',
+                'fa-solid fa-business-time',
                 '/app/admin/attendance/attendance-config'
             ),
             new AppMenuItem(
-                'Thiết lập',
+                'Danh mục',
                 '',
-                'fa-solid fa-list-ul',
+                'fa-solid fa-layer-group',
                 '',
                 [],
                 [
                     new AppMenuItem(
                         'Nhóm thủ thuật',
                         'Pages.Common.ServiceType',
-                        'fas fa-layer-group',
+                        'fa-solid fa-folder-tree',
                         '/app/admin/procedure-group'
                     ),
                     new AppMenuItem(
                         'Thủ thuật',
                         'Pages.Common.Service',
-                        'fas fa-file-medical-alt',
+                        'fa-solid fa-tooth',
                         '/app/admin/procedure'
                     ),
                 ]

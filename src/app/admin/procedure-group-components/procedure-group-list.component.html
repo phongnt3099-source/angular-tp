@@ -31,7 +31,97 @@
                 </div>
             </div>
 
-            <p-table #dataTable 
+            <div class="tp-view-toolbar">
+                <div class="tp-view-count">
+                    {{ 'Hiển thị' | localize }} <strong>{{ primengTableHelper.records?.length || 0 }}</strong> {{ 'nhóm thủ thuật' | localize }}
+                </div>
+                <div class="tp-view-switcher">
+                    <button
+                        type="button"
+                        class="tp-switch-btn"
+                        [class.active]="viewMode === 'card'"
+                        (click)="setViewMode('card')"
+                    >
+                        <i class="fa-solid fa-grid-2"></i> {{ 'Dạng thẻ' | localize }}
+                    </button>
+                    <button
+                        type="button"
+                        class="tp-switch-btn"
+                        [class.active]="viewMode === 'table'"
+                        (click)="setViewMode('table')"
+                    >
+                        <i class="fa-solid fa-table-list"></i> {{ 'Dạng lưới' | localize }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="tp-view-panel" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+                <div class="tp-cards-grid">
+                    <div class="tp-data-card" *ngFor="let record of primengTableHelper.records">
+                        <div class="tp-card-top">
+                            <div class="w-100 pe-2">
+                                <ng-container *ngIf="editingRow === record; else normalGroupTitle">
+                                    <div class="input-luxury-wrapper">
+                                        <input
+                                            type="text"
+                                            [(ngModel)]="tempRecord.sT_NAME"
+                                            class="input-luxury"
+                                            [placeholder]="'Nhập tên nhóm thủ thuật...' | localize"
+                                        />
+                                    </div>
+                                </ng-container>
+                                <ng-template #normalGroupTitle>
+                                    <div class="tp-card-title">{{ record.sT_NAME }}</div>
+                                    <div class="tp-card-sub">
+                                        {{ 'Số thủ thuật:' | localize }} <strong>{{ record.totaL_PROCEDURES || 0 }}</strong>
+                                    </div>
+                                </ng-template>
+                            </div>
+                            <button
+                                *ngIf="editingRow !== record"
+                                type="button"
+                                class="btn-status-toggle flex-shrink-0 text-nowrap"
+                                [class.is-active]="record.isactive"
+                                (click)="toggleActive(record)"
+                            >
+                                <i
+                                    class="fa-solid me-1.5"
+                                    [ngClass]="record.isactive ? 'fa-circle-check status-active-breath' : 'fa-eye-slash text-muted'"
+                                ></i>
+                                <span class="status-text-label">{{ record.isactive ? ('ĐANG HIỂN THỊ' | localize) : ('ẨN TOÀN BỘ' | localize) }}</span>
+                            </button>
+                        </div>
+
+                        <div class="tp-card-footer">
+                            <span class="text-muted small">{{ 'Nhóm thủ thuật' | localize }}</span>
+                            <div *ngIf="editingRow !== record" class="action-buttons">
+                                <button type="button" class="btn-action-luxury edit" [title]="'Sửa dòng' | localize" (click)="edit(record)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn-action-luxury delete"
+                                    [class.disabled]="record.totaL_PROCEDURES > 0"
+                                    (click)="delete(record)"
+                                >
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                            <div *ngIf="editingRow === record" class="action-buttons row-editing-actions">
+                                <button type="button" class="btn-action-luxury save" (click)="save(record)">
+                                    <i class="fas fa-check"></i> {{ 'ĐỒNG Ý' | localize }}
+                                </button>
+                                <button type="button" class="btn-action-luxury cancel" (click)="cancel()">
+                                    <i class="fas fa-times"></i> {{ 'HỦY' | localize }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
+                <p-table #dataTable 
                      [value]="primengTableHelper.records" 
                      styleClass="p-datatable-luxury"
                      [lazy]="true"
@@ -114,6 +204,7 @@
                     </tr>
                 </ng-template>
             </p-table>
+            </div>
             <div
                 class="no-data-luxury"
                 *ngIf="primengTableHelper.records?.length === 0 && !primengTableHelper.isLoading"

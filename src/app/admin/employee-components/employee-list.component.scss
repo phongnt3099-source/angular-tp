@@ -21,7 +21,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
     min-height: 100vh;
     font-family: 'Inter', system-ui, sans-serif;
     color: $text-main;
-    font-size: 1.05rem; // Phóng to font nền tổng thể
+    font-size: var(--tp-fs-body); // Phóng to font nền tổng thể
 }
 
 .luxury-container {
@@ -59,7 +59,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
             top: 50%;
             transform: translateY(-50%);
             color: #94a3b8;
-            font-size: 1.2rem; // Phóng to icon tìm kiếm rõ ràng
+            font-size: var(--tp-fs-h2); // Phóng to icon tìm kiếm rõ ràng
             transition: color 0.3s ease;
         }
 
@@ -69,7 +69,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
             border-radius: 999px;
             border: 1px solid #cbd5e1;
             background: #f1f5f9;
-            font-size: 1.05rem; // Rõ ràng, dễ đọc
+            font-size: var(--tp-fs-body); // Rõ ràng, dễ đọc
             font-weight: 500;
             color: $text-main;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -103,7 +103,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
     background-color: $white;
     color: #334155;
     font-weight: 600;
-    font-size: 1.05rem; // Phóng to cỡ chữ bộ lọc
+    font-size: var(--tp-fs-body); // Phóng to cỡ chữ bộ lọc
     cursor: pointer;
     outline: none;
     transition: all 0.25s ease;
@@ -142,24 +142,29 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
         border-collapse: separate;
         border-spacing: 0 8px;
 
+        i:not([class*="text-"]) {
+            color: inherit !important;
+        }
+
         th {
             background: #ffffff;
             color: $text-muted;
             font-weight: 700;
-            font-size: 0.92rem; // Phóng to tiêu đề bảng
-            letter-spacing: 0.08em;
+            font-size: var(--tp-fs-th) !important;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            padding: 1.4rem 1.6rem;
+            padding: 14px 16px;
             border-bottom: 2px solid #f1f5f9;
+            white-space: nowrap;
         }
 
         td {
-            padding: 1.25rem 1.6rem;
+            padding: 14px 16px;
             background: #ffffff;
             border-bottom: 1px solid #f8fafc;
             vertical-align: middle;
             transition: all 0.25s ease;
-            font-size: 1.05rem; // Phóng to rõ toàn bộ nội dung dữ liệu bảng
+            font-size: var(--tp-fs-td);
         }
     }
 }
@@ -187,7 +192,7 @@ tr.luxury-row {
 // Chi tiết các ô dữ liệu đặc thù
 .emp-id-cell {
     color: #4f46e5;
-    font-size: 1.02rem;
+    font-size: var(--tp-fs-body);
     font-weight: 600;
 }
 
@@ -206,7 +211,7 @@ tr.luxury-row {
         align-items: center;
         justify-content: center;
         font-weight: 700;
-        font-size: 1.15rem; // Phóng to chữ viết tắt trong Avatar
+        font-size: var(--tp-fs-h3); // Phóng to chữ viết tắt trong Avatar
         box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
     }
 
@@ -218,10 +223,10 @@ tr.luxury-row {
         .emp-name-text {
             font-weight: 700;
             color: #0f172a;
-            font-size: 1.1rem; // Tên nhân viên cực kỳ nổi bật và rõ ràng
+            font-size: var(--tp-fs-h3); // Tên nhân viên cực kỳ nổi bật và rõ ràng
         }
         .emp-cccd-text {
-            font-size: 0.94rem; // CCCD/Mã định danh rõ ràng hơn
+            font-size: var(--tp-fs-td); // CCCD/Mã định danh rõ ràng hơn
             color: $text-muted;
             display: flex;
             align-items: center;
@@ -234,25 +239,30 @@ tr.luxury-row {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    font-size: 1.02rem;
-    font-weight: 500;
+    font-size: var(--tp-fs-td);
+    font-weight: 600;
     color: #334155;
+    min-width: 0;
 
-    i { color: #0ea5e9; font-size: 0.98rem; }
+    i { color: #0ea5e9 !important; font-size: var(--tp-fs-label); margin-right: 4px; }
     .sub-address {
-        font-size: 0.92rem; // Địa chỉ chi tiết to rõ
+        font-size: var(--tp-fs-label);
+        font-weight: 500;
         color: $text-muted;
+        max-width: 340px;
     }
 }
 
 .badge-role-tag {
+    display: inline-block;
     background: #f5f3ff;
     color: #6d28d9;
     padding: 6px 14px;
     border-radius: 10px;
-    font-size: 0.94rem; // Phóng to nhãn vai trò
+    font-size: var(--tp-fs-badge);
     font-weight: 700;
-    border: 1px solid rgba(109, 40, 217, 0.08);
+    border: 1px solid rgba(109, 40, 217, 0.12);
+    white-space: nowrap;
 }
 
 // Trạng thái đồng bộ User hệ thống
@@ -264,11 +274,11 @@ tr.luxury-row {
     color: #0369a1;
     padding: 6px 14px;
     border-radius: 999px;
-    font-size: 0.94rem;
+    font-size: var(--tp-fs-td);
     font-weight: 600;
     border: 1px solid rgba(3, 105, 161, 0.1);
 
-    i { color: #0ea5e9; font-size: 0.98rem; }
+    i { color: #0ea5e9; font-size: var(--tp-fs-td); }
 }
 
 // Nút Tạo nhanh tài khoản (Icon sấm sét ⚡)
@@ -281,13 +291,13 @@ tr.luxury-row {
     color: #475569;
     padding: 8px 16px;
     border-radius: 10px;
-    font-size: 0.94rem;
+    font-size: var(--tp-fs-td);
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
-    i { color: #eab308; font-size: 0.98rem; transition: transform 0.20s; }
+    i { color: #eab308; font-size: var(--tp-fs-td); transition: transform 0.20s; }
 
     &:hover {
         background: #f8fafc;
@@ -329,24 +339,24 @@ tr.luxury-row {
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.05rem; // Icon to rõ, dễ bấm
+        font-size: var(--tp-fs-body); // Icon to rõ, dễ bấm
         cursor: pointer;
         transition: all 0.2s ease;
 
         &.edit {
             color: #4f46e5;
             &:hover {
-                background: #f5f3ff;
-                color: #0ea5e9;
-                transform: scale(1.1);
+                background: #eef2ff;
+                color: #4338ca;
+                transform: scale(1.08);
             }
         }
         &.delete {
-            color: #94a3b8;
+            color: #ef4444;
             &:hover {
                 background: #fef2f2;
-                color: #ef4444;
-                transform: scale(1.1);
+                color: #dc2626;
+                transform: scale(1.08);
             }
         }
     }
@@ -402,7 +412,7 @@ tr.luxury-row {
     h3 {
         margin: 0;
         font-weight: 800;
-        font-size: 1.55rem; // Tiêu đề drawer nổi bật
+        font-size: var(--tp-fs-h1); // Tiêu đề drawer nổi bật
         background: $gradient-premium;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -427,7 +437,7 @@ tr.luxury-row {
 
 .form-section-title {
     font-weight: 800;
-    font-size: 0.95rem; // Tiêu đề nhóm form lớn, dễ phân biệt
+    font-size: var(--tp-fs-td); // Tiêu đề nhóm form lớn, dễ phân biệt
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #4f46e5;
@@ -446,7 +456,7 @@ tr.luxury-row {
         display: block;
         margin-bottom: 0.55rem;
         font-weight: 600;
-        font-size: 1.02rem; // Nhãn form cực kỳ dễ đọc
+        font-size: var(--tp-fs-body); // Nhãn form cực kỳ dễ đọc
         color: #334155;
 
         .required {
@@ -466,11 +476,11 @@ tr.luxury-row {
             color: #0284c7;
             padding: 5px 12px;
             border-radius: 999px;
-            font-size: 0.9rem;
+            font-size: var(--tp-fs-td);
             font-weight: 600;
 
             i {
-                font-size: 12px;
+                font-size: var(--tp-fs-caption);
             }
 
             .status-pulse {
@@ -518,14 +528,14 @@ tr.luxury-row {
         .face-info-text {
             .text-main {
                 color: #0f172a;
-                font-size: 1.05rem; // Phóng to chữ mô tả chính FaceID
+                font-size: var(--tp-fs-body); // Phóng to chữ mô tả chính FaceID
                 font-weight: 600;
                 line-height: 1.4;
             }
 
             .sub-desc {
                 color: #64748b;
-                font-size: 0.95rem; // Chữ mô tả phụ rõ ràng
+                font-size: var(--tp-fs-td); // Chữ mô tả phụ rõ ràng
                 line-height: 1.5;
                 margin-top: 4px;
                 font-weight: 400;
@@ -536,7 +546,7 @@ tr.luxury-row {
             height: 46px;
             padding: 0 20px 0 16px;
             border-radius: 999px;
-            font-size: 0.98rem; // Nút hành động FaceID cực rõ
+            font-size: var(--tp-fs-td); // Nút hành động FaceID cực rõ
             font-weight: 600;
             gap: 8px;
             white-space: nowrap;
@@ -560,14 +570,14 @@ tr.luxury-row {
 
                 i.fa-paper-plane {
                     color: #e0f2fe;
-                    font-size: 13px;
+                    font-size: var(--tp-fs-label);
                     transform: translate(-0.5px, 0.5px) rotate(-10deg);
                     filter: drop-shadow(0 1px 2px rgba(12, 74, 110, 0.4));
                 }
             }
 
             i.fa-circle-notch {
-                font-size: 15px;
+                font-size: var(--tp-fs-td);
             }
 
             &:hover:not(:disabled) {
@@ -616,7 +626,7 @@ tr.luxury-row {
     border-radius: 12px;
     border: 1px solid #cbd5e1;
     background: $white;
-    font-size: 1.05rem; // Cỡ chữ nhập liệu form to rõ
+    font-size: var(--tp-fs-body); // Cỡ chữ nhập liệu form to rõ
     font-weight: 500;
     color: $text-main;
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -645,7 +655,7 @@ tr.luxury-row {
 }
 
 .text-muted-premium {
-    font-size: 0.92rem; // Chú thích nhỏ được nâng size để dễ đọc không mỏi mắt
+    font-size: var(--tp-fs-td); // Chú thích nhỏ được nâng size để dễ đọc không mỏi mắt
     color: #94a3b8;
     margin-top: 6px;
     display: block;
@@ -684,7 +694,7 @@ tr.luxury-row {
     padding: 0.9rem 1.8rem;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 1.02rem; // Nút phụ to rõ
+    font-size: var(--tp-fs-body); // Nút phụ to rõ
     cursor: pointer;
     transition: all 0.2s;
     &:hover { background: #f8fafc; color: $text-main; border-color: #94a3b8; }
@@ -697,7 +707,7 @@ tr.luxury-row {
     padding: 0.9rem 2rem;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 1.02rem; // Nút chính to rõ, nổi bật
+    font-size: var(--tp-fs-body); // Nút chính to rõ, nổi bật
     cursor: pointer;
     box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -720,7 +730,7 @@ tr.luxury-row {
     gap: 6px;
     padding: 6px 14px;
     border-radius: 6px;
-    font-size: 0.92rem; // Nhãn trạng thái nghỉ việc rõ ràng
+    font-size: var(--tp-fs-td); // Nhãn trạng thái nghỉ việc rõ ràng
     font-weight: 500;
     background: #f1f5f9;
     color: #64748b;
@@ -728,7 +738,7 @@ tr.luxury-row {
     white-space: nowrap;
 
     i {
-        font-size: 13px;
+        font-size: var(--tp-fs-label);
         color: #94a3b8;
     }
 }
@@ -740,7 +750,7 @@ tr.luxury-row {
   border: 1px solid #cbd5e1 !important;
   background-color: #ffffff !important;
   font-weight: 600 !important;
-  font-size: 1.05rem !important; // Multiselect to rõ
+  font-size: var(--tp-fs-body) !important; // Multiselect to rõ
   box-shadow: none !important;
   transition: all 0.25s ease;
 }
@@ -766,7 +776,7 @@ tr.luxury-row {
   border-radius: 14px !important;
   border: 1px solid #cbd5e1 !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
-  font-size: 1.02rem !important; // Cỡ chữ danh sách dropdown to rõ
+  font-size: var(--tp-fs-body) !important; // Cỡ chữ danh sách dropdown to rõ
 }
 
 // ==========================================
@@ -794,17 +804,17 @@ tr.luxury-row {
         align-items: center;
         justify-content: center;
         color: #4f46e5;
-        font-size: 22px;
+        font-size: var(--tp-fs-h1);
     }
 
     .face-info-text {
         line-height: 1.4;
         .text-main {
             color: #0f172a;
-            font-size: 1.05rem; // Phóng to văn bản face card
+            font-size: var(--tp-fs-body); // Phóng to văn bản face card
         }
         small {
-            font-size: 0.92rem; // Phóng to mô tả nhỏ
+            font-size: var(--tp-fs-td); // Phóng to mô tả nhỏ
             color: #64748b;
         }
     }
@@ -815,7 +825,7 @@ tr.luxury-row {
         border: none;
         border-radius: 10px;
         padding: 11px 20px;
-        font-size: 0.98rem; // Nút gold action phóng to rõ
+        font-size: var(--tp-fs-td); // Nút gold action phóng to rõ
         font-weight: 600;
         cursor: pointer;
         display: inline-flex;
@@ -842,7 +852,7 @@ tr.luxury-row {
     background-color: #e0f2fe;
     color: #0369a1;
     border-radius: 6px;
-    font-size: 0.88rem; // Badge thông tin to rõ hơn
+    font-size: var(--tp-fs-label); // Badge thông tin to rõ hơn
     padding: 4px 12px;
     font-weight: 600;
 }

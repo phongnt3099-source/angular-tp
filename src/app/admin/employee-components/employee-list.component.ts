@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, ViewChild } from '@angular/core';
 import { LazyLoadEvent } from '@node_modules/primeng/api';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
@@ -39,6 +39,11 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
   filterInput = new CM_EMPLOYEE_ENTITY();
   currentEmp = new CM_EMPLOYEE_ENTITY();
 
+  private latestLoadSeq = 0;
+  private searchDebounceTimer: any = null;
+  viewMode: 'card' | 'table' = 'table';
+  private isManualViewMode = false;
+
   constructor(
     injector: Injector,
     private _employeeService: EmployeeServiceProxy,
@@ -48,20 +53,47 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     private cdr: ChangeDetectorRef
   ) {
     super(injector);
-    console.log(this);
   }
 
-
   ngOnInit(): void {
-    // Khởi tạo bộ lọc ban đầu chuẩn dữ liệu không lọc
-    // this.filterInput.emP_ROLE = [];
+    // Khởi tạo bộ lọc ban đầu chuẩn dữ liệu không lọc; p-table (onLazyLoad) sẽ tự gọi loadData lần đầu
+    this.syncViewMode();
     this.filterInput.synC_STATUS = undefined;
-    this.loadData();
     this.loadDropdowns();
-    // this.loadRole();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (!this.isManualViewMode) {
+      this.syncViewMode();
+    }
+  }
+
+  setViewMode(mode: 'card' | 'table'): void {
+    this.isManualViewMode = true;
+    this.viewMode = mode;
+  }
+
+  private syncViewMode(): void {
+    if (typeof window !== 'undefined') {
+      this.viewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+    }
+  }
+
+  onSearchInput(): void {
+    if (this.searchDebounceTimer) {
+      clearTimeout(this.searchDebounceTimer);
+    }
+    this.searchDebounceTimer = setTimeout(() => {
+      if (this.paginator) {
+        this.paginator.first = 0;
+      }
+      this.loadData();
+    }, 250);
   }
 
   loadData(event?: LazyLoadEvent) {
+    const requestSeq = ++this.latestLoadSeq;
     this.primengTableHelper.showLoadingIndicator();
 
     const skipCount = event && event.first !== undefined
@@ -71,11 +103,18 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
       ? event.rows
       : this.primengTableHelper.getMaxResultCount(this.paginator, event);
     this.filterInput.skipCount = skipCount;
-    this.filterInput.maxResultCount = maxResultCount;
+    this.filterInput.maxResultCount = maxResultCount || this.primengTableHelper.defaultRecordsCountPerPage || 10;
 
     this._employeeService.cM_EMPLOYEE_Search(this.filterInput)
-      .pipe(finalize(() => this.primengTableHelper.hideLoadingIndicator())).subscribe({
+      .pipe(finalize(() => {
+        if (requestSeq === this.latestLoadSeq) {
+          this.primengTableHelper.hideLoadingIndicator();
+        }
+      })).subscribe({
         next: (res: any) => {
+          if (requestSeq !== this.latestLoadSeq) {
+            return;
+          }
           this.primengTableHelper.totalRecordsCount = res.totalCount;
           this.primengTableHelper.records = (res.items ?? []).map((item: any) => {
           let roleNames = '';
@@ -98,9 +137,14 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
                 emP_ROLE_NAME: roleNames
               };
           });
-          this.primengTableHelper.hideLoadingIndicator()
+          this.primengTableHelper.hideLoadingIndicator();
+          this.cdr.detectChanges();
         },
-        error: (err) => this.notify.error('Lỗi tải dữ liệu nhân sự trên hệ thống')
+        error: () => {
+          if (requestSeq === this.latestLoadSeq) {
+            this.notify.error('Lỗi tải dữ liệu nhân sự trên hệ thống');
+          }
+        }
       });
   }
 
@@ -132,6 +176,18 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     if (!name) return 'NV';
     const tokens = name.trim().split(/\s+/);
     return tokens.length > 1 ? (tokens[0][0] + tokens[tokens.length - 1][0]).toUpperCase() : tokens[0][0].toUpperCase();
+  }
+
+  formatPhoneNumber(phone?: string): string {
+    if (!phone) return '-';
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length === 10) {
+      return `${digits.slice(0, 4)}.${digits.slice(4, 7)}.${digits.slice(7, 10)}`;
+    }
+    if (digits.length === 11) {
+      return `${digits.slice(0, 4)}.${digits.slice(4, 7)}.${digits.slice(7, 11)}`;
+    }
+    return phone.trim();
   }
 
   openDrawer(emp: any) {

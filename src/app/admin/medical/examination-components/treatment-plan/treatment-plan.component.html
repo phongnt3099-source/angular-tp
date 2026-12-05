@@ -13,7 +13,7 @@
                 <span class="counter-num">{{ planSteps.length }}</span>
                 <span class="counter-lbl">{{ 'buổi / mốc' | localize }}</span>
             </span>
-            <span class="plan-collapse-hint d-none d-md-inline-flex align-items-center gap-1" *ngIf="!isExpanded">
+            <span class="plan-collapse-hint d-none d-xl-inline-flex align-items-center gap-1" *ngIf="!isExpanded">
                 <i class="fa-solid fa-hand-pointer"></i>
                 <span>{{ 'Bấm để xem chi tiết' | localize }}</span>
             </span>
@@ -145,7 +145,7 @@
 
                 <!-- Nội dung chuyên môn + Gợi ý mẫu nhanh -->
                 <div class="col-12">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1.5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <label class="form-label-luxury mb-0">
                             <span>{{ 'Nội dung điều trị / Phác đồ tại thời điểm này' | localize }}</span>
                             <span class="text-danger">*</span>
@@ -244,7 +244,7 @@
                                 </span>
                             </div>
 
-                            <div class="d-flex align-items-center gap-1.5">
+                            <div class="d-flex align-items-center gap-2">
                                 <button type="button" *ngIf="step.tpL_ACTION_TYPE === 'POSTPONED'"
                                     class="btn-step-icon btn-step-schedule"
                                     (click)="emitAppointmentFromStep(step)" title="{{ 'Đặt lịch hẹn dời / tái khám' | localize }}">
@@ -270,12 +270,12 @@
                     </div>
 
                     <div class="step-reason-box mb-2" *ngIf="step.tpL_REASON_CHANGE">
-                        <i class="fa-solid fa-code-branch text-crimson me-1.5"></i>
+                        <i class="fa-solid fa-code-branch text-crimson me-2"></i>
                         <strong>{{ 'Lý do thay đổi:' | localize }}</strong> {{ step.tpL_REASON_CHANGE }}
                     </div>
 
                     <div class="step-next-note" *ngIf="step.tpL_NEXT_STEP_NOTE">
-                        <i class="fa-solid fa-arrow-turn-up fa-rotate-90 text-indigo me-1.5"></i>
+                        <i class="fa-solid fa-arrow-turn-up fa-rotate-90 text-indigo me-2"></i>
                         <span class="fw-bold text-indigo">{{ 'Dự kiến buổi sau:' | localize }}</span>
                         <span>{{ step.tpL_NEXT_STEP_NOTE }}</span>
                     </div>
@@ -295,7 +295,7 @@
             <div class="service-plan-group mb-3 p-3 rounded-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                     <span class="fw-black text-indigo fs-6">
-                        <i class="fa-solid fa-notes-medical me-1.5"></i>
+                        <i class="fa-solid fa-notes-medical me-2"></i>
                         {{ 'Phác đồ tổng quát toàn ca khám' | localize }}
                     </span>
                     <button type="button" class="btn-luxury-action btn-luxury-edit py-1 px-3"
@@ -306,7 +306,7 @@
                 </div>
 
                 <div *ngIf="getGeneralSteps().length > 0; else noGeneralPlan">
-                    <div class="mini-step-row d-flex flex-wrap justify-content-between align-items-start gap-2 py-2 border-top"
+                    <div class="mini-step-row d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-top"
                         *ngFor="let st of getGeneralSteps()">
                         <div class="flex-grow-1">
                             <span class="step-order-pill me-2">Buổi {{ st.tpL_SESSION_NO }}</span>
@@ -316,7 +316,7 @@
                             </span>
                             <span class="fw-semibold text-slate-dark">{{ st.tpL_CONTENT }}</span>
                         </div>
-                        <div class="d-flex align-items-center gap-1.5">
+                        <div class="d-flex align-items-center gap-2">
                             <span class="plan-meta-info text-nowrap me-1">{{ st.tpL_PLANNED_DATE | date: 'dd/MM/yyyy' }}</span>
                             <button type="button" *ngIf="st.tpL_ACTION_TYPE === 'POSTPONED'"
                                 class="btn-step-icon btn-step-schedule"
@@ -356,7 +356,7 @@
                 </div>
 
                 <div *ngIf="getStepsByService(srv.tD_ID).length > 0; else noServicePlan">
-                    <div class="mini-step-row d-flex flex-wrap justify-content-between align-items-start gap-2 py-2 border-top"
+                    <div class="mini-step-row d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 border-top"
                         *ngFor="let st of getStepsByService(srv.tD_ID)">
                         <div class="flex-grow-1">
                             <span class="step-order-pill me-2">Buổi {{ st.tpL_SESSION_NO }}</span>
@@ -369,7 +369,7 @@
                                 ↳ Lý do điều chỉnh: {{ st.tpL_REASON_CHANGE }}
                             </div>
                         </div>
-                        <div class="d-flex align-items-center gap-1.5">
+                        <div class="d-flex align-items-center gap-2">
                             <span class="plan-meta-info text-nowrap me-1">{{ st.tpL_PLANNED_DATE | date: 'dd/MM/yyyy' }}</span>
                             <button type="button" *ngIf="st.tpL_ACTION_TYPE === 'POSTPONED'"
                                 class="btn-step-icon btn-step-schedule"

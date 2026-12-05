@@ -9,6 +9,24 @@ $bg-body: #f8fafc;
     background-color: $bg-body;
     min-height: 100vh;
     padding-bottom: 40px;
+
+    i:not([class*="text-"]) {
+        color: inherit !important;
+    }
+
+    .text-indigo { color: $indigo !important; }
+    .text-success { color: #059669 !important; }
+    .text-white { color: #ffffff !important; }
+}
+
+.filter-hint-pill {
+    background-color: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: var(--tp-fs-badge);
+    font-weight: 700;
 }
 
 /* Khung bộ lọc tìm kiếm */
@@ -26,7 +44,7 @@ $bg-body: #f8fafc;
         position: absolute; left: 14px; top: 50%;
         transform: translateY(-50%);
         color: $slate-light;
-        font-size: 0.9rem;
+        font-size: var(--tp-fs-td);
     }
     .form-control-premium-sm {
         padding-left: 40px;
@@ -35,12 +53,12 @@ $bg-body: #f8fafc;
 
 .form-control-premium-sm, .form-select-premium {
     width: 100%;
-    height: 40px;
+    height: 42px;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
     background-color: #fff;
     color: $slate-dark;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-input);
     font-weight: 500;
     padding: 0 14px;
     transition: all 0.2s ease;
@@ -68,7 +86,7 @@ $bg-body: #f8fafc;
     thead th {
         background-color: #f8fafc;
         color: $slate-light;
-        font-size: 0.75rem;
+        font-size: var(--tp-fs-caption);
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
@@ -100,18 +118,30 @@ $bg-body: #f8fafc;
     font-weight: 700;
     padding: 6px 12px;
     border-radius: 8px;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
+
+    &.clickable-code-link {
+        cursor: pointer;
+        transition: all 0.18s ease;
+
+        &:hover {
+            background-color: $indigo;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        }
+    }
 }
 
 .patient-profile-cell {
     .patient-name {
         font-weight: 700;
         color: $slate-dark;
-        font-size: 0.9rem;
+        font-size: var(--tp-fs-td);
         margin-bottom: 2px;
     }
     .patient-phone {
-        font-size: 0.8rem;
+        font-size: var(--tp-fs-label);
         color: $slate-light;
         font-weight: 500;
     }
@@ -120,7 +150,7 @@ $bg-body: #f8fafc;
 .final-amount-text {
     font-weight: 800;
     color: $indigo;
-    font-size: 0.95rem;
+    font-size: var(--tp-fs-td);
 }
 
 /* Nút Thao tác trên Grid */
@@ -130,7 +160,7 @@ $bg-body: #f8fafc;
     border: none;
     background-color: #f1f5f9;
     color: $slate-light;
-    font-size: 0.85rem;
+    font-size: var(--tp-fs-label);
     transition: all 0.2s ease;
     
     &:hover {
@@ -149,7 +179,7 @@ $bg-body: #f8fafc;
 /* Các Badge Trạng Thái Điều Trị Soft Giao Diện Mới */
 .badge-soft-status {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 0.75rem;
+    padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: var(--tp-fs-caption);
     .status-dot { width: 6px; height: 6px; border-radius: 50%; }
     
     &.waiting { background-color: #fef3c7; color: #d97706; .status-dot { background: #d97706; } }
@@ -160,7 +190,8 @@ $bg-body: #f8fafc;
 
 .btn-premium-indigo {
     background: linear-gradient(135deg, $indigo, #6366f1);
-    color: #fff; border: none; height: 40px; border-radius: 10px;
+    color: #fff; border: none; height: 42px; border-radius: 10px;
+    font-size: var(--tp-fs-btn) !important;
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
     &:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3); }
 }
@@ -227,7 +258,7 @@ $bg-body: #f8fafc;
         width: 56px;
         height: 56px;
         border-radius: 16px;
-        font-size: 1.45rem;
+        font-size: var(--tp-fs-h1);
         border: 1px solid transparent;
         transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
         z-index: 2;
@@ -243,7 +274,7 @@ $bg-body: #f8fafc;
         z-index: 2;
         
         .luxury-kpi-title {
-            font-size: 0.8rem;
+            font-size: var(--tp-fs-label);
             font-weight: 700;
             color: #64748b;
             text-transform: uppercase;
@@ -440,103 +471,123 @@ $bg-body: #f8fafc;
     50% { transform: scale(0.92); opacity: 0.85; }
 }
 .small-label-heading {
-    font-size: 0.8rem;
+    font-size: var(--tp-fs-label);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #475569;
 }
 
 .text-large-size {
-    font-size: 1.15rem !important; /* To hơn gốc 25%, vừa vặn cho mắt bác sĩ */
-    
+    font-size: var(--tp-fs-td) !important;
+
     td {
-        padding: 18px 16px !important; /* Khoảng cách dòng thoáng đạt, cân đối */
+        padding: 14px 16px !important;
+        vertical-align: middle !important;
     }
-    
+
     /* Mã phiếu */
     .badge-code {
-        font-size: 1.25rem !important;  
-        padding: 8px 16px !important;    
-        border-radius: 10px !important;  
-        letter-spacing: 0.5px !important;  
-        box-shadow: 0 2px 4px rgba(79, 70, 229, 0.08); 
+        font-size: var(--tp-fs-label) !important;
+        padding: 6px 12px !important;
+        border-radius: 8px !important;
+        letter-spacing: 0.3px !important;
+        box-shadow: 0 2px 4px rgba(79, 70, 229, 0.08);
         display: inline-block;
+        white-space: nowrap;
     }
-    
+
     /* Cột thông tin bệnh nhân */
     .patient-profile-cell {
         .patient-name {
-            font-size: 1.2rem !important; /* Tên bệnh nhân rõ nét */
+            font-size: var(--tp-fs-body) !important;
             font-weight: 700;
+            color: #0f172a;
             margin-bottom: 4px;
         }
         .patient-phone {
-            font-size: 0.95rem !important; /* Số điện thoại */
+            font-size: var(--tp-fs-label) !important;
+            color: #475569;
             i {
-                font-size: 0.85rem !important;
+                font-size: var(--tp-fs-caption) !important;
             }
         }
     }
-    
+
     /* Cột ngày giờ điều trị */
     .text-date {
-        font-size: 1.05rem !important;
+        font-size: var(--tp-fs-td) !important;
+        white-space: nowrap;
         i {
-            font-size: 0.95rem !important;
+            font-size: var(--tp-fs-label) !important;
+            color: #64748b !important;
         }
     }
-    
+
     /* Các cột số tiền tài chính */
     .text-end {
-        font-size: 1.15rem !important;
+        font-size: var(--tp-fs-td) !important;
         font-weight: 700;
+        white-space: nowrap;
     }
     .final-amount-text {
-        font-size: 1.25rem !important; /* Giá tiền cuối cùng nổi bật nhẹ */
+        font-size: var(--tp-fs-body) !important;
         font-weight: 800;
     }
-    
+
     /* Badge trạng thái soft */
     .badge-soft-status {
-        font-size: 0.9rem !important;
-        padding: 6px 16px !important;
-        gap: 8px !important;
-        
+        font-size: var(--tp-fs-badge) !important;
+        padding: 6px 12px !important;
+        gap: 7px !important;
+        white-space: nowrap;
+
         .status-dot {
-            width: 8px !important;
-            height: 8px !important;
+            width: 7px !important;
+            height: 7px !important;
         }
     }
-    
+
     /* Nút Thao tác (Sửa / Xóa trực tiếp) */
     .btn-action-table {
-        width: 38px !important;  /* Tăng kích thước nút bấm để dễ click */
-        height: 38px !important;
+        width: 36px !important;
+        height: 36px !important;
         border-radius: 10px !important;
-        font-size: 1.05rem !important; /* Icon vừa vặn, sắc nét */
+        font-size: var(--tp-fs-body) !important;
+
+        &.edit {
+            background-color: #eef2ff;
+            color: #4f46e5;
+        }
+
+        &.delete {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
     }
 }
 
 /* Định dạng nhãn hiển thị phía trên từng ô lọc dữ liệu */
 .form-filter-label {
-    display: block;
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--tp-fs-label);
     font-weight: 700;
-    color: #475569;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    color: #334155;
+    margin-bottom: 8px;
+    letter-spacing: 0.2px;
 }
 
 .text-slate {
     color: #334155 !important;
 }
 
-/* Đồng bộ tiêu đề bảng head to tỉ lệ với thân lưới */
+/* Tiêu đề bảng cân đối, gọn gàng */
 .table-premium thead th {
-    font-size: 1.6rem !important;
+    font-size: var(--tp-fs-th) !important;
     font-weight: 800 !important;
-    padding: 24px 20px !important;
+    padding: 15px 16px !important;
+    white-space: nowrap;
 }
 ::ng-deep {
     body {
@@ -552,7 +603,7 @@ $bg-body: #f8fafc;
                 padding: 0 !important;
                 
                 .p-dropdown-item {
-                    font-size: 0.95rem !important; /* Chỉnh cỡ chữ to lên cho dễ nhìn */
+                    font-size: var(--tp-fs-td) !important; /* Chỉnh cỡ chữ to lên cho dễ nhìn */
                     font-weight: 600 !important;
                     color: #334155 !important;
                     padding: 10px 16px !important;
@@ -584,11 +635,12 @@ $bg-body: #f8fafc;
     }
 }
 
-.text-danger {
-    color: #dc3545 !important;
-    background-color: #fff5f5; /* Thêm nền nhẹ để nhấn mạnh */
-    padding: 2px 5px;
-    border-radius: 4px;
+.amount-pill-danger {
+    color: #dc2626 !important;
+    background-color: #fff1f2;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-block;
 }
 .luxury-skeleton-text {
     display: inline-block;

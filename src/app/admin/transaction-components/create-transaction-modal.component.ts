@@ -5,6 +5,7 @@ import { CM_CUSTOMER_ENTITY, CustomerServiceProxy, ExaminationServiceProxy, FIN_
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { DateTime } from 'luxon';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { EmrPendingBadgeService } from '@app/shared/layout/nav/emr-pending-badge.service';
 import { finalize } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { tap, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -80,7 +81,8 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
         private _modalService: BsModalService,
         private _customerService: CustomerServiceProxy,
         private _examinationService: ExaminationServiceProxy,
-        private _transactionService: TransactionServiceProxy
+        private _transactionService: TransactionServiceProxy,
+        private _emrPendingBadgeService: EmrPendingBadgeService
     ) {
         super(injector,);
     }
@@ -275,6 +277,7 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
                 .subscribe((response) => {
                     if (response.result == '0') {
                         this.notify.info(this.l('SavedSuccessfully'));
+                        this._emrPendingBadgeService.refresh();
                         this.close();
                         this.modalSave.emit(null);
                     }
@@ -290,6 +293,7 @@ export class CreateTransactionModalComponent extends AppComponentBase implements
                 .subscribe((response) => {
                     if (response.result == '0') {
                         this.notify.info(this.l('SavedSuccessfully'));
+                        this._emrPendingBadgeService.refresh();
                         this.close();
                         this.modalSave.emit(null);
                     }

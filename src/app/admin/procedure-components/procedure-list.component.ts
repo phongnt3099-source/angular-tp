@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { LazyLoadEvent } from 'primeng/api';
@@ -30,6 +30,25 @@ export class ProcedureListComponent extends AppComponentBase implements OnInit {
   isAddingNew = false;
   editingRecord: CM_SERVICES_ENTITY | null = null;
   tempRecord!: CM_SERVICES_ENTITY;
+
+  viewMode: 'table' | 'card' = window.innerWidth >= 1280 ? 'table' : 'card';
+  private isManualViewMode = false;
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.syncViewMode();
+  }
+
+  private syncViewMode(): void {
+    if (!this.isManualViewMode) {
+      this.viewMode = window.innerWidth >= 1280 ? 'table' : 'card';
+    }
+  }
+
+  setViewMode(mode: 'table' | 'card'): void {
+    this.viewMode = mode;
+    this.isManualViewMode = true;
+  }
 
   constructor(
     injector: Injector,
