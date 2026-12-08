@@ -7486,6 +7486,165 @@ export class EmployeeServiceProxy {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @return Success
+     */
+    cM_EMPLOYEE_CanSign(): Observable<boolean> {
+        let url_ = this.baseUrl + "/api/services/app/Employee/CM_EMPLOYEE_CanSign";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCM_EMPLOYEE_CanSign(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCM_EMPLOYEE_CanSign(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<boolean>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<boolean>;
+        }));
+    }
+
+    protected processCM_EMPLOYEE_CanSign(response: HttpResponseBase): Observable<boolean> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return Success
+     */
+    cM_EMPLOYEE_GetSignature(): Observable<DoctorSignatureDto> {
+        let url_ = this.baseUrl + "/api/services/app/Employee/CM_EMPLOYEE_GetSignature";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCM_EMPLOYEE_GetSignature(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCM_EMPLOYEE_GetSignature(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<DoctorSignatureDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<DoctorSignatureDto>;
+        }));
+    }
+
+    protected processCM_EMPLOYEE_GetSignature(response: HttpResponseBase): Observable<DoctorSignatureDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = DoctorSignatureDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    cM_EMPLOYEE_SaveSignature(body: DoctorSignatureDto | undefined): Observable<InsertResult> {
+        let url_ = this.baseUrl + "/api/services/app/Employee/CM_EMPLOYEE_SaveSignature";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCM_EMPLOYEE_SaveSignature(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCM_EMPLOYEE_SaveSignature(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<InsertResult>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<InsertResult>;
+        }));
+    }
+
+    protected processCM_EMPLOYEE_SaveSignature(response: HttpResponseBase): Observable<InsertResult> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = InsertResult.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 @Injectable()
@@ -7980,6 +8139,58 @@ export class EMRServiceProxy {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = EncounterDetailDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return Success
+     */
+    getPendingCount(): Observable<number> {
+        let url_ = this.baseUrl + "/api/services/app/EMR/GetPendingCount";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetPendingCount(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetPendingCount(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<number>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<number>;
+        }));
+    }
+
+    protected processGetPendingCount(response: HttpResponseBase): Observable<number> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -15954,7 +16165,7 @@ export class RelationshipServiceProxy {
      * @param id (optional) 
      * @return Success
      */
-    cM_RELATIONSHIP_ById(id: string | undefined): Observable<CM_RELATIONSHIP_ENTITY> {
+    cM_RELATIONSHIP_ById(id: string | undefined): Observable<CM_RELATIONSHIP_ENTITY[]> {
         let url_ = this.baseUrl + "/api/services/app/Relationship/CM_RELATIONSHIP_ById?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
@@ -15977,14 +16188,14 @@ export class RelationshipServiceProxy {
                 try {
                     return this.processCM_RELATIONSHIP_ById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<CM_RELATIONSHIP_ENTITY>;
+                    return _observableThrow(e) as any as Observable<CM_RELATIONSHIP_ENTITY[]>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<CM_RELATIONSHIP_ENTITY>;
+                return _observableThrow(response_) as any as Observable<CM_RELATIONSHIP_ENTITY[]>;
         }));
     }
 
-    protected processCM_RELATIONSHIP_ById(response: HttpResponseBase): Observable<CM_RELATIONSHIP_ENTITY> {
+    protected processCM_RELATIONSHIP_ById(response: HttpResponseBase): Observable<CM_RELATIONSHIP_ENTITY[]> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -15995,7 +16206,14 @@ export class RelationshipServiceProxy {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = CM_RELATIONSHIP_ENTITY.fromJS(resultData200);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CM_RELATIONSHIP_ENTITY.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -26395,6 +26613,7 @@ export class CM_EMPLOYEE_ENTITY implements ICM_EMPLOYEE_ENTITY {
     emP_INITIALS!: string | undefined;
     makeR_ID!: string | undefined;
     iS_CREATE_USER!: boolean | undefined;
+    alloW_DIGITAL_SIGN!: boolean | undefined;
     userid!: number | undefined;
     creatE_DT!: string | undefined;
 
@@ -26435,6 +26654,7 @@ export class CM_EMPLOYEE_ENTITY implements ICM_EMPLOYEE_ENTITY {
             this.emP_INITIALS = _data["emP_INITIALS"];
             this.makeR_ID = _data["makeR_ID"];
             this.iS_CREATE_USER = _data["iS_CREATE_USER"];
+            this.alloW_DIGITAL_SIGN = _data["alloW_DIGITAL_SIGN"];
             this.userid = _data["userid"];
             this.creatE_DT = _data["creatE_DT"];
         }
@@ -26475,6 +26695,7 @@ export class CM_EMPLOYEE_ENTITY implements ICM_EMPLOYEE_ENTITY {
         data["emP_INITIALS"] = this.emP_INITIALS;
         data["makeR_ID"] = this.makeR_ID;
         data["iS_CREATE_USER"] = this.iS_CREATE_USER;
+        data["alloW_DIGITAL_SIGN"] = this.alloW_DIGITAL_SIGN;
         data["userid"] = this.userid;
         data["creatE_DT"] = this.creatE_DT;
         return data;
@@ -26508,6 +26729,7 @@ export interface ICM_EMPLOYEE_ENTITY {
     emP_INITIALS: string | undefined;
     makeR_ID: string | undefined;
     iS_CREATE_USER: boolean | undefined;
+    alloW_DIGITAL_SIGN: boolean | undefined;
     userid: number | undefined;
     creatE_DT: string | undefined;
 }
@@ -29337,6 +29559,66 @@ export interface IDirectUploadedFileItem {
     secureFileName: string;
     objectPath: string;
     contentType: string | undefined;
+}
+
+export class DoctorSignatureDto implements IDoctorSignatureDto {
+    emP_ID!: string | undefined;
+    emP_NAME!: string | undefined;
+    alloW_DIGITAL_SIGN!: boolean;
+    doctoR_TITLE!: string | undefined;
+    licensE_NUMBER!: string | undefined;
+    specialty!: string | undefined;
+    signaturE_DATA_URL!: string | undefined;
+
+    constructor(data?: IDoctorSignatureDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.emP_ID = _data["emP_ID"];
+            this.emP_NAME = _data["emP_NAME"];
+            this.alloW_DIGITAL_SIGN = _data["alloW_DIGITAL_SIGN"];
+            this.doctoR_TITLE = _data["doctoR_TITLE"];
+            this.licensE_NUMBER = _data["licensE_NUMBER"];
+            this.specialty = _data["specialty"];
+            this.signaturE_DATA_URL = _data["signaturE_DATA_URL"];
+        }
+    }
+
+    static fromJS(data: any): DoctorSignatureDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new DoctorSignatureDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["emP_ID"] = this.emP_ID;
+        data["emP_NAME"] = this.emP_NAME;
+        data["alloW_DIGITAL_SIGN"] = this.alloW_DIGITAL_SIGN;
+        data["doctoR_TITLE"] = this.doctoR_TITLE;
+        data["licensE_NUMBER"] = this.licensE_NUMBER;
+        data["specialty"] = this.specialty;
+        data["signaturE_DATA_URL"] = this.signaturE_DATA_URL;
+        return data;
+    }
+}
+
+export interface IDoctorSignatureDto {
+    emP_ID: string | undefined;
+    emP_NAME: string | undefined;
+    alloW_DIGITAL_SIGN: boolean;
+    doctoR_TITLE: string | undefined;
+    licensE_NUMBER: string | undefined;
+    specialty: string | undefined;
+    signaturE_DATA_URL: string | undefined;
 }
 
 export class DynamicEntityPropertyDto implements IDynamicEntityPropertyDto {
@@ -36417,6 +36699,9 @@ export class MED_EXAMINATION_ENTITY implements IMED_EXAMINATION_ENTITY {
     treatmentDetails!: MED_TREATMENT_DETAIL_ENTITY[] | undefined;
     treatmentPlans!: MED_TREATMENT_PLAN_LOG_ENTITY[] | undefined;
     changE_REASON!: string | undefined;
+    iS_EMR_LOCKED!: boolean | undefined;
+    emR_SIGN_STATUS!: number | undefined;
+    emR_PROCESS_STATUS!: string | undefined;
     searcH_KEYWORD!: string | undefined;
     froM_DATE!: string | undefined;
     tO_DATE!: string | undefined;
@@ -36470,6 +36755,9 @@ export class MED_EXAMINATION_ENTITY implements IMED_EXAMINATION_ENTITY {
                     this.treatmentPlans!.push(MED_TREATMENT_PLAN_LOG_ENTITY.fromJS(item));
             }
             this.changE_REASON = _data["changE_REASON"];
+            this.iS_EMR_LOCKED = _data["iS_EMR_LOCKED"];
+            this.emR_SIGN_STATUS = _data["emR_SIGN_STATUS"];
+            this.emR_PROCESS_STATUS = _data["emR_PROCESS_STATUS"];
             this.searcH_KEYWORD = _data["searcH_KEYWORD"];
             this.froM_DATE = _data["froM_DATE"];
             this.tO_DATE = _data["tO_DATE"];
@@ -36523,6 +36811,9 @@ export class MED_EXAMINATION_ENTITY implements IMED_EXAMINATION_ENTITY {
                 data["treatmentPlans"].push(item.toJSON());
         }
         data["changE_REASON"] = this.changE_REASON;
+        data["iS_EMR_LOCKED"] = this.iS_EMR_LOCKED;
+        data["emR_SIGN_STATUS"] = this.emR_SIGN_STATUS;
+        data["emR_PROCESS_STATUS"] = this.emR_PROCESS_STATUS;
         data["searcH_KEYWORD"] = this.searcH_KEYWORD;
         data["froM_DATE"] = this.froM_DATE;
         data["tO_DATE"] = this.tO_DATE;
@@ -36561,6 +36852,9 @@ export interface IMED_EXAMINATION_ENTITY {
     treatmentDetails: MED_TREATMENT_DETAIL_ENTITY[] | undefined;
     treatmentPlans: MED_TREATMENT_PLAN_LOG_ENTITY[] | undefined;
     changE_REASON: string | undefined;
+    iS_EMR_LOCKED: boolean | undefined;
+    emR_SIGN_STATUS: number | undefined;
+    emR_PROCESS_STATUS: string | undefined;
     searcH_KEYWORD: string | undefined;
     froM_DATE: string | undefined;
     tO_DATE: string | undefined;
@@ -36689,7 +36983,9 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
     top!: number | undefined;
     sorting!: string | undefined;
     recorD_ID!: string | undefined;
+    exM_CODE!: string | undefined;
     cuS_ID!: string | undefined;
+    cuS_CODE!: string | undefined;
     cuS_NAME!: string | undefined;
     cuS_DOB!: string | undefined;
     cuS_NATIONALITY!: string | undefined;
@@ -36740,7 +37036,9 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
             this.top = _data["top"];
             this.sorting = _data["sorting"];
             this.recorD_ID = _data["recorD_ID"];
+            this.exM_CODE = _data["exM_CODE"];
             this.cuS_ID = _data["cuS_ID"];
+            this.cuS_CODE = _data["cuS_CODE"];
             this.cuS_NAME = _data["cuS_NAME"];
             this.cuS_DOB = _data["cuS_DOB"];
             this.cuS_NATIONALITY = _data["cuS_NATIONALITY"];
@@ -36791,7 +37089,9 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
         data["top"] = this.top;
         data["sorting"] = this.sorting;
         data["recorD_ID"] = this.recorD_ID;
+        data["exM_CODE"] = this.exM_CODE;
         data["cuS_ID"] = this.cuS_ID;
+        data["cuS_CODE"] = this.cuS_CODE;
         data["cuS_NAME"] = this.cuS_NAME;
         data["cuS_DOB"] = this.cuS_DOB;
         data["cuS_NATIONALITY"] = this.cuS_NATIONALITY;
@@ -36835,7 +37135,9 @@ export interface IMED_RECORD_DRAFT_ENTITY {
     top: number | undefined;
     sorting: string | undefined;
     recorD_ID: string | undefined;
+    exM_CODE: string | undefined;
     cuS_ID: string | undefined;
+    cuS_CODE: string | undefined;
     cuS_NAME: string | undefined;
     cuS_DOB: string | undefined;
     cuS_NATIONALITY: string | undefined;

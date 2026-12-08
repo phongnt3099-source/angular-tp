@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { UserDelegationServiceProxy, UserDelegationDto } from '@shared/service-proxies/service-proxies';
 import { ModalDirective } from 'ngx-bootstrap/modal';
@@ -11,6 +11,7 @@ import { finalize } from 'rxjs/operators';
 @Component({
     selector: 'userDelegationsModal',
     templateUrl: './user-delegations-modal.component.html',
+    styleUrls: ['./user-delegations-modal.component.scss'],
 })
 export class UserDelegationsModalComponent extends AppComponentBase {
     @ViewChild('userDelegationsModal', { static: true }) modal: ModalDirective;
@@ -57,8 +58,16 @@ export class UserDelegationsModalComponent extends AppComponentBase {
         );
     }
 
+    getDelegatedUserInitials(record: UserDelegationDto): string {
+        const name = (record?.username || '').trim();
+        if (!name) {
+            return 'U';
+        }
+        return name.substring(0, 2).toUpperCase();
+    }
+
     reloadPage(): void {
-        this.paginator.changePage(this.paginator.getPage());
+        this.paginator?.changePage(this.paginator.getPage());
     }
 
     manageUserDelegations(): void {

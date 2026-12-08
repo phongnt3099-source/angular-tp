@@ -1,4 +1,4 @@
-﻿/* ====================================================================
+/* ====================================================================
    LAYOUT TỔNG THỂ & CONTAINER SYSTEM
    ==================================================================== */
 .customer-detail-container {
@@ -1149,16 +1149,16 @@ textarea.form-control:focus {
         position: sticky !important;
         /* Giải pháp gốc: Gán 125px để bám sát mép dưới khoảng thở 16px của header mà không bị khuất */
         top: 125px !important;
-        z-index: 1010 !important;
-        /* Thấp hơn header một chút để không đè ngược lên header */
+        z-index: 80 !important;
+        /* Thấp hơn topbar header (#kt_app_header z-index: 100) để không đè lên menu user/thông báo */
         height: fit-content !important;
     }
 
     .ultimate-sticky-header-wrapper {
         position: sticky !important;
         top: 0 !important;
-        z-index: 1020 !important;
-        /* Đảm bảo nổi lên trên nội dung timeline khi cuộn */
+        z-index: 85 !important;
+        /* Đảm bảo nổi lên trên nội dung timeline khi cuộn nhưng vẫn nằm dưới topbar menu */
         background-color: #f1f5f9;
         /* Khớp màu nền hệ thống */
         padding-top: 15px;
@@ -2255,4 +2255,345 @@ textarea.form-control:focus {
     color: #4f46e5;
     background: rgba(99, 102, 241, 0.02);
     box-shadow: 0 6px 16px rgba(148, 163, 184, 0.12);
+}
+
+/* ==========================================
+   DARK MODE COMPATIBILITY — CUSTOMER DETAIL
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container,
+:host-context(html[data-bs-theme="dark"]) .ultimate-sticky-header-wrapper {
+    background-color: #0b1120 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .bg-white,
+:host-context(html[data-bs-theme="dark"]) .ultimate-luxury-card,
+:host-context(html[data-bs-theme="dark"]) .glass-stat-card,
+:host-context(html[data-bs-theme="dark"]) .luxury-stat-card,
+:host-context(html[data-bs-theme="dark"]) .luxury-tooltip,
+:host-context(html[data-bs-theme="dark"]) .timeline-content-card,
+:host-context(html[data-bs-theme="dark"]) .timeline-card,
+:host-context(html[data-bs-theme="dark"]) .note-item-card,
+:host-context(html[data-bs-theme="dark"]) .btn-luxury-toggle-list {
+    background: #1e293b !important;
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .glass-stat-card .stat-box,
+:host-context(html[data-bs-theme="dark"]) .glass-stat-card .finance-item,
+:host-context(html[data-bs-theme="dark"]) .glass-stat-card .luxury-badge,
+:host-context(html[data-bs-theme="dark"]) .patient-card-header,
+:host-context(html[data-bs-theme="dark"]) .header-border-ultimate,
+:host-context(html[data-bs-theme="dark"]) .ultimate-customer-code-badge,
+:host-context(html[data-bs-theme="dark"]) .timeline-dot,
+:host-context(html[data-bs-theme="dark"]) .luxury-segmented-bar,
+:host-context(html[data-bs-theme="dark"]) .luxury-seg-btn .seg-badge,
+:host-context(html[data-bs-theme="dark"]) .btn-luxury-action,
+:host-context(html[data-bs-theme="dark"]) .back-navigation .back-icon,
+:host-context(html[data-bs-theme="dark"]) .empty-icon-wrapper {
+    background: #162032 !important;
+    background-color: #162032 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-seg-btn {
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-seg-btn.active {
+    background: #1e293b !important;
+    color: #a5b4fc !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-seg-btn.active .seg-badge {
+    background: rgba(99, 102, 241, 0.25) !important;
+    color: #c7d2fe !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .btn-luxury-toggle-list:hover {
+    background: #263348 !important;
+    border-color: #6366f1 !important;
+    color: #a5b4fc !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .text-dark,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .text-slate-dark,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .text-slate-deep,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .ultimate-header-name,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .ultimate-title,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .ultimate-info-value,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .ultimate-rel-name,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container h2,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container h4,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container h5,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container strong:not(.text-success):not(.text-danger),
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .patient-info-body span:not(.badge):not([class*="text-"]),
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .patient-info-body div:not(.badge):not([class*="text-"]) {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .text-muted,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .text-secondary,
+:host-context(html[data-bs-theme="dark"]) .customer-detail-container .ultimate-info-label {
+    color: #94a3b8 !important;
+}
+
+/* Finance dual-vault (Đã trả / Còn nợ) */
+:host-context(html[data-bs-theme="dark"]) .finance-sub-vault {
+    background: #162032 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .vault-lbl {
+    color: #94a3b8 !important;
+}
+
+/* Số điện thoại trong Thông Tin Hành Chính */
+:host-context(html[data-bs-theme="dark"]) .luxury-phone-link,
+:host-context(html[data-bs-theme="dark"]) .luxury-phone-number {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-phone-link:hover .luxury-phone-number {
+    color: #a5b4fc !important;
+}
+
+/* Tab 1 & Tab 2: Nhật ký điều trị / Ghi chú & Chỉ định */
+:host-context(html[data-bs-theme="dark"]) .ultimate-luxury-header-zone {
+    background: #1e293b !important;
+    border-bottom-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-luxury-body-zone {
+    background-color: #162032 !important;
+    background: #162032 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-counter-badge {
+    background: rgba(148, 163, 184, 0.14) !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-counter-badge .counter-num {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-counter-badge .counter-lbl {
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-timeline-node {
+    border-left-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-timeline-content-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-timeline-content-card:hover {
+    background: #243247 !important;
+    border-color: #6366f1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-date-pill,
+:host-context(html[data-bs-theme="dark"]) .ultimate-doctor-pill-luxury,
+:host-context(html[data-bs-theme="dark"]) .btn-expand-timeline-pill {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-services-text {
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .border-top-dashed,
+:host-context(html[data-bs-theme="dark"]) .border-bottom-dashed {
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .bg-luxury-input-zone {
+    background: #1a2436 !important;
+    border-bottom-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-textarea {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-textarea::placeholder {
+    color: #64748b !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-timestamp {
+    color: #94a3b8 !important;
+}
+
+/* Liên hệ / Gia đình */
+:host-context(html[data-bs-theme="dark"]) .ultimate-rel-zone {
+    border-top-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-counter {
+    background-color: #0f172a !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-monogram-circle {
+    background: rgba(99, 102, 241, 0.16) !important;
+    border: 1px solid rgba(99, 102, 241, 0.3) !important;
+    color: #c7d2fe !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-monogram-circle span {
+    color: #c7d2fe !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-rel-row-item:hover {
+    background: rgba(148, 163, 184, 0.08) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-age-pill-mini {
+    background: rgba(148, 163, 184, 0.14) !important;
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-rel-row-item:hover .ultimate-age-pill-mini {
+    background: rgba(99, 102, 241, 0.22) !important;
+    color: #c7d2fe !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-rel-scroll-viewport::-webkit-scrollbar-thumb {
+    background: #475569 !important;
+}
+
+/* Tab 1: Khung dịch vụ trong thẻ timeline */
+:host-context(html[data-bs-theme="dark"]) .ultimate-services-zone {
+    background: #162032 !important;
+    border-left-color: #6366f1 !important;
+}
+
+/* Tab 2: Danh sách ghi chú & chỉ định */
+:host-context(html[data-bs-theme="dark"]) .luxury-note-scroll-viewport {
+    background-color: #162032 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-note-bubble {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-note-bubble:hover {
+    background: #243247 !important;
+    border-color: rgba(13, 202, 240, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-note-text {
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-time-pill {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .avatar-mini-doctor {
+    background: rgba(13, 202, 240, 0.16) !important;
+    color: #22d3ee !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-note-bubble .border-slate-light {
+    border-color: #334155 !important;
+}
+
+/* Dropdown menu "+ Thêm điều trị" */
+:host-context(html[data-bs-theme="dark"]) .luxury-dropdown-menu {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .menu-item-title {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .menu-item-desc {
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-menu-item:hover {
+    background-color: #243247 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-menu-item.item-danger:hover {
+    background-color: rgba(244, 63, 94, 0.1) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-dropdown-menu .bg-soft-primary {
+    background: rgba(99, 102, 241, 0.16) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-dropdown-menu .bg-soft-success {
+    background: rgba(16, 185, 129, 0.16) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-dropdown-menu .bg-soft-secondary {
+    background: rgba(148, 163, 184, 0.16) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-dropdown-menu .bg-soft-danger {
+    background: rgba(244, 63, 94, 0.16) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-dropdown-menu .dropdown-divider {
+    border-top-color: #334155 !important;
+}
+
+/* Hồ sơ điều trị pills (HS-26-...) */
+:host-context(html[data-bs-theme="dark"]) .luxury-code-pill {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-code-pill:hover {
+    background: #243247 !important;
+    border-color: #22d3ee !important;
+    color: #67e8f9 !important;
+    box-shadow: 0 4px 12px rgba(34, 211, 238, 0.18) !important;
+}
+
+/* Thông Tin Hành Chính: Label & Giá trị dễ đọc trên nền tối */
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-flat-row:hover {
+    background: rgba(148, 163, 184, 0.08) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-dot-tag.tag-admin-sapphire,
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-dot-tag.tag-admin-slate {
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-dot-tag.tag-admin-sapphire::before {
+    background: #818cf8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-dot-tag.tag-admin-rose {
+    color: #fda4af !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-value-zone {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .ultimate-admin-value-zone.text-rose-danger {
+    color: #fb7185 !important;
 }

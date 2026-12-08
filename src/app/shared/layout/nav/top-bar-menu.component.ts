@@ -16,18 +16,23 @@ import { FormattedStringValueExtracter } from '@shared/helpers/FormattedStringVa
 @Component({
     templateUrl: './top-bar-menu.component.html',
     selector: 'top-bar-menu',
+    styleUrls: ['./top-bar-menu.component.scss'],
     encapsulation: ViewEncapsulation.None,
 })
 export class TopBarMenuComponent extends AppComponentBase implements OnInit, OnDestroy {
 
     @Input() menuClass = 'menu menu-lg-rounded menu-column menu-lg-row menu-state-bg menu-title-gray-700 menu-state-title-primary menu-state-icon-primary menu-state-bullet-primary menu-arrow-gray-400 fw-bold my-5 my-lg-0 align-items-stretch';
+    @Input() compactQuickBarOnly = false;
 
     menu: AppMenu = null;
     currentRouteUrl: any = '';
     menuDepth: 0;
     menuWrapperStyle = '';
     emrPendingCount = 0;
+    currentDateLabel = '';
+    currentTimeLabel = '';
     private emrBadgeSub?: Subscription;
+    private clockTimer?: any;
     private readonly emrRoutePrefix = '/app/admin/medical/electronic-medical-record';
 
     constructor(
@@ -53,6 +58,11 @@ export class TopBarMenuComponent extends AppComponentBase implements OnInit, OnD
 
         this.currentRouteUrl = this.router.url.split(/[?#]/)[0];
         this.menuWrapperStyle = ThemeAssetContributorFactory.getCurrent().getMenuWrapperStyle();
+        this.updateClock();
+        this.clockTimer = setInterval(() => {
+            this.updateClock();
+            this._cdr.markForCheck();
+        }, 30000);
 
         this.router.events
             .pipe(filter((event) => event instanceof NavigationEnd))
@@ -67,6 +77,25 @@ export class TopBarMenuComponent extends AppComponentBase implements OnInit, OnD
 
     ngOnDestroy(): void {
         this.emrBadgeSub?.unsubscribe();
+        if (this.clockTimer) {
+            clearInterval(this.clockTimer);
+        }
+    }
+
+    private updateClock(): void {
+        const now = new Date();
+        const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        this.currentDateLabel = `${days[now.getDay()]}, ${dd}/${mm}/${yyyy}`;
+        this.currentTimeLabel = `${hh}:${min}`;
+    }
+
+    isRouteActive(prefix: string): boolean {
+        return (this.currentRouteUrl || '').toLowerCase().startsWith(prefix.toLowerCase());
     }
 
     reinitializeMenu(): void {

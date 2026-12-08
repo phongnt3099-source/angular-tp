@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
 import { SharedDropdownComponent } from '@app/components/shared-dropdown/shared-dropdown.component';
-import { AttachmentServiceProxy, CustomerServiceProxy, EmployeeServiceProxy, EMRServiceProxy, ExaminationServiceProxy, InvoiceServiceProxy, MedConsentServiceProxy, ServiceServiceProxy, ServiceTypeServiceProxy, TransactionServiceProxy } from '@shared/service-proxies/service-proxies';
+import { AttachmentServiceProxy, CustomerServiceProxy, EmployeeServiceProxy, EMRServiceProxy, ExaminationServiceProxy, InvoiceServiceProxy, MedConsentServiceProxy, RelationshipServiceProxy, ServiceServiceProxy, ServiceTypeServiceProxy, TransactionServiceProxy } from '@shared/service-proxies/service-proxies';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { HeaderComponent } from '@shared/components/header/header.component';
 import { MedicalRoutingModule } from './medical-routing.module';
@@ -23,6 +23,7 @@ import { SidebarModule } from 'primeng/sidebar';
 import { TabViewModule } from 'primeng/tabview';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DocumentPreviewModalComponent } from './medical-attachment/document-preview-modal.component';
+import { SelectCustomerModalComponent } from '../customer-components/select-customer-modal.component';
 
 @NgModule({
     declarations: [
@@ -48,6 +49,7 @@ import { DocumentPreviewModalComponent } from './medical-attachment/document-pre
         HeaderComponent,
         DatePickerComponent,
         QRCodeComponent,
+        SelectCustomerModalComponent,
 
         // PrimeNG Modules
         CalendarModule,
@@ -63,6 +65,7 @@ import { DocumentPreviewModalComponent } from './medical-attachment/document-pre
     providers: [
         AttachmentServiceProxy,
         CustomerServiceProxy,
+        RelationshipServiceProxy,
         ExaminationServiceProxy,
         ServiceServiceProxy,
         ServiceTypeServiceProxy,

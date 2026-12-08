@@ -2721,4 +2721,1154 @@ body[data-kt-app-sidebar-minimize="on"] #kt_app_sidebar:hover {
   color: #ffffff;
 }
 
+/* =========================================================
+ * Frosted Clinical Luxury — ngx-bootstrap Datepicker
+ * ========================================================= */
+bs-datepicker-container {
+  z-index: 1090 !important;
+}
+
+bs-datepicker-container .bs-datepicker,
+.tp-bs-datepicker.bs-datepicker {
+  border-radius: 16px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.22), 0 4px 14px -4px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+
+bs-datepicker-container .bs-datepicker-container,
+.tp-bs-datepicker .bs-datepicker-container {
+  padding: 12px !important;
+}
+
+bs-datepicker-container .bs-datepicker-head,
+.tp-bs-datepicker .bs-datepicker-head {
+  background: #fafbfe !important;
+  border-bottom: 1px solid #eef2f7 !important;
+  border-radius: 12px !important;
+  padding: 8px 10px !important;
+  height: auto !important;
+  margin-bottom: 8px;
+}
+
+bs-datepicker-container .bs-datepicker-head button,
+.tp-bs-datepicker .bs-datepicker-head button {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  font-size: 13.5px !important;
+  border-radius: 9px !important;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+bs-datepicker-container .bs-datepicker-head button:hover,
+.tp-bs-datepicker .bs-datepicker-head button:hover {
+  background: #eef2ff !important;
+  color: #4338ca !important;
+}
+
+bs-datepicker-container .bs-datepicker-head button.previous,
+bs-datepicker-container .bs-datepicker-head button.next,
+.tp-bs-datepicker .bs-datepicker-head button.previous,
+.tp-bs-datepicker .bs-datepicker-head button.next {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+bs-datepicker-container .bs-datepicker-head button.previous:hover,
+bs-datepicker-container .bs-datepicker-head button.next:hover,
+.tp-bs-datepicker .bs-datepicker-head button.previous:hover,
+.tp-bs-datepicker .bs-datepicker-head button.next:hover {
+  background: #eef2ff !important;
+  border-color: #c7d2fe !important;
+  color: #4338ca !important;
+}
+
+bs-datepicker-container .bs-datepicker-body,
+.tp-bs-datepicker .bs-datepicker-body {
+  padding: 4px 2px 2px !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table th,
+.tp-bs-datepicker .bs-datepicker-body table th {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  color: #64748b !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-bottom: 6px !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table td,
+.tp-bs-datepicker .bs-datepicker-body table td {
+  color: #1e293b !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table td span,
+.tp-bs-datepicker .bs-datepicker-body table td span {
+  border-radius: 10px !important;
+  transition: all 0.14s ease;
+}
+
+bs-datepicker-container .bs-datepicker-body table td span:hover:not(.disabled):not(.selected),
+.tp-bs-datepicker .bs-datepicker-body table td span:hover:not(.disabled):not(.selected) {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table td span.selected,
+.tp-bs-datepicker .bs-datepicker-body table td span.selected {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.5) !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table td.is-highlighted span:not(.selected),
+bs-datepicker-container .bs-datepicker-body table td span.is-today:not(.selected),
+.tp-bs-datepicker .bs-datepicker-body table td.is-highlighted span:not(.selected),
+.tp-bs-datepicker .bs-datepicker-body table td span.is-today:not(.selected) {
+  background: #eef2ff !important;
+  color: #4338ca !important;
+  font-weight: 700 !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table td span.is-other-month,
+bs-datepicker-container .bs-datepicker-body table td span.disabled,
+.tp-bs-datepicker .bs-datepicker-body table td span.is-other-month,
+.tp-bs-datepicker .bs-datepicker-body table td span.disabled {
+  color: #cbd5e1 !important;
+}
+
+bs-datepicker-container .bs-datepicker-body table td.week span,
+.tp-bs-datepicker .bs-datepicker-body table td.week span {
+  color: #94a3b8 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+
+/* =========================================================
+ * Frosted Clinical Luxury — Global Dark Mode Compatibility
+ * ========================================================= */
+html[data-bs-theme="dark"] {
+  --tp-dm-bg: #0b1120;
+  --tp-dm-surface: #1e293b;
+  --tp-dm-surface-alt: #162032;
+  --tp-dm-surface-hover: #263348;
+  --tp-dm-border: #334155;
+  --tp-dm-border-strong: #475569;
+  --tp-dm-text: #f1f5f9;
+  --tp-dm-text-2: #cbd5e1;
+  --tp-dm-muted: #94a3b8;
+}
+
+/* 1. All Custom Modals & Popovers (.tp-*) */
+html[data-bs-theme="dark"] .tp-la-content,
+html[data-bs-theme="dark"] .tp-ud-content,
+html[data-bs-theme="dark"] .tp-cnud-content,
+html[data-bs-theme="dark"] .tp-clm-content,
+html[data-bs-theme="dark"] .tp-scm-content,
+html[data-bs-theme="dark"] .tp-ms-content,
+html[data-bs-theme="dark"] .tp-ns-content,
+html[data-bs-theme="dark"] .tp-cpp-content,
+html[data-bs-theme="dark"] .tp-cpw-content,
+html[data-bs-theme="dark"] .tp-user-dropdown,
+html[data-bs-theme="dark"] .tp-user-sub-dropdown,
+html[data-bs-theme="dark"] .tp-notif-dropdown,
+html[data-bs-theme="dark"] .tp-ms-fs-card,
+html[data-bs-theme="dark"] .tp-np-card {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+  box-shadow: 0 28px 64px -14px rgba(2, 6, 23, 0.7) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-header,
+html[data-bs-theme="dark"] .tp-la-footer,
+html[data-bs-theme="dark"] .tp-ud-header,
+html[data-bs-theme="dark"] .tp-ud-footer,
+html[data-bs-theme="dark"] .tp-cnud-header,
+html[data-bs-theme="dark"] .tp-cnud-footer,
+html[data-bs-theme="dark"] .tp-clm-header,
+html[data-bs-theme="dark"] .tp-clm-footer,
+html[data-bs-theme="dark"] .tp-scm-header,
+html[data-bs-theme="dark"] .tp-scm-footer,
+html[data-bs-theme="dark"] .tp-ms-header,
+html[data-bs-theme="dark"] .tp-ms-footer,
+html[data-bs-theme="dark"] .tp-ns-header,
+html[data-bs-theme="dark"] .tp-ns-footer,
+html[data-bs-theme="dark"] .tp-cpp-header,
+html[data-bs-theme="dark"] .tp-cpp-footer,
+html[data-bs-theme="dark"] .tp-cpw-header,
+html[data-bs-theme="dark"] .tp-cpw-footer,
+html[data-bs-theme="dark"] .tp-user-profile-head,
+html[data-bs-theme="dark"] .tp-user-menu-footer,
+html[data-bs-theme="dark"] .tp-notif-head,
+html[data-bs-theme="dark"] .tp-notif-footer,
+html[data-bs-theme="dark"] .tp-ms-fs-header,
+html[data-bs-theme="dark"] .tp-ms-fs-footer {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-title,
+html[data-bs-theme="dark"] .tp-ud-title,
+html[data-bs-theme="dark"] .tp-cnud-title,
+html[data-bs-theme="dark"] .tp-clm-title,
+html[data-bs-theme="dark"] .tp-scm-title,
+html[data-bs-theme="dark"] .tp-ms-title,
+html[data-bs-theme="dark"] .tp-ns-title,
+html[data-bs-theme="dark"] .tp-cpp-title,
+html[data-bs-theme="dark"] .tp-cpw-title,
+html[data-bs-theme="dark"] .tp-head-name,
+html[data-bs-theme="dark"] .tp-user-toggler-name,
+html[data-bs-theme="dark"] .tp-notif-head-title,
+html[data-bs-theme="dark"] .tp-scm-patient-name,
+html[data-bs-theme="dark"] .tp-ms-fullname,
+html[data-bs-theme="dark"] .tp-ms-sec-title,
+html[data-bs-theme="dark"] .tp-ms-stamp-doctor-name,
+html[data-bs-theme="dark"] .tp-ns-master-title,
+html[data-bs-theme="dark"] .tp-ns-type-title,
+html[data-bs-theme="dark"] .tp-la-username,
+html[data-bs-theme="dark"] .tp-ud-username,
+html[data-bs-theme="dark"] .tp-clm-name,
+html[data-bs-theme="dark"] .tp-notif-item-text,
+html[data-bs-theme="dark"] .tp-np-text,
+html[data-bs-theme="dark"] .tp-np-text-link,
+html[data-bs-theme="dark"] .tp-ms-fs-title,
+html[data-bs-theme="dark"] .tp-ms-info-v {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-subtitle,
+html[data-bs-theme="dark"] .tp-ud-subtitle,
+html[data-bs-theme="dark"] .tp-cnud-subtitle,
+html[data-bs-theme="dark"] .tp-clm-subtitle,
+html[data-bs-theme="dark"] .tp-scm-subtitle,
+html[data-bs-theme="dark"] .tp-ms-subtitle,
+html[data-bs-theme="dark"] .tp-ns-subtitle,
+html[data-bs-theme="dark"] .tp-head-email,
+html[data-bs-theme="dark"] .tp-ms-email-sub,
+html[data-bs-theme="dark"] .tp-ms-sec-sub,
+html[data-bs-theme="dark"] .tp-ns-master-desc,
+html[data-bs-theme="dark"] .tp-ns-type-desc,
+html[data-bs-theme="dark"] .tp-scm-meta-chip,
+html[data-bs-theme="dark"] .tp-scm-footer-tip,
+html[data-bs-theme="dark"] .tp-notif-item-time,
+html[data-bs-theme="dark"] .tp-notif-empty-sub,
+html[data-bs-theme="dark"] .tp-la-empty-sub,
+html[data-bs-theme="dark"] .tp-ud-empty-sub,
+html[data-bs-theme="dark"] .tp-clm-empty-sub,
+html[data-bs-theme="dark"] .tp-scm-empty-sub,
+html[data-bs-theme="dark"] .tp-np-empty-sub {
+  color: var(--tp-dm-muted) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-label,
+html[data-bs-theme="dark"] .tp-cnud-label,
+html[data-bs-theme="dark"] .tp-ms-label,
+html[data-bs-theme="dark"] .tp-np-filter-label,
+html[data-bs-theme="dark"] .tp-quick-label,
+html[data-bs-theme="dark"] .tp-user-action-row {
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-close-btn,
+html[data-bs-theme="dark"] .tp-ud-close-btn,
+html[data-bs-theme="dark"] .tp-cnud-close-btn,
+html[data-bs-theme="dark"] .tp-clm-close-btn,
+html[data-bs-theme="dark"] .tp-ms-close-btn,
+html[data-bs-theme="dark"] .tp-ns-close-btn,
+html[data-bs-theme="dark"] .tp-cpp-close-btn,
+html[data-bs-theme="dark"] .tp-la-btn-close,
+html[data-bs-theme="dark"] .tp-ud-btn-close,
+html[data-bs-theme="dark"] .tp-cnud-btn-cancel,
+html[data-bs-theme="dark"] .tp-clm-btn-cancel,
+html[data-bs-theme="dark"] .tp-ms-btn-cancel,
+html[data-bs-theme="dark"] .tp-ns-btn-cancel,
+html[data-bs-theme="dark"] .tp-cpp-btn-cancel,
+html[data-bs-theme="dark"] .tp-notif-settings-btn,
+html[data-bs-theme="dark"] .tp-notif-btn-readall,
+html[data-bs-theme="dark"] .tp-np-header-btn.is-secondary,
+html[data-bs-theme="dark"] .tp-ms-fs-close {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-close-btn:hover,
+html[data-bs-theme="dark"] .tp-ud-close-btn:hover,
+html[data-bs-theme="dark"] .tp-cnud-close-btn:hover,
+html[data-bs-theme="dark"] .tp-clm-close-btn:hover,
+html[data-bs-theme="dark"] .tp-ms-close-btn:hover,
+html[data-bs-theme="dark"] .tp-ns-close-btn:hover,
+html[data-bs-theme="dark"] .tp-la-btn-close:hover,
+html[data-bs-theme="dark"] .tp-ud-btn-close:hover,
+html[data-bs-theme="dark"] .tp-cnud-btn-cancel:hover,
+html[data-bs-theme="dark"] .tp-clm-btn-cancel:hover,
+html[data-bs-theme="dark"] .tp-ms-btn-cancel:hover,
+html[data-bs-theme="dark"] .tp-ns-btn-cancel:hover {
+  background: var(--tp-dm-surface-hover) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+/* Inner Cards, Lists, Tabs & Inputs inside Modals */
+html[data-bs-theme="dark"] .tp-ms-identity-card,
+html[data-bs-theme="dark"] .tp-ms-pad-card,
+html[data-bs-theme="dark"] .tp-ms-stamp-preview,
+html[data-bs-theme="dark"] .tp-ms-security-card:not(.is-enabled),
+html[data-bs-theme="dark"] .tp-ms-info-tile,
+html[data-bs-theme="dark"] .tp-ms-fs-toolbar,
+html[data-bs-theme="dark"] .tp-ns-master-card:not(.is-active),
+html[data-bs-theme="dark"] .tp-ns-type-row,
+html[data-bs-theme="dark"] .tp-scm-list-shell,
+html[data-bs-theme="dark"] .tp-scm-paging-bar,
+html[data-bs-theme="dark"] .tp-np-toolbar,
+html[data-bs-theme="dark"] .tp-cnud-picker,
+html[data-bs-theme="dark"] .tp-cnud-hint,
+html[data-bs-theme="dark"] .tp-quick-tile,
+html[data-bs-theme="dark"] .tp-user-toggler,
+html[data-bs-theme="dark"] .tp-tbm-status-pill,
+html[data-bs-theme="dark"] .tp-tbm-quick-btn:not(.is-primary):not(.is-active),
+html[data-bs-theme="dark"] .tp-cpp-gravatar-card,
+html[data-bs-theme="dark"] .tp-cpp-dropzone,
+html[data-bs-theme="dark"] .tp-cpp-file-bar,
+html[data-bs-theme="dark"] .tp-preview-panel {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .tp-scm-patient-card,
+html[data-bs-theme="dark"] .tp-ms-stamp-paper,
+html[data-bs-theme="dark"] .tp-ms-canvas-box,
+html[data-bs-theme="dark"] .tp-ms-upload-box,
+html[data-bs-theme="dark"] .tp-ms-fs-body,
+html[data-bs-theme="dark"] .tp-ms-fs-canvas-wrap,
+html[data-bs-theme="dark"] .tp-ms-stroke-bar,
+html[data-bs-theme="dark"] .tp-ms-mode-pills,
+html[data-bs-theme="dark"] .tp-scm-empty,
+html[data-bs-theme="dark"] .tp-ud-time-pill,
+html[data-bs-theme="dark"] .tp-np-time-pill,
+html[data-bs-theme="dark"] .tp-np-severity-squircle,
+html[data-bs-theme="dark"] .tp-scm-code-pill,
+html[data-bs-theme="dark"] .tp-scm-gender-pill,
+html[data-bs-theme="dark"] .tp-ms-username-pill {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .tp-scm-patient-card:hover,
+html[data-bs-theme="dark"] .tp-quick-tile:hover,
+html[data-bs-theme="dark"] .tp-user-action-row:hover,
+html[data-bs-theme="dark"] .tp-notif-item:hover,
+html[data-bs-theme="dark"] .tp-ns-type-row:hover:not(.is-disabled) {
+  background: var(--tp-dm-surface-hover) !important;
+  border-color: #6366f1 !important;
+}
+
+html[data-bs-theme="dark"] .tp-notif-item.is-unread {
+  background: rgba(99, 102, 241, 0.14) !important;
+  border-color: rgba(99, 102, 241, 0.35) !important;
+}
+
+html[data-bs-theme="dark"] .tp-ms-tabs {
+  background: var(--tp-dm-bg) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .tp-ms-tab-btn.is-active {
+  background: var(--tp-dm-surface) !important;
+  color: #a5b4fc !important;
+}
+
+html[data-bs-theme="dark"] .tp-ms-input,
+html[data-bs-theme="dark"] .tp-cnud-input,
+html[data-bs-theme="dark"] .tp-clm-search-input,
+html[data-bs-theme="dark"] .tp-scm-search-input,
+html[data-bs-theme="dark"] .tp-np-input {
+  background: var(--tp-dm-bg) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .tp-ms-input:disabled {
+  background: var(--tp-dm-surface-alt) !important;
+  color: var(--tp-dm-muted) !important;
+}
+
+html[data-bs-theme="dark"] .tp-la-table-wrap,
+html[data-bs-theme="dark"] .tp-ud-table-wrap,
+html[data-bs-theme="dark"] .tp-clm-table-wrap,
+html[data-bs-theme="dark"] .tp-np-table-wrap {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+/* 2. Global PrimeNG DataTable & Paginator in Dark Mode */
+html[data-bs-theme="dark"] .p-datatable .p-datatable-thead > tr > th {
+  background: var(--tp-dm-surface-alt) !important;
+  color: var(--tp-dm-text-2) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .p-datatable .p-datatable-tbody > tr {
+  background: var(--tp-dm-surface) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .p-datatable .p-datatable-tbody > tr.is-unread {
+  background: rgba(99, 102, 241, 0.1) !important;
+}
+
+html[data-bs-theme="dark"] .p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .p-datatable .p-datatable-tbody > tr:hover {
+  background: var(--tp-dm-surface-hover) !important;
+}
+
+html[data-bs-theme="dark"] .p-paginator {
+  background: transparent !important;
+  color: var(--tp-dm-muted) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .p-paginator .p-paginator-pages .p-paginator-page,
+html[data-bs-theme="dark"] .p-paginator .p-paginator-first,
+html[data-bs-theme="dark"] .p-paginator .p-paginator-prev,
+html[data-bs-theme="dark"] .p-paginator .p-paginator-next,
+html[data-bs-theme="dark"] .p-paginator .p-paginator-last {
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background: rgba(99, 102, 241, 0.25) !important;
+  color: #c7d2fe !important;
+}
+
+/* 3. Datepicker Dark Mode */
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker,
+html[data-bs-theme="dark"] .tp-bs-datepicker.bs-datepicker {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.7) !important;
+}
+
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-head,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-head {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-head button,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-head button {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-head button.previous,
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-head button.next,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-head button.previous,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-head button.next {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-body table td,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-body table td {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-body table td span:hover:not(.disabled):not(.selected),
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-body table td span:hover:not(.disabled):not(.selected) {
+  background: var(--tp-dm-surface-hover) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-body table td span.is-other-month,
+html[data-bs-theme="dark"] bs-datepicker-container .bs-datepicker-body table td span.disabled,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-body table td span.is-other-month,
+html[data-bs-theme="dark"] .tp-bs-datepicker .bs-datepicker-body table td span.disabled {
+  color: #475569 !important;
+}
+
+/* 4. Appointment FullCalendar & Toolbar in Dark Mode */
+html[data-bs-theme="dark"] .calendar-card,
+html[data-bs-theme="dark"] .patient-card {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .dental-header-v3 {
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%) !important;
+  box-shadow: 0 18px 36px -12px rgba(2, 6, 23, 0.6) !important;
+}
+
+html[data-bs-theme="dark"] .dental-header-v3 .glass-master-card {
+  background: rgba(30, 41, 59, 0.58) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+html[data-bs-theme="dark"] .dental-header-v3 .btn-prime-add {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .dental-header-v3 .btn-prime-add i,
+html[data-bs-theme="dark"] .dental-header-v3 .btn-prime-add .icon-inner i {
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .tp-fc-toolbar {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-title,
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-today-btn,
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-zoom-value {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-nav-btn,
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-today-btn,
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-zoom-group {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .tp-fc-toolbar .tp-fc-zoom-value {
+  background: var(--tp-dm-surface-alt) !important;
+}
+
+html[data-bs-theme="dark"] .fc-theme-standard td,
+html[data-bs-theme="dark"] .fc-theme-standard th,
+html[data-bs-theme="dark"] .fc-theme-standard .fc-scrollgrid {
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .fc .fc-col-header-cell {
+  background: var(--tp-dm-surface-alt) !important;
+}
+
+html[data-bs-theme="dark"] .fc .fc-col-header-cell-cushion,
+html[data-bs-theme="dark"] .fc .fc-timegrid-axis-cushion,
+html[data-bs-theme="dark"] .fc .fc-timegrid-slot-label-cushion,
+html[data-bs-theme="dark"] .fc .fc-daygrid-day-number {
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .fc .fc-day-today {
+  background: rgba(99, 102, 241, 0.08) !important;
+}
+
+html[data-bs-theme="dark"] .tp-drag-edge-pill,
+html[data-bs-theme="dark"] .quick-status-dropdown-3d {
+  background: rgba(30, 41, 59, 0.96) !important;
+  border-color: var(--tp-dm-border-strong) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .quick-status-dropdown-3d .status-btn-item {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .quick-status-dropdown-3d .status-label {
+  color: var(--tp-dm-text) !important;
+}
+
+/* 5. Customer, Employee, Procedure, Examination & EMR Pages in Dark Mode */
+html[data-bs-theme="dark"] .card-luxury-super,
+html[data-bs-theme="dark"] .luxury-control-card,
+html[data-bs-theme="dark"] .luxury-table-container,
+html[data-bs-theme="dark"] .luxury-drawer,
+html[data-bs-theme="dark"] .premium-filter-card,
+html[data-bs-theme="dark"] .premium-card,
+html[data-bs-theme="dark"] .ultimate-luxury-card,
+html[data-bs-theme="dark"] .crystal-relation-card,
+html[data-bs-theme="dark"] .tp-data-card,
+html[data-bs-theme="dark"] .face-action-card,
+html[data-bs-theme="dark"] .luxury-header-card {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .drawer-header,
+html[data-bs-theme="dark"] .drawer-footer,
+html[data-bs-theme="dark"] .tp-view-toolbar,
+html[data-bs-theme="dark"] .relation-item-row,
+html[data-bs-theme="dark"] .family-cluster-zone,
+html[data-bs-theme="dark"] .ultimate-sticky-header-wrapper {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .relation-item-row:hover {
+  background: var(--tp-dm-surface-hover) !important;
+}
+
+html[data-bs-theme="dark"] .luxury-text-input,
+html[data-bs-theme="dark"] .form-control-premium,
+html[data-bs-theme="dark"] .form-select-premium,
+html[data-bs-theme="dark"] .drawer-input-luxury,
+html[data-bs-theme="dark"] .select-emulate-btn,
+html[data-bs-theme="dark"] .luxury-menu-panel,
+html[data-bs-theme="dark"] .luxury-menu-panel.show {
+  background: var(--tp-dm-bg) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .luxury-item {
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .luxury-item:hover {
+  background: rgba(99, 102, 241, 0.18) !important;
+  color: #a5b4fc !important;
+}
+
+html[data-bs-theme="dark"] .text-slate-dark,
+html[data-bs-theme="dark"] .text-dark-bold,
+html[data-bs-theme="dark"] .rel-cus-name,
+html[data-bs-theme="dark"] .tp-card-title,
+html[data-bs-theme="dark"] .badge-luxury-connected {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .badge-luxury-connected {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .mobile-jump-nav-bar,
+html[data-bs-theme="dark"] .mobile-sticky-bottom-bar {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .mobile-jump-nav-bar .btn-nav-pill:not(.active-pill) {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+/* 6. Deep Overrides for Hardcoded Light Cards, Tables, Inputs & Badges */
+html[data-bs-theme="dark"] .tp-tbm-status-pill .tp-tbm-time {
+  color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] .fc .fc-col-header-cell.fc-day-today {
+  background: rgba(99, 102, 241, 0.22) !important;
+}
+
+html[data-bs-theme="dark"] .app-main .card,
+html[data-bs-theme="dark"] .app-main .card-custom,
+html[data-bs-theme="dark"] .app-main .card-body,
+html[data-bs-theme="dark"] .luxury-kpi-card,
+html[data-bs-theme="dark"] .luxury-card,
+html[data-bs-theme="dark"] .stat-card,
+html[data-bs-theme="dark"] .kpi-card,
+html[data-bs-theme="dark"] .summary-card,
+html[data-bs-theme="dark"] .search-card,
+html[data-bs-theme="dark"] .filter-card,
+html[data-bs-theme="dark"] .bulk-action-bar,
+html[data-bs-theme="dark"] .batch-progress-bar,
+html[data-bs-theme="dark"] .tp-view-switcher,
+html[data-bs-theme="dark"] .premium-search-bar {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .luxury-kpi-card .luxury-kpi-title {
+  color: var(--tp-dm-muted) !important;
+}
+
+html[data-bs-theme="dark"] .luxury-kpi-card .luxury-kpi-number:not(.text-success):not(.text-danger):not(.text-warning) {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .tp-switch-btn:not(.active) {
+  background: transparent !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .tp-switch-btn.active {
+  background: rgba(99, 102, 241, 0.24) !important;
+  color: #c7d2fe !important;
+}
+
+html[data-bs-theme="dark"] .luxury-container,
+html[data-bs-theme="dark"] .super-luxury-container,
+html[data-bs-theme="dark"] .treatment-list-wrapper,
+html[data-bs-theme="dark"] .emr-list-wrapper {
+  background: transparent !important;
+}
+
+html[data-bs-theme="dark"] .app-main input.form-control,
+html[data-bs-theme="dark"] .app-main select.form-select,
+html[data-bs-theme="dark"] .app-main select.form-control,
+html[data-bs-theme="dark"] .app-main textarea.form-control,
+html[data-bs-theme="dark"] .app-main .input-group-text,
+html[data-bs-theme="dark"] .app-main .premium-input-group,
+html[data-bs-theme="dark"] .app-main .input-group-luxury,
+html[data-bs-theme="dark"] .search-input-premium,
+html[data-bs-theme="dark"] .input-luxury,
+html[data-bs-theme="dark"] .select-luxury,
+html[data-bs-theme="dark"] .search-select-wrapper select {
+  background: var(--tp-dm-bg) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .app-main input::placeholder,
+html[data-bs-theme="dark"] .search-input-premium::placeholder,
+html[data-bs-theme="dark"] .input-luxury::placeholder {
+  color: var(--tp-dm-muted) !important;
+}
+
+/* High-specificity PrimeNG & HTML Table Headers + Rows */
+html[data-bs-theme="dark"] .custom-luxury-table .p-datatable .p-datatable-thead > tr > th,
+html[data-bs-theme="dark"] .luxury-table-container .p-datatable .p-datatable-thead > tr > th,
+html[data-bs-theme="dark"] .app-main .p-datatable .p-datatable-thead > tr > th,
+html[data-bs-theme="dark"] .app-main table.table-premium thead th,
+html[data-bs-theme="dark"] .app-main table thead th {
+  background: var(--tp-dm-surface-alt) !important;
+  background-color: var(--tp-dm-surface-alt) !important;
+  color: var(--tp-dm-text-2) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .custom-luxury-table .p-datatable .p-datatable-tbody > tr,
+html[data-bs-theme="dark"] .app-main .p-datatable .p-datatable-tbody > tr,
+html[data-bs-theme="dark"] .app-main table tbody tr {
+  background: var(--tp-dm-surface) !important;
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .app-main .p-datatable .p-datatable-tbody > tr:hover,
+html[data-bs-theme="dark"] .app-main table tbody tr:hover {
+  background: var(--tp-dm-surface-hover) !important;
+}
+
+html[data-bs-theme="dark"] .app-main .p-datatable .p-datatable-tbody > tr > td,
+html[data-bs-theme="dark"] .app-main table tbody td {
+  color: var(--tp-dm-text) !important;
+  border-color: var(--tp-dm-border) !important;
+}
+
+/* Fix dark text inside table cells */
+html[data-bs-theme="dark"] .app-main .p-datatable-tbody > tr > td .fw-bold,
+html[data-bs-theme="dark"] .app-main .p-datatable-tbody > tr > td .fw-bolder,
+html[data-bs-theme="dark"] .app-main .p-datatable-tbody > tr > td strong,
+html[data-bs-theme="dark"] .app-main .p-datatable-tbody > tr > td a:not(.btn),
+html[data-bs-theme="dark"] .app-main .p-datatable-tbody > tr > td .text-dark,
+html[data-bs-theme="dark"] .app-main .text-dark,
+html[data-bs-theme="dark"] .emp-name,
+html[data-bs-theme="dark"] .emp-profile-cell .emp-name,
+html[data-bs-theme="dark"] .cus-name,
+html[data-bs-theme="dark"] .patient-name,
+html[data-bs-theme="dark"] .patient-profile-cell .patient-name {
+  color: var(--tp-dm-text) !important;
+}
+
+html[data-bs-theme="dark"] .emp-cccd,
+html[data-bs-theme="dark"] .contact-meta,
+html[data-bs-theme="dark"] .text-muted-premium {
+  color: var(--tp-dm-muted) !important;
+}
+
+/* Badges, Pills, Action Buttons & Nav Tabs */
+html[data-bs-theme="dark"] .badge-code,
+html[data-bs-theme="dark"] .unit-badge,
+html[data-bs-theme="dark"] .unit-pill,
+html[data-bs-theme="dark"] .badge-role-tag,
+html[data-bs-theme="dark"] .btn-action-table,
+html[data-bs-theme="dark"] .btn-premium-outline,
+html[data-bs-theme="dark"] .btn-secondary-luxury,
+html[data-bs-theme="dark"] .luxury-action-dock-always button,
+html[data-bs-theme="dark"] .action-buttons button,
+html[data-bs-theme="dark"] .app-main .nav-tabs .nav-link:not(.active) {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-text-2) !important;
+}
+
+html[data-bs-theme="dark"] .app-main .nav-tabs {
+  border-color: var(--tp-dm-border) !important;
+}
+
+html[data-bs-theme="dark"] .app-main .nav-tabs .nav-link.active {
+  background: var(--tp-dm-surface) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: #a5b4fc !important;
+}
+
+html[data-bs-theme="dark"] .btn-quick-sync-icon {
+  background: var(--tp-dm-surface-alt) !important;
+  border-color: var(--tp-dm-border) !important;
+  color: var(--tp-dm-muted) !important;
+}
+
+html[data-bs-theme="dark"] .emr-pending-quick-btn:not(.is-active) {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fca5a5 !important;
+}
+
+/* 7. Sidebar & App Header Dark Mode */
+html[data-bs-theme="dark"] #kt_app_sidebar,
+html[data-bs-theme="dark"] .app-sidebar,
+html[data-bs-theme="dark"] .aside,
+html[data-bs-theme="dark"] .aside-dark {
+  background: #0f172a !important;
+  border-right: 1px solid #1e293b !important;
+  box-shadow: 4px 0 24px rgba(2, 6, 23, 0.45) !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_logo,
+html[data-bs-theme="dark"] .aside-logo {
+  background: rgba(15, 23, 42, 0.94) !important;
+  border-bottom: 1px solid #1e293b !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_header,
+html[data-bs-theme="dark"] .app-header {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-bottom: 1px solid #1e293b !important;
+}
+
+html[data-bs-theme="dark"] .tp-header-brand .tp-brand-title,
+html[data-bs-theme="dark"] .tp-header-brand .tp-brand-name,
+html[data-bs-theme="dark"] .tp-header-brand .tp-lux-title,
+html[data-bs-theme="dark"] .rigo-brand-title {
+  color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] .tp-header-brand .tp-lux-sub {
+  color: #818cf8 !important;
+}
+
+html[data-bs-theme="dark"] .tp-header-brand .tp-lux-seal {
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3), 0 0 0 2px #1e293b !important;
+}
+
+html[data-bs-theme="dark"] .tp-header-brand .tp-brand-sub,
+html[data-bs-theme="dark"] .rigo-brand-desc {
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_toggle {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .tp-menu-section-label,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .tp-menu-section-label span {
+  color: #64748b !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-link .menu-title {
+  color: #cbd5e1 !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-link .menu-icon {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-link .menu-icon i {
+  background: transparent !important;
+  border: none !important;
+  color: inherit !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-link:hover:not(.active):not(.router-link-active) {
+  background: #1e293b !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-link:hover:not(.active):not(.router-link-active) .menu-title {
+  color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-link:hover:not(.active):not(.router-link-active) .menu-icon {
+  color: #a5b4fc !important;
+  border-color: #4f46e5 !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.active,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.router-link-active {
+  background: rgba(99, 102, 241, 0.2) !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.active .menu-title,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.router-link-active .menu-title {
+  color: #c7d2fe !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.active .menu-icon,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.router-link-active .menu-icon {
+  background: #4f46e5 !important;
+  border-color: #6366f1 !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.active .menu-icon i,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item > .menu-link.router-link-active .menu-icon i {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-sub .menu-link:hover:not(.active):not(.router-link-active) {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-sub .menu-link.active,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-sub .menu-link.router-link-active {
+  background: rgba(99, 102, 241, 0.2) !important;
+  border-color: rgba(99, 102, 241, 0.38) !important;
+}
+
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-sub .menu-link.active .menu-title,
+html[data-bs-theme="dark"] #kt_app_sidebar_menu .menu-item .menu-sub .menu-link.router-link-active .menu-title {
+  color: #c7d2fe !important;
+}
+
+html[data-bs-theme="dark"] .tp-rigo-footer {
+  border-top: 1px solid #1e293b !important;
+  background: transparent !important;
+}
+
+html[data-bs-theme="dark"] .rigo-brand-card {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html[data-bs-theme="dark"] .rigo-logo-box {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+}
+
+html[data-bs-theme="dark"] .rigo-logo-box svg path[fill="#0f172a"] {
+  fill: #e2e8f0 !important;
+}
+
+/* Menu Search Bar (Tìm chức năng... Ctrl K) */
+@property --tp-search-beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes tpSearchBeamSpin {
+  to {
+    --tp-search-beam-angle: 360deg;
+  }
+}
+
+.tp-search-box {
+  position: relative !important;
+  border-radius: 999px !important;
+}
+
+.tp-search-box::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--tp-search-beam-angle),
+    transparent 0deg 265deg,
+    rgba(99, 102, 241, 0.35) 300deg,
+    #38bdf8 335deg,
+    #6366f1 352deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: tpSearchBeamSpin 4s linear infinite;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.tp-search-box:hover::before,
+.tp-menu-search.is-open .tp-search-box::before {
+  opacity: 1;
+  animation-duration: 2.4s;
+}
+
+html[data-bs-theme="dark"] .tp-search-box,
+html[data-bs-theme="dark"] .tp-search-box:hover,
+html[data-bs-theme="dark"] .tp-menu-search.is-open .tp-search-box,
+html[data-bs-theme="dark"] .tp-search-box:focus-within {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  box-shadow: none !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-input {
+  background: transparent !important;
+  border: none !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-kbd {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-dropdown {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  box-shadow: 0 20px 44px -12px rgba(2, 6, 23, 0.7) !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-dropdown-header {
+  background: #162032 !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-item-title {
+  color: #f1f5f9 !important;
+}
+
+html[data-bs-theme="dark"] .tp-search-item:hover,
+html[data-bs-theme="dark"] .tp-search-item.is-active {
+  background: #263348 !important;
+}
+
+/* Dark Mode — <date-picker> & PrimeNG .p-datepicker */
+html[data-bs-theme="dark"] .date-pill-style .p-inputtext.luxury-text-input,
+html[data-bs-theme="dark"] .luxury-date-wrapper .p-inputtext {
+  background: #0f172a !important;
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-bs-theme="dark"] .date-pill-style .p-inputtext.luxury-text-input::placeholder,
+html[data-bs-theme="dark"] .luxury-date-wrapper .p-inputtext::placeholder {
+  color: #64748b !important;
+}
+
+html[data-bs-theme="dark"] .date-pill-style .p-inputtext.luxury-text-input:hover,
+html[data-bs-theme="dark"] .luxury-date-wrapper .p-inputtext:hover {
+  border-color: #475569 !important;
+}
+
+html[data-bs-theme="dark"] .date-pill-style .p-inputtext.luxury-text-input:focus,
+html[data-bs-theme="dark"] .luxury-date-wrapper .p-inputtext:focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2) !important;
+}
+
+html[data-bs-theme="dark"] .luxury-date-wrapper .p-datepicker-trigger,
+html[data-bs-theme="dark"] .luxury-date-wrapper .p-input-icon,
+html[data-bs-theme="dark"] .date-pill-style .p-calendar-w-btn .p-datepicker-trigger {
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker,
+html[data-bs-theme="dark"] .p-datepicker.luxury-calendar-popover {
+  background: #1e293b !important;
+  border: 1px solid #334155 !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header {
+  background: #162032 !important;
+  border-bottom: 1px solid #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month,
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year {
+  color: #f1f5f9 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month:enabled:hover,
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year:enabled:hover,
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-prev:enabled:hover,
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-next:enabled:hover {
+  background: #243247 !important;
+  color: #a5b4fc !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-prev,
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-header .p-datepicker-next {
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker table th {
+  color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker table td > span,
+html[data-bs-theme="dark"] .p-datepicker .p-monthpicker .p-monthpicker-month,
+html[data-bs-theme="dark"] .p-datepicker .p-yearpicker .p-yearpicker-year {
+  color: #e2e8f0 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker table td > span:not(.p-highlight):not(.p-disabled):hover,
+html[data-bs-theme="dark"] .p-datepicker .p-monthpicker .p-monthpicker-month:not(.p-highlight):not(.p-disabled):hover,
+html[data-bs-theme="dark"] .p-datepicker .p-yearpicker .p-yearpicker-year:not(.p-highlight):not(.p-disabled):hover {
+  background: #243247 !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker table td.p-datepicker-today > span:not(.p-highlight) {
+  background: rgba(99, 102, 241, 0.2) !important;
+  color: #c7d2fe !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker table td > span.p-highlight,
+html[data-bs-theme="dark"] .p-datepicker .p-monthpicker .p-monthpicker-month.p-highlight,
+html[data-bs-theme="dark"] .p-datepicker .p-yearpicker .p-yearpicker-year.p-highlight {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .p-datepicker .p-datepicker-buttonbar {
+  border-top: 1px solid #334155 !important;
+}
+
+html[data-bs-theme="dark"] .modal-header-custom {
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
 /* END */

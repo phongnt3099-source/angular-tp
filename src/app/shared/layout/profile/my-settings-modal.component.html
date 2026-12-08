@@ -1,265 +1,510 @@
-<div
-    appBsModal
-    #mySettingsModal="bs-modal"
-    (onShown)="onShown()"
-    class="modal fade"
-    tabindex="-1"
-    role="dialog"
-    aria-labelledby="myLargeModalLabel"
-    aria-hidden="true"
-    [config]="{ backdrop: 'static' }"
->
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+<div appBsModal #mySettingsModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="mySettingsModalLabel" aria-hidden="true" [config]="{ backdrop: 'static' }">
+    <div class="modal-dialog modal-dialog-centered tp-ms-dialog">
+        <div class="modal-content tp-ms-content">
             <form *ngIf="active" #mySettingsModalForm="ngForm" (ngSubmit)="save()">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'MySettings' | localize }}</span>
-                    </h5>
-                    <button type="button" class="btn-close" [attr.aria-label]="l('Close')" (click)="close()"></button>
-                </div>
-                <div class="modal-body" *ngIf="user">
-                    <tabset>
-                        <tab heading="{{ 'Profile' | localize }}">
-                            <div class="mb-5 mt-5">
-                                <label class="form-label required" for="Name">{{ 'FirstName' | localize }}</label>
-                                <input
-                                    id="Name"
-                                    #nameInput="ngModel"
-                                    class="form-control"
-                                    type="text"
-                                    name="Name"
-                                    [(ngModel)]="user.name"
-                                    required
-                                    maxlength="64"
-                                />
-                                <validation-messages [formCtrl]="nameInput"></validation-messages>
+                <div class="tp-ms-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="tp-ms-icon-squircle">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </span>
+                        <div>
+                            <h5 class="tp-ms-title m-0" id="mySettingsModalLabel">Hồ sơ &amp; Cài đặt cá nhân</h5>
+                            <div class="tp-ms-subtitle">
+                                Quản lý thông tin tài khoản, vai trò, chữ ký bác sĩ và bảo mật
                             </div>
-
-                            <div class="mb-5">
-                                <label class="form-label required" for="Surname">{{ 'Surname' | localize }}</label>
-                                <input
-                                    id="Surname"
-                                    #surnameInput="ngModel"
-                                    type="text"
-                                    name="Surname"
-                                    class="form-control"
-                                    [(ngModel)]="user.surname"
-                                    required
-                                    maxlength="64"
-                                />
-                                <validation-messages [formCtrl]="surnameInput"></validation-messages>
-                            </div>
-
-                            <div class="mb-5">
-                                <label class="form-label required" for="EmailAddress">{{ 'EmailAddress' | localize }}</label>
-                                <input
-                                    id="EmailAddress"
-                                    #emailAddressInput="ngModel"
-                                    type="email"
-                                    name="EmailAddress"
-                                    class="form-control"
-                                    [(ngModel)]="user.emailAddress"
-                                    required
-                                    email
-                                    maxlength="256"
-                                />
-                                <validation-messages [formCtrl]="emailAddressInput"></validation-messages>
-                            </div>
-                            <div *ngIf="smsEnabled">
-                                <div class="mb-5">
-                                    <label class="form-label">{{ 'PhoneNumber' | localize }}</label>
-                                    <div class="input-group">
-                                        <input
-                                            type="text"
-                                            name="PhoneNumber"
-                                            class="form-control"
-                                            [(ngModel)]="user.phoneNumber"
-                                            maxlength="32"
-                                        />
-
-                                        <span id="SpanSmsVerificationUnverified" class="input-group-append">
-                                            <button
-                                                id="btnSmsVerification"
-                                                (click)="smsVerify()"
-                                                [disabled]="
-                                                    isPhoneNumberConfirmed && savedPhoneNumber == user.phoneNumber
-                                                "
-                                                class="btn btn-primary"
-                                                type="button"
-                                                tooltip="{{ 'YourPhoneNumberIsNotVerified' | localize }}"
-                                            >
-                                                <i class="fa fa-exclamation-triangle"></i>
-                                                {{ 'Verify' | localize }}
-                                            </button>
-                                        </span>
-
-                                        <div
-                                            *ngIf="isPhoneNumberConfirmed && savedPhoneNumber == user.phoneNumber"
-                                            class="input-group-append"
-                                            id="SpanSmsVerificationVerified"
-                                        >
-                                            <span
-                                                class="input-group-text"
-                                                tooltip="{{ 'YourPhoneNumberIsVerified' | localize }}"
-                                            >
-                                                <i
-                                                    class="la la-check label-success"
-                                                    [attr.aria-label]="l('Verified')"
-                                                ></i>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mb-5">
-                                <label class="form-label required" for="UserName">{{ 'UserName' | localize }}</label>
-                                <input
-                                    id="UserName"
-                                    #userNameInput="ngModel"
-                                    type="text"
-                                    [disabled]="!canChangeUserName"
-                                    class="form-control"
-                                    [(ngModel)]="user.userName"
-                                    name="UserName"
-                                    required
-                                    maxlength="256"
-                                />
-                                <span class="form-text text-muted" *ngIf="!canChangeUserName">
-                                    {{ 'CanNotChangeAdminUserName' | localize }}
-                                </span>
-                                <validation-messages [formCtrl]="userNameInput"></validation-messages>
-                            </div>
-
-                            <div class="mb-5" *ngIf="showTimezoneSelection">
-                                <label for="Timezone" class="form-label">{{ 'Timezone' | localize }}</label>
-                                <timezone-combo
-                                    name="Timezone"
-                                    [(ngModel)]="user.timezone"
-                                    defaultTimezoneScope="{{ defaultTimezoneScope }}"
-                                ></timezone-combo>
-                            </div>
-
-                            <div *ngIf="!isMultiTenancyEnabled || isTwoFactorLoginEnabledForApplication">
-                                <div class="mb-5">
-                                    <div *ngIf="isGoogleAuthenticatorEnabled; else googleAuthenticatorEnabled">
-                                        <div class="mb-3 fw-semibold">
-                                            <h4
-                                                class="fw-bold fs-3 d-flex align-items-center"
-                                                style="color: #2b9348 !important"
-                                            >
-                                                <i class="fa-solid fa-lock me-2"></i>
-                                                {{ 'AuthenticatorAppEnabled' | localize }}
-                                            </h4>
-                                            <span class="form-text text-muted">
-                                                {{ 'AuthenticatorAppEnabledDescription' | localize }}
-                                            </span>
-                                        </div>
-                                        <button
-                                            (click)="viewRecoveryCodesModal.show()"
-                                            type="button"
-                                            id="btnViewRecoveryCodes"
-                                            class="btn btn-primary btn-sm"
-                                        >
-                                            {{ 'ViewRecoveryCodes' | localize }}
-                                        </button>
-                                        <button
-                                            (click)="verifyCodeModal.show()"
-                                            type="button"
-                                            id="btnRemoveAuthenticator"
-                                            class="btn btn-danger btn-sm"
-                                        >
-                                            {{ 'DisableAuthenticatorApp' | localize }}
-                                        </button>
-                                    </div>
-
-                                    <ng-template #googleAuthenticatorEnabled>
-                                        <div
-                                            class="notice d-flex bg-light-primary rounded border-primary border border-dashed p-6"
-                                        >
-                                            <!--begin::Icon-->
-                                            <!--begin::Svg Icon | path: icons/duotune/general/gen048.svg-->
-                                            <span class="svg-icon svg-icon-2tx svg-icon-primary me-4">
-                                                <svg
-                                                    width="24"
-                                                    height="24"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                >
-                                                    <path
-                                                        opacity="0.3"
-                                                        d="M20.5543 4.37824L12.1798 2.02473C12.0626 1.99176 11.9376 1.99176 11.8203 2.02473L3.44572 4.37824C3.18118 4.45258 3 4.6807 3 4.93945V13.569C3 14.6914 3.48509 15.8404 4.4417 16.984C5.17231 17.8575 6.18314 18.7345 7.446 19.5909C9.56752 21.0295 11.6566 21.912 11.7445 21.9488C11.8258 21.9829 11.9129 22 12.0001 22C12.0872 22 12.1744 21.983 12.2557 21.9488C12.3435 21.912 14.4326 21.0295 16.5541 19.5909C17.8169 18.7345 18.8277 17.8575 19.5584 16.984C20.515 15.8404 21 14.6914 21 13.569V4.93945C21 4.6807 20.8189 4.45258 20.5543 4.37824Z"
-                                                        fill="currentColor"
-                                                    ></path>
-                                                    <path
-                                                        d="M10.5606 11.3042L9.57283 10.3018C9.28174 10.0065 8.80522 10.0065 8.51412 10.3018C8.22897 10.5912 8.22897 11.0559 8.51412 11.3452L10.4182 13.2773C10.8099 13.6747 11.451 13.6747 11.8427 13.2773L15.4859 9.58051C15.771 9.29117 15.771 8.82648 15.4859 8.53714C15.1948 8.24176 14.7183 8.24176 14.4272 8.53714L11.7002 11.3042C11.3869 11.6221 10.874 11.6221 10.5606 11.3042Z"
-                                                        fill="currentColor"
-                                                    ></path>
-                                                </svg>
-                                            </span>
-                                            <!--end::Svg Icon-->
-                                            <!--end::Icon-->
-                                            <!--begin::Wrapper-->
-                                            <div class="d-flex flex-stack flex-grow-1 flex-wrap flex-md-nowrap">
-                                                <!--begin::Content-->
-                                                <div class="mb-3 mb-md-0 fw-semibold">
-                                                    <h4 class="text-gray-900 fw-bold">
-                                                        {{ 'EnableAuthenticatorApp' | localize }}
-                                                    </h4>
-                                                    <div class="fs-6 text-gray-700 pe-7">
-                                                        {{ 'EnableAuthenticatorAppDescription' | localize }}
-                                                    </div>
-                                                </div>
-                                                <!--end::Content-->
-                                                <!--begin::Action-->
-                                                <button
-                                                    type="button"
-                                                    (click)="enableTwoFactorAuthentication()"
-                                                    class="btn btn-primary px-6 align-self-center text-nowrap"
-                                                    id="enableTwoFactorAuthenticationButton"
-                                                >
-                                                    {{ 'Enable' | localize }}
-                                                </button>
-                                                <!--end::Action-->
-                                            </div>
-                                            <!--end::Wrapper-->
-                                        </div>
-                                    </ng-template>
-                                </div>
-                            </div>
-                        </tab>
-                    </tabset>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light-primary fw-bold" (click)="close()" [disabled]="saving">
-                        {{ 'Cancel' | localize }}
+                        </div>
+                    </div>
+                    <button type="button" class="tp-ms-close-btn" aria-label="Đóng" (click)="close()">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
-                    <button
-                        type="submit"
-                        class="btn btn-primary fw-bold"
-                        [disabled]="!mySettingsModalForm.form.valid || saving"
-                    >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                </div>
+
+                <div class="tp-ms-body" *ngIf="user">
+                    <!-- Identity & Roles Card -->
+                    <div class="tp-ms-identity-card">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <div class="tp-ms-avatar">
+                                <img [src]="profilePicture" alt="Avatar" />
+                                <span class="tp-ms-online-dot" title="Đang hoạt động"></span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="tp-ms-fullname">{{ user.surname }} {{ user.name }}</span>
+                                    <span class="tp-ms-username-pill">&#64;{{ user.userName }}</span>
+                                </div>
+                                <div class="tp-ms-email-sub">{{ user.emailAddress }}</div>
+                            </div>
+                        </div>
+
+                        <div class="tp-ms-badges-wrap">
+                            <span class="tp-ms-role-chip" *ngFor="let role of assignedRoles">
+                                <i class="fa-solid fa-id-badge"></i>
+                                <span>{{ role }}</span>
+                            </span>
+                            <span class="tp-ms-status-chip" [class.is-emerald]="isGoogleAuthenticatorEnabled"
+                                [class.is-slate]="!isGoogleAuthenticatorEnabled">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>{{ isGoogleAuthenticatorEnabled ? '2FA Đã bật' : '2FA Chưa bật' }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Segmented Tabs -->
+                    <div class="tp-ms-tabs" role="tablist">
+                        <button type="button" class="tp-ms-tab-btn" [class.is-active]="activeTab === 'profile'"
+                            (click)="setActiveTab('profile')">
+                            <i class="fa-solid fa-address-card"></i>
+                            <span>Thông tin cá nhân</span>
+                        </button>
+                        <button *ngIf="canSign" type="button" class="tp-ms-tab-btn"
+                            [class.is-active]="activeTab === 'signature'" (click)="setActiveTab('signature')">
+                            <i class="fa-solid fa-signature"></i>
+                            <span>Chữ ký Bác sĩ</span>
+                        </button>
+                        <button type="button" class="tp-ms-tab-btn" [class.is-active]="activeTab === 'security'"
+                            (click)="setActiveTab('security')">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Bảo mật &amp; 2FA</span>
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: PROFILE -->
+                    <div class="tp-ms-tab-panel">
+                        <div *ngIf="activeTab === 'profile'" class="d-flex flex-column gap-4">
+                            <div class="tp-ms-grid-2">
+                                <div>
+                                    <label class="tp-ms-label" for="Surname">
+                                        Họ <span class="tp-ms-req">*</span>
+                                    </label>
+                                    <input id="Surname" #surnameInput="ngModel" type="text" name="Surname"
+                                        class="tp-ms-input" [(ngModel)]="user.surname" required maxlength="64" />
+                                    <validation-messages [formCtrl]="surnameInput"></validation-messages>
+                                </div>
+
+                                <div>
+                                    <label class="tp-ms-label" for="Name">
+                                        Tên <span class="tp-ms-req">*</span>
+                                    </label>
+                                    <input id="Name" #nameInput="ngModel" class="tp-ms-input" type="text" name="Name"
+                                        [(ngModel)]="user.name" required maxlength="64" />
+                                    <validation-messages [formCtrl]="nameInput"></validation-messages>
+                                </div>
+
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                        <label class="tp-ms-label mb-0" for="EmailAddress">
+                                            Địa chỉ Email <span class="tp-ms-req">*</span>
+                                        </label>
+                                        <span *ngIf="getEffectiveEmailConfirmed() === true"
+                                            class="tp-ms-email-badge is-verified">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>Đã xác thực</span>
+                                        </span>
+                                        <span *ngIf="getEffectiveEmailConfirmed() === false"
+                                            class="tp-ms-email-badge is-unverified">
+                                            <i class="fa-solid fa-circle-exclamation"></i>
+                                            <span>Chưa xác thực</span>
+                                        </span>
+                                    </div>
+                                    <input id="EmailAddress" #emailAddressInput="ngModel" type="email"
+                                        name="EmailAddress" class="tp-ms-input" [(ngModel)]="user.emailAddress" required
+                                        email maxlength="256" />
+                                    <validation-messages [formCtrl]="emailAddressInput"></validation-messages>
+                                </div>
+
+                                <div>
+                                    <label class="tp-ms-label" for="UserName">
+                                        Tên đăng nhập <span class="tp-ms-req">*</span>
+                                    </label>
+                                    <input id="UserName" #userNameInput="ngModel" type="text"
+                                        [disabled]="!canChangeUserName" class="tp-ms-input" [(ngModel)]="user.userName"
+                                        name="UserName" required maxlength="256" />
+                                    <div class="tp-ms-field-note" *ngIf="!canChangeUserName">
+                                        Không thể thay đổi tên đăng nhập mặc định của quản trị viên.
+                                    </div>
+                                    <validation-messages [formCtrl]="userNameInput"></validation-messages>
+                                </div>
+                            </div>
+
+                            <div *ngIf="smsEnabled">
+                                <label class="tp-ms-label">Số điện thoại</label>
+                                <div class="tp-ms-phone-row">
+                                    <input type="text" name="PhoneNumber" class="tp-ms-input"
+                                        [(ngModel)]="user.phoneNumber" maxlength="32"
+                                        placeholder="Nhập số điện thoại..." />
+                                    <button id="btnSmsVerification" (click)="smsVerify()"
+                                        [disabled]="isPhoneNumberConfirmed && savedPhoneNumber == user.phoneNumber"
+                                        class="tp-ms-verify-btn" type="button" tooltip="Xác thực số điện thoại qua SMS">
+                                        <i class="fa-solid fa-mobile-screen-button"></i>
+                                        <span>Xác thực</span>
+                                    </button>
+                                    <span *ngIf="isPhoneNumberConfirmed && savedPhoneNumber == user.phoneNumber"
+                                        class="tp-ms-verified-pill" id="SpanSmsVerificationVerified">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>Đã xác thực</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div *ngIf="showTimezoneSelection">
+                                <label for="Timezone" class="tp-ms-label">Múi giờ</label>
+                                <timezone-combo name="Timezone" [(ngModel)]="user.timezone"
+                                    defaultTimezoneScope="{{ defaultTimezoneScope }}"></timezone-combo>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: DOCTOR SIGNATURE SETUP -->
+                        <div *ngIf="activeTab === 'signature'" class="tp-ms-sig-section">
+                            <div class="tp-ms-grid-2">
+                                <div>
+                                    <label class="tp-ms-label" for="DoctorTitle">Học vị / Chức danh</label>
+                                    <select id="DoctorTitle" name="DoctorTitle" class="tp-ms-input"
+                                        [(ngModel)]="doctorConfig.doctoR_TITLE" [disabled]="isLoadingSignature">
+                                        <option value="Bác sĩ RHM">Bác sĩ RHM</option>
+                                        <option value="BS. CKI">BS. CKI</option>
+                                        <option value="BS. CKII">BS. CKII</option>
+                                        <option value="ThS. BS">ThS. BS</option>
+                                        <option value="TS. BS">TS. BS</option>
+                                        <option value="Điều dưỡng / Phụ tá">Điều dưỡng / Phụ tá</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="tp-ms-label" for="DoctorLicense">Số Chứng chỉ hành nghề (CCHN)</label>
+                                    <input id="DoctorLicense" name="DoctorLicense" type="text" class="tp-ms-input"
+                                        [(ngModel)]="doctorConfig.licensE_NUMBER" placeholder="VD: 001234/HCM-CCHN"
+                                        maxlength="64" [disabled]="isLoadingSignature" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="tp-ms-label" for="DoctorSpecialty">Chuyên khoa phụ trách</label>
+                                <select id="DoctorSpecialty" name="DoctorSpecialty" class="tp-ms-input"
+                                    [(ngModel)]="doctorConfig.specialty" [disabled]="isLoadingSignature">
+                                    <option value="Nha khoa Tổng quát">Nha khoa Tổng quát</option>
+                                    <option value="Chỉnh nha - Niềng răng">Chỉnh nha - Niềng răng</option>
+                                    <option value="Cấy ghép Implant">Cấy ghép Implant</option>
+                                    <option value="Phục hình thẩm mỹ">Phục hình thẩm mỹ</option>
+                                    <option value="Nội nha &amp; Điều trị tủy">Nội nha &amp; Điều trị tủy</option>
+                                    <option value="Nha khoa Trẻ em">Nha khoa Trẻ em</option>
+                                </select>
+                            </div>
+
+                            <div class="tp-ms-sig-studio">
+                                <div class="tp-ms-pad-card">
+                                    <div class="tp-ms-pad-toolbar">
+                                        <div class="tp-ms-mode-pills">
+                                            <button type="button" [class.is-active]="signatureMode === 'draw'"
+                                                [disabled]="isLoadingSignature" (click)="setSignatureMode('draw')">
+                                                <i class="fa-solid fa-pen-nib me-1"></i>Ký trực tiếp
+                                            </button>
+                                            <button type="button" [class.is-active]="signatureMode === 'upload'"
+                                                [disabled]="isLoadingSignature" (click)="setSignatureMode('upload')">
+                                                <i class="fa-solid fa-upload me-1"></i>Tải ảnh chữ ký
+                                            </button>
+                                        </div>
+
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="tp-ms-pen-colors" *ngIf="signatureMode === 'draw'">
+                                                <button type="button" class="tp-ms-color-dot"
+                                                    style="background: #1e3a8a" [disabled]="isLoadingSignature"
+                                                    [class.is-active]="penColor === '#1e3a8a'"
+                                                    (click)="setPenColor('#1e3a8a')" title="Mực xanh"></button>
+                                                <button type="button" class="tp-ms-color-dot"
+                                                    style="background: #0f172a" [disabled]="isLoadingSignature"
+                                                    [class.is-active]="penColor === '#0f172a'"
+                                                    (click)="setPenColor('#0f172a')" title="Mực đen"></button>
+                                                <button type="button" class="tp-ms-color-dot"
+                                                    style="background: #4338ca" [disabled]="isLoadingSignature"
+                                                    [class.is-active]="penColor === '#4338ca'"
+                                                    (click)="setPenColor('#4338ca')" title="Indigo"></button>
+                                            </div>
+
+                                            <button type="button" class="tp-ms-clear-btn"
+                                                [disabled]="isLoadingSignature" (click)="clearSignature()">
+                                                <i class="fa-solid fa-eraser"></i>
+                                                <span>Xóa</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="tp-ms-stroke-bar" *ngIf="signatureMode === 'draw'">
+                                        <div class="tp-ms-stroke-group">
+                                            <span class="tp-ms-stroke-label">Cỡ nét:</span>
+                                            <div class="tp-ms-stroke-pills">
+                                                <button type="button" *ngFor="let w of penWidths"
+                                                    [disabled]="isLoadingSignature"
+                                                    [class.is-active]="penWidth === w.value"
+                                                    (click)="setPenWidth(w.value)" [title]="w.label">
+                                                    <span class="tp-ms-size-dot" [style.width.px]="w.dotSize"
+                                                        [style.height.px]="w.dotSize"></span>
+                                                    <span>{{ w.label }}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="tp-ms-stroke-group">
+                                            <span class="tp-ms-stroke-label">Độ đậm:</span>
+                                            <div class="tp-ms-stroke-pills">
+                                                <button type="button" *ngFor="let op of penOpacities"
+                                                    [disabled]="isLoadingSignature"
+                                                    [class.is-active]="penOpacity === op.value"
+                                                    (click)="setPenOpacity(op.value)">
+                                                    <span>{{ op.label }}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="tp-ms-canvas-box" *ngIf="signatureMode === 'draw'">
+                                        <button type="button" class="tp-ms-canvas-expand-btn"
+                                            *ngIf="!isLoadingSignature" (click)="openFullscreenSignature()"
+                                            title="Phóng to khung ký" aria-label="Phóng to khung ký">
+                                            <i class="fa-solid fa-expand"></i>
+                                        </button>
+                                        <canvas #signatureCanvas (pointerdown)="onSignaturePointerDown($event)"
+                                            (pointermove)="onSignaturePointerMove($event)"
+                                            (pointerup)="onSignaturePointerUp()"
+                                            (pointerleave)="onSignaturePointerUp()"></canvas>
+
+                                        <!-- Loading Overlay khi đang tải & giải mã chữ ký từ MinIO -->
+                                        <div class="tp-ms-sig-loading-overlay" *ngIf="isLoadingSignature">
+                                            <div class="tp-ms-spinner"></div>
+                                            <span>Đang tải &amp; giải mã chữ ký...</span>
+                                        </div>
+
+                                        <div class="tp-ms-canvas-placeholder"
+                                            *ngIf="!isLoadingSignature && !doctorConfig.signaturE_DATA_URL && !isDrawing">
+                                            <i class="fa-solid fa-signature"></i>
+                                            <span>Ký tên bằng chuột hoặc cảm ứng tại đây</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="tp-ms-upload-box" *ngIf="signatureMode === 'upload'"
+                                        [class.is-disabled]="isLoadingSignature"
+                                        (click)="!isLoadingSignature && sigFileInput.click()">
+                                        <input #sigFileInput type="file" accept="image/png,image/jpeg" class="d-none"
+                                            (change)="onSignatureFileChange($event)" />
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <div class="tp-ms-upload-title">Chọn ảnh chữ ký (PNG nền trong suốt)</div>
+                                        <div class="tp-ms-upload-sub">Hỗ trợ PNG, JPG • Khuyến nghị tỷ lệ ngang</div>
+                                    </div>
+                                </div>
+
+                                <div class="tp-ms-stamp-preview">
+                                    <div class="tp-ms-stamp-heading">Xem trước trên Phiếu khám / Đơn thuốc</div>
+                                    <div class="tp-ms-stamp-paper">
+                                        <div class="tp-ms-stamp-role">Bác sĩ điều trị</div>
+                                        <div class="tp-ms-stamp-sig-slot">
+                                            <div *ngIf="isLoadingSignature" class="tp-ms-sig-slot-skeleton">
+                                                <div class="tp-ms-spinner tp-ms-spinner-sm"></div>
+                                                <span>Đang tải ảnh...</span>
+                                            </div>
+                                            <img *ngIf="!isLoadingSignature && doctorConfig.signaturE_DATA_URL"
+                                                [src]="doctorConfig.signaturE_DATA_URL" alt="Chữ ký bác sĩ" />
+                                            <span *ngIf="!isLoadingSignature && !doctorConfig.signaturE_DATA_URL">
+                                                Chưa có chữ ký
+                                            </span>
+                                        </div>
+                                        <div class="tp-ms-stamp-doctor-name">
+                                            {{ doctorConfig.doctoR_TITLE }} {{ user.surname }} {{ user.name }}
+                                        </div>
+                                        <div class="tp-ms-stamp-meta">
+                                            {{ doctorConfig.specialty }}
+                                            <ng-container *ngIf="doctorConfig.licensE_NUMBER">
+                                                • CCHN: {{ doctorConfig.licensE_NUMBER }}
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                    <div class="tp-ms-stamp-note">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                        <span>Chữ ký được mã hóa KMS và lưu trữ bảo mật trên hệ thống máy chủ.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: SECURITY & ROLES -->
+                        <div *ngIf="activeTab === 'security'" class="d-flex flex-column gap-4">
+                            <div *ngIf="!isMultiTenancyEnabled || isTwoFactorLoginEnabledForApplication"
+                                class="tp-ms-security-card" [class.is-enabled]="isGoogleAuthenticatorEnabled">
+                                <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+                                    <span class="tp-ms-sec-icon" [class.is-enabled]="isGoogleAuthenticatorEnabled">
+                                        <i class="fa-solid"
+                                            [ngClass]="isGoogleAuthenticatorEnabled ? 'fa-lock' : 'fa-shield-halved'"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="tp-ms-sec-title">
+                                            {{
+                                            isGoogleAuthenticatorEnabled
+                                            ? 'Xác thực 2 lớp (Google Authenticator) đang bật'
+                                            : 'Bật xác thực 2 lớp (Google Authenticator)'
+                                            }}
+                                        </div>
+                                        <div class="tp-ms-sec-sub">
+                                            {{
+                                            isGoogleAuthenticatorEnabled
+                                            ? 'Tài khoản của bạn được bảo vệ thêm một lớp mã OTP khi đăng nhập.'
+                                            : 'Tăng cường bảo mật hồ sơ bệnh án nha khoa bằng mã OTP trên điện thoại.'
+                                            }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tp-ms-sec-actions" *ngIf="isGoogleAuthenticatorEnabled">
+                                    <button (click)="viewRecoveryCodesModal.show()" type="button"
+                                        id="btnViewRecoveryCodes" class="tp-ms-btn-recovery">
+                                        <i class="fa-solid fa-key me-1"></i>Mã khôi phục
+                                    </button>
+                                    <button (click)="verifyCodeModal.show()" type="button" id="btnRemoveAuthenticator"
+                                        class="tp-ms-btn-disable">
+                                        <i class="fa-solid fa-ban me-1"></i>Tắt 2FA
+                                    </button>
+                                </div>
+
+                                <div class="tp-ms-sec-actions" *ngIf="!isGoogleAuthenticatorEnabled">
+                                    <button type="button" (click)="enableTwoFactorAuthentication()"
+                                        class="tp-ms-btn-enable" id="enableTwoFactorAuthenticationButton">
+                                        <i class="fa-solid fa-shield-halved me-1"></i>Kích hoạt ngay
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="tp-ms-info-grid">
+                                <div class="tp-ms-info-tile">
+                                    <div class="tp-ms-info-k">Vai trò (Roles)</div>
+                                    <div class="tp-ms-info-v">{{ assignedRoles.join(', ') || 'Thành viên' }}</div>
+                                </div>
+                                <div class="tp-ms-info-tile">
+                                    <div class="tp-ms-info-k">Chi nhánh / Tenant</div>
+                                    <div class="tp-ms-info-v">{{ appSession.tenancyName || 'Mặc định (Host)' }}</div>
+                                </div>
+                                <div class="tp-ms-info-tile">
+                                    <div class="tp-ms-info-k">Tên đăng nhập</div>
+                                    <div class="tp-ms-info-v">{{ user.userName }}</div>
+                                </div>
+                                <div class="tp-ms-info-tile">
+                                    <div class="tp-ms-info-k">Trạng thái Email</div>
+                                    <div
+                                        class="tp-ms-info-v d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                        <span class="text-truncate">{{ user.emailAddress }}</span>
+                                        <span *ngIf="getEffectiveEmailConfirmed() === true"
+                                            class="tp-ms-email-badge is-verified">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>Đã xác thực</span>
+                                        </span>
+                                        <span *ngIf="getEffectiveEmailConfirmed() === false"
+                                            class="tp-ms-email-badge is-unverified">
+                                            <i class="fa-solid fa-circle-exclamation"></i>
+                                            <span>Chưa xác thực</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tp-ms-footer">
+                    <button type="button" class="btn tp-ms-btn-cancel" (click)="close()" [disabled]="saving">
+                        Hủy
+                    </button>
+                    <button type="submit" class="btn tp-ms-btn-save"
+                        [disabled]="!mySettingsModalForm.form.valid || saving || isLoadingSignature">
+                        <i class="fa-solid fa-check"></i>
+                        <span>{{ saving ? 'Đang lưu...' : 'Lưu thay đổi' }}</span>
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-<smsVerificationModal
-    *ngIf="user"
-    #smsVerificationModal
-    (modalSave)="changePhoneNumberToVerified()"
-    [newPhoneNumber]="user.phoneNumber"
-></smsVerificationModal>
+
+<smsVerificationModal *ngIf="user" #smsVerificationModal (modalSave)="changePhoneNumberToVerified()"
+    [newPhoneNumber]="user.phoneNumber"></smsVerificationModal>
 
 <enableTwoFactorAuthenticationModal #enableTwoFactor (modalSave)="close()"></enableTwoFactorAuthenticationModal>
 
 <viewRecoveryCodesModal #viewRecoveryCodesModal></viewRecoveryCodesModal>
-<verifyCodeModal
-    #verifyCodeModal
-    (modalSave)="disableTwoFactorAuthentication(verifyCodeModal.verifyCodeInput)"
-></verifyCodeModal>
+<verifyCodeModal #verifyCodeModal (modalSave)="disableTwoFactorAuthentication(verifyCodeModal.verifyCodeInput)">
+</verifyCodeModal>
+
+<!-- Fullscreen Signature Pad Overlay -->
+<div class="tp-ms-fs-overlay" *ngIf="isFullscreenSign">
+    <div class="tp-ms-fs-card">
+        <div class="tp-ms-fs-header">
+            <div class="d-flex align-items-center gap-3">
+                <span class="tp-ms-fs-icon">
+                    <i class="fa-solid fa-signature"></i>
+                </span>
+                <div>
+                    <div class="tp-ms-fs-title">Khung ký tên mở rộng</div>
+                    <div class="tp-ms-fs-sub">Ký tên thoải mái bằng chuột hoặc bút cảm ứng, sau đó bấm Áp dụng</div>
+                </div>
+            </div>
+            <button type="button" class="tp-ms-fs-close" (click)="closeFullscreenSignature()" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="tp-ms-fs-toolbar">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div class="tp-ms-pen-colors">
+                    <button type="button" class="tp-ms-color-dot" style="background: #1e3a8a"
+                        [class.is-active]="penColor === '#1e3a8a'" (click)="setPenColor('#1e3a8a')"
+                        title="Mực xanh"></button>
+                    <button type="button" class="tp-ms-color-dot" style="background: #0f172a"
+                        [class.is-active]="penColor === '#0f172a'" (click)="setPenColor('#0f172a')"
+                        title="Mực đen"></button>
+                    <button type="button" class="tp-ms-color-dot" style="background: #4338ca"
+                        [class.is-active]="penColor === '#4338ca'" (click)="setPenColor('#4338ca')"
+                        title="Indigo"></button>
+                </div>
+
+                <div class="tp-ms-stroke-group">
+                    <span class="tp-ms-stroke-label">Cỡ nét:</span>
+                    <div class="tp-ms-stroke-pills">
+                        <button type="button" *ngFor="let w of penWidths" [class.is-active]="penWidth === w.value"
+                            (click)="setPenWidth(w.value)">
+                            <span class="tp-ms-size-dot" [style.width.px]="w.dotSize"
+                                [style.height.px]="w.dotSize"></span>
+                            <span>{{ w.label }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tp-ms-stroke-group">
+                    <span class="tp-ms-stroke-label">Độ đậm:</span>
+                    <div class="tp-ms-stroke-pills">
+                        <button type="button" *ngFor="let op of penOpacities"
+                            [class.is-active]="penOpacity === op.value" (click)="setPenOpacity(op.value)">
+                            <span>{{ op.label }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="tp-ms-clear-btn" (click)="clearSignature()">
+                <i class="fa-solid fa-eraser"></i>
+                <span>Xóa bảng ký</span>
+            </button>
+        </div>
+
+        <div class="tp-ms-fs-body">
+            <div class="tp-ms-fs-canvas-wrap">
+                <canvas #fullscreenCanvas (pointerdown)="onSignaturePointerDown($event)"
+                    (pointermove)="onSignaturePointerMove($event)" (pointerup)="onSignaturePointerUp()"
+                    (pointerleave)="onSignaturePointerUp()"></canvas>
+            </div>
+        </div>
+
+        <div class="tp-ms-fs-footer">
+            <button type="button" class="btn tp-ms-btn-cancel" (click)="closeFullscreenSignature()">Hủy</button>
+            <button type="button" class="btn tp-ms-btn-save" (click)="applyFullscreenSignature()">
+                <i class="fa-solid fa-check"></i>
+                <span>Áp dụng chữ ký</span>
+            </button>
+        </div>
+    </div>
+</div>

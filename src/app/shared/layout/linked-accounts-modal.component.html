@@ -4,26 +4,40 @@
     class="modal fade"
     tabindex="-1"
     role="dialog"
-    aria-labelledby="myLargeModalLabel"
+    aria-labelledby="linkedAccountsModalLabel"
     aria-hidden="true"
     [config]="{ keyboard: false }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">
-                    <span>{{ 'LinkedAccounts' | localize }}</span>
-                </h4>
-                <button class="btn btn-primary pull-right" (click)="manageLinkedAccounts()">
-                    <i class="fa fa-plus btn-md-icon"></i>
-                    <span class="d-none d-md-inline-block">
-                        {{ 'LinkNewAccount' | localize }}
+    <div class="modal-dialog modal-dialog-centered tp-la-dialog">
+        <div class="modal-content tp-la-content">
+            <div class="tp-la-header">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="tp-la-icon-squircle">
+                        <i class="fa-solid fa-link"></i>
                     </span>
-                </button>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h5 class="tp-la-title m-0" id="linkedAccountsModalLabel">Tài khoản liên kết</h5>
+                            <span class="tp-la-count-chip" *ngIf="primengTableHelper.totalRecordsCount > 0">
+                                {{ primengTableHelper.totalRecordsCount }}
+                            </span>
+                        </div>
+                        <div class="tp-la-subtitle">Chuyển đổi nhanh giữa các tài khoản đã liên kết</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="tp-la-add-btn" (click)="manageLinkedAccounts()">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="d-none d-sm-inline">Liên kết tài khoản mới</span>
+                    </button>
+                    <button type="button" class="tp-la-close-btn" aria-label="Đóng" (click)="close()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
-            <div class="modal-body">
-                <!--<Primeng-TurboTable-Start>-->
-                <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+
+            <div class="tp-la-body">
+                <div class="primeng-datatable-container tp-la-table-wrap" [busyIf]="primengTableHelper.isLoading">
                     <p-table
                         #dataTable
                         sortMode="multiple"
@@ -32,49 +46,69 @@
                         rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                         [paginator]="false"
                         [lazy]="true"
-                        [tableStyle]="{'min-width': '25rem'}"
+                        [tableStyle]="{ 'min-width': '25rem' }"
                     >
                         <ng-template pTemplate="header">
                             <tr>
-                                <th style="width: 20%">
-                                    {{ 'Actions' | localize }}
-                                </th>
-                                <th style="width: 65%" pSortableColumn="userName">
-                                    {{ 'UserName' | localize }}
+                                <th style="width: 55%" pSortableColumn="userName">
+                                    Tài khoản
                                     <p-sortIcon field="userName"></p-sortIcon>
                                 </th>
-                                <th style="width: 15%">
-                                    {{ 'Delete' | localize }}
+                                <th style="width: 30%" class="text-center">
+                                    Đăng nhập nhanh
+                                </th>
+                                <th style="width: 15%" class="text-center">
+                                    Gỡ liên kết
                                 </th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-record="$implicit">
                             <tr>
-                                <td style="width: 20%">
-                                    <button class="btn btn-sm btn-primary" (click)="switchToUser(record)">
-                                        <i class="fa fa-sign-in-alt"></i>
-                                        {{ 'LogIn' | localize }}
+                                <td>
+                                    <div class="tp-la-user-cell">
+                                        <span class="tp-la-avatar-initials">{{ getLinkedUserInitials(record) }}</span>
+                                        <div class="min-w-0">
+                                            <div class="tp-la-username">{{ record.username }}</div>
+                                            <div class="tp-la-tenant" *ngIf="record.tenancyName">
+                                                {{ record.tenancyName }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="tp-la-switch-btn" (click)="switchToUser(record)">
+                                        <i class="fa-solid fa-right-to-bracket"></i>
+                                        <span>Chuyển sang</span>
                                     </button>
                                 </td>
-                                <td style="width: 65%">
-                                    <span class="p-column-title">{{ 'UserName' | localize }}</span>
-                                    {{ getShownLinkedUserName(record) }}
-                                </td>
-                                <td style="width: 15%">
+                                <td class="text-center">
                                     <button
-                                        class="btn btn-outline-danger btn-sm btn-icon"
+                                        type="button"
+                                        class="tp-la-unlink-btn"
+                                        title="Gỡ liên kết tài khoản này"
                                         (click)="deleteLinkedUser(record)"
                                     >
-                                        <i class="fa fa-trash" [attr.aria-label]="l('Delete')"></i>
+                                        <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </td>
                             </tr>
                         </ng-template>
                     </p-table>
-                    <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
-                        {{ 'NoData' | localize }}
+
+                    <div class="tp-la-empty" *ngIf="primengTableHelper.totalRecordsCount == 0 && !primengTableHelper.isLoading">
+                        <div class="tp-la-empty-icon">
+                            <i class="fa-solid fa-link-slash"></i>
+                        </div>
+                        <div class="tp-la-empty-title">Chưa có tài khoản nào được liên kết</div>
+                        <div class="tp-la-empty-sub">Bấm "Liên kết tài khoản mới" để kết nối thêm tài khoản.</div>
                     </div>
-                    <div class="primeng-paging-container">
+
+                    <div
+                        class="primeng-paging-container"
+                        [class.d-none]="
+                            !primengTableHelper.totalRecordsCount || primengTableHelper.totalRecordsCount === 0
+                        "
+                    >
                         <p-paginator
                             [rows]="primengTableHelper.defaultRecordsCountPerPage"
                             #paginator
@@ -83,16 +117,16 @@
                             [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                             [showCurrentPageReport]="true"
                             [currentPageReportTemplate]="
-                                'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount
+                                'Tổng số: ' + primengTableHelper.totalRecordsCount + ' tài khoản'
                             "
                         ></p-paginator>
                     </div>
                 </div>
-                <!--<Primeng-TurboTable-End>-->
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light-primary fw-bold pull-right" (click)="close()">
-                    {{ 'Close' | localize }}
+
+            <div class="tp-la-footer">
+                <button type="button" class="btn tp-la-btn-close" (click)="close()">
+                    Đóng
                 </button>
             </div>
         </div>

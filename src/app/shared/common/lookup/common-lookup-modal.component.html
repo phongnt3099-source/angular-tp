@@ -4,40 +4,56 @@
     class="modal fade"
     tabindex="-1"
     role="dialog"
-    aria-labelledby="modal"
+    aria-labelledby="commonLookupModalLabel"
     (onShown)="shown()"
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">
-                    {{ options.title }}
-                </h4>
-                <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="l('Close')">
+    <div class="modal-dialog modal-dialog-centered tp-clm-dialog">
+        <div class="modal-content tp-clm-content">
+            <div class="tp-clm-header">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="tp-clm-icon-squircle">
+                        <i class="fa-solid fa-user-check"></i>
+                    </span>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h5 class="tp-clm-title m-0" id="commonLookupModalLabel">
+                                {{ options.title || 'Chọn người dùng' }}
+                            </h5>
+                            <span class="tp-clm-count-chip" *ngIf="primengTableHelper.totalRecordsCount > 0">
+                                {{ primengTableHelper.totalRecordsCount }}
+                            </span>
+                        </div>
+                        <div class="tp-clm-subtitle">Tìm kiếm và chọn tài khoản từ danh sách bên dưới</div>
+                    </div>
+                </div>
+                <button type="button" class="tp-clm-close-btn" aria-label="Đóng" (click)="close()">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="modal-body">
+
+            <div class="tp-clm-body">
                 <form novalidate (ngSubmit)="refreshTable()" autocomplete="new-password">
-                    <div *ngIf="options.isFilterEnabled" class="input-group mb-4">
-                        <input
-                            autoFocus
-                            [(ngModel)]="filterText"
-                            name="filterText"
-                            class="form-control"
-                            placeholder="{{ 'SearchWithThreeDot' | localize }}"
-                            type="text"
-                        />
-                        <div class="input-group-append">
-                            <button class="btn btn btn-primary" type="submit">
-                                <i class="flaticon-search-1" [attr.aria-label]="l('Search')"></i>
-                            </button>
+                    <div *ngIf="options.isFilterEnabled" class="tp-clm-search-bar">
+                        <div class="tp-clm-search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass tp-clm-search-icon"></i>
+                            <input
+                                autoFocus
+                                [(ngModel)]="filterText"
+                                name="filterText"
+                                class="tp-clm-search-input"
+                                placeholder="Nhập tên, họ hoặc email để tìm kiếm..."
+                                type="text"
+                            />
                         </div>
+                        <button class="tp-clm-search-btn" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Tìm kiếm</span>
+                        </button>
                     </div>
 
-                    <!--<Primeng-TurboTable-Start>-->
-                    <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                    <div class="primeng-datatable-container tp-clm-table-wrap" [busyIf]="primengTableHelper.isLoading">
                         <p-table
                             #dataTable
                             (onLazyLoad)="getRecordsIfNeeds($event)"
@@ -45,54 +61,56 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
-                            [tableStyle]="{'min-width': '25rem'}"
+                            [tableStyle]="{ 'min-width': '32rem' }"
                         >
                             <ng-template pTemplate="header">
                                 <tr>
-                                    <th style="width: 15%">
-                                        {{ 'Select' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'Name' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'Surname' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'Email' | localize }}
-                                    </th>
+                                    <th style="width: 18%" class="text-center">Chọn</th>
+                                    <th style="width: 28%">Tên</th>
+                                    <th style="width: 22%">Họ</th>
+                                    <th style="width: 32%">Email</th>
                                 </tr>
                             </ng-template>
                             <ng-template pTemplate="body" let-record="$implicit">
                                 <tr>
-                                    <td>
+                                    <td class="text-center">
                                         <button
-                                            class="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
+                                            type="button"
+                                            class="tp-clm-select-btn"
                                             (click)="selectItem(record)"
-                                            title="{{ 'Select' | localize }}"
+                                            title="Chọn"
                                         >
-                                            <i class="la la-chevron-circle-right" [attr.aria-label]="l('Select')"></i>
+                                            <i class="fa-solid fa-check"></i>
+                                            <span>Chọn</span>
                                         </button>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'Name' | localize }}</span>
-                                        {{ record.name }}
+                                        <span class="tp-clm-name">{{ record.name }}</span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'Surname' | localize }}</span>
-                                        {{ record.surname }}
+                                        <span class="tp-clm-surname">{{ record.surname }}</span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'Email' | localize }}</span>
-                                        {{ record.emailAddress }}
+                                        <span class="tp-clm-email">{{ record.emailAddress }}</span>
                                     </td>
                                 </tr>
                             </ng-template>
                         </p-table>
-                        <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
-                            {{ 'NoData' | localize }}
+
+                        <div class="tp-clm-empty" *ngIf="primengTableHelper.totalRecordsCount == 0 && !primengTableHelper.isLoading">
+                            <div class="tp-clm-empty-icon">
+                                <i class="fa-solid fa-magnifying-glass-minus"></i>
+                            </div>
+                            <div class="tp-clm-empty-title">Không tìm thấy dữ liệu phù hợp</div>
+                            <div class="tp-clm-empty-sub">Thử nhập từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh sách.</div>
                         </div>
-                        <div class="primeng-paging-container">
+
+                        <div
+                            class="primeng-paging-container"
+                            [class.d-none]="
+                                !primengTableHelper.totalRecordsCount || primengTableHelper.totalRecordsCount === 0
+                            "
+                        >
                             <p-paginator
                                 [rows]="primengTableHelper.defaultRecordsCountPerPage"
                                 #paginator
@@ -101,18 +119,17 @@
                                 [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                                 [showCurrentPageReport]="true"
                                 [currentPageReportTemplate]="
-                                    'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount
+                                    'Tổng số: ' + primengTableHelper.totalRecordsCount + ' kết quả'
                                 "
                             ></p-paginator>
                         </div>
                     </div>
-                    <!--<Primeng-TurboTable-End>-->
                 </form>
             </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light-primary fw-bold" (click)="close()">
-                    {{ 'Cancel' | localize }}
+            <div class="tp-clm-footer">
+                <button type="button" class="btn tp-clm-btn-cancel" (click)="close()">
+                    Đóng
                 </button>
             </div>
         </div>

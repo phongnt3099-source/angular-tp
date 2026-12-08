@@ -1,4 +1,4 @@
-﻿$ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 
 /* Tông màu nền và bo góc tổng thể */
 .bg-light-gray {
@@ -531,6 +531,166 @@ app-dropdown {
             font-weight: 700;
             border-radius: 20px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+    }
+}
+
+/* ==========================================
+   DARK MODE COMPATIBILITY — CREATE APPOINTMENT
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) {
+    .modal-content {
+        background-color: #1e293b !important;
+        border: 1px solid #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    .modal-body.bg-white,
+    .modal-footer.bg-white {
+        background-color: #1e293b !important;
+        color: #f1f5f9 !important;
+    }
+
+    .modal-footer {
+        border-top: 1px solid #334155 !important;
+    }
+
+    .border-end,
+    .border-top,
+    .border-bottom,
+    .border {
+        border-color: #334155 !important;
+    }
+
+    .bg-light-gray {
+        background-color: #162032 !important;
+    }
+
+    .text-muted {
+        color: #94a3b8 !important;
+    }
+
+    .text-dark,
+    .month-title {
+        color: #f1f5f9 !important;
+    }
+
+    .custom-calendar.bg-white {
+        background-color: #162032 !important;
+        border-color: #334155 !important;
+    }
+
+    .btn-nav-month {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &:hover:not([disabled]) {
+            background: #243247 !important;
+            border-color: #6366f1 !important;
+            color: #a5b4fc !important;
+        }
+    }
+
+    .day-name {
+        color: #94a3b8 !important;
+    }
+
+    .day-num {
+        color: #e2e8f0 !important;
+
+        &:hover:not(.disabled):not(.active) {
+            background: #243247 !important;
+        }
+
+        &.disabled {
+            background-color: rgba(15, 23, 42, 0.45) !important;
+            color: #475569 !important;
+
+            &.has-month .num-text,
+            &.has-month .month-badge {
+                color: #475569 !important;
+            }
+        }
+    }
+
+    .bg-light.border-dashed {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+    }
+
+    .hour-group.bg-white {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+
+    .slot-disabled {
+        background-color: #334155 !important;
+    }
+
+    .time-picker-container {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+    }
+
+    .time-separator {
+        color: #94a3b8 !important;
+    }
+
+    .range-time-badge {
+        background: rgba(99, 102, 241, 0.16) !important;
+        border-color: rgba(129, 140, 248, 0.4) !important;
+        color: #c7d2fe !important;
+
+        span {
+            color: #c7d2fe !important;
+        }
+    }
+
+    .time-chip-group .btn-outline-primary {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &:hover,
+        &:active {
+            background: #4f46e5 !important;
+            border-color: #6366f1 !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .input-group-text.bg-white {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+        color: #94a3b8 !important;
+    }
+
+    .form-control,
+    .form-select {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    .border.rounded.bg-white {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+
+        .bg-light {
+            background-color: #0f172a !important;
+        }
+    }
+
+    .modal-footer .btn-light {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &:hover {
+            background-color: #243247 !important;
+            color: #f1f5f9 !important;
         }
     }
 }

@@ -8,86 +8,137 @@
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog">
-        <div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered tp-cnud-dialog">
+        <div class="modal-content tp-cnud-content">
             <form *ngIf="active" #userDelegationForm="ngForm" novalidate (ngSubmit)="save()">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'DelegateNewUser' | localize }}</span>
-                    </h5>
-                    <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="l('Close')">
+                <div class="tp-cnud-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="tp-cnud-icon-squircle">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </span>
+                        <div>
+                            <h5 class="tp-cnud-title m-0" id="createOrEditModal">Ủy quyền người dùng mới</h5>
+                            <div class="tp-cnud-subtitle">Chọn tài khoản và thời gian hiệu lực ủy quyền</div>
+                        </div>
+                    </div>
+                    <button type="button" class="tp-cnud-close-btn" aria-label="Đóng" (click)="close()">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-5">
-                        <label class="form-label" for="UsernameOrEmailAddress">{{ 'Username' | localize }}</label>
-                        <div class="input-group" (click)="showCommonLookupModal()">
-                            <input
-                                name="UsernameOrEmailAddress"
-                                class="form-control"
-                                type="text"
-                                readonly="readonly"
-                                disabled="disabled"
-                                [value]="selectedUsername"
-                            />
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="button">{{ 'Search' | localize }}</button>
+
+                <div class="tp-cnud-body">
+                    <div>
+                        <label class="tp-cnud-label" for="UsernameOrEmailAddress">
+                            Người được ủy quyền <span class="tp-cnud-req">*</span>
+                        </label>
+                        <div
+                            class="tp-cnud-picker"
+                            [class.is-selected]="!!selectedUsername"
+                            (click)="showCommonLookupModal()"
+                        >
+                            <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+                                <span class="tp-cnud-picker-avatar" [class.has-user]="!!selectedUsername">
+                                    <ng-container *ngIf="selectedUsername; else emptyUserIcon">
+                                        {{ getSelectedUserInitials() }}
+                                    </ng-container>
+                                    <ng-template #emptyUserIcon>
+                                        <i class="fa-solid fa-user"></i>
+                                    </ng-template>
+                                </span>
+                                <div class="tp-cnud-picker-value" [class.is-placeholder]="!selectedUsername">
+                                    {{ selectedUsername || 'Nhấn để chọn người dùng...' }}
+                                </div>
+                                <input
+                                    id="UsernameOrEmailAddress"
+                                    name="UsernameOrEmailAddress"
+                                    type="hidden"
+                                    [value]="selectedUsername"
+                                />
+                            </div>
+                            <button type="button" class="tp-cnud-search-pill">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span>Tìm kiếm</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tp-cnud-date-grid">
+                        <div>
+                            <label class="tp-cnud-label" for="StartTime">
+                                Thời gian bắt đầu <span class="tp-cnud-req">*</span>
+                            </label>
+                            <div class="tp-cnud-input-wrap">
+                                <i class="fa-regular fa-calendar tp-cnud-input-icon"></i>
+                                <input
+                                    id="StartTime"
+                                    type="text"
+                                    name="StartTime"
+                                    class="tp-cnud-input"
+                                    placeholder="Chọn ngày bắt đầu"
+                                    bsDatepicker
+                                    datePickerLuxonModifier
+                                    [(date)]="userDelegation.startTime"
+                                    [(ngModel)]="userDelegation.startTime"
+                                    [maxDate]="userDelegation.endTime"
+                                    [bsConfig]="{
+                                        adaptivePosition: true,
+                                        showWeekNumbers: false,
+                                        containerClass: 'tp-bs-datepicker'
+                                    }"
+                                    autocomplete="new-password"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="tp-cnud-label" for="EndTime">
+                                Thời gian kết thúc <span class="tp-cnud-req">*</span>
+                            </label>
+                            <div class="tp-cnud-input-wrap">
+                                <i class="fa-regular fa-clock tp-cnud-input-icon is-end"></i>
+                                <input
+                                    id="EndTime"
+                                    type="text"
+                                    name="EndTime"
+                                    class="tp-cnud-input"
+                                    placeholder="Chọn ngày kết thúc"
+                                    bsDatepicker
+                                    datePickerLuxonModifier
+                                    [(date)]="userDelegation.endTime"
+                                    [(ngModel)]="userDelegation.endTime"
+                                    [minDate]="userDelegation.startTime"
+                                    [bsConfig]="{
+                                        adaptivePosition: true,
+                                        showWeekNumbers: false,
+                                        containerClass: 'tp-bs-datepicker'
+                                    }"
+                                    autocomplete="new-password"
+                                    required
+                                />
                             </div>
                         </div>
                     </div>
-                    <div class="mb-5">
-                        <label class="form-label" for="StartTime">{{ 'StartTime' | localize }}</label>
-                        <input
-                            id="StartTime"
-                            type="text"
-                            name="StartTime"
-                            class="form-control"
-                            bsDatepicker
-                            datePickerLuxonModifier
-                            [(date)]="userDelegation.startTime"
-                            [(ngModel)]="userDelegation.startTime"
-                            [maxDate]="userDelegation.endTime"
-                            [bsConfig]="{ adaptivePosition: true }"
-                            autocomplete="new-password"
-                            required
-                        />
-                    </div>
-                    <div class="mb-5">
-                        <label class="form-label" for="EndTime">{{ 'EndTime' | localize }}</label>
-                        <input
-                            id="EndTime"
-                            type="text"
-                            name="EndTime"
-                            class="form-control"
-                            bsDatepicker
-                            datePickerLuxonModifier
-                            [(date)]="userDelegation.endTime"
-                            [(ngModel)]="userDelegation.endTime"
-                            [minDate]="userDelegation.startTime"
-                            [bsConfig]="{ adaptivePosition: true }"
-                            autocomplete="new-password"
-                            required
-                        />
+
+                    <div class="tp-cnud-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Ủy quyền có hiệu lực từ đầu ngày bắt đầu đến hết ngày kết thúc đã chọn.</span>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button
-                        [disabled]="saving"
-                        type="button"
-                        class="btn btn-light-primary fw-bold"
-                        (click)="close()"
-                    >
-                        {{ 'Cancel' | localize }}
+
+                <div class="tp-cnud-footer">
+                    <button [disabled]="saving" type="button" class="btn tp-cnud-btn-cancel" (click)="close()">
+                        Hủy
                     </button>
                     <button
                         type="submit"
-                        class="btn btn-primary fw-bold"
+                        class="btn tp-cnud-btn-save"
                         [disabled]="!userDelegation.targetUserId || !userDelegationForm.form.valid"
                         [buttonBusy]="saving"
                         [busyText]="l('SavingWithThreeDot')"
                     >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                        <i class="fa-solid fa-check"></i>
+                        <span>Lưu ủy quyền</span>
                     </button>
                 </div>
             </form>

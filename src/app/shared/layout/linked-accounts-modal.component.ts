@@ -1,4 +1,4 @@
-﻿import { AbpMultiTenancyService } from 'abp-ng2-module';
+import { AbpMultiTenancyService } from 'abp-ng2-module';
 import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { LinkedAccountService } from '@app/shared/layout/linked-account.service';
 import { AppComponentBase } from '@shared/common/app-component-base';
@@ -13,6 +13,7 @@ import { finalize } from 'rxjs/operators';
 @Component({
     selector: 'linkedAccountsModal',
     templateUrl: './linked-accounts-modal.component.html',
+    styleUrls: ['./linked-accounts-modal.component.scss'],
 })
 export class LinkedAccountsModalComponent extends AppComponentBase {
     @ViewChild('linkedAccountsModal', { static: true }) modal: ModalDirective;
@@ -56,6 +57,11 @@ export class LinkedAccountsModalComponent extends AppComponentBase {
         return (linkedUser.tenantId ? linkedUser.tenancyName : '.') + '\\' + linkedUser.username;
     }
 
+    getLinkedUserInitials(linkedUser: LinkedUserDto): string {
+        const name = (linkedUser?.username || '').trim();
+        return name ? name.slice(0, 2).toUpperCase() : 'TK';
+    }
+
     deleteLinkedUser(linkedUser: LinkedUserDto): void {
         this.message.confirm(
             this.l('LinkedUserDeleteWarningMessage', linkedUser.username),
@@ -76,7 +82,7 @@ export class LinkedAccountsModalComponent extends AppComponentBase {
     }
 
     reloadPage(): void {
-        this.paginator.changePage(this.paginator.getPage());
+        this.paginator?.changePage(this.paginator.getPage());
     }
 
     manageLinkedAccounts(): void {

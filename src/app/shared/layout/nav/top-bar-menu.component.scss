@@ -1,0 +1,298 @@
+.tp-tbm-root {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.tp-tbm-quick-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.tp-tbm-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    .tp-tbm-pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        flex-shrink: 0;
+    }
+
+    .tp-tbm-sep {
+        color: #cbd5e1;
+        font-weight: 400;
+    }
+
+    .tp-tbm-time {
+        font-weight: 800;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.tp-tbm-divider {
+    width: 1px;
+    height: 20px;
+    background: #e2e8f0;
+    margin: 0 2px;
+}
+
+.tp-tbm-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155 !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+
+    i {
+        color: #4f46e5 !important;
+        opacity: 1 !important;
+        font-size: 12.5px;
+    }
+
+    &:hover {
+        background: #f8fafc;
+        border-color: #c7d2fe;
+        color: #4338ca !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px -6px rgba(79, 70, 229, 0.25);
+    }
+
+    &.is-primary {
+        background: #eef2ff;
+        border-color: #c7d2fe;
+        color: #4338ca !important;
+
+        &:hover {
+            background: #4f46e5;
+            border-color: #4f46e5;
+            color: #ffffff !important;
+
+            i {
+                color: #ffffff !important;
+            }
+        }
+    }
+
+    &.is-active {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #ffffff !important;
+
+        i {
+            color: #ffffff !important;
+        }
+    }
+
+    .tp-tbm-pending-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    &.is-active .tp-tbm-pending-pill {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: transparent;
+        color: #ffffff;
+    }
+}
+
+/* Horizontal Top Menu (when isTopMenuUsed = true) */
+.tp-tbm-menu {
+    .menu-item > .menu-link {
+        border-radius: 10px !important;
+        padding: 8px 13px !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        color: #475569 !important;
+        transition: all 0.16s ease;
+
+        .menu-icon {
+            color: #64748b !important;
+            margin-right: 7px;
+        }
+
+        &:hover {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+
+            .menu-icon {
+                color: #4f46e5 !important;
+            }
+        }
+
+        &.active {
+            background: #eef2ff !important;
+            color: #4338ca !important;
+
+            .menu-icon {
+                color: #4338ca !important;
+            }
+        }
+    }
+
+    .menu-sub-lg-dropdown {
+        border-radius: 14px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.2) !important;
+        padding: 8px !important;
+    }
+}
+
+/* Responsive compact spacing on lg/tablet landscape (992px - 1199px) */
+@media (max-width: 1199.98px) {
+    .tp-tbm-quick-strip {
+        gap: 6px;
+    }
+
+    .tp-tbm-status-pill,
+    .tp-tbm-quick-btn {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+}
+
+/* Dark Mode Compatibility */
+html[data-bs-theme="dark"] {
+    .tp-tbm-status-pill {
+        background: #1e293b;
+        border-color: #334155;
+        color: #cbd5e1;
+
+        .tp-tbm-sep {
+            color: #475569;
+        }
+
+        .tp-tbm-time {
+            color: #f8fafc;
+        }
+    }
+
+    .tp-tbm-divider {
+        background: #334155;
+    }
+
+    .tp-tbm-quick-btn {
+        background: #1e293b;
+        border-color: #334155;
+        color: #e2e8f0 !important;
+
+        i {
+            color: #818cf8 !important;
+        }
+
+        &:hover {
+            background: #263348;
+            border-color: #6366f1;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px -6px rgba(99, 102, 241, 0.45);
+        }
+
+        &.is-primary {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.45);
+            color: #c7d2fe !important;
+
+            i {
+                color: #a5b4fc !important;
+            }
+
+            &:hover {
+                background: #4f46e5;
+                border-color: #6366f1;
+                color: #ffffff !important;
+
+                i {
+                    color: #ffffff !important;
+                }
+            }
+        }
+
+        &.is-active {
+            background: #4f46e5;
+            border-color: #6366f1;
+            color: #ffffff !important;
+
+            i {
+                color: #ffffff !important;
+            }
+        }
+
+        .tp-tbm-pending-pill {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(248, 113, 113, 0.4);
+            color: #fca5a5;
+        }
+    }
+
+    .tp-tbm-menu {
+        .menu-item > .menu-link {
+            color: #cbd5e1 !important;
+
+            .menu-icon {
+                color: #94a3b8 !important;
+            }
+
+            &:hover {
+                background: #1e293b !important;
+                color: #f8fafc !important;
+
+                .menu-icon {
+                    color: #a5b4fc !important;
+                }
+            }
+
+            &.active {
+                background: rgba(99, 102, 241, 0.2) !important;
+                color: #c7d2fe !important;
+
+                .menu-icon {
+                    color: #c7d2fe !important;
+                }
+            }
+        }
+
+        .menu-sub-lg-dropdown {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+            box-shadow: 0 20px 44px -12px rgba(2, 6, 23, 0.7) !important;
+        }
+    }
+}

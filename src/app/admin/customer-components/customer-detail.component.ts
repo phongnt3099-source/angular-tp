@@ -2,7 +2,7 @@
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { CreateCustomerModalComponent } from './create-customer-modal.component';
-import { CM_CUSTOMER_ENTITY, CM_CUSTOMER_NOTE_ENTITY, CustomerNoteServiceProxy, CustomerServiceProxy, ExaminationServiceProxy, ExaminationTimelineDto, MED_EXAMINATION_ENTITY } from '@shared/service-proxies/service-proxies';
+import { CM_CUSTOMER_ENTITY, CM_CUSTOMER_NOTE_ENTITY, CustomerNoteServiceProxy, CustomerServiceProxy, ExaminationServiceProxy, RelationshipServiceProxy, ExaminationTimelineDto, MED_EXAMINATION_ENTITY } from '@shared/service-proxies/service-proxies';
 import { LazyLoadEvent } from 'primeng/api';
 import { Paginator } from 'primeng/paginator';
 import { finalize } from 'rxjs/operators';
@@ -38,6 +38,7 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
         private _router: Router,
         private _customerNoteService: CustomerNoteServiceProxy,
         private _examinationService: ExaminationServiceProxy,
+        private _relationshipService: RelationshipServiceProxy,
     ) {
         super(injector);
         this.inputModel.cuS_ID = this.getRouteParam('customerId');
@@ -107,7 +108,17 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
             .pipe(finalize(() => (this.alertVisible = true)))
             .subscribe((result) => {
                 this.inputModel = result;
+                this.loadCustomerRelationships();
             });
+    }
+    loadCustomerRelationships(): void {
+        if (!this.inputModel?.cuS_ID) return;
+        this._relationshipService.cM_RELATIONSHIP_ById(this.inputModel.cuS_ID).subscribe({
+            next: (res: any) => {
+                const list = Array.isArray(res) ? res : (res?.resultList || []);
+                (this.inputModel as any).relationList = list;
+            }
+        });
     }
     addNewNote(): void {
         if (!this.inputModel.notes) {

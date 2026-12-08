@@ -1,4 +1,4 @@
-﻿import { Component, Injector, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, Injector, ViewChild, ViewEncapsulation } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
@@ -38,7 +38,7 @@ export class NotificationsComponent extends AppComponentBase {
     }
 
     reloadPage(): void {
-        this.paginator.changePage(this.paginator.getPage());
+        this.paginator?.changePage(this.paginator.getPage());
     }
 
     setAsRead(record: any): void {
@@ -79,7 +79,7 @@ export class NotificationsComponent extends AppComponentBase {
 
     getNotifications(event?: LazyLoadEvent): void {
         if (this.primengTableHelper.shouldResetPaging(event)) {
-            this.paginator.changePage(0);
+            this.paginator?.changePage(0);
 
             if (this.primengTableHelper.records && this.primengTableHelper.records.length > 0) {
                 return;

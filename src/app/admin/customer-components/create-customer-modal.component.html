@@ -4,25 +4,14 @@
         <div class="modal-content">
             <form #tenantCreateForm="ngForm" role="form" novalidate class="form-validation" *ngIf="active"
                 (submit)="save()">
-                <!-- <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'Thông tin khách hàng' | localize }}</span>
-                    </h5>
-                    <button
-                        type="button"
-                        class="btn-close"
-                        (click)="close()"
-                        [attr.aria-label]="l('Close')"
-                        [disabled]="saving"
-                    >
-                    </button>
-                </div> -->
                 <div class="modal-header-custom d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center">
                         <div class="icon-box-header me-3">
                             <i class="fas fa-user-plus text-white"></i>
                         </div>
-                        <h5 class="modal-title-custom mb-0 text-white">{{ 'THÊM MỚI KHÁCH HÀNG' | localize }}</h5>
+                        <h5 class="modal-title-custom mb-0 text-white">
+                            {{ (customer.cuS_ID ? 'CẬP NHẬT THÔNG TIN KHÁCH HÀNG' : 'THÊM MỚI KHÁCH HÀNG') | localize }}
+                        </h5>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <button *ngIf="enableScanner" type="button" class="btn btn-cccd-scan-header"
@@ -109,6 +98,7 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="CusCode">{{ 'Mã khách hàng:' | localize }}</label>
                         <div class="input-group custom-toggle-input">
@@ -213,47 +203,83 @@
                                 required pattern="^(0[35789])[0-9]{8}$"
                                 (input)="checkDuplicatePhone(customer.cuS_PHONE)" />
 
-                            <button type="button" class="btn-combo-action-modern" (click)="openSelectCustomerModal()"
-                                title="{{ 'Chọn khách hàng liên quan thủ công' | localize }}">
-                                <i class="fas fa-user-plus"></i>
+                            <button type="button" class="btn-combo-action-modern" [class.active]="isManualSearchOpen"
+                                (click)="toggleManualSearch()"
+                                title="{{ 'Tìm kiếm người thân khác số điện thoại' | localize }}">
+                                <i class="fas" [ngClass]="isManualSearchOpen ? 'fa-times' : 'fa-user-plus'"></i>
                             </button>
                         </div>
 
                         <validation-messages [formCtrl]="phoneInput"
                             [errorDefs]="[{ error: 'pattern', localizationKey: 'Số điện thoại chưa đúng định dạng' }]"></validation-messages>
                     </div>
+
+                    <!-- Ô TÌM KIẾM THỦ CÔNG NGƯỜI THÂN KHÁC SĐT -->
+                    <div class="col-md-12 mb-3 animate__animated animate__fadeIn" *ngIf="isManualSearchOpen">
+                        <div class="manual-rel-search-box p-3 rounded-4 border bg-light">
+                            <label class="form-label small fw-bold text-indigo mb-2">
+                                <i class="fas fa-search me-1"></i>
+                                {{ 'Tìm khách hàng theo Tên, Mã KH hoặc SĐT để ghép quan hệ:' | localize }}
+                            </label>
+                            <div class="input-group">
+                                <input type="text" class="form-control luxury-text-input"
+                                    [(ngModel)]="manualSearchKeyword" name="manualSearchKeyword"
+                                    (keyup.enter)="searchManualCustomer()"
+                                    placeholder="{{ 'Nhập tên, mã KH (VD: KH0012) hoặc SĐT...' | localize }}" />
+                                <button type="button" class="btn btn-primary px-4 fw-bold"
+                                    [disabled]="isManualSearching || !manualSearchKeyword?.trim()"
+                                    (click)="searchManualCustomer()">
+                                    <i class="fas"
+                                        [ngClass]="isManualSearching ? 'fa-spinner fa-spin' : 'fa-search'"></i>
+                                    <span class="ms-1">{{ 'Tìm' | localize }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KHỐI KẾT QUẢ TÌM KIẾM & THIẾT LẬP MỐI QUAN HỆ -->
                     <div class="col-md-12 mb-4 animate__animated animate__fadeIn"
-                        *ngIf="relatedCustomers && relatedCustomers.length > 0">
+                        *ngIf="(relatedCustomers && relatedCustomers.length > 0) || (customer.relationList && customer.relationList.length > 0)">
                         <div class="crystal-relation-card">
-                            <div class="card-relation-header d-flex align-items-center mb-3">
-                                <div class="pulse-icon-orange me-2"></div>
-                                <span class="relation-title-text">
-                                    {{ 'Kết quả tìm kiếm & Thiết lập liên kết' | localize }}
+                            <div class="card-relation-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="pulse-icon-orange"></div>
+                                    <span class="relation-title-text">
+                                        {{ 'Kết quả tìm kiếm & Thiết lập liên kết' | localize }}
+                                    </span>
+                                </div>
+                                <span *ngIf="!customer.cuS_ID"
+                                    class="tp-rel-pending-pill">
+                                    <i class="fas fa-clock me-1"></i> {{ 'Sẽ tự động kết nối khi bấm Lưu khách hàng' |
+                                    localize }}
                                 </span>
                             </div>
 
-                            <div class="relation-scroll-container">
+                            <div class="relation-scroll-container"
+                                *ngIf="relatedCustomers && relatedCustomers.length > 0">
                                 <div *ngFor="let rel of relatedCustomers"
-                                    class="relation-item-row d-flex align-items-center justify-content-between p-3 mb-2"
+                                    class="relation-item-row d-flex flex-wrap align-items-center justify-content-between p-3 mb-2 gap-2"
                                     [class.family-member-shading]="rel.familY_ID && rel.familY_ID === customer.familY_ID">
 
-                                    <div class="d-flex align-items-center flex-grow-1">
+                                    <div class="d-flex align-items-center flex-grow-1 min-w-0">
                                         <div class="avatar-mini-luxury me-3">
                                             <i class="fas"
                                                 [ngClass]="rel.isFamilyMember ? 'fa-users-cog text-sapphire' : 'fa-user'"></i>
                                         </div>
-                                        <div class="d-flex flex-column flex-grow-1">
-                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                        <div class="d-flex flex-column flex-grow-1 min-w-0">
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                                 <span class="rel-cus-name fw-bold mb-0">{{ rel.cuS_NAME }}</span>
 
                                                 <span class="gender-badge-luxury"
-                                                    [ngClass]="{ 'male': rel.cuS_GENDER === 1, 'female': rel.cuS_GENDER === 2 }">
+                                                    [ngClass]="{ 'male': rel.cuS_GENDER === 1, 'female': rel.cuS_GENDER === 2, 'other': rel.cuS_GENDER === 3 }">
                                                     <i class="fas"
-                                                        [ngClass]="{ 'fa-mars': rel.cuS_GENDER === 1, 'fa-venus': rel.cuS_GENDER === 2 }"></i>
-                                                    {{ rel.cuS_GENDER === 1 ? ('Nam' | localize) : ('Nữ' | localize) }}
+                                                        [ngClass]="{ 'fa-mars': rel.cuS_GENDER === 1, 'fa-venus': rel.cuS_GENDER === 2, 'fa-genderless': rel.cuS_GENDER === 3 }"></i>
+                                                    {{ rel.cuS_GENDER === 1 ? ('Nam' | localize) : rel.cuS_GENDER === 2
+                                                    ? ('Nữ' | localize) : ('Khác' | localize) }}
                                                 </span>
 
-                                                <span *ngIf="rel.age" class="rel-cus-age">
+                                                <span *ngIf="rel.age !== null && rel.age !== undefined"
+                                                    class="rel-cus-age">
                                                     <i class="fas fa-cake-candles me-1"></i> {{ rel.age }} {{ 'tuổi' |
                                                     localize }}
                                                 </span>
@@ -263,68 +289,125 @@
                                                     rel.familY_ID }}
                                                 </span>
                                             </div>
-                                            <span class="rel-cus-sub">
-                                                <i class="fas fa-id-card-alt me-1"></i> {{ rel.cuS_CODE }}
-                                                <span class="mx-2 text-muted">|</span>
-                                                <i class="fas fa-map-marker-alt me-1"></i> {{ rel.cuS_ADDRESS_FULL ||
-                                                ('Chưa cập nhật địa chỉ' | localize) }}
-                                            </span>
+                                            <div class="rel-cus-sub tp-rel-meta-row">
+                                                <span class="tp-rel-meta-chip">
+                                                    <i class="fas fa-id-card-alt"></i>
+                                                    <span>{{ rel.cuS_CODE }}</span>
+                                                </span>
+                                                <span class="tp-rel-meta-chip font-monospace">
+                                                    <i class="fas fa-phone-alt"></i>
+                                                    <span>{{ rel.cuS_PHONE }}</span>
+                                                </span>
+                                                <span class="tp-rel-meta-chip is-addr">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    <span>{{ rel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}</span>
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <!-- <div class="d-flex align-items-center gap-2 ms-3">
+                                    <!-- BỘ CHỌN VAI TRÒ & NÚT HÀNH ĐỘNG ĐÃ MỞ KHÓA -->
+                                    <div class="tp-rel-actions">
                                         <div class="select-luxury-wrapper">
-                                            <div class="dropdown luxury-dropdown-wrapper" [class.show]="rel.isDropdownOpen">
+                                            <div class="dropdown luxury-dropdown-wrapper"
+                                                [class.show]="rel.isDropdownOpen">
                                                 <button class="btn dropdown-toggle select-emulate-btn" type="button"
-                                                        (click)="rel.isDropdownOpen = !rel.isDropdownOpen; $event.stopPropagation()">
-                                                    <span *ngIf="!rel.selectedRelType" class="placeholder-text">-- Thiết lập vai trò --</span>
-                                                    <span *ngIf="rel.selectedRelType" class="selected-value-text fw-bold text-dark">
-                                                        <i class="fas fa-tag text-indigo me-1"></i> {{ rel.selectedRelType }}
+                                                    (click)="toggleDropdown(rel); $event.stopPropagation()">
+                                                    <span *ngIf="!rel.selectedRelType" class="placeholder-text">-- Vai
+                                                        trò của người này --</span>
+                                                    <span *ngIf="rel.selectedRelType"
+                                                        class="selected-value-text fw-bold text-dark">
+                                                        <i class="fas fa-tag text-indigo me-1"></i> {{
+                                                        rel.selectedRelType }}
                                                     </span>
                                                 </button>
 
-                                                <ul class="dropdown-menu luxury-menu-panel" [class.show]="rel.isDropdownOpen">
-                                                    <li><h6 class="dropdown-header luxury-group-header"><i class="fas fa-home me-1"></i> Nhóm Gia đình</h6></li>
-                                                    <li><hr class="dropdown-divider-luxury" /></li>
-                                                    <li><a class="dropdown-item luxury-item" (click)="onSelectRole(rel, 'Cha')">Cha</a></li>
-                                                    <li><a class="dropdown-item luxury-item" (click)="onSelectRole(rel, 'Mẹ')">Mẹ</a></li>
-                                                    <li><a class="dropdown-item luxury-item" (click)="onSelectRole(rel, 'Con')">Con</a></li>
-                                                    <li><a class="dropdown-item luxury-item" (click)="onSelectRole(rel, 'Vợ/Chồng')">Vợ/Chồng</a></li>
-                                                    
-                                                    <li class="mt-2"><h6 class="dropdown-header luxury-group-header"><i class="fas fa-users me-1"></i> Liên hệ phẳng 1-1</h6></li>
-                                                    <li><hr class="dropdown-divider-luxury" /></li>
-                                                    <li><a class="dropdown-item luxury-item" (click)="onSelectRole(rel, 'Bạn bè')">Bạn bè</a></li>
-                                                    <li><a class="dropdown-item luxury-item" (click)="onSelectRole(rel, 'Người giám hộ')">Người giám hộ</a></li>
+                                                <ul class="dropdown-menu luxury-menu-panel"
+                                                    [class.show]="rel.isDropdownOpen">
+                                                    <li>
+                                                        <h6 class="dropdown-header luxury-group-header"><i
+                                                                class="fas fa-home me-1"></i> Nhóm Gia đình (Cùng hộ)
+                                                        </h6>
+                                                    </li>
+                                                    <li>
+                                                        <hr class="dropdown-divider-luxury" />
+                                                    </li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Cha')">Cha</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Mẹ')">Mẹ</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Vợ/Chồng')">Vợ/Chồng</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Con')">Con</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Anh ruột')">Anh ruột</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Chị ruột')">Chị ruột</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Em trai')">Em trai</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Em gái')">Em gái</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Ông')">Ông</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Bà')">Bà</a></li>
+
+                                                    <li class="mt-2">
+                                                        <h6 class="dropdown-header luxury-group-header"><i
+                                                                class="fas fa-users me-1"></i> Liên hệ xã hội 1-1</h6>
+                                                    </li>
+                                                    <li>
+                                                        <hr class="dropdown-divider-luxury" />
+                                                    </li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Người giám hộ')">Người giám
+                                                            hộ</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Bạn bè')">Bạn bè</a></li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Đồng nghiệp')">Đồng nghiệp</a>
+                                                    </li>
+                                                    <li><a class="dropdown-item luxury-item"
+                                                            (click)="onSelectRole(rel, 'Người quen')">Người quen</a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
 
-                                        <button *ngIf="!isCustomerConnected(rel.cuS_ID)" 
-                                                type="button" class="btn-luxury-connect"
-                                                [disabled]="!rel.selectedRelType" 
-                                                (click)="connectCustomer(rel)">
-                                            <i class="fas fa-link me-1"></i> Kết nối
+                                        <button *ngIf="!isCustomerConnected(rel.cuS_ID)" type="button"
+                                            class="btn-luxury-connect"
+                                            [disabled]="!rel.selectedRelType || isRelationSaving"
+                                            (click)="connectCustomer(rel)">
+                                            <i class="fas fa-link me-1"></i> {{ 'Kết nối' | localize }}
                                         </button>
 
-                                        <button *ngIf="isCustomerConnected(rel.cuS_ID)" 
-                                                type="button" class="btn-luxury-disconnect"
-                                                (click)="disconnectCustomer(rel)">
-                                            <i class="fas fa-unlink me-1"></i> Hủy nối
+                                        <button *ngIf="isCustomerConnected(rel.cuS_ID)" type="button"
+                                            class="btn-luxury-disconnect" [disabled]="isRelationSaving"
+                                            (click)="disconnectCustomer(rel)">
+                                            <i class="fas fa-unlink me-1"></i> {{ 'Hủy nối' | localize }}
                                         </button>
-                                    </div> -->
+                                    </div>
                                 </div>
                             </div>
 
+                            <!-- CẤU TRÚC CÂY QUAN HỆ HIỆN TẠI -->
                             <div class="family-cluster-zone mt-3 p-3"
                                 *ngIf="customer.familY_ID || (customer.relationList && customer.relationList.length > 0)">
-                                <div class="cluster-header mb-2 text-muted fw-bold">
-                                    <i class="fas fa-network-wired me-1"></i> {{ 'Cấu trúc cây quan hệ hiện tại của
-                                    phiếu:' | localize }}
+                                <div
+                                    class="cluster-header mb-2 text-muted fw-bold d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <span>
+                                        <i class="fas fa-network-wired me-1"></i>
+                                        {{ 'Cấu trúc cây quan hệ hiện tại của phiếu:' | localize }}
+                                    </span>
+                                    <span *ngIf="customer.familY_ID" class="badge bg-primary-subtle text-primary">
+                                        {{ 'Mã hộ:' | localize }} {{ customer.familY_ID }}
+                                    </span>
                                 </div>
                                 <div class="d-flex flex-wrap gap-2">
                                     <div class="badge-luxury-self">
                                         <i class="fas fa-star text-warning me-1"></i>
-                                        <span>{{ 'Chủ hộ:' | localize }} {{ customer.cuS_NAME }} ({{ 'Bản thân' |
+                                        <span>{{ customer.cuS_NAME || ('Khách hàng mới' | localize) }} ({{ 'Bản thân' |
                                             localize }})</span>
                                     </div>
 
@@ -336,7 +419,8 @@
                                             (<strong>{{ connected.cuS_CODE }}</strong>):
                                             <span class="role-highlight">{{ connected.reL_TYPE }}</span>
                                         </span>
-                                        <span class="remove-tag-btn ms-2" (click)="disconnectCustomer(connected)">
+                                        <span class="remove-tag-btn ms-2" (click)="disconnectCustomer(connected)"
+                                            title="Gỡ liên kết">
                                             <i class="fas fa-times"></i>
                                         </span>
                                     </div>
@@ -348,16 +432,6 @@
 
                     <div class="col-md-6 mb-5">
                         <label class="form-label required" for="DOB">{{ 'Ngày sinh:' | localize }}</label>
-                        <!-- <input
-                            type="date"
-                            id="DOB"
-                            name="DOB"
-                            #dobInput="ngModel"
-                            [ngModel]="customer.cuS_DOB | date:'yyyy-MM-dd'"
-                            (ngModelChange)="customer.cuS_DOB = $event"
-                            [required]="true"
-                            class="form-control luxury-text-input"
-                        /> -->
                         <date-picker id="DOB" name="DOB" #dobInput="ngModel" [(ngModel)]="customer.cuS_DOB"
                             [required]="true" inputClass="form-control luxury-text-input"
                             customClass="date-pill-style"></date-picker>
@@ -539,29 +613,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <!-- <button
-                        type="button"
-                        [disabled]="saving"
-                        class="btn btn-light-primary fw-bold"
-                        (click)="close()"
-                    >
-                        {{ 'Cancel' | localize }}
-                    </button>
-                    <button
-                        type="submit"
-                        [buttonBusy]="saving"
-                        [busyText]="l('SavingWithThreeDot')"
-                        class="btn btn-primary fw-bold"
-                        [disabled]="!tenantCreateForm.form.valid || saving "
-                    >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
-                    </button> -->
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="close()">
                         {{ 'HỦY BỎ' | localize }}
                     </button>
-                    <!-- [disabled]="!appointmentForm.valid || saving" -->
-                    <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold shadow">
+                    <button type="submit" [disabled]="saving" class="btn btn-primary rounded-pill px-5 fw-bold shadow">
                         <i class="fa fa-save"></i>
                         <span>{{ 'LƯU KHÁCH HÀNG' | localize }}</span>
                     </button>

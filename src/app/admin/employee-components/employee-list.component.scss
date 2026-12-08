@@ -79,11 +79,12 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
                 border-color: #4f46e5;
                 background: $white;
                 box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
-                
-                + .search-icon {
+
+                +.search-icon {
                     color: #4f46e5;
                 }
             }
+
             &::placeholder {
                 color: #94a3b8;
             }
@@ -119,6 +120,7 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
         border-color: #0ea5e9;
         box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
     }
+
     &:hover {
         background-color: #f8fafc;
         border-color: #94a3b8;
@@ -172,15 +174,16 @@ $shadow-luxury: 0 20px 40px -15px rgba(15, 23, 42, 0.15), 0 0 50px rgba(79, 70, 
 // Đốm hover mượt cho hàng dữ liệu
 tr.luxury-row {
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    
+
     &:hover {
         td {
             background: #f8fafc !important;
-            
+
             &:first-child {
                 border-top-left-radius: 14px;
                 border-bottom-left-radius: 14px;
             }
+
             &:last-child {
                 border-top-right-radius: 14px;
                 border-bottom-right-radius: 14px;
@@ -225,6 +228,7 @@ tr.luxury-row {
             color: #0f172a;
             font-size: var(--tp-fs-h3); // Tên nhân viên cực kỳ nổi bật và rõ ràng
         }
+
         .emp-cccd-text {
             font-size: var(--tp-fs-td); // CCCD/Mã định danh rõ ràng hơn
             color: $text-muted;
@@ -244,7 +248,12 @@ tr.luxury-row {
     color: #334155;
     min-width: 0;
 
-    i { color: #0ea5e9 !important; font-size: var(--tp-fs-label); margin-right: 4px; }
+    i {
+        color: #0ea5e9 !important;
+        font-size: var(--tp-fs-label);
+        margin-right: 4px;
+    }
+
     .sub-address {
         font-size: var(--tp-fs-label);
         font-weight: 500;
@@ -278,7 +287,10 @@ tr.luxury-row {
     font-weight: 600;
     border: 1px solid rgba(3, 105, 161, 0.1);
 
-    i { color: #0ea5e9; font-size: var(--tp-fs-td); }
+    i {
+        color: #0ea5e9;
+        font-size: var(--tp-fs-td);
+    }
 }
 
 // Nút Tạo nhanh tài khoản (Icon sấm sét ⚡)
@@ -297,7 +309,11 @@ tr.luxury-row {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
-    i { color: #eab308; font-size: var(--tp-fs-td); transition: transform 0.20s; }
+    i {
+        color: #eab308;
+        font-size: var(--tp-fs-td);
+        transition: transform 0.20s;
+    }
 
     &:hover {
         background: #f8fafc;
@@ -310,7 +326,10 @@ tr.luxury-row {
             color: #4f46e5;
         }
     }
-    &:active { transform: scale(0.96); }
+
+    &:active {
+        transform: scale(0.96);
+    }
 }
 
 // Cụm nút Thao tác sửa xóa viên thuốc luôn hiện
@@ -345,14 +364,17 @@ tr.luxury-row {
 
         &.edit {
             color: #4f46e5;
+
             &:hover {
                 background: #eef2ff;
                 color: #4338ca;
                 transform: scale(1.08);
             }
         }
+
         &.delete {
             color: #ef4444;
+
             &:hover {
                 background: #fef2f2;
                 color: #dc2626;
@@ -368,15 +390,21 @@ tr.luxury-row {
 .luxury-drawer {
     position: fixed;
     inset: 0;
-    z-index: 99999; 
+    z-index: 99999;
     visibility: hidden;
     display: flex;
     justify-content: flex-end;
 
     &.active {
         visibility: visible;
-        .drawer-overlay { opacity: 0.4; }
-        .drawer-content { transform: translateX(0); }
+
+        .drawer-overlay {
+            opacity: 0.4;
+        }
+
+        .drawer-content {
+            transform: translateX(0);
+        }
     }
 
     .drawer-overlay {
@@ -408,7 +436,7 @@ tr.luxury-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    
+
     h3 {
         margin: 0;
         font-weight: 800;
@@ -417,6 +445,7 @@ tr.luxury-row {
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }
+
     .btn-close {
         border: none;
         background: none;
@@ -424,7 +453,10 @@ tr.luxury-row {
         color: #94a3b8;
         cursor: pointer;
         transition: color 0.2s;
-        &:hover { color: #334155; }
+
+        &:hover {
+            color: #334155;
+        }
     }
 }
 
@@ -444,14 +476,16 @@ tr.luxury-row {
     margin: 1.75rem 0 1rem 0;
     padding-bottom: 6px;
     border-bottom: 1px dashed #cbd5e1;
-    
-    &:first-of-type { margin-top: 0; }
+
+    &:first-of-type {
+        margin-top: 0;
+    }
 }
 
 // Khung Form Group Cao cấp
 .luxury-form-group {
     margin-bottom: 1.4rem;
-    
+
     label {
         display: block;
         margin-bottom: 0.55rem;
@@ -587,7 +621,7 @@ tr.luxury-row {
 
                 .icon-plane-wrapper {
                     background: rgba(255, 255, 255, 0.28);
-                    
+
                     i.fa-paper-plane {
                         color: #ffffff;
                         transform: translate(1px, -1px) rotate(-5deg);
@@ -610,7 +644,7 @@ tr.luxury-row {
                 .icon-plane-wrapper {
                     background: transparent;
                     box-shadow: none;
-                    
+
                     i.fa-paper-plane {
                         color: #94a3b8;
                     }
@@ -636,6 +670,7 @@ tr.luxury-row {
         border-color: #4f46e5;
         box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
+
     &.readonly-gradient {
         background: #f1f5f9;
         border-color: #e2e8f0;
@@ -668,13 +703,20 @@ tr.luxury-row {
     border-radius: 16px;
     border: 1px solid #cbd5e1;
     margin-top: 1rem;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.01);
     animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 // Drawer Footer cố định chân
@@ -697,7 +739,12 @@ tr.luxury-row {
     font-size: var(--tp-fs-body); // Nút phụ to rõ
     cursor: pointer;
     transition: all 0.2s;
-    &:hover { background: #f8fafc; color: $text-main; border-color: #94a3b8; }
+
+    &:hover {
+        background: #f8fafc;
+        color: $text-main;
+        border-color: #94a3b8;
+    }
 }
 
 .btn-luxury-gradient {
@@ -716,6 +763,7 @@ tr.luxury-row {
         transform: translateY(-2px);
         box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
     }
+
     &:disabled {
         background: #cbd5e1;
         color: #94a3b8;
@@ -745,38 +793,38 @@ tr.luxury-row {
 
 /* Đồng bộ giao diện p-multiSelect theo chuẩn form-select-premium */
 .luxury-multiselect {
-  width: 100% !important;
-  border-radius: 14px !important;
-  border: 1px solid #cbd5e1 !important;
-  background-color: #ffffff !important;
-  font-weight: 600 !important;
-  font-size: var(--tp-fs-body) !important; // Multiselect to rõ
-  box-shadow: none !important;
-  transition: all 0.25s ease;
+    width: 100% !important;
+    border-radius: 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: var(--tp-fs-body) !important; // Multiselect to rõ
+    box-shadow: none !important;
+    transition: all 0.25s ease;
 }
 
 .luxury-multiselect:hover {
-  background-color: #f8fafc !important;
-  border-color: #94a3b8 !important;
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
 }
 
 .luxury-multiselect.p-focus {
-  border-color: #0ea5e9 !important;
-  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12) !important;
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12) !important;
 }
 
 .luxury-multiselect .p-multiselect-label {
-  padding: 0.95rem 1.35rem !important;
-  color: #334155 !important;
+    padding: 0.95rem 1.35rem !important;
+    color: #334155 !important;
 }
 
 /* Đảm bảo popover danh sách nổi lên trên Drawer/Modal */
 .p-multiselect-panel.luxury-multiselect-popover {
-  z-index: 999999 !important;
-  border-radius: 14px !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
-  font-size: var(--tp-fs-body) !important; // Cỡ chữ danh sách dropdown to rõ
+    z-index: 999999 !important;
+    border-radius: 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+    font-size: var(--tp-fs-body) !important; // Cỡ chữ danh sách dropdown to rõ
 }
 
 // ==========================================
@@ -809,10 +857,12 @@ tr.luxury-row {
 
     .face-info-text {
         line-height: 1.4;
+
         .text-main {
             color: #0f172a;
             font-size: var(--tp-fs-body); // Phóng to văn bản face card
         }
+
         small {
             font-size: var(--tp-fs-td); // Phóng to mô tả nhỏ
             color: #64748b;
@@ -856,3 +906,72 @@ tr.luxury-row {
     padding: 4px 12px;
     font-weight: 600;
 }
+
+// ==========================================
+// THẺ CẤP QUYỀN CHỮ KÝ ĐIỆN TỬ (EMR SIGNATURE)
+// ==========================================
+.signature-permission-card {
+    padding: 18px 22px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.is-enabled {
+        border-color: rgba(79, 70, 229, 0.45);
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.03), rgba(14, 165, 233, 0.04));
+        box-shadow: 0 8px 24px -4px rgba(79, 70, 229, 0.08);
+
+        .sig-icon-circle {
+            background: $gradient-premium;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+        }
+    }
+
+    .sig-icon-circle {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        border-radius: 14px;
+        background: #f1f5f9;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--tp-fs-h2);
+        transition: all 0.25s ease;
+    }
+
+    .sig-info-text {
+        .text-main {
+            color: #0f172a;
+            font-size: var(--tp-fs-body);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .sub-desc {
+            color: #64748b;
+            font-size: var(--tp-fs-td);
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+    }
+
+    .badge-sig-active {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: var(--tp-fs-caption);
+        font-weight: 600;
+    }
+}
+
+//END

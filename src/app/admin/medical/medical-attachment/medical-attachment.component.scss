@@ -810,3 +810,162 @@ $indigo-hover: #3730a3;
         }
     }
 }
+
+/* ==========================================
+   DARK MODE COMPATIBILITY — MEDICAL PACS
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) {
+    .pacs-luxury-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .pacs-header-zone {
+        background: #1e293b !important;
+        border-bottom-color: #334155 !important;
+
+        &.pacs-collapsible-header:hover {
+            background: #243247 !important;
+        }
+    }
+
+    .pacs-title {
+        color: #f1f5f9 !important;
+    }
+
+    .pacs-subtitle {
+        color: #94a3b8 !important;
+    }
+
+    .pacs-collapse-hint {
+        background: #0f172a !important;
+        color: #cbd5e1 !important;
+    }
+
+    .btn-pacs-chevron {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &:hover {
+            border-color: #6366f1 !important;
+            color: #a5b4fc !important;
+            background: #1e293b !important;
+        }
+    }
+
+    .pacs-filter-bar {
+        background: #1a2436 !important;
+        border-bottom-color: #334155 !important;
+    }
+
+    .pacs-chip {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &.active {
+            background: #4f46e5 !important;
+            border-color: #6366f1 !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .pacs-body-zone {
+        background-color: #162032 !important;
+    }
+
+    .pacs-dropzone {
+        background: #1e293b !important;
+        border-color: #475569 !important;
+
+        &:hover {
+            background: #243247 !important;
+            border-color: #6366f1 !important;
+        }
+
+        .dropzone-icon-orb {
+            background: rgba(99, 102, 241, 0.16) !important;
+        }
+
+        .dropzone-main-text {
+            color: #f1f5f9 !important;
+        }
+
+        .dropzone-sub-text {
+            color: #94a3b8 !important;
+        }
+
+        .dropzone-action-hint {
+            background: #0f172a !important;
+            color: #a5b4fc !important;
+            border: 1px solid #334155 !important;
+        }
+    }
+
+    .pacs-empty-state {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+
+        .empty-orb {
+            background: rgba(99, 102, 241, 0.16) !important;
+        }
+
+        h5, h6, .fw-bold, .text-slate-dark {
+            color: #f1f5f9 !important;
+        }
+
+        p, small, .text-muted {
+            color: #94a3b8 !important;
+        }
+    }
+
+    .pacs-upload-item,
+    .pacs-film-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+    }
+
+    .pacs-film-meta {
+        background: #1e293b !important;
+        border-top-color: #334155 !important;
+
+        .pacs-file-name {
+            color: #f1f5f9 !important;
+        }
+
+        .pacs-meta-item {
+            color: #94a3b8 !important;
+        }
+
+        .pacs-size-pill {
+            background: #0f172a !important;
+            color: #cbd5e1 !important;
+            border-color: #334155 !important;
+        }
+    }
+
+    .pacs-note-pill {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+
+    .pacs-queue-note-input,
+    .pacs-inline-note-input {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    .btn-note-cancel {
+        background: #0f172a !important;
+        color: #cbd5e1 !important;
+
+        i {
+            color: #cbd5e1 !important;
+        }
+    }
+}

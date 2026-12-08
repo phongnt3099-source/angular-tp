@@ -2,7 +2,7 @@ import { Component, HostListener, Injector, OnInit, ViewChild } from '@angular/c
 import { LazyLoadEvent } from '@node_modules/primeng/api';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
-import { CM_EMPLOYEE_ENTITY,UserRoleDto, CommonLookupServiceProxy, CreateOrUpdateUserInput, EmployeeServiceProxy, GetRolesInput, RoleListDto, RoleServiceProxy, UserServiceProxy } from '@shared/service-proxies/service-proxies';
+import { CM_EMPLOYEE_ENTITY, UserRoleDto, CommonLookupServiceProxy, CreateOrUpdateUserInput, EmployeeServiceProxy, GetRolesInput, RoleListDto, RoleServiceProxy, UserServiceProxy } from '@shared/service-proxies/service-proxies';
 import * as moment from 'moment';
 import { Paginator } from 'primeng/paginator';
 import { finalize } from 'rxjs/operators';
@@ -31,7 +31,7 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
   selectedWard: string | undefined;
   isLoad = false;
   roles: RoleListDto[] = [];
-  roleUser: UserRoleDto[] =[];
+  roleUser: UserRoleDto[] = [];
   saving = false;
   selectedRoleIds: any[] = [];
   isSendingFaceLink = false;
@@ -117,25 +117,25 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
           }
           this.primengTableHelper.totalRecordsCount = res.totalCount;
           this.primengTableHelper.records = (res.items ?? []).map((item: any) => {
-          let roleNames = '';
+            let roleNames = '';
 
-          if (item.emP_ROLE) {
+            if (item.emP_ROLE) {
               try {
-                  const roles = typeof item.emP_ROLE === 'string' 
-                      ? JSON.parse(item.emP_ROLE) 
-                      : item.emP_ROLE;
+                const roles = typeof item.emP_ROLE === 'string'
+                  ? JSON.parse(item.emP_ROLE)
+                  : item.emP_ROLE;
 
-                  if (Array.isArray(roles)) {
-                      roleNames = roles.map(r => r.Value).filter(Boolean).join(', ');
-                  }
+                if (Array.isArray(roles)) {
+                  roleNames = roles.map(r => r.Value).filter(Boolean).join(', ');
+                }
               } catch {
-                  roleNames = '';
+                roleNames = '';
               }
-          }
-              return {
-                ...item,
-                emP_ROLE_NAME: roleNames
-              };
+            }
+            return {
+              ...item,
+              emP_ROLE_NAME: roleNames
+            };
           });
           this.primengTableHelper.hideLoadingIndicator();
           this.cdr.detectChanges();
@@ -214,7 +214,8 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
         // Xử lý chuyển đổi định dạng ngày tháng tương thích với thẻ input[type="date"]
         emP_DOB: emp.emP_DOB ? moment(emp.emP_DOB).format('YYYY-MM-DD') : '',
         iS_CREATE_USER: emp.iS_CREATE_USER || false,
-        email: emp.email || ''
+        email: emp.email || '',
+        alloW_DIGITAL_SIGN: !!emp.alloW_DIGITAL_SIGN
       };
       if (this.currentEmp.userid) {
         const empRoleList = JSON.parse(this.currentEmp.emP_ROLE || '[]');
@@ -230,12 +231,13 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
       this.currentEmp.iS_CREATE_USER = false;
       this.currentEmp.useR_NAME = '';
       this.currentEmp.emP_DOB = null;
+      this.currentEmp.alloW_DIGITAL_SIGN = false;
     }
   }
 
   getRoleDisplayName(roleId: number): string {
-      const found = (this.roleUser || []).find(r => (r.roleId ) === roleId);
-      return found ? (found.roleDisplayName) : '';
+    const found = (this.roleUser || []).find(r => (r.roleId) === roleId);
+    return found ? (found.roleDisplayName) : '';
   }
 
   closeDrawer() {
@@ -251,23 +253,23 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
   }
 
   onMultiSelectShow(event: any) {
-  const panel = event.container;
-  const target = event.bindingContainer ? event.bindingContainer.el.nativeElement : null;
-  
-  if (panel && target) {
-    const targetRect = target.getBoundingClientRect();
-    const panelHeight = panel.offsetHeight;
-    const windowHeight = window.innerHeight;
-    
-    // Nếu khoảng trống phía dưới không đủ và phía trên rộng hơn thì lật lên trên
-    if (targetRect.bottom + panelHeight > windowHeight && targetRect.top > panelHeight) {
-      panel.style.top = `${targetRect.top - panelHeight - 4}px`;
+    const panel = event.container;
+    const target = event.bindingContainer ? event.bindingContainer.el.nativeElement : null;
+
+    if (panel && target) {
+      const targetRect = target.getBoundingClientRect();
+      const panelHeight = panel.offsetHeight;
+      const windowHeight = window.innerHeight;
+
+      // Nếu khoảng trống phía dưới không đủ và phía trên rộng hơn thì lật lên trên
+      if (targetRect.bottom + panelHeight > windowHeight && targetRect.top > panelHeight) {
+        panel.style.top = `${targetRect.top - panelHeight - 4}px`;
+      }
+
+      // Đồng bộ chiều rộng panel bằng đúng chiều rộng của input
+      panel.style.width = `${targetRect.width}px`;
     }
-    
-    // Đồng bộ chiều rộng panel bằng đúng chiều rộng của input
-    panel.style.width = `${targetRect.width}px`;
   }
-}
 
   onCityChange(cityCode: any) {
     if (cityCode) {
@@ -322,6 +324,12 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     this.currentEmp.emP_CITY = this.selectedCity;
     this.currentEmp.useR_NAME = this.onNameChange(this.currentEmp.emP_NAME);
 
+    if (!this.currentEmp.iS_CREATE_USER) {
+      this.currentEmp.alloW_DIGITAL_SIGN = false;
+    } else {
+      this.currentEmp.alloW_DIGITAL_SIGN = !!this.currentEmp.alloW_DIGITAL_SIGN;
+    }
+
     if (this.isEditMode) {
       this._employeeService.cM_EMPLOYEE_Upd(this.currentEmp).subscribe({
         next: (res: any) => {
@@ -345,7 +353,7 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
           if (res.result === '1') {
             if (this.currentEmp.iS_CREATE_USER && res.errorDesc) {
               this.currentEmp.useR_NAME = res.errorDesc; // Lấy username được tạo từ API trả về
-              if(this.currentEmp.useR_NAME){
+              if (this.currentEmp.useR_NAME) {
                 this.createUserAccount(() => {
                   this.notify.success('Thêm mới nhân sự và kích hoạt tài khoản thành công');
                   this.closeDrawer();
@@ -366,40 +374,40 @@ export class EmployeeListComponent extends AppComponentBase implements OnInit {
     }
   }
 
-resendFaceRegistrationEmail(): void {
+  resendFaceRegistrationEmail(): void {
     if (!this.currentEmp.useR_NAME) {
-        this.notify.warn(this.l('Vui lòng lưu thông tin nhân viên trước khi gửi liên kết Face ID.'));
-        return;
+      this.notify.warn(this.l('Vui lòng lưu thông tin nhân viên trước khi gửi liên kết Face ID.'));
+      return;
     }
 
     if (!this.currentEmp.email) {
-        this.notify.warn(this.l('Nhân viên chưa có địa chỉ email để nhận liên kết.'));
-        return;
+      this.notify.warn(this.l('Nhân viên chưa có địa chỉ email để nhận liên kết.'));
+      return;
     }
 
     this.message.confirm(
-        this.l('Hệ thống sẽ gửi email chứa liên kết đăng ký lại khuôn mặt đến địa chỉ {0}?', this.currentEmp.email),
-        this.l('Xác nhận gửi lại Face ID'),
-        (isConfirmed) => {
-            if (isConfirmed) {
-                this.isSendingFaceLink = true;
-                const input = new EntityDtoOfInt64();
-                input.id = Number(this.currentEmp.userid);
-                // Gọi API SendFaceRegistrationLinkAsync trong UserAppService
-                this._userService.sendFaceRegistrationLink(input)
-                    .pipe(finalize(() => (this.isSendingFaceLink = false)))
-                    .subscribe({
-                        next: () => {
-                            this.notify.success(this.l('Đã gửi email liên kết đăng ký khuôn mặt thành công.'));
-                        },
-                        error: (err) => {
-                            this.message.error(err.message || this.l('Không thể gửi liên kết lúc này. Vui lòng thử lại sau.'));
-                        }
-                  });
-            }
+      this.l('Hệ thống sẽ gửi email chứa liên kết đăng ký lại khuôn mặt đến địa chỉ {0}?', this.currentEmp.email),
+      this.l('Xác nhận gửi lại Face ID'),
+      (isConfirmed) => {
+        if (isConfirmed) {
+          this.isSendingFaceLink = true;
+          const input = new EntityDtoOfInt64();
+          input.id = Number(this.currentEmp.userid);
+          // Gọi API SendFaceRegistrationLinkAsync trong UserAppService
+          this._userService.sendFaceRegistrationLink(input)
+            .pipe(finalize(() => (this.isSendingFaceLink = false)))
+            .subscribe({
+              next: () => {
+                this.notify.success(this.l('Đã gửi email liên kết đăng ký khuôn mặt thành công.'));
+              },
+              error: (err) => {
+                this.message.error(err.message || this.l('Không thể gửi liên kết lúc này. Vui lòng thử lại sau.'));
+              }
+            });
         }
+      }
     );
-}
+  }
 
   private loadDropdowns(): void {
     this._roleService.getRoles(new GetRolesInput({ permissions: [] })).subscribe((result) => {
@@ -424,7 +432,7 @@ resendFaceRegistrationEmail(): void {
       input.user.name = fullName;
       input.user.surname = '';
     }
-    if(!this.currentEmp.userid){
+    if (!this.currentEmp.userid) {
       input.user.userName = this.currentEmp.useR_NAME?.trim() || '';
       input.user.emailAddress = this.currentEmp.email ?? '';
       input.user.phoneNumber = this.currentEmp.emP_PHONE ?? '';
@@ -433,9 +441,9 @@ resendFaceRegistrationEmail(): void {
       input.user.isActive = true;
       input.user.shouldChangePasswordOnNextLogin = true;
     }
-    else{
+    else {
       input.user.id = this.currentEmp.userid;
-      
+
       input.user.userName = this.currentEmp.useR_NAME?.trim() || '';
       input.user.emailAddress = this.currentEmp.email ?? '';
       input.user.phoneNumber = this.currentEmp.emP_PHONE ?? '';
@@ -446,12 +454,12 @@ resendFaceRegistrationEmail(): void {
       input.user.isLockoutEnabled = true;
     }
 
-   input.assignedRoleNames = Array.from(
-        new Set(
-            (this.selectedRoleIds || [])
-                .map((roleId) => this.roles.find((r) => r.id === roleId)?.name || '')
-                .filter((roleName) => roleName.trim() !== '')
-        )
+    input.assignedRoleNames = Array.from(
+      new Set(
+        (this.selectedRoleIds || [])
+          .map((roleId) => this.roles.find((r) => r.id === roleId)?.name || '')
+          .filter((roleName) => roleName.trim() !== '')
+      )
     );
     input.organizationUnits = this.organizationUnitTree?.getSelectedOrganizationIds() || [];
 

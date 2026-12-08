@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     CreateUserDelegationDto,
@@ -11,12 +11,12 @@ import {
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { CommonLookupModalComponent } from '@app/shared/common/lookup/common-lookup-modal.component';
 import { finalize } from 'rxjs/operators';
-import { DateTime } from 'luxon';
 import { DateTimeService } from '../common/timing/date-time.service';
 
 @Component({
     selector: 'createNewUserDelegation',
     templateUrl: './create-new-user-delegation-modal.component.html',
+    styleUrls: ['./create-new-user-delegation-modal.component.scss'],
 })
 export class CreateNewUserDelegationModalComponent extends AppComponentBase {
     @ViewChild('userDelegationModal', { static: true }) modal: ModalDirective;
@@ -43,7 +43,7 @@ export class CreateNewUserDelegationModalComponent extends AppComponentBase {
         this.userDelegation = new CreateUserDelegationDto();
 
         this.userLookupModal.configure({
-            title: this.l('SelectAUser'),
+            title: 'Chọn người dùng',
             dataSource: (skipCount: number, maxResultCount: number, filter: string, tenantId?: number) => {
                 let input = new FindUsersInput();
                 input.filter = filter;
@@ -65,6 +65,14 @@ export class CreateNewUserDelegationModalComponent extends AppComponentBase {
     userSelected(user: FindUsersOutputDto): void {
         this.userDelegation.targetUserId = user.id;
         this.selectedUsername = user.name;
+    }
+
+    getSelectedUserInitials(): string {
+        const name = (this.selectedUsername || '').trim();
+        if (!name) {
+            return '';
+        }
+        return name.substring(0, 2).toUpperCase();
     }
 
     save(): void {

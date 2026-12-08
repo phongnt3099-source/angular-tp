@@ -565,3 +565,152 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 :host ::ng-deep date-picker .p-calendar {
     width: 100%;
 }
+
+/* ==========================================
+   DARK MODE COMPATIBILITY — TREATMENT PLAN
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) {
+    .ultimate-luxury-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.5) !important;
+        color: #f1f5f9 !important;
+    }
+
+    .ultimate-luxury-header-zone,
+    .plan-collapsible-header {
+        background: #1e293b !important;
+        border-bottom-color: #334155 !important;
+
+        &:hover {
+            background: #243247 !important;
+        }
+    }
+
+    .ultimate-title,
+    .text-dark {
+        color: #f1f5f9 !important;
+    }
+
+    .form-label-luxury,
+    .plan-meta-info {
+        color: #94a3b8 !important;
+    }
+
+    .plan-collapse-hint {
+        background: #0f172a !important;
+        color: #cbd5e1 !important;
+    }
+
+    .btn-plan-toggle-chevron {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &:hover {
+            background: #243247 !important;
+            border-color: #6366f1 !important;
+            color: #a5b4fc !important;
+        }
+    }
+
+    .ultimate-counter-badge {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+
+        .counter-num {
+            color: #f1f5f9 !important;
+        }
+
+        .counter-lbl {
+            color: #94a3b8 !important;
+        }
+    }
+
+    .luxury-segmented-control {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+
+        .segment-btn {
+            color: #94a3b8 !important;
+
+            &.active {
+                background: #1e293b !important;
+                color: #a5b4fc !important;
+            }
+        }
+    }
+
+    .plan-filter-pill {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+
+        &.active {
+            background: rgba(99, 102, 241, 0.2) !important;
+            border-color: #6366f1 !important;
+            color: #c7d2fe !important;
+        }
+    }
+
+    .plan-editor-drawer,
+    .service-plan-group {
+        background: #162032 !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+
+    .luxury-textarea,
+    .luxury-plan-input,
+    .step-next-note {
+        background-color: #0f172a !important;
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    .timeline-step-body,
+    .btn-luxury-action {
+        background: #162032 !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+
+    .timeline-step-body:hover {
+        background: #1e293b !important;
+        border-color: rgba(99, 102, 241, 0.5) !important;
+    }
+
+    .timeline-step-marker .step-dot {
+        border-color: #1e293b !important;
+    }
+
+    .plan-badge-initial {
+        background: rgba(99, 102, 241, 0.2) !important;
+        color: #c7d2fe !important;
+    }
+
+    .step-content-text {
+        color: #e2e8f0 !important;
+    }
+
+    .btn-step-action {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+    }
+
+    .btn-luxury-primary i {
+        color: #ffffff !important;
+    }
+
+    .premium-tooth-badge {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #c7d2fe !important;
+    }
+
+    .step-reason-box {
+        background: rgba(244, 63, 94, 0.14) !important;
+        color: #fda4af !important;
+    }
+}

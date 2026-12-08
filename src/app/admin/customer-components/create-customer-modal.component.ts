@@ -1,4 +1,11 @@
+import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Injector, OnDestroy, Output, ViewChild, HostListener } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { AppBsModalModule } from '@shared/common/appBsModal/app-bs-modal.module';
+import { UtilsModule } from '@shared/utils/utils.module';
+import { SharedDropdownComponent } from '@app/components/shared-dropdown/shared-dropdown.component';
+import { DatePickerComponent } from '@app/components/date-picker/date-picker.component';
+import { HeaderComponent } from '@shared/components/header/header.component';
 import jsQR from 'jsqr';
 import {
     BarcodeFormat,
@@ -9,8 +16,6 @@ import {
     HybridBinarizer,
     QRCodeReader,
 } from '@zxing/library';
-import { co } from '@node_modules/@fullcalendar/core/internal-common';
-import { pipe } from '@node_modules/rxjs/dist/types/internal/util/pipe';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     SubscribableEditionComboboxItemDto,
@@ -20,21 +25,30 @@ import {
     CustomerServiceProxy,
     RelationshipServiceProxy,
 } from '@shared/service-proxies/service-proxies';
-import { filter as _filter } from 'lodash-es';
 import { ModalDirective } from 'ngx-bootstrap/modal';
 import { finalize } from 'rxjs/operators';
-import { NgForm } from '@angular/forms';
-import { delay } from 'rxjs/operators';
 
 export interface CM_CUSTOMER_SUGGEST_ENTITY extends CM_CUSTOMER_ENTITY {
     selectedRelType?: string;
     isDropdownOpen: boolean;
     isFamilyMember?: number;
 }
+
 @Component({
     selector: 'createCustomerModal',
+    standalone: true,
+    imports: [
+        CommonModule,
+        FormsModule,
+        AppBsModalModule,
+        UtilsModule,
+        SharedDropdownComponent,
+        DatePickerComponent,
+        HeaderComponent,
+    ],
     templateUrl: './create-customer-modal.component.html',
     styleUrls: ['./create-customer-modal.component.css'],
+    providers: [CustomerServiceProxy, RelationshipServiceProxy, CommonLookupServiceProxy],
 })
 export class CreateCustomerModalComponent extends AppComponentBase implements OnDestroy {
     @ViewChild('createModal', { static: true }) modal!: ModalDirective;
@@ -63,10 +77,20 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     nationalities: any[] = [];
     isAutoGenerate = true;
     isLoad = false;
-    
-    // Mảng hứng dữ liệu danh sách tìm kiếm được từ Số điện thoại trùng
+
+    // Quản lý mối quan hệ & tìm kiếm người thân
     relatedCustomers: CM_CUSTOMER_SUGGEST_ENTITY[] = [];
     isRelationLoading = false;
+    isRelationSaving = false;
+    isManualSearchOpen = false;
+    isManualSearching = false;
+    manualSearchKeyword = '';
+
+    private readonly FAMILY_ROLES = [
+        'Cha', 'Mẹ', 'Ba', 'Vợ/Chồng', 'Con', 'Con trai', 'Con gái',
+        'Anh ruột', 'Chị ruột', 'Em trai', 'Em gái', 'Anh/Chị/Em',
+        'Ông', 'Bà', 'Cháu', 'Chủ hộ', 'Thành viên gia đình', 'Gia đình'
+    ];
 
     // QR CCCD Scanner state
     isScannerOpen = false;
@@ -98,16 +122,14 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     ) {
         super(injector);
     }
+
     @HostListener('document:click', ['$event'])
     onDocumentClick(event: MouseEvent): void {
-        // Nếu danh sách gợi ý đang trống, không cần xử lý
         if (!this.relatedCustomers || this.relatedCustomers.length === 0) return;
 
-        // Kiểm tra xem vị trí click có nằm trong lòng một nút bấm Dropdown nào không
         const target = event.target as HTMLElement;
         const isClickInsideDropdown = target.closest('.luxury-dropdown-wrapper');
 
-        // Nếu người dùng click ra hoàn toàn ngoài khu vực Dropdown -> Tắt toàn bộ menu đang mở
         if (!isClickInsideDropdown) {
             this.relatedCustomers.forEach(x => x.isDropdownOpen = false);
         }
@@ -116,6 +138,8 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     show(id?: string): void {
         this.isLoad = true;
         this.relatedCustomers = [];
+        this.isManualSearchOpen = false;
+        this.manualSearchKeyword = '';
         (this.customer as any).relationList = [];
         (this.customer as any).familY_ID = null;
 
@@ -125,7 +149,9 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 this.selectedCity = this.customer.cuS_CITY || '';
                 this.selectedWard = this.customer.cuS_WARD || '';
                 this.selectedNationality = this.customer.cuS_NATIONALITY || '';
-                (this.customer as any).cuS_DOB = new Date(result['cuS_DOB']);
+                if (result['cuS_DOB']) {
+                    (this.customer as any).cuS_DOB = new Date(result['cuS_DOB']);
+                }
                 this.checkDuplicatePhone(this.customer.cuS_PHONE, this.customer.cuS_ID);
                 this.refreshRelationList();
                 this.loadDropdowns();
@@ -139,9 +165,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     }
 
     onShown(): void {
-        // this.enableScanner = false;
-        // this.active = false;
-        // document.getElementById('TenancyName').focus();
     }
 
     init(): void {
@@ -166,8 +189,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         this.customer.isLoangXuong = false;
     }
 
-
-
     onCityChange(cityCode: any) {
         if (cityCode) {
             this.wards = [];
@@ -181,7 +202,7 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         }
     }
 
-   save(): void {
+    save(): void {
         this.tenantCreateForm.form.markAllAsTouched();
         this.saving = true;
 
@@ -197,7 +218,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         this.customer.cuS_MEDICAL_HISTORY = this.concatMedicalHistory();
 
         if (this.customer.cuS_ID) {
-            this.customer.makeR_ID = this.appSession.user.userName?.toString();
             this._customerService
                 .cM_CUSTOMER_Upd(this.customer)
                 .pipe(finalize(() => (this.saving = false)))
@@ -214,17 +234,83 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             this.customer.updatE_ID = this.appSession.user.userName?.toString();
             this._customerService
                 .cM_CUSTOMER_Ins(this.customer)
-                .pipe(finalize(() => (this.saving = false)))
-                .subscribe((response) => {
-                    if (response.result == '0') {
-                        this.notify.info(this.l('Thêm Mới Thành Công'));
-                        this.close();
-                        this.modalSave.emit(null);
-                    } else {
-                        this.notify.error(this.l('Thêm Thất Bại! ') + ': ' + response.errorDesc);
+                .subscribe({
+                    next: (response) => {
+                        if (response.result == '0') {
+                            const newCusId = (response as any).id || (response as any).cuS_ID || this.customer.cuS_ID;
+                            const createdPayload = {
+                                id: newCusId,
+                                phone: this.customer.cuS_PHONE,
+                                name: this.customer.cuS_NAME,
+                            };
+
+                            const pendingRelations: any[] = (this.customer as any).relationList || [];
+                            if (newCusId && pendingRelations.length > 0) {
+                                this.persistPendingRelations(newCusId, pendingRelations, () => {
+                                    this.saving = false;
+                                    this.notify.info(this.l('Thêm Mới Khách Hàng & Liên Kết Thành Công'));
+                                    this.close();
+                                    this.modalSave.emit(createdPayload);
+                                });
+                            } else {
+                                this.saving = false;
+                                this.notify.info(this.l('Thêm Mới Thành Công'));
+                                this.close();
+                                this.modalSave.emit(createdPayload);
+                            }
+                        } else {
+                            this.saving = false;
+                            this.notify.error(this.l('Thêm Thất Bại! ') + ': ' + response.errorDesc);
+                        }
+                    },
+                    error: () => {
+                        this.saving = false;
                     }
                 });
         }
+    }
+
+    private persistPendingRelations(newCusId: string, pendingList: any[], onComplete: () => void): void {
+        let index = 0;
+        const userId = this.appSession.user.userName?.toString();
+
+        const next = () => {
+            if (index >= pendingList.length) {
+                onComplete();
+                return;
+            }
+            const item = pendingList[index++];
+            const targetId = item.relateD_CUS_ID || item.cuS_ID;
+            const role = item.reL_TYPE;
+            const isFamily = this.FAMILY_ROLES.includes(role);
+
+            if (isFamily) {
+                const payload = new CM_RELATIONSHIP_ENTITY();
+                payload.cuS_ID = newCusId;
+                payload.relateD_CUS_ID = targetId;
+                payload.familY_ID = item.familY_ID || newCusId;
+                payload.reL_TYPE = role;
+                payload.makeR_ID = userId;
+                this._relationshipService.cM_RELATIONSHIP_UpdateFamilyRole(payload).subscribe({
+                    next: () => next(),
+                    error: () => next(),
+                });
+            } else {
+                const payload = new CM_RELATIONSHIP_ENTITY();
+                payload.cuS_ID = this.customer.cuS_ID;
+                payload.cuS_ID = newCusId;
+                payload.relateD_CUS_ID = targetId;
+                payload.reL_TYPE = role;
+                payload.action = 'CONNECT';
+                payload.makeR_ID = userId;
+                this._relationshipService.cM_RELATIONSHIP_SaveSingle(payload).subscribe({
+                    next: () => next(),
+                    error: () => next(),
+                });
+            }
+        };
+
+        next();
     }
 
     concatMedicalHistory(): string {
@@ -291,7 +377,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         this.torchEnabled = false;
         this.torchSupported = false;
 
-        // Đợi Angular render thẻ <video #qrVideo>
         await new Promise((resolve) => setTimeout(resolve, 60));
 
         const primaryConstraints: MediaStreamConstraints = {
@@ -331,7 +416,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 const capabilities = (track.getCapabilities?.() as any) || {};
                 this.torchSupported = Boolean(capabilities.torch);
 
-                // Kích hoạt autofocus liên tục và bù sáng nhẹ nếu camera hỗ trợ
                 const advConstraints: any[] = [];
                 if (Array.isArray(capabilities.focusMode) && capabilities.focusMode.includes('continuous')) {
                     advConstraints.push({ focusMode: 'continuous' });
@@ -343,7 +427,7 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                     }
                 }
                 if (advConstraints.length > 0) {
-                    track.applyConstraints({ advanced: advConstraints }).catch(() => {});
+                    track.applyConstraints({ advanced: advConstraints }).catch(() => { });
                 }
             }
 
@@ -490,7 +574,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             return;
         }
 
-        // Engine 1: Native BarcodeDetector trực tiếp trên video
         if (this.barcodeDetectorInstance && !this.qrDetectInFlight) {
             this.qrDetectInFlight = true;
             this.barcodeDetectorInstance
@@ -510,7 +593,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 });
         }
 
-        // Engine 2: Multi-pass Canvas (Raw ROI -> Contrast+Sharpen ROI -> Tight Zoom+Sharpen -> Full Frame)
         const now = performance.now();
         if (now - this.qrLastJsDecodeTime >= 65) {
             this.qrLastJsDecodeTime = now;
@@ -540,7 +622,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         const vh = video.videoHeight;
         const minSide = Math.min(vw, vh);
 
-        // Pass 3: toàn khung hình (phòng trường hợp đặt lệch tâm)
         if (passMode === 3) {
             const scale = Math.min(1, 1080 / Math.max(vw, vh));
             const tw = Math.floor(vw * scale);
@@ -553,8 +634,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             return result?.data || null;
         }
 
-        // Pass 2: crop hẹp (phù hợp khi để thẻ xa 25-35cm để webcam lấy nét) + sharpen
-        // Pass 0 & 1: crop vùng trung tâm theo digitalZoom hiện tại
         const baseRatio = passMode === 2 ? 0.38 : 0.62 / this.digitalZoom;
         const cropSize = Math.max(120, Math.floor(minSide * Math.min(0.9, baseRatio)));
         const sx = Math.floor((vw - cropSize) / 2);
@@ -573,8 +652,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
 
         const imageData = ctx.getImageData(0, 0, targetSize, targetSize);
 
-        // Pass 1: Tăng tương phản (percentile) + làm nét biên
-        // Pass 2: Nhị phân hóa thích nghi cục bộ (Bradley-Roth) — khử bóng/thiếu sáng/lóa nhựa PET
         if (passMode === 1) {
             this.enhanceContrastAndSharpen(imageData);
             ctx.putImageData(imageData, 0, 0);
@@ -612,13 +689,11 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         imageData: ImageData,
         tryHarder: boolean
     ): string | null {
-        // 1. ZXing QRCodeReader (HybridBinarizer cực mạnh với bóng/lóa hologram CCCD và ảnh mờ)
         const zxingText = this.decodeCanvasWithZxing(canvas, tryHarder);
         if (zxingText) {
             return zxingText;
         }
 
-        // 2. jsQR fallback
         const jsQrResult = jsQR(imageData.data, canvas.width, canvas.height, {
             inversionAttempts: tryHarder ? 'attemptBoth' : 'dontInvert',
         });
@@ -643,7 +718,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 return result.getText();
             }
         } catch {
-            // Thử tiếp GlobalHistogramBinarizer bên dưới nếu tryHarder
         }
 
         if (tryHarder) {
@@ -655,16 +729,12 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                     return result.getText();
                 }
             } catch {
-                // Không tìm thấy QR trong pass này
             }
         }
 
         return null;
     }
 
-    /**
-     * Kéo dãn tương phản theo phân vị 2%-98% (tránh đốm lóa thẻ PET làm hỏng dải sáng) + lọc nét nhẹ.
-     */
     private enhanceContrastAndSharpen(imageData: ImageData): void {
         const { data, width, height } = imageData;
         const len = width * height;
@@ -705,7 +775,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             gray[i] = stretched < 0 ? 0 : stretched > 255 ? 255 : stretched;
         }
 
-        // Lọc Unsharp/Laplacian nhẹ: 5*center - top - bottom - left - right
         for (let y = 1; y < height - 1; y++) {
             const row = y * width;
             for (let x = 1; x < width - 1; x++) {
@@ -725,10 +794,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         }
     }
 
-    /**
-     * Nhị phân hóa thích nghi cục bộ Bradley-Roth dùng Integral Image:
-     * So sánh từng pixel với độ sáng trung bình vùng lân cận để tách rõ QR trên thẻ PET thiếu sáng hoặc lóa góc.
-     */
     private applyAdaptiveBinaryThreshold(imageData: ImageData): void {
         const { data, width, height } = imageData;
         const len = width * height;
@@ -749,7 +814,7 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         }
 
         const radius = Math.max(8, Math.floor(Math.min(width, height) / 24));
-        const thresholdFactor = 0.88; // 1 - 0.12
+        const thresholdFactor = 0.88;
 
         for (let y = 0; y < height; y++) {
             const y1 = Math.max(0, y - radius);
@@ -794,7 +859,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 return null;
             }
 
-            // Thử nhiều mức scale + đệm viền trắng (quiet zone) để đọc được cả ảnh cắt sát mép QR hoặc ảnh hơi mờ
             const scales = img.width < 500 && img.height < 500 ? [1, 2] : [1];
             for (const extraScale of scales) {
                 const maxDim = 1600;
@@ -816,14 +880,12 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                     return paddedRaw;
                 }
 
-                // Thử thêm pass tăng tương phản + làm nét biên cho ảnh chụp webcam mờ
                 const paddedSharp = await this.tryAllDecodersOnCanvas(canvas, ctx, true);
                 if (paddedSharp) {
                     return paddedSharp;
                 }
             }
 
-            // Thử crop góc trên-phải (vị trí QR trên ảnh chụp cả mặt trước CCCD) + đệm viền trắng
             const maxDim = 1600;
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
             const tw = Math.max(1, Math.floor(img.width * scale));
@@ -883,7 +945,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                     return barcodes[0].rawValue;
                 }
             } catch {
-                // Fallback sang ZXing / jsQR bên dưới
             }
         }
 
@@ -1009,7 +1070,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             return;
         }
 
-        // Quét từ cuối chuỗi để tìm Tỉnh/Thành phố
         let matchedProvince: any = null;
         let provinceSegIndex = -1;
         for (let i = segments.length - 1; i >= 0; i--) {
@@ -1046,7 +1106,6 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         if (!normalizedSegment || !list || list.length === 0) {
             return null;
         }
-        // Ưu tiên khớp chính xác sau khi bỏ tiền tố hành chính
         const exact = list.find(
             (item) => this.normalizeAdminName(item?.content) === normalizedSegment
         );
@@ -1080,10 +1139,10 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             .replace(/đ/g, 'd')
             .trim();
     }
+
     changeTextCase(formatType: 'ABC' | 'Abc' | 'abc'): void {
         if (!this.customer || !this.customer.cuS_NAME) return;
 
-        // Lấy chuỗi gốc hiện tại trong ô Input và dọn sạch khoảng trắng thừa
         const currentName = this.cleanWhitespace(this.customer.cuS_NAME);
         if (!currentName) return;
 
@@ -1100,16 +1159,18 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 this.customer.cuS_NAME = currentName
                     .toLowerCase()
                     .split(' ')
-                    .filter(word => word.length > 0) // Loại bỏ các phần tử rỗng nếu người dùng lỡ gõ nhiều dấu cách
+                    .filter(word => word.length > 0)
                     .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
                     .join(' ');
                 break;
         }
     }
+
     cleanWhitespace(value: string | null | undefined): string {
         if (!value) return '';
         return value.trim().replace(/\s+/g, ' ');
     }
+
     checkDuplicatePhone(phone: string, current_cus_id?: string): void {
         if (!phone) {
             this.relatedCustomers = [];
@@ -1127,22 +1188,14 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             (this.customer as any).relationList = [];
         }
 
-        this._customerService.cM_CUSTOMER_CheckPhone(phone.trim(), current_cus_id)
-            .subscribe((result: any) => {
+        this._customerService.cM_CUSTOMER_CheckPhone(phoneTrimmed, current_cus_id || this.customer.cuS_ID)
+            .subscribe((result: any[]) => {
                 if (result && result.length > 0) {
-                    if(!current_cus_id)
-                        this.relatedCustomers = result.map(item => ({
-                            ...item,
-                            selectedRelType: '',
-                            isDropdownOpen: false
-                        }));
-                    else{
-                        this.relatedCustomers = result.map(item => ({
-                            ...item,
-                            selectedRelType: item['reL_TYPE'],
-                            isDropdownOpen: false
-                        }));
-                    }
+                    this.relatedCustomers = result.map(item => ({
+                        ...item,
+                        selectedRelType: item.isFamilyMember && item.reL_TYPE ? item.reL_TYPE : '',
+                        isDropdownOpen: false
+                    }));
                     this.syncSearchStateWithDb();
                 } else {
                     this.relatedCustomers = [];
@@ -1150,9 +1203,56 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             });
     }
 
+    toggleManualSearch(): void {
+        this.isManualSearchOpen = !this.isManualSearchOpen;
+        if (!this.isManualSearchOpen) {
+            this.manualSearchKeyword = '';
+        }
+    }
+
+    searchManualCustomer(): void {
+        const kw = this.manualSearchKeyword?.trim();
+        if (!kw) return;
+
+        this.isManualSearching = true;
+        const searchInput: any = {
+            filter: kw,
+            cuS_NAME: kw,
+            cuS_PHONE: kw,
+            cuS_CODE: kw,
+            skipCount: 0,
+            maxResultCount: 15
+        };
+
+        (this._customerService as any).cM_CUSTOMER_Search(searchInput)
+            .pipe(finalize(() => (this.isManualSearching = false)))
+            .subscribe((res: any) => {
+                const items = res?.items || res || [];
+                const filtered = items.filter((x: any) => x.cuS_ID !== this.customer.cuS_ID);
+
+                if (filtered.length === 0) {
+                    this.notify.info(this.l('Không tìm thấy khách hàng phù hợp.'));
+                    return;
+                }
+
+                const existingIds = new Set(this.relatedCustomers.map(x => x.cuS_ID));
+                const newSuggestions = filtered
+                    .filter((x: any) => !existingIds.has(x.cuS_ID))
+                    .map((item: any) => ({
+                        ...item,
+                        isFamilyMember: item.familY_ID ? 1 : 0,
+                        selectedRelType: '',
+                        isDropdownOpen: false
+                    }));
+
+                this.relatedCustomers = [...newSuggestions, ...this.relatedCustomers];
+                this.syncSearchStateWithDb();
+            });
+    }
+
     isCustomerConnected(cusId: any): boolean {
         const list = (this.customer as any).relationList;
-        if (!list) return false;
+        if (!list || !cusId) return false;
         return list.some((x: any) => x.relateD_CUS_ID === cusId || x.cuS_ID === cusId);
     }
 
@@ -1167,112 +1267,132 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             return;
         }
 
+        // TRƯỜNG HỢP 1: KHÁCH HÀNG MỚI CHƯA LƯU VÀO DB -> Đưa vào hàng chờ trên UI
         if (!this.customer.cuS_ID) {
-            this.notify.warn(this.l('Vui lòng lưu thông tin khách hàng hiện tại trước khi tạo liên kết!'));
+            if (!(this.customer as any).relationList) {
+                (this.customer as any).relationList = [];
+            }
+            const list: CM_RELATIONSHIP_ENTITY[] = (this.customer as any).relationList;
+            const existIdx = list.findIndex((x: any) => x.relateD_CUS_ID === rel.cuS_ID);
+
+            const pendingNode = new CM_RELATIONSHIP_ENTITY();
+            pendingNode.relateD_CUS_ID = rel.cuS_ID;
+            pendingNode.cuS_ID = rel.cuS_ID;
+            pendingNode.cuS_CODE = rel.cuS_CODE;
+            pendingNode.cuS_NAME_TEMP = rel.cuS_NAME;
+            pendingNode.reL_TYPE = rel.selectedRelType;
+            pendingNode.familY_ID = this.FAMILY_ROLES.includes(rel.selectedRelType) ? (rel.familY_ID || null) : null;
+
+            if (existIdx >= 0) {
+                list[existIdx] = pendingNode;
+            } else {
+                list.push(pendingNode);
+            }
+
+            if (pendingNode.familY_ID) {
+                (this.customer as any).familY_ID = pendingNode.familY_ID;
+            }
+            this.notify.info(this.l('Đã đưa vào danh sách chờ kết nối. Hệ thống sẽ lưu khi bạn bấm Lưu khách hàng.'));
             return;
         }
 
-        const isFamilyRole = ['Cha', 'Mẹ', 'Con', 'Vợ/Chồng', 'Anh ruột', 'Chị ruột'].includes(rel.selectedRelType);
+        // TRƯỜNG HỢP 2: KHÁCH HÀNG ĐÃ TỒN TẠI -> Gọi API lưu ngay xuống DB
+        const isFamilyRole = this.FAMILY_ROLES.includes(rel.selectedRelType);
+        this.isRelationSaving = true;
 
         if (isFamilyRole) {
-            const payload = new CM_RELATIONSHIP_ENTITY
+            const payload = new CM_RELATIONSHIP_ENTITY();
             payload.relateD_CUS_ID = rel.cuS_ID;
             payload.familY_ID = (this.customer as any).familY_ID || this.customer.cuS_ID;
             payload.reL_TYPE = rel.selectedRelType;
-            payload.makeR_ID =  this.appSession.user.userName?.toString()
-            // {
-            //     p_CUS_ID: rel.cuS_ID,
-            //     p_FAMILY_ID: (this.customer as any).familY_ID || this.customer.cuS_ID,
-            //     p_FAMILY_ROLE: rel.selectedRelType,
-            //     p_USER_ID: this.appSession.user.userName?.toString()
-            // };
+            payload.makeR_ID = this.appSession.user.userName?.toString();
 
-            this._relationshipService.cM_RELATIONSHIP_UpdateFamilyRole(payload).subscribe((res: any) => {
-                if (res && res.result === '0') {
-                    this.notify.success(this.l('Đã đưa khách hàng vào cụm hộ gia đình.'));
-                    this.refreshRelationList();
-                } else {
-                    this.notify.error(res.errorDesc || this.l('Lỗi khi đồng bộ cụm gia đình.'));
-                }
-            });
+            this._relationshipService.cM_RELATIONSHIP_UpdateFamilyRole(payload)
+                .pipe(finalize(() => (this.isRelationSaving = false)))
+                .subscribe((res: any) => {
+                    if (res && res.result === '0') {
+                        this.notify.success(this.l('Đã đưa khách hàng vào cụm hộ gia đình.'));
+                        this.refreshRelationList();
+                    } else {
+                        this.notify.error(res?.errorDesc || this.l('Lỗi khi đồng bộ cụm gia đình.'));
+                    }
+                });
         } else {
-            // const payload = {
-            //     p_CUS_ID: this.customer.cuS_ID,
-            //     p_RELATED_CUS_ID: rel.cuS_ID,
-            //     p_REL_TYPE: rel.selectedRelType,
-            //     p_ACTION: 'CONNECT',
-            //     p_USER_ID: this.appSession.user.userName?.toString()
-            // };
-            const payload = new CM_RELATIONSHIP_ENTITY
+            const payload = new CM_RELATIONSHIP_ENTITY();
             payload.cuS_ID = this.customer.cuS_ID;
             payload.relateD_CUS_ID = rel.cuS_ID;
             payload.reL_TYPE = rel.selectedRelType;
             payload.action = 'CONNECT';
-            payload.makeR_ID =  this.appSession.user.userName?.toString();
+            payload.makeR_ID = this.appSession.user.userName?.toString();
 
-            this._relationshipService.cM_RELATIONSHIP_SaveSingle(payload).subscribe((res: any) => {
-                if (res && res.result === '0') {
-                    this.notify.success(this.l('Thiết lập mối quan hệ 1-1 thành công.'));
-                    this.refreshRelationList();
-                } else {
-                    this.notify.error(res.errorDesc || this.l('Lỗi khi lưu quan hệ xã hội.'));
-                }
-            });
+            this._relationshipService.cM_RELATIONSHIP_SaveSingle(payload)
+                .pipe(finalize(() => (this.isRelationSaving = false)))
+                .subscribe((res: any) => {
+                    if (res && res.result === '0') {
+                        this.notify.success(this.l('Thiết lập mối quan hệ 1-1 thành công.'));
+                        this.refreshRelationList();
+                    } else {
+                        this.notify.error(res?.errorDesc || this.l('Lỗi khi lưu quan hệ xã hội.'));
+                    }
+                });
         }
     }
+
     disconnectCustomer(rel: any): void {
-        const targetCusId = rel.cuS_ID || rel.relateD_CUS_ID;
-        const targetName = rel.cuS_NAME || rel.cuS_NAME_TEMP;
-        const currentRole = rel.selectedRelType || rel.reL_TYPE;
+        const targetCusId = rel.relateD_CUS_ID || rel.cuS_ID;
+        const targetName = rel.cuS_NAME_TEMP || rel.cuS_NAME;
+        const currentRole = rel.reL_TYPE || rel.selectedRelType;
 
         if (!targetCusId) return;
+
+        // Nếu khách hàng chưa lưu DB -> Gỡ thẳng khỏi hàng chờ trên UI
+        if (!this.customer.cuS_ID) {
+            (this.customer as any).relationList = ((this.customer as any).relationList || [])
+                .filter((x: any) => x.relateD_CUS_ID !== targetCusId && x.cuS_ID !== targetCusId);
+            this.syncSearchStateWithDb();
+            return;
+        }
 
         if (!confirm(`Bạn có chắc chắn muốn hủy mối quan hệ [${currentRole}] với khách hàng ${targetName}?`)) {
             return;
         }
 
-        const isFamilyRole = ['Cha', 'Mẹ', 'Ba', 'Vợ/Chồng', 'Anh ruột', 'Chị ruột', 'Con', 'Con trai', 'Con gái', 'Em trai', 'Em gái', 'Thành viên gia đình', 'Gia đình'].includes(currentRole);
+        const isFamilyRole = this.FAMILY_ROLES.includes(currentRole);
+        this.isRelationSaving = true;
 
         if (isFamilyRole) {
-            // const payload = {
-            //     p_CUS_ID: targetCusId,
-            //     p_USER_ID: this.appSession.user.userName?.toString()
-            // };
-            const payload = new CM_RELATIONSHIP_ENTITY
+            const payload = new CM_RELATIONSHIP_ENTITY();
             payload.cuS_ID = targetCusId;
-            payload.makeR_ID =  this.appSession.user.userName?.toString();
+            payload.makeR_ID = this.appSession.user.userName?.toString();
 
-            this._relationshipService.cM_RELATIONSHIP_RemoveFromFamily(payload).subscribe((res: any) => {
-                if (res && res.result === '0') {
-                    this.notify.success(this.l('Đã gỡ thành viên khỏi hộ gia đình.'));
-                    this.refreshRelationList();
-                } else {
-                    this.notify.error(res.errorDesc || this.l('Gỡ thành viên thất bại.'));
-                }
-            });
+            this._relationshipService.cM_RELATIONSHIP_RemoveFromFamily(payload)
+                .pipe(finalize(() => (this.isRelationSaving = false)))
+                .subscribe((res: any) => {
+                    if (res && res.result === '0') {
+                        this.notify.success(this.l('Đã gỡ thành viên khỏi hộ gia đình.'));
+                        this.refreshRelationList();
+                    } else {
+                        this.notify.error(res?.errorDesc || this.l('Gỡ thành viên thất bại.'));
+                    }
+                });
         } else {
-            // const payload = {
-            //     p_CUS_ID: this.customer.cuS_ID,
-            //     p_RELATED_CUS_ID: targetCusId,
-            //     p_REL_TYPE: currentRole,
-            //     p_ACTION: 'DISCONNECT',
-            //     p_USER_ID: this.appSession.user.userName?.toString()
-            // };
-            const payload = new CM_RELATIONSHIP_ENTITY
+            const payload = new CM_RELATIONSHIP_ENTITY();
             payload.cuS_ID = this.customer.cuS_ID;
             payload.relateD_CUS_ID = targetCusId;
             payload.reL_TYPE = currentRole;
             payload.action = 'DISCONNECT';
-            payload.makeR_ID =  this.appSession.user.userName?.toString();
+            payload.makeR_ID = this.appSession.user.userName?.toString();
 
-            this._relationshipService.cM_RELATIONSHIP_SaveSingle(payload).subscribe((res: any) => {
-                if (res && res.result === '0') {
-                    this.notify.success(this.l('Đã gỡ bỏ mối quan hệ 1-1.'));
-                    this.refreshRelationList();
-                } else {
-                    this.notify.error(res.errorDesc || this.l('Gỡ liên kết thất bại.'));
-                }
-            });
+            this._relationshipService.cM_RELATIONSHIP_SaveSingle(payload)
+                .pipe(finalize(() => (this.isRelationSaving = false)))
+                .subscribe((res: any) => {
+                    if (res && res.result === '0') {
+                        this.notify.success(this.l('Đã gỡ bỏ mối quan hệ 1-1.'));
+                        this.refreshRelationList();
+                    } else {
+                        this.notify.error(res?.errorDesc || this.l('Gỡ liên kết thất bại.'));
+                    }
+                });
         }
     }
 
@@ -1281,32 +1401,26 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
 
         this.isRelationLoading = true;
 
-        this._relationshipService.cM_RELATIONSHIP_ById(this.customer.cuS_ID).subscribe({
-            next: (res: any) => {
-                if (res && res.resultList) {
-                    (this.customer as any).relationList = res.resultList;
+        this._relationshipService.cM_RELATIONSHIP_ById(this.customer.cuS_ID)
+            .pipe(finalize(() => (this.isRelationLoading = false)))
+            .subscribe({
+                next: (res: any) => {
+                    const list = Array.isArray(res) ? res : (res?.resultList || []);
+                    (this.customer as any).relationList = list;
 
-                    const familyNode = (this.customer as any).relationList.find(
+                    const familyNode = list.find(
                         (x: any) => x.familY_ID !== null && x.familY_ID !== ''
                     );
                     (this.customer as any).familY_ID = familyNode ? familyNode.familY_ID : null;
 
                     this.syncSearchStateWithDb();
-                } else {
-                    (this.customer as any).relationList = [];
-                    (this.customer as any).familY_ID = null;
-                    this.syncSearchStateWithDb();
+                },
+                error: (err) => {
+                    console.error(err);
                 }
-            },
-            error: (err) => {
-                console.error(err);
-            },
-            complete: () => {
-                this.isRelationLoading = false;
-            }
-        });
+            });
     }
-    
+
     formatPhoneOwnerOnBlur(): void {
         let val = this.customer.cuS_PHONE_OWNER;
         if (!val) {
@@ -1322,17 +1436,12 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         this.customer.cuS_PHONE_OWNER = formatted;
     }
 
-    openSelectCustomerModal(): void {
-        // Mở modal chọn khách hàng (có thể là một component khác hoặc một thư viện modal)
-        // Ví dụ: this.selectCustomerModal.show();
-    }
-
     toggleDropdown(currentRel: any): void {
         const targetState = !currentRel.isDropdownOpen;
         this.relatedCustomers.forEach(x => x.isDropdownOpen = false);
         currentRel.isDropdownOpen = targetState;
     }
-    
+
     private syncSearchStateWithDb(): void {
         const list = (this.customer as any).relationList;
         if (this.relatedCustomers && this.relatedCustomers.length > 0 && list) {
@@ -1344,7 +1453,7 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 if (matchInDb) {
                     searchedCus.selectedRelType = matchInDb.reL_TYPE;
                     searchedCus.isDropdownOpen = false;
-                } else {
+                } else if (!searchedCus.isFamilyMember) {
                     searchedCus.selectedRelType = '';
                 }
             });
@@ -1359,5 +1468,4 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             this.isLoad = false;
         });
     }
-    
 }

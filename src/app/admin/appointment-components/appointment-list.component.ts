@@ -1,6 +1,6 @@
-﻿/* eslint-disable eqeqeq */
+/* eslint-disable eqeqeq */
 /* eslint-disable no-trailing-spaces */
-import { Component, Injector, OnInit,ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { FullCalendarComponent } from '@fullcalendar/angular';
@@ -23,13 +23,33 @@ const tippyDefault = (tippy as any).default || tippy;
     animations: [appModuleAnimation()]
 })
 
-export class AppointmentComponentsComponent extends AppComponentBase implements OnInit {
+export class AppointmentComponentsComponent extends AppComponentBase implements OnInit, OnDestroy {
     @ViewChild('paginator', { static: true }) paginator!: Paginator;
     @ViewChild('calendar') calendarComponent!: FullCalendarComponent;
     @ViewChild('createAppointmentModal', { static: true }) createAppointmentModal!: CreateAppointmentModalComponent;
+    @ViewChild('calendarViewport') calendarViewportRef?: ElementRef<HTMLElement>;
+
+    // Drag-to-edge auto-paging (Desktop & Mobile)
+    isDraggingEvent = false;
+    activeDragEdge: 'prev' | 'next' | null = null;
+    edgeHoldProgress = 0; // 0..100
+    edgeCountdownSeconds = 3;
+    edgeJustTriggered: 'prev' | 'next' | null = null;
+    readonly edgeHoldDurationMs = 3000;
+    private edgeTickTimer: any = null;
+    private edgeHoldStartedAt = 0;
+    private boundPointerMove = (e: PointerEvent | MouseEvent | TouchEvent) => this.onGlobalDragMove(e);
+    private boundPointerEnd = () => this.stopDragEdgeTracking();
         
 
     currentView = 'timeGridWeek';
+    private isManualViewSelection = false;
+    currentDateTitle = '';
+    calendarZoom = 1;
+    readonly minZoom = 0.75;
+    readonly maxZoom = 2.5;
+    private pinchStartDistance: number | null = null;
+    private pinchStartZoom = 1;
     displayMode: 'calendar' | 'library' = 'calendar'; // Mặc định xem lịch
     isLoading = false;
     filterInput: MED_APPOINTMENT_ENTITY = new MED_APPOINTMENT_ENTITY();
@@ -52,6 +72,16 @@ export class AppointmentComponentsComponent extends AppComponentBase implements 
     // 1. Cấu hình Giao diện & Ngôn ngữ
     plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
     initialView: 'timeGridWeek', // Mặc định xem theo tuần
+    views: {
+      timeGridThreeDay: {
+        type: 'timeGrid',
+        duration: { days: 3 },
+        buttonText: '3 ngày'
+      }
+    },
+    datesSet: (arg) => {
+      this.currentDateTitle = arg.view.title;
+    },
     locale: 'vi',                // Tiếng Việt
     firstDay: 1,                 // Bắt đầu tuần từ Thứ 2
     slotMinTime: '08:00:00',     // Thời gian bắt đầu phòng khám
@@ -99,10 +129,12 @@ export class AppointmentComponentsComponent extends AppComponentBase implements 
     //4.1 Thêm class vào body để thông báo trạng thái đang kéo (dùng cho CSS bên dưới)
     eventDragStart: (info) => {
       document.body.classList.add('is-dragging-appointment');
+      this.startDragEdgeTracking();
     },
 
     eventDragStop: (info) => {
       document.body.classList.remove('is-dragging-appointment');
+      this.stopDragEdgeTracking();
     },
 
     // 5. Xử lý khi kéo thả (Cập nhật giờ hẹn)
@@ -157,6 +189,7 @@ export class AppointmentComponentsComponent extends AppComponentBase implements 
       injector: Injector,
       private _router: Router,
       private _appointmentService: AppointmentServiceProxy,
+      private _ngZone: NgZone
     ) {
         super(injector);
         console.log(this);
@@ -164,6 +197,10 @@ export class AppointmentComponentsComponent extends AppComponentBase implements 
         const calendarApi = this.calendarComponent.getApi();
           calendarApi?.render();
     }, 60000);
+    }
+
+    ngOnDestroy(): void {
+      this.stopDragEdgeTracking();
     }
     get calendarEvents() {
       return this.appointments.map(app => ({
@@ -182,7 +219,41 @@ export class AppointmentComponentsComponent extends AppComponentBase implements 
       }));
     }
     ngOnInit(): void {
+      this.syncInitialViewByViewport();
       this.loadAppointmentsToCalendar();
+    }
+
+    @HostListener('window:resize')
+    onWindowResize(): void {
+      if (!this.isManualViewSelection && this.calendarComponent?.getApi()) {
+        const targetView = this.getRecommendedViewForWidth(window.innerWidth);
+        if (targetView !== this.currentView) {
+          this.currentView = targetView;
+          this.calendarComponent.getApi().changeView(targetView);
+          this.currentDateTitle = this.calendarComponent.getApi().view?.title || '';
+        }
+      }
+    }
+
+    private getRecommendedViewForWidth(width: number): string {
+      if (width < 576) {
+        return 'timeGridDay';
+      }
+      if (width < 992) {
+        return 'timeGridThreeDay';
+      }
+      return 'timeGridWeek';
+    }
+
+    private syncInitialViewByViewport(): void {
+      if (typeof window !== 'undefined') {
+        const recommended = this.getRecommendedViewForWidth(window.innerWidth);
+        this.currentView = recommended;
+        this.calendarOptions = {
+          ...this.calendarOptions,
+          initialView: recommended,
+        };
+      }
     }
     
   // 2. Logic cho VIEW THƯ VIỆN
@@ -509,48 +580,58 @@ focusAndOpenStatusMenu(app: any) {
     let formattedDate = '';
     
     if (app.apP_DATE) {
-        const datePart = app.apP_DATE.split(' ')[0]; 
-        const parts = datePart.split('/');
-        
-        if (parts.length === 3) {
-            const [m, d, y] = parts;
-            const mm = (m || '').padStart(2, '0');
-            const dd = (d || '').padStart(2, '0');
-            // Đảm bảo năm có đủ cấu trúc yyyy
-            formattedDate = y && y.length === 4 ? `${y}-${mm}-${dd}` : '';
+        const datePart = String(app.apP_DATE).split(' ')[0].split('T')[0];
+        if (datePart.includes('/')) {
+            const parts = datePart.split('/');
+            if (parts.length === 3) {
+                const [m, d, y] = parts;
+                const mm = (m || '').padStart(2, '0');
+                const dd = (d || '').padStart(2, '0');
+                formattedDate = y && y.length === 4 ? `${y}-${mm}-${dd}` : '';
+            }
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+            formattedDate = datePart;
         }
     }
+
     // 1. Chuyển đến ngày của ca trễ trước
-    calendarApi.gotoDate(formattedDate);
+    if (formattedDate) {
+        calendarApi.gotoDate(formattedDate);
+    }
 
-    // 2. Đợi một khoảng thời gian ngắn để lịch render xong ngày mới
-      setTimeout(() => {
-        // CUỘN LỊCH XUỐNG GIỜ CẦN XỬ LÝ (Sau khi đã render ngày)
-        // Lưu ý: app.time phải là định dạng '08:30:00'
-        calendarApi.scrollToTime(app.time);
+    // 2. Đợi lịch render xong ngày mới rồi cuộn đúng vào thẻ sự kiện
+    setTimeout(() => {
+        const targetTime = app.apP_TIME || app.time;
+        if (targetTime) {
+            calendarApi.scrollToTime(targetTime.length === 5 ? `${targetTime}:00` : targetTime);
+        }
 
-        // 3. Tìm thẻ và bật Tippy
-        const eventEl = document.querySelector(`[data-event-id="${app.apP_ID}"]`);
+        // 3. Tìm thẻ sự kiện và cuộn cả chiều dọc lẫn chiều ngang tới đúng vị trí
+        const eventEl = document.querySelector(`[data-event-id="${app.apP_ID}"]`) as HTMLElement | null;
         if (eventEl) {
-            const htmlEl = eventEl as HTMLElement;
-            const tippyInstance = (htmlEl as any)._tippy;
-
-            if (tippyInstance) {
-                tippyInstance.destroy();
-            }
-
-            this.bindTippyManually(htmlEl, normalizedApp); 
-
-            const newTippy = (htmlEl as any)._tippy;
-            if (newTippy) {
-                newTippy.show();
-            }
+            eventEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
             // Highlight thẻ
-            htmlEl.style.outline = "3px solid #fbbf24";
-            setTimeout(() => htmlEl.style.outline = "none", 5000);
+            eventEl.style.outline = '3px solid #fbbf24';
+            setTimeout(() => (eventEl.style.outline = 'none'), 5000);
+
+            // Đợi cuộn mượt hoàn tất rồi mới mở Tippy để popup neo đúng vị trí thẻ
+            setTimeout(() => {
+                const tippyInstance = (eventEl as any)._tippy;
+                if (tippyInstance) {
+                    tippyInstance.destroy();
+                }
+
+                this.bindTippyManually(eventEl, normalizedApp);
+
+                const newTippy = (eventEl as any)._tippy;
+                if (newTippy) {
+                    newTippy.show();
+                    newTippy.popperInstance?.update();
+                }
+            }, 380);
         }
-    }, 500); // Khoảng 500ms là đủ để lịch vẽ lại scroller
+    }, 400);
 }
 
 bindTippyManually(el: HTMLElement, app: any) {
@@ -653,12 +734,183 @@ calculateEndTime(date: string, time: string,range: number): string {
     }
   }
   changeView(viewType: string) {
+    this.isManualViewSelection = true;
     this.currentView = viewType;
     const calendarApi = this.calendarComponent.getApi();
     calendarApi.changeView(viewType);
+    this.currentDateTitle = calendarApi.view?.title || '';
     setTimeout(() => {
       this.loadAppointmentsToCalendar();
     }, 100);
+  }
+
+  zoomIn(): void {
+    this.setCalendarZoom(this.calendarZoom + 0.25);
+  }
+
+  zoomOut(): void {
+    this.setCalendarZoom(this.calendarZoom - 0.25);
+  }
+
+  resetZoom(): void {
+    this.setCalendarZoom(1);
+  }
+
+  setCalendarZoom(nextZoom: number): void {
+    const clamped = Math.min(this.maxZoom, Math.max(this.minZoom, Math.round(nextZoom * 100) / 100));
+    this.calendarZoom = clamped;
+    setTimeout(() => {
+      this.calendarComponent?.getApi()?.updateSize();
+    }, 60);
+  }
+
+  onCalendarWheel(event: WheelEvent): void {
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      const delta = event.deltaY < 0 ? 0.15 : -0.15;
+      this.setCalendarZoom(this.calendarZoom + delta);
+    }
+  }
+
+  onCalendarTouchStart(event: TouchEvent): void {
+    if (event.touches.length === 2) {
+      this.pinchStartDistance = this.getTouchDistance(event.touches);
+      this.pinchStartZoom = this.calendarZoom;
+    }
+  }
+
+  onCalendarTouchMove(event: TouchEvent): void {
+    if (event.touches.length === 2 && this.pinchStartDistance) {
+      event.preventDefault();
+      const currentDist = this.getTouchDistance(event.touches);
+      const scale = currentDist / this.pinchStartDistance;
+      this.setCalendarZoom(this.pinchStartZoom * scale);
+    }
+  }
+
+  onCalendarTouchEnd(event: TouchEvent): void {
+    if (event.touches.length < 2) {
+      this.pinchStartDistance = null;
+    }
+  }
+
+  private getTouchDistance(touches: TouchList): number {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+  }
+
+  // =================================================================
+  // DRAG-TO-EDGE AUTO PAGING (HOLD 5S TO PREV / NEXT ON DESKTOP & MOBILE)
+  // =================================================================
+  private startDragEdgeTracking(): void {
+    this.stopDragEdgeTracking();
+    this.isDraggingEvent = true;
+    this.activeDragEdge = null;
+    this.edgeHoldProgress = 0;
+    this.edgeCountdownSeconds = 3;
+
+    window.addEventListener('pointermove', this.boundPointerMove, { passive: true });
+    window.addEventListener('mousemove', this.boundPointerMove, { passive: true });
+    window.addEventListener('touchmove', this.boundPointerMove, { passive: true });
+    window.addEventListener('pointerup', this.boundPointerEnd, { passive: true });
+    window.addEventListener('touchend', this.boundPointerEnd, { passive: true });
+    window.addEventListener('touchcancel', this.boundPointerEnd, { passive: true });
+
+    this.edgeTickTimer = setInterval(() => {
+      if (!this.isDraggingEvent || !this.activeDragEdge) {
+        return;
+      }
+      const elapsed = Date.now() - this.edgeHoldStartedAt;
+      const pct = Math.min(100, (elapsed / this.edgeHoldDurationMs) * 100);
+      const remainSec = Math.max(1, Math.ceil((this.edgeHoldDurationMs - elapsed) / 1000));
+
+      this._ngZone.run(() => {
+        this.edgeHoldProgress = pct;
+        this.edgeCountdownSeconds = remainSec;
+
+        if (elapsed >= this.edgeHoldDurationMs) {
+          const dir = this.activeDragEdge;
+          if (dir === 'prev') {
+            this.goPrev();
+          } else if (dir === 'next') {
+            this.goNext();
+          }
+          this.edgeJustTriggered = dir;
+          setTimeout(() => {
+            if (this.edgeJustTriggered === dir) {
+              this.edgeJustTriggered = null;
+            }
+          }, 550);
+
+          // Nếu người dùng vẫn giữ thẻ ở mép, tự động reset đếm 3s cho lần chuyển tiếp theo
+          this.edgeHoldStartedAt = Date.now();
+          this.edgeHoldProgress = 0;
+          this.edgeCountdownSeconds = 3;
+        }
+      });
+    }, 50);
+  }
+
+  private stopDragEdgeTracking(): void {
+    this.isDraggingEvent = false;
+    this.activeDragEdge = null;
+    this.edgeHoldProgress = 0;
+    this.edgeCountdownSeconds = 3;
+    this.edgeJustTriggered = null;
+
+    if (this.edgeTickTimer) {
+      clearInterval(this.edgeTickTimer);
+      this.edgeTickTimer = null;
+    }
+
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', this.boundPointerMove);
+      window.removeEventListener('mousemove', this.boundPointerMove);
+      window.removeEventListener('touchmove', this.boundPointerMove);
+      window.removeEventListener('pointerup', this.boundPointerEnd);
+      window.removeEventListener('touchend', this.boundPointerEnd);
+      window.removeEventListener('touchcancel', this.boundPointerEnd);
+    }
+  }
+
+  private onGlobalDragMove(event: PointerEvent | MouseEvent | TouchEvent): void {
+    if (!this.isDraggingEvent) {
+      return;
+    }
+    const viewport = this.calendarViewportRef?.nativeElement;
+    if (!viewport) {
+      return;
+    }
+
+    let clientX: number | null = null;
+    if ('touches' in event && event.touches.length > 0) {
+      clientX = event.touches[0].clientX;
+    } else if ('clientX' in event) {
+      clientX = event.clientX;
+    }
+    if (clientX === null) {
+      return;
+    }
+
+    const rect = viewport.getBoundingClientRect();
+    const edgeThreshold = window.innerWidth < 768 ? 56 : 84;
+    let nextEdge: 'prev' | 'next' | null = null;
+
+    if (clientX <= rect.left + edgeThreshold) {
+      nextEdge = 'prev';
+    } else if (clientX >= rect.right - edgeThreshold) {
+      nextEdge = 'next';
+    }
+
+    if (nextEdge !== this.activeDragEdge) {
+      this._ngZone.run(() => {
+        this.activeDragEdge = nextEdge;
+        this.edgeHoldStartedAt = Date.now();
+        this.edgeHoldProgress = 0;
+        this.edgeCountdownSeconds = 3;
+      });
+    }
   }
   goToday() {
     this.calendarComponent.getApi().today();

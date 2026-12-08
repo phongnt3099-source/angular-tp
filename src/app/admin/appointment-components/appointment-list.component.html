@@ -18,6 +18,7 @@
           <div class="view-pill-switcher">
             <button (click)="changeView('dayGridMonth')" [class.active]="currentView === 'dayGridMonth'">{{ 'Tháng' | localize }}</button>
             <button (click)="changeView('timeGridWeek')" [class.active]="currentView === 'timeGridWeek'">{{ 'Tuần' | localize }}</button>
+            <button (click)="changeView('timeGridThreeDay')" [class.active]="currentView === 'timeGridThreeDay'">3 Ngày</button>
             <button (click)="changeView('timeGridDay')" [class.active]="currentView === 'timeGridDay'">{{ 'Ngày' | localize }}</button>
           </div>
         </div>
@@ -33,9 +34,58 @@
     </div>
   </div>
 
-<div class="container-fluid px-4 mt-4">
+<div class="container-fluid px-2 px-md-4 mt-2 mt-md-4">
   <div class="calendar-card shadow-sm" [hidden]="displayMode !== 'calendar'">
-      <div class="calendar-wrapper" [class.is-loading]="isLoading">
+      <!-- Google Calendar Style Toolbar & Zoom Controls -->
+      <div class="tp-fc-toolbar">
+        <div class="tp-fc-nav-group">
+          <button type="button" class="tp-fc-nav-btn" (click)="goPrev()" title="Trước">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" class="tp-fc-today-btn" (click)="goToday()">Hôm nay</button>
+          <button type="button" class="tp-fc-nav-btn" (click)="goNext()" title="Sau">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <span class="tp-fc-title" *ngIf="currentDateTitle">{{ currentDateTitle }}</span>
+        </div>
+
+        <div class="tp-fc-zoom-group" title="Thu phóng lịch (Ctrl + Cuộn hoặc Chạm 2 ngón)">
+          <button
+            type="button"
+            class="tp-fc-zoom-btn"
+            (click)="zoomOut()"
+            [disabled]="calendarZoom <= minZoom"
+            title="Thu nhỏ"
+          >
+            <i class="fa-solid fa-minus"></i>
+          </button>
+          <button type="button" class="tp-fc-zoom-value" (click)="resetZoom()" title="Đặt lại 100%">
+            {{ (calendarZoom * 100) | number:'1.0-0' }}%
+          </button>
+          <button
+            type="button"
+            class="tp-fc-zoom-btn"
+            (click)="zoomIn()"
+            [disabled]="calendarZoom >= maxZoom"
+            title="Phóng to"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <div
+        #calendarViewport
+        class="calendar-wrapper tp-fc-scroll-viewport"
+        [class.is-loading]="isLoading"
+        [class.is-zoomed]="calendarZoom > 1"
+        [attr.data-fc-view]="currentView"
+        [style.--tp-fc-zoom]="calendarZoom"
+        (wheel)="onCalendarWheel($event)"
+        (touchstart)="onCalendarTouchStart($event)"
+        (touchmove)="onCalendarTouchMove($event)"
+        (touchend)="onCalendarTouchEnd($event)"
+      >
         
         <div class="loading-overlay" *ngIf="isLoading">
             <div class="spinner-container">
@@ -44,9 +94,74 @@
             </div>
         </div>
 
+        <!-- Edge Drop-Zones khi đang kéo lịch hẹn (Desktop & Mobile) -->
+        <div
+          *ngIf="isDraggingEvent"
+          class="tp-drag-edge-zone is-prev"
+          [class.is-armed]="activeDragEdge === 'prev'"
+          [class.is-triggered]="edgeJustTriggered === 'prev'"
+        >
+          <div class="tp-drag-edge-pill">
+            <div class="tp-drag-ring-wrap">
+              <svg class="tp-drag-ring" viewBox="0 0 44 44">
+                <circle class="tp-drag-ring-bg" cx="22" cy="22" r="18"></circle>
+                <circle
+                  class="tp-drag-ring-fg"
+                  cx="22"
+                  cy="22"
+                  r="18"
+                  [style.stroke-dashoffset]="activeDragEdge === 'prev' ? (113.1 * (1 - edgeHoldProgress / 100)) : 113.1"
+                ></circle>
+              </svg>
+              <span class="tp-drag-ring-center">
+                <ng-container *ngIf="activeDragEdge === 'prev'; else prevArrowIcon">
+                  {{ edgeCountdownSeconds }}s
+                </ng-container>
+                <ng-template #prevArrowIcon>
+                  <i class="fa-solid fa-chevron-left"></i>
+                </ng-template>
+              </span>
+            </div>
+            <span class="tp-drag-edge-label">Lùi lại</span>
+          </div>
+        </div>
+
+        <div
+          *ngIf="isDraggingEvent"
+          class="tp-drag-edge-zone is-next"
+          [class.is-armed]="activeDragEdge === 'next'"
+          [class.is-triggered]="edgeJustTriggered === 'next'"
+        >
+          <div class="tp-drag-edge-pill">
+            <div class="tp-drag-ring-wrap">
+              <svg class="tp-drag-ring" viewBox="0 0 44 44">
+                <circle class="tp-drag-ring-bg" cx="22" cy="22" r="18"></circle>
+                <circle
+                  class="tp-drag-ring-fg"
+                  cx="22"
+                  cy="22"
+                  r="18"
+                  [style.stroke-dashoffset]="activeDragEdge === 'next' ? (113.1 * (1 - edgeHoldProgress / 100)) : 113.1"
+                ></circle>
+              </svg>
+              <span class="tp-drag-ring-center">
+                <ng-container *ngIf="activeDragEdge === 'next'; else nextArrowIcon">
+                  {{ edgeCountdownSeconds }}s
+                </ng-container>
+                <ng-template #nextArrowIcon>
+                  <i class="fa-solid fa-chevron-right"></i>
+                </ng-template>
+              </span>
+            </div>
+            <span class="tp-drag-edge-label">Kế tiếp</span>
+          </div>
+        </div>
+
         <div class="cursor-area area-prev" (click)="goPrev()" title="{{ 'Bấm để quay lại' | localize }}"></div>
 
-        <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+        <div class="tp-fc-zoom-stage">
+          <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+        </div>
 
         <div class="cursor-area area-next" (click)="goNext()" title="{{ 'Bấm để xem tiếp' | localize }}"></div>
 

@@ -458,3 +458,40 @@
     .appointment-card-luxury { padding: 6px 8px !important; }
     .time-row-luxury { font-size: var(--tp-fs-label) !important; }
 }
+
+/* ==========================================
+   11. DARK MODE COMPATIBILITY
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+    background-color: #162032 !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr {
+    background-color: #1e293b !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr:hover {
+    background-color: #263348 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .patient-name-luxury,
+:host-context(html[data-bs-theme="dark"]) .patient-phone-luxury,
+:host-context(html[data-bs-theme="dark"]) .patient-sn-luxury {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .primeng-paging-container-luxury {
+    background: #162032 !important;
+    border-top-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .primeng-paging-container-luxury ::ng-deep .p-paginator .p-paginator-current {
+    color: #94a3b8 !important;
+}

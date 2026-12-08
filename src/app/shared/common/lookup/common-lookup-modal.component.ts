@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { AppConsts } from '@shared/AppConsts';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { NameValueDto, PagedResultDtoOfFindUsersOutputDto, PagedResultDtoOfNameValueDto } from '@shared/service-proxies/service-proxies';
@@ -30,6 +30,7 @@ export interface ICommonLookupModalOptions {
 @Component({
     selector: 'commonLookupModal',
     templateUrl: './common-lookup-modal.component.html',
+    styleUrls: ['./common-lookup-modal.component.scss'],
 })
 export class CommonLookupModalComponent extends AppComponentBase {
     static defaultOptions: ICommonLookupModalOptions = {
@@ -62,7 +63,7 @@ export class CommonLookupModalComponent extends AppComponentBase {
         this.options = _merge(
             {},
             CommonLookupModalComponent.defaultOptions,
-            { title: this.l('SelectAnItem') },
+            { title: 'Chọn người dùng' },
             options
         );
     }
@@ -78,7 +79,7 @@ export class CommonLookupModalComponent extends AppComponentBase {
     }
 
     refreshTable(): void {
-        this.paginator.changePage(this.paginator.getPage());
+        this.paginator?.changePage(this.paginator.getPage());
     }
 
     close(): void {

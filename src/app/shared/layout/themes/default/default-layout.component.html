@@ -62,7 +62,9 @@
                     >
                         <top-bar-menu></top-bar-menu>
                     </div>
-                    <div *ngIf="!appSession.theme.isTopMenuUsed">&nbsp;</div>
+                    <div *ngIf="!appSession.theme.isTopMenuUsed" class="d-none d-lg-flex align-items-center">
+                        <top-bar-menu [compactQuickBarOnly]="true"></top-bar-menu>
+                    </div>
                     <!--end::Menu wrapper-->
                     <!--begin::Navbar-->
                     <div class="app-navbar flex-shrink-0">

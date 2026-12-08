@@ -222,10 +222,45 @@
                                         class="fa-solid fa-comment-medical"></i></span>
                                 <span>{{ 'Lý do đến khám (Chief Complaint)' | localize }}</span>
                             </label>
-                            <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CHIEF_COMPLAINT"
-                                (ngModelChange)="scheduleDraftSave()"
-                                rows="2"
-                                placeholder="{{ 'Ví dụ: Đau nhức vùng răng hàm dưới bên phải, ê buốt khi uống nước lạnh...' | localize }}"></textarea>
+                            <div class="chief-complaint-field">
+                                <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CHIEF_COMPLAINT"
+                                    (focus)="openChiefComplaintSuggestions()"
+                                    (click)="openChiefComplaintSuggestions()"
+                                    (keydown.escape)="closeChiefComplaintSuggestions()"
+                                    (ngModelChange)="scheduleDraftSave()"
+                                    rows="2"
+                                    placeholder="{{ 'Bấm vào đây để chọn gợi ý hoặc nhập lý do đến khám...' | localize }}"></textarea>
+
+                                <div class="chief-complaint-popover" *ngIf="showChiefComplaintSuggestions">
+                                    <div class="complaint-popover-header">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-indigo"></i>
+                                            <span>{{ 'Gợi ý lý do đến khám' | localize }}</span>
+                                            <span class="complaint-selected-count" *ngIf="selectedChiefComplaintCount > 0">
+                                                {{ selectedChiefComplaintCount }}
+                                            </span>
+                                        </div>
+                                        <button type="button" class="btn-close-complaint-popover" (click)="closeChiefComplaintSuggestions()">
+                                            <i class="fa-solid fa-check me-1"></i>{{ 'Xong' | localize }}
+                                        </button>
+                                    </div>
+
+                                    <div class="complaint-popover-grid">
+                                        <button
+                                            *ngFor="let suggestion of chiefComplaintSuggestions"
+                                            type="button"
+                                            class="complaint-option-row"
+                                            [class.is-selected]="isChiefComplaintSelected(suggestion)"
+                                            (click)="toggleChiefComplaintSuggestion(suggestion)"
+                                        >
+                                            <span class="option-checkbox">
+                                                <i class="fa-solid fa-check" *ngIf="isChiefComplaintSelected(suggestion)"></i>
+                                            </span>
+                                            <span class="option-text">{{ suggestion }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-md-6">
@@ -234,10 +269,57 @@
                                         class="fa-solid fa-microscope"></i></span>
                                 <span>{{ 'Dấu hiệu lâm sàng (Clinical Signs)' | localize }}</span>
                             </label>
-                            <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CLINICAL_SIGNS"
-                                (ngModelChange)="scheduleDraftSave()"
-                                rows="3"
-                                placeholder="{{ '- Nướu sưng đỏ vùng R48&#10;- Lung lay độ 1, sâu mặt nhai...' | localize }}"></textarea>
+                            <div class="clinical-signs-field">
+                                <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CLINICAL_SIGNS"
+                                    (focus)="openClinicalSignSuggestions()"
+                                    (click)="openClinicalSignSuggestions()"
+                                    (keydown.escape)="closeClinicalSignSuggestions()"
+                                    (ngModelChange)="scheduleDraftSave()"
+                                    rows="3"
+                                    placeholder="{{ 'Bấm vào đây để chọn gợi ý lâm sàng hoặc nhập trực tiếp...' | localize }}"></textarea>
+
+                                <div class="chief-complaint-popover clinical-signs-popover" *ngIf="showClinicalSignSuggestions">
+                                    <div class="complaint-popover-header">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-indigo"></i>
+                                            <span>{{ 'Gợi ý dấu hiệu lâm sàng' | localize }}</span>
+                                            <span class="complaint-selected-count" *ngIf="selectedClinicalSignCount > 0">
+                                                {{ selectedClinicalSignCount }}
+                                            </span>
+                                        </div>
+                                        <button type="button" class="btn-close-complaint-popover" (click)="closeClinicalSignSuggestions()">
+                                            <i class="fa-solid fa-check me-1"></i>{{ 'Xong' | localize }}
+                                        </button>
+                                    </div>
+
+                                    <div class="clinical-signs-list">
+                                        <div
+                                            *ngFor="let sign of clinicalSignSuggestions; let i = index"
+                                            class="clinical-sign-row"
+                                            [class.is-selected]="isClinicalSignSelected(i)"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="clinical-sign-toggle"
+                                                (click)="toggleClinicalSignSuggestion(i)"
+                                            >
+                                                <span class="option-checkbox">
+                                                    <i class="fa-solid fa-check" *ngIf="isClinicalSignSelected(i)"></i>
+                                                </span>
+                                                <span class="option-text">{{ sign }}</span>
+                                            </button>
+                                            <input
+                                                type="text"
+                                                class="clinical-location-input"
+                                                [ngModel]="clinicalSignToothLocations[i] || ''"
+                                                (ngModelChange)="onClinicalSignLocationChange(i, $event)"
+                                                (click)="$event.stopPropagation()"
+                                                [placeholder]="'Vị trí hàm/răng' | localize"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-md-6">
@@ -246,10 +328,49 @@
                                         class="fa-solid fa-file-waveform"></i></span>
                                 <span>{{ 'Chẩn đoán (Diagnosis)' | localize }}</span>
                             </label>
-                            <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_DIAGNOSIS"
-                                (ngModelChange)="scheduleDraftSave()"
-                                rows="3"
-                                placeholder="{{ 'Ví dụ: Viêm quanh thân răng R48 biến chứng, sâu ngà sâu R36...' | localize }}"></textarea>
+                            <div class="diagnosis-field">
+                                <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_DIAGNOSIS"
+                                    (focus)="openDiagnosisSuggestions()"
+                                    (click)="openDiagnosisSuggestions()"
+                                    (keydown.escape)="closeDiagnosisSuggestions()"
+                                    (ngModelChange)="scheduleDraftSave()"
+                                    rows="3"
+                                    placeholder="{{ 'Bấm vào đây để xem gợi ý chẩn đoán theo triệu chứng hoặc tự nhập...' | localize }}"></textarea>
+
+                                <div class="chief-complaint-popover diagnosis-popover" *ngIf="showDiagnosisSuggestions">
+                                    <div class="complaint-popover-header">
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-indigo"></i>
+                                            <span>{{ (hasDiagnosisContext ? 'Gợi ý chẩn đoán theo triệu chứng đã chọn' : 'Gợi ý chẩn đoán thường gặp') | localize }}</span>
+                                            <span class="complaint-selected-count" *ngIf="selectedDiagnosisCount > 0">
+                                                {{ selectedDiagnosisCount }}
+                                            </span>
+                                        </div>
+                                        <button type="button" class="btn-close-complaint-popover" (click)="closeDiagnosisSuggestions()">
+                                            <i class="fa-solid fa-check me-1"></i>{{ 'Xong' | localize }}
+                                        </button>
+                                    </div>
+
+                                    <div class="diagnosis-options-list">
+                                        <button
+                                            *ngFor="let item of rankedDiagnosisSuggestions; trackBy: trackByDiagnosisLabel"
+                                            type="button"
+                                            class="complaint-option-row diagnosis-option-row"
+                                            [class.is-selected]="isDiagnosisSelected(item.label)"
+                                            [class.is-recommended]="item.isRecommended"
+                                            (click)="toggleDiagnosisSuggestion(item.label)"
+                                        >
+                                            <span class="option-checkbox">
+                                                <i class="fa-solid fa-check" *ngIf="isDiagnosisSelected(item.label)"></i>
+                                            </span>
+                                            <span class="option-text flex-grow-1">{{ item.label }}</span>
+                                            <span class="diagnosis-match-pill" *ngIf="item.isRecommended">
+                                                {{ 'Phù hợp' | localize }}
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -867,8 +988,14 @@
                     <h4 class="mb-2 fw-black text-slate-dark fs-4">{{ patientInfo.cuS_NAME }}</h4>
                     <span class="ultimate-customer-code-badge">
                         <i class="fa-solid fa-id-card text-indigo"></i>
-                        <span class="code-value">{{ patientInfo.cuS_CODE }}</span>
+                        <span class="code-value">{{ patientInfo.cuS_CODE || 'Chưa chọn' }}</span>
                     </span>
+                    <div class="mt-3" *ngIf="!examination?.exM_ID">
+                        <button type="button" class="btn btn-sm btn-light-primary fw-bold px-3" (click)="openSelectCustomerModal()">
+                            <i class="fa-solid fa-user-pen me-1"></i>
+                            {{ patientInfo?.cuS_ID ? 'Đổi khách hàng' : 'Chọn khách hàng' }}
+                        </button>
+                    </div>
                 </div>
 
                 <div class="patient-card-body p-4">
@@ -1964,6 +2091,7 @@
 
     <createTransactionModal #createTransactionModal (modalSave)="loadData()"></createTransactionModal>
     <createAppointmentModal #createAppointmentModal></createAppointmentModal>
+    <selectCustomerModal #selectCustomerModal (customerSelected)="onCustomerSelectedFromModal($event)"></selectCustomerModal>
 
     <!-- Modal Ký Phiếu Đồng Ý Thủ Thuật Nha Khoa Chuẩn Y Tế -->
     <app-procedure-consent-modal [isVisible]="isConsentModalOpen" [treatmentDetail]="selectedTreatmentForConsent"

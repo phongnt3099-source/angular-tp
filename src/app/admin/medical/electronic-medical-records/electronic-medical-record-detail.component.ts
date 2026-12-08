@@ -4,8 +4,13 @@ import { AppComponentBase } from '@shared/common/app-component-base';
 import { finalize } from 'rxjs/operators';
 import { DateTime } from 'luxon';
 import {
+    A4SheetPreferences,
+    ClinicalRecordForm,
+    ClinicEmrTemplate,
     ElectronicMedicalRecord,
+    InvoiceSendOptions,
     SigningStatus,
+    ToothConditionCode,
 } from './mock-data';
 import {
     BkavCancelInvoiceInput,
@@ -22,37 +27,8 @@ import {
     MED_RECORD_DRAFT_ENTITY,
 } from '@shared/service-proxies/service-proxies';
 
-export interface InvoiceSendOptions {
-    invoiceDate: string; // YYYY-MM-DD
-    invoiceType: 'consumer' | 'personal' | 'individual' | 'company';
-    buyerName: string;
-    buyerTaxCode: string;
-    buyerUnitName: string;
-    buyerAddress: string;
-    buyerBankAccount: string;
-    payMethodID: number;
-    isSendEmail: boolean;
-    receiverEmail: string;
-    isSendSms: boolean;
-    receiverMobile: string;
-    note: string;
-    autoPublish?: boolean;
-}
+export { InvoiceSendOptions };
 
-/**
- * Component chi tiết hồ sơ bệnh án điện tử, hiển thị dạng sidebar (PrimeNG Sidebar).
- * - Kết nối trực tiếp API EMR: mED_RECORD_DRAFT_GetById
- * - Tích hợp đầy đủ các chức năng nghiệp vụ của HĐĐT BKAV qua InvoiceServiceProxy:
- *   1. Khởi tạo hoá đơn điện tử (Create)
- *   2. Xem hoá đơn trực tuyến trên BKAV (GetViewerLink)
- *   3. Tải file PDF bản thể hiện (GetPdf)
- *   4. Tải file XML dữ liệu gốc thuế (GetXml)
- *   5. Đồng bộ trạng thái từ BKAV & Tổng cục Thuế CQT (SyncStatusWithCqt)
- *   6. Phát hành hoá đơn điện tử (Publish)
- *   7. Hủy hoá đơn điện tử kèm lý do (Cancel)
- *   8. Gửi lại Email hoá đơn (ResendEmail)
- *   9. Tra cứu lịch sử xử lý hoá đơn BKAV (GetHistory)
- */
 @Component({
     selector: 'electronic-medical-record-detail',
     templateUrl: './electronic-medical-record-detail.component.html',
@@ -67,7 +43,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
     @Output() onClose = new EventEmitter<void>();
     @Output() onInvoiceChanged = new EventEmitter<void>();
 
-    activeTabIndex = 0;
     isLoading = false;
     isInvoiceLoading = false;
     isInvoiceProcessing = false;
@@ -76,6 +51,59 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
     detailData: EncounterDetailDto | null = null;
     currentInvoice: BkavInvoiceDto | null = null;
     invoiceHistories: BkavInvoiceHistoryDto[] = [];
+
+    // Trạng thái chỉnh sửa & Tuỳ chỉnh hiển thị
+    activeTabIndex = 0;
+    isEditMode = false;
+    showCustomizeMenu = false;
+    treatmentViewMode: 'table' | 'card' = 'table';
+
+    a4Prefs: A4SheetPreferences = {
+        showPricing: true,
+        showToothChart: true,
+        showEmptySections: false,
+        showInvoiceBlock: true,
+        zoomLevel: 100,
+    };
+    private readonly A4_PREF_KEY = 'tp_emr_a4_preferences_v2';
+
+    // Danh sách Template phòng khám xuất Aspose
+    selectedTemplateCode = 'EMR_GENERAL_RHM';
+    clinicTemplates: ClinicEmrTemplate[] = [
+        {
+            code: 'EMR_GENERAL_RHM',
+            name: 'Mẫu 01: Bệnh án Ngoại trú RHM (Chuẩn BYT)',
+            sections: { toothChart: true, pricing: true, invoiceBlock: true },
+        },
+        {
+            code: 'EMR_IMPLANT_SURGERY',
+            name: 'Mẫu 02: Bệnh án Phẫu thuật & Cấy ghép Implant',
+            sections: { toothChart: true, pricing: true, invoiceBlock: true },
+        },
+        {
+            code: 'EMR_QUICK_EXAM',
+            name: 'Mẫu 03: Phiếu khám & Chỉ định điều trị rút gọn',
+            sections: { toothChart: true, pricing: true, invoiceBlock: true },
+        },
+    ];
+
+    // Sơ đồ răng chuẩn quốc tế FDI
+    readonly upperRightTeeth = ['18', '17', '16', '15', '14', '13', '12', '11'];
+    readonly upperLeftTeeth = ['21', '22', '23', '24', '25', '26', '27', '28'];
+    readonly lowerRightTeeth = ['48', '47', '46', '45', '44', '43', '42', '41'];
+    readonly lowerLeftTeeth = ['31', '32', '33', '34', '35', '36', '37', '38'];
+
+    readonly toothConditionLegend: { code: ToothConditionCode; label: string; short: string }[] = [
+        { code: 'normal', label: 'Bình thường', short: '' },
+        { code: 'caries', label: 'Sâu răng (S)', short: 'S' },
+        { code: 'filled', label: 'Đã trám (T)', short: 'T' },
+        { code: 'endo', label: 'Điều trị tủy (N)', short: 'N' },
+        { code: 'crown', label: 'Phục hình sứ (P)', short: 'P' },
+        { code: 'implant', label: 'Cấy ghép Implant (I)', short: 'I' },
+        { code: 'missing', label: 'Mất răng (X)', short: 'X' },
+    ];
+
+    clinicalForm: ClinicalRecordForm = this.createEmptyClinicalForm();
 
     // Modals state
     showCreateInvoiceModal = false;
@@ -114,6 +142,7 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         private _invoiceService: InvoiceServiceProxy,
     ) {
         super(injector);
+        this.loadA4Preferences();
     }
 
     get customer(): CM_CUSTOMER_ENTITY | undefined {
@@ -128,6 +157,26 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         return this.detailData?.recordDetails || [];
     }
 
+    get currentTemplate(): ClinicEmrTemplate {
+        return this.clinicTemplates.find(t => t.code === this.selectedTemplateCode) || this.clinicTemplates[0];
+    }
+
+    get isRecordSigned(): boolean {
+        const st = this.examination?.sigN_STATUS ?? this.record?.signingStatus;
+        return st === 1 || String(st) === '1' || String(st) === 'S';
+    }
+
+    get hasActiveInvoice(): boolean {
+        return !!(
+            this.currentInvoice ||
+            (this.examination?.bkaV_INVOICE_STATUS && Number(this.examination.bkaV_INVOICE_STATUS) > 0)
+        );
+    }
+
+    get activeInvoiceStatusNumber(): number {
+        return Number(this.currentInvoice?.status ?? this.examination?.bkaV_INVOICE_STATUS ?? 0);
+    }
+
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['visible'] && this.visible) {
             const id = this.recordId || this.record?.id || this.record?.code;
@@ -137,16 +186,212 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         }
     }
 
-    /**
-     * Mở sidebar và tự động nạp dữ liệu từ backend qua mED_RECORD_DRAFT_GetById
-     */
+    scrollToSection(sectionId: string): void {
+        const el = document.getElementById(sectionId);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    // ===========================================================
+    // Quản lý Biểu mẫu chuyên khoa RHM & Sơ đồ răng FDI
+    // ===========================================================
+    private createEmptyClinicalForm(): ClinicalRecordForm {
+        return {
+            reasonForVisit: '',
+            dentalHistory: 'Chưa ghi nhận tiền sử can thiệp nha khoa bất thường.',
+            extraOralExam: 'Mặt cân xứng, không sưng nề, khớp thái dương hàm vận động bình thường, hạch ngoại vi không sờ chạm.',
+            intraOralExam: 'Niêm mạc miệng hồng hào, không loét trợt; lưỡi sạch; sàn miệng mềm.',
+            periodontalStatus: 'Lợi hồng nhạt, ít vôi răng độ I, không chảy máu tự phát.',
+            labSummary: '',
+            imagingSummary: '',
+            preliminaryDiagnosis: '',
+            finalDiagnosis: '',
+            icd10Code: '',
+            treatmentPlanOverview: '',
+            doctorAdvice: 'Vệ sinh răng miệng nhẹ nhàng sau ăn, chải răng đúng cách, tránh ăn đồ quá cứng/nóng lạnh trong 24h đầu. Tái khám đúng hẹn hoặc ngay khi có dấu hiệu đau nhức bất thường.',
+            nextAppointmentDate: '',
+            toothConditions: {},
+            progressNotes: [],
+        };
+    }
+
+    private populateClinicalFormFromData(res: EncounterDetailDto): void {
+        const exam: any = res?.examination || {};
+        const details = res?.recordDetails || [];
+        const base = this.createEmptyClinicalForm();
+
+        base.reasonForVisit = exam.reasoN_FOR_VISIT || exam.chiefComplaint || exam.note || '';
+        base.dentalHistory = exam.dentaL_HISTORY || base.dentalHistory;
+        base.extraOralExam = exam.extrA_ORAL_EXAM || base.extraOralExam;
+        base.intraOralExam = exam.intrA_ORAL_EXAM || base.intraOralExam;
+        base.periodontalStatus = exam.periodontaL_STATUS || base.periodontalStatus;
+        base.labSummary = exam.laB_RESULT || (this.record?.labResults?.map(l => `${l.name}: ${l.result} ${l.unit || ''}`).join('; ') || '');
+        base.imagingSummary = exam.imaginG_RESULT || (this.record?.imagingResults?.map(i => `${i.name} — ${i.conclusion}`).join('; ') || '');
+        base.preliminaryDiagnosis = exam.preliminarY_DIAGNOSIS || exam.diagnosis || this.record?.diagnosis || '';
+        base.finalDiagnosis = exam.finaL_DIAGNOSIS || exam.diagnosis || this.record?.diagnosis || '';
+        base.icd10Code = exam.icD10 || this.record?.icd10 || '';
+        base.doctorAdvice = exam.doctoR_ADVICE || base.doctorAdvice;
+
+        if (details.length > 0) {
+            base.treatmentPlanOverview = details
+                .map((d, idx) => `${idx + 1}. ${d.srV_NAME}${d.tD_TOOTH_NUMBER ? ' (R' + d.tD_TOOTH_NUMBER + ')' : ''}`)
+                .join('\n');
+
+            details.forEach((d) => {
+                if (d.tD_TOOTH_NUMBER) {
+                    const teeth = String(d.tD_TOOTH_NUMBER)
+                        .split(/[,;\s]+/)
+                        .map(t => t.replace(/^R/i, '').trim())
+                        .filter(Boolean);
+                    teeth.forEach((t) => {
+                        if (!base.toothConditions[t]) {
+                            base.toothConditions[t] = 'filled';
+                        }
+                    });
+                }
+            });
+
+            base.progressNotes = [
+                {
+                    date: this.formatDateTime(exam.visiT_DATE || exam.creatE_DT || new Date()),
+                    content: base.finalDiagnosis || 'Khám và đánh giá tình trạng răng miệng ban đầu',
+                    procedure: details.map(d => `${d.srV_NAME}${d.tD_TOOTH_NUMBER ? ' (R' + d.tD_TOOTH_NUMBER + ')' : ''}`).join(', '),
+                    doctorName: exam.doctoR_NAME || this.record?.doctorName || '—',
+                },
+            ];
+        }
+
+        const recId = exam.recorD_ID || this.recordId;
+        if (recId) {
+            try {
+                const draftRaw = localStorage.getItem(`tp_emr_clinical_draft_${recId}`);
+                if (draftRaw) {
+                    const draft = JSON.parse(draftRaw);
+                    this.clinicalForm = { ...base, ...draft };
+                    return;
+                }
+            } catch { }
+        }
+
+        this.clinicalForm = base;
+    }
+
+    onTemplateChange(templateCode: string): void {
+        this.selectedTemplateCode = templateCode;
+        const tpl = this.currentTemplate;
+        this.a4Prefs.showToothChart = tpl.sections.toothChart;
+        this.a4Prefs.showPricing = tpl.sections.pricing;
+        this.a4Prefs.showInvoiceBlock = tpl.sections.invoiceBlock;
+        this.saveA4Preferences();
+    }
+
+    toggleEditMode(): void {
+        if (this.isEditMode) {
+            this.saveClinicalDraft();
+        }
+        this.isEditMode = !this.isEditMode;
+    }
+
+    saveClinicalDraft(): void {
+        const recId = this.examination?.recorD_ID || this.record?.code || this.recordId;
+        if (!recId) return;
+        try {
+            localStorage.setItem(`tp_emr_clinical_draft_${recId}`, JSON.stringify(this.clinicalForm));
+            this.notify.success(this.l('Đã lưu nội dung chuyên môn trên hồ sơ bệnh án!'));
+        } catch { }
+    }
+
+    cycleToothCondition(tooth: string): void {
+        const current = this.clinicalForm.toothConditions[tooth] || 'normal';
+        const idx = this.toothConditionLegend.findIndex(item => item.code === current);
+        const next = this.toothConditionLegend[(idx + 1) % this.toothConditionLegend.length].code;
+        if (next === 'normal') {
+            delete this.clinicalForm.toothConditions[tooth];
+        } else {
+            this.clinicalForm.toothConditions[tooth] = next;
+        }
+    }
+
+    getToothCondition(tooth: string): ToothConditionCode {
+        return this.clinicalForm.toothConditions[tooth] || 'normal';
+    }
+
+    getToothShortCode(tooth: string): string {
+        const cond = this.getToothCondition(tooth);
+        return this.toothConditionLegend.find(l => l.code === cond)?.short || '';
+    }
+
+    hasTreatmentOnTooth(tooth: string): boolean {
+        return this.recordDetails.some(d =>
+            d.tD_TOOTH_NUMBER &&
+            String(d.tD_TOOTH_NUMBER)
+                .split(/[,;\s]+/)
+                .map(t => t.replace(/^R/i, '').trim())
+                .includes(tooth)
+        );
+    }
+
+    addProgressNote(): void {
+        this.clinicalForm.progressNotes.push({
+            date: this.formatDateTime(new Date()),
+            content: '',
+            procedure: '',
+            doctorName: this.examination?.doctoR_NAME || this.record?.doctorName || '',
+        });
+    }
+
+    removeProgressNote(index: number): void {
+        this.clinicalForm.progressNotes.splice(index, 1);
+    }
+
+    // ===========================================================
+    // Tuỳ chỉnh hiển thị (Lưu localStorage theo người dùng)
+    // ===========================================================
+    loadA4Preferences(): void {
+        try {
+            const saved = localStorage.getItem(this.A4_PREF_KEY);
+            if (saved) {
+                this.a4Prefs = { ...this.a4Prefs, ...JSON.parse(saved) };
+            }
+        } catch { }
+    }
+
+    saveA4Preferences(): void {
+        try {
+            localStorage.setItem(this.A4_PREF_KEY, JSON.stringify(this.a4Prefs));
+        } catch { }
+    }
+
+    toggleA4Pref(key: keyof Omit<A4SheetPreferences, 'zoomLevel'>): void {
+        this.a4Prefs[key] = !this.a4Prefs[key];
+        this.saveA4Preferences();
+    }
+
+    setA4Zoom(zoom: number): void {
+        this.a4Prefs.zoomLevel = zoom;
+        this.saveA4Preferences();
+    }
+
+    getPatientAge(dob: any): string {
+        if (!dob) return '—';
+        const d = dob instanceof DateTime ? dob.toJSDate() : new Date(dob);
+        if (isNaN(d.getTime())) return '—';
+        const age = new Date().getFullYear() - d.getFullYear();
+        return age >= 0 ? `${age} tuổi` : '—';
+    }
+
+    // ===========================================================
+    // Nạp dữ liệu chi tiết hồ sơ bệnh án & HĐĐT
+    // ===========================================================
     show(recordId: string, initialRecord?: any): void {
         this.recordId = recordId;
         if (initialRecord) {
             this.record = initialRecord;
         }
         this.visible = true;
-        this.activeTabIndex = 0;
+        this.isEditMode = false;
+        this.showCustomizeMenu = false;
         this.loadDetail(recordId);
     }
 
@@ -161,6 +406,7 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             .subscribe({
                 next: (res) => {
                     this.detailData = res;
+                    this.populateClinicalFormFromData(res);
                     const hasInvoice = res.examination?.bkaV_INVOICE_STATUS && Number(res.examination.bkaV_INVOICE_STATUS) > 0;
                     if (hasInvoice) {
                         this.loadInvoiceInfo(id);
@@ -175,9 +421,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * Nạp dữ liệu HĐĐT tương ứng từ backend qua InvoiceServiceProxy
-     */
     loadInvoiceInfo(recordCode: string): void {
         if (!recordCode) return;
         this.isInvoiceLoading = true;
@@ -223,16 +466,14 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
 
     close(): void {
         this.visible = false;
+        this.isEditMode = false;
+        this.showCustomizeMenu = false;
         this.onClose.emit();
     }
 
     // ===========================================================
     // BKAV e-Invoice Operations
     // ===========================================================
-
-    /**
-     * 1. Khởi tạo hoá đơn điện tử BKAV (Mở bảng tuỳ chọn trước khi gửi ký số)
-     */
     createInvoice(): void {
         const code = this.examination?.recorD_ID || this.record?.code || this.recordId;
         if (!code) {
@@ -274,7 +515,7 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             buyerUnitName: hasTaxCode ? buyerName : '',
             buyerAddress: address,
             buyerBankAccount: '',
-            payMethodID: 1, // Tiền mặt
+            payMethodID: 1,
             isSendEmail: !!email,
             receiverEmail: email,
             isSendSms: false,
@@ -322,7 +563,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         this.isInvoiceProcessing = true;
         const input = new BkavCreateInvoiceInput();
 
-        // 1. Ngày lập hoá đơn
         if (this.invoiceOptions.invoiceDate) {
             const parsed = DateTime.fromISO(this.invoiceOptions.invoiceDate);
             input.invoiceDate = parsed.isValid ? parsed : DateTime.now();
@@ -343,15 +583,14 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         input.buyerBankAccount = this.invoiceOptions.buyerBankAccount?.trim() || '';
         input.payMethodID = Number(this.invoiceOptions.payMethodID) || 1;
 
-        // 2. Kênh nhận hoá đơn (Email / SMS)
         if (this.invoiceOptions.isSendEmail && this.invoiceOptions.isSendSms) {
-            input.receiveTypeID = 3; // Email + SMS
+            input.receiveTypeID = 3;
         } else if (this.invoiceOptions.isSendEmail) {
-            input.receiveTypeID = 1; // Chỉ Email
+            input.receiveTypeID = 1;
         } else if (this.invoiceOptions.isSendSms) {
-            input.receiveTypeID = 2; // Chỉ SMS
+            input.receiveTypeID = 2;
         } else {
-            input.receiveTypeID = 4; // Không gửi thông báo
+            input.receiveTypeID = 4;
         }
 
         input.receiverEmail = this.invoiceOptions.isSendEmail ? this.invoiceOptions.receiverEmail?.trim() : '';
@@ -362,19 +601,17 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         input.exchangeRate = 1;
         input.note = this.invoiceOptions.note?.trim() || `Hoá đơn dịch vụ nha khoa theo hồ sơ #${code}`;
 
-        // 3. Chi tiết dịch vụ khám chữa bệnh
         const details = this.recordDetails || [];
         const totalAmount = this.examination?.totaL_AMOUNT || this.record?.totalAmount || 0;
         if (details.length > 0) {
             input.items = details.map((d, index) => {
                 const item = new BkavInvoiceItemDto();
-                // item.id = d.recorD_ID || `DV${index + 1}`;
                 item.itemName = d.srV_NAME || `Dịch vụ điều trị ${index + 1}`;
                 item.unitName = d.srV_UNIT || 'Lần';
                 item.qty = d.quantity || 1;
                 item.price = d.uniT_PRICE || 0;
                 item.amount = d.linE_TOTAL || d.finaL_PRICE || ((d.quantity || 1) * (d.uniT_PRICE || 0));
-                item.taxRateID = 1; // Không chịu thuế VAT
+                item.taxRateID = 1;
                 item.taxRate = d.vaT_RATE || 0;
                 item.taxAmount = d.vaT_AMOUNT || 0;
                 item.isDiscount = false;
@@ -403,9 +640,7 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
 
         this._invoiceService
             .create(input)
-            .pipe(finalize(() => {
-                this.isInvoiceProcessing = false;
-            }))
+            .pipe(finalize(() => (this.isInvoiceProcessing = false)))
             .subscribe({
                 next: (res) => {
                     this.currentInvoice = res;
@@ -425,9 +660,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 2. Xem trực tuyến hoá đơn trên hệ thống BKAV
-     */
     viewInvoiceOnline(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -453,9 +685,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 3. Tải file PDF hoá đơn có chữ ký số
-     */
     downloadPdf(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -483,9 +712,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 4. Tải file XML dữ liệu gốc gửi thuế
-     */
     downloadXml(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -513,9 +739,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 5. Đồng bộ trạng thái & Mã CQT từ BKAV (CmdType 850)
-     */
     syncStatusWithCqt(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -545,9 +768,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 6. Phát hành hoá đơn điện tử (Publish)
-     */
     publishInvoice(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -582,9 +802,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         );
     }
 
-    /**
-     * 7. Hủy hoá đơn điện tử kèm lý do (Cancel)
-     */
     openCancelModal(): void {
         if (!this.currentInvoice?.id) {
             this.notify.warn(this.l('Chưa có thông tin hoá đơn để hủy'));
@@ -605,19 +822,17 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             this.notify.warn('Vui lòng nhập lý do hủy hóa đơn');
             return;
         }
-
         if (reason.length < 10 || reason.length > 500) {
             this.notify.warn('Lý do hủy phải từ 10 đến 500 ký tự');
             return;
         }
-
 
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) return;
 
         this.isInvoiceProcessing = true;
         const input = new BkavCancelInvoiceInput();
-        input.reason = this.cancelReason.trim();
+        input.reason = reason;
 
         this._invoiceService
             .cancel(invoiceId, input)
@@ -642,9 +857,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * Kiểm tra hoá đơn có thể xoá được hay không (Chỉ ở trạng thái Draft hoặc Created)
-     */
     canDeleteInvoice(status?: any): boolean {
         if (status === null || status === undefined) return false;
         return (
@@ -659,9 +871,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         );
     }
 
-    /**
-     * Mở modal xác nhận xoá hoá đơn
-     */
     openDeleteModal(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -671,16 +880,10 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         this.showDeleteModal = true;
     }
 
-    /**
-     * Đóng modal xác nhận xoá hoá đơn
-     */
     closeDeleteModal(): void {
         this.showDeleteModal = false;
     }
 
-    /**
-     * Xác nhận xoá hoá đơn điện tử BKAV qua API DELETE /api/app/invoice/{id}
-     */
     confirmDeleteInvoice(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -721,9 +924,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 8. Gửi lại Email thông báo hoá đơn (ResendEmail)
-     */
     openResendEmailModal(): void {
         if (!this.currentInvoice?.id) {
             this.notify.warn(this.l('Chưa có thông tin hoá đơn'));
@@ -766,9 +966,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             });
     }
 
-    /**
-     * 9. Xem lịch sử xử lý hoá đơn BKAV (GetHistory)
-     */
     viewHistory(): void {
         const invoiceId = this.currentInvoice?.id;
         if (!invoiceId) {
@@ -798,25 +995,27 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
     }
 
     // ===========================================================
-    // Ký số & Các chức năng hồ sơ
+    // Ký số & Xuất file theo Template Aspose của phòng khám
     // ===========================================================
     signRecord(): void {
         const code = this.examination?.recorD_ID || this.record?.code || this.recordId;
         if (!code) return;
 
-        // Nếu đã có hoá đơn ở trạng thái Created (2) -> Hỏi để phát hành & ký số
+        if (this.isEditMode) {
+            this.saveClinicalDraft();
+            this.isEditMode = false;
+        }
+
         if (this.currentInvoice?.status === InvoiceStatus.Created || this.examination?.bkaV_INVOICE_STATUS === 2) {
             this.publishInvoice();
             return;
         }
 
-        // Nếu đã phát hành / hoàn tất ký số
         if (this.currentInvoice?.status === InvoiceStatus.Published || this.examination?.bkaV_INVOICE_STATUS === 3) {
             this.notify.info(this.l('Hồ sơ & Hoá đơn điện tử đã được ký số và phát hành thành công trên hệ thống BKAV.'));
             return;
         }
 
-        // Nếu chưa tạo hoá đơn -> Mở bảng tuỳ chọn để cấu hình và ký số gửi BKAV
         this.openCreateInvoiceModal();
     }
 
@@ -829,11 +1028,13 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
     exportRecordPdf(): void {
         const code = this.examination?.recorD_ID || this.record?.code || this.recordId;
         if (!code) return;
-        this.notify.info(`Đang chuẩn bị file PDF hồ sơ bệnh án #${code}...`);
+        this.notify.info(
+            this.l(`Đang chuẩn bị file PDF hồ sơ #${code} theo mẫu "${this.currentTemplate.name}" bằng Aspose...`)
+        );
     }
 
     // ===========================================================
-    // File utility helpers
+    // File utility helpers & UI Status Badges
     // ===========================================================
     private downloadBase64File(content: string, fileName: string, mimeType: string): void {
         if (!content) return;
@@ -859,9 +1060,6 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         }
     }
 
-    // ===========================================================
-    // UI Helpers & Status Badges
-    // ===========================================================
     getSigningStatusClass(status: any): string {
         switch (status) {
             case 'N':
@@ -903,17 +1101,16 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
     getInvoiceStatusClass(status: any): string {
         const s = Number(status);
         switch (s) {
-            case InvoiceStatus.Draft: // 0
+            case InvoiceStatus.Draft:
                 return 'badge-soft-status emr-status-gray';
-            case InvoiceStatus.Pending: // 1
+            case InvoiceStatus.Pending:
                 return 'badge-soft-status emr-status-yellow';
-            case InvoiceStatus.Created: // 2
+            case InvoiceStatus.Created:
                 return 'badge-soft-status emr-status-blue';
-            case InvoiceStatus.Published: // 3
+            case InvoiceStatus.Published:
                 return 'badge-soft-status emr-status-green';
-            case InvoiceStatus.Cancelled: // 4
-                return 'badge-soft-status emr-status-red';
-            case InvoiceStatus.Failed: // 5
+            case InvoiceStatus.Cancelled:
+            case InvoiceStatus.Failed:
                 return 'badge-soft-status emr-status-red';
             default:
                 return 'badge-soft-status emr-status-gray';

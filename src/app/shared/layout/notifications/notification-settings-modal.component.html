@@ -4,72 +4,118 @@
     class="modal fade"
     tabindex="-1"
     role="dialog"
-    aria-labelledby="modal"
+    aria-labelledby="notificationSettingsModalLabel"
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered tp-ns-dialog">
+        <div class="modal-content tp-ns-content">
             <form #editForm="ngForm" novalidate (ngSubmit)="save()">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'NotificationSettings' | localize }}</span>
-                    </h5>
-                    <button type="button" class="btn-close" (click)="close()" [attr.aria-label]="l('Close')">
+                <div class="tp-ns-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="tp-ns-icon-squircle">
+                            <i class="fa-solid fa-sliders"></i>
+                        </span>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="tp-ns-title m-0" id="notificationSettingsModalLabel">Cài đặt thông báo</h5>
+                                <span class="tp-ns-count-chip" *ngIf="settings?.notifications?.length">
+                                    {{ getSubscribedCount() }}/{{ settings.notifications.length }} bật
+                                </span>
+                            </div>
+                            <div class="tp-ns-subtitle">
+                                Tùy chỉnh cách nhận thông báo hệ thống và hoạt động phòng khám
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="tp-ns-close-btn" (click)="close()" aria-label="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <div class="modal-body" *ngIf="settings">
-                    <h4>{{ 'ReceiveNotifications' | localize }}</h4>
-                    <label class="form-check form-check-custom form-check-solid form-switch py-1">
-                        <input
-                            type="checkbox"
-                            name="ReceiveNotifications"
-                            [(ngModel)]="settings.receiveNotifications"
-                            class="form-check-input"
-                            value="true"
-                        />
-                        <span class="form-check-label">
-                            ({{ 'ReceiveNotifications_Definition' | localize }})
-                        </span>
-                    </label>
-                    <h4 *ngIf="settings.notifications.length" class="mt-4">{{ 'NotificationTypes' | localize }}</h4>
-                    <p *ngIf="settings.notifications.length && !settings.receiveNotifications" class="text-danger">
-                        <small>{{ 'ReceiveNotifications_DisableInfo' | localize }}</small>
-                    </p>
-                    <label class="form-check form-check-custom form-check-solid py-1" *ngFor="let notification of settings.notifications">
-                        <input
-                            id="Notification_{{ notification.name }}"
-                            type="checkbox"
-                            name="Notification_{{ notification.name }}"
-                            [(ngModel)]="notification.isSubscribed"
-                            class="form-check-input"
-                            [disabled]="!settings.receiveNotifications"
-                        />
-                        <span class="form-check-label">
-                            {{ notification.displayName }}
-                            <span *ngIf="notification.description" class="help-block">
-                                {{ notification.description }}
-                            </span>
-                        </span>
-                    </label>
-                </div>
-                <div class="modal-footer">
-                    <button
-                        [disabled]="saving"
-                        type="button"
-                        class="btn btn-light-primary fw-bold"
-                        (click)="close()"
+
+                <div class="tp-ns-body" *ngIf="settings">
+                    <label
+                        class="tp-ns-master-card"
+                        [class.is-active]="settings.receiveNotifications"
+                        for="ReceiveNotificationsSwitch"
                     >
-                        {{ 'Cancel' | localize }}
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <span class="tp-ns-master-icon" [class.is-active]="settings.receiveNotifications">
+                                <i
+                                    class="fa-solid"
+                                    [ngClass]="settings.receiveNotifications ? 'fa-bell' : 'fa-bell-slash'"
+                                ></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="tp-ns-master-title">Nhận thông báo</div>
+                                <div class="tp-ns-master-desc">
+                                    Cho phép hệ thống gửi thông báo về cập nhật và sự kiện mới
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            <input
+                                id="ReceiveNotificationsSwitch"
+                                type="checkbox"
+                                name="ReceiveNotifications"
+                                [(ngModel)]="settings.receiveNotifications"
+                                class="form-check-input tp-ns-switch"
+                                value="true"
+                            />
+                        </div>
+                    </label>
+
+                    <div class="tp-ns-section-head" *ngIf="settings.notifications.length">
+                        <span class="tp-ns-section-title">Các loại thông báo</span>
+                    </div>
+
+                    <div
+                        *ngIf="settings.notifications.length && !settings.receiveNotifications"
+                        class="tp-ns-warn-banner"
+                    >
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Bạn đang tắt nhận thông báo. Hãy bật công tắc phía trên để điều chỉnh từng loại.</span>
+                    </div>
+
+                    <div class="tp-ns-types-list" *ngIf="settings.notifications.length">
+                        <label
+                            class="tp-ns-type-row"
+                            [class.is-disabled]="!settings.receiveNotifications"
+                            *ngFor="let notification of settings.notifications"
+                            [for]="'Notification_' + notification.name"
+                        >
+                            <div class="min-w-0">
+                                <div class="tp-ns-type-title">{{ notification.displayName }}</div>
+                                <div *ngIf="notification.description" class="tp-ns-type-desc">
+                                    {{ notification.description }}
+                                </div>
+                            </div>
+                            <div class="form-check form-switch m-0">
+                                <input
+                                    id="Notification_{{ notification.name }}"
+                                    type="checkbox"
+                                    name="Notification_{{ notification.name }}"
+                                    [(ngModel)]="notification.isSubscribed"
+                                    class="form-check-input tp-ns-switch"
+                                    [disabled]="!settings.receiveNotifications"
+                                />
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="tp-ns-footer">
+                    <button [disabled]="saving" type="button" class="btn tp-ns-btn-cancel" (click)="close()">
+                        Hủy
                     </button>
                     <button
                         type="submit"
-                        class="btn btn-primary fw-bold"
+                        class="btn tp-ns-btn-save"
                         [buttonBusy]="saving"
                         [busyText]="l('SavingWithThreeDot')"
                     >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                        <i class="fa-solid fa-check"></i>
+                        <span>Lưu cài đặt</span>
                     </button>
                 </div>
             </form>

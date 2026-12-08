@@ -1,4 +1,4 @@
-﻿import { Component, Injector, ViewChild } from '@angular/core';
+import { Component, Injector, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     GetNotificationSettingsOutput,
@@ -13,6 +13,7 @@ import { finalize } from 'rxjs/operators';
 @Component({
     selector: 'notificationSettingsModal',
     templateUrl: './notification-settings-modal.component.html',
+    styleUrls: ['./notification-settings-modal.component.scss'],
 })
 export class NotificationSettingsModalComponent extends AppComponentBase {
     @ViewChild('modal', { static: true }) modal: ModalDirective;
@@ -49,6 +50,13 @@ export class NotificationSettingsModalComponent extends AppComponentBase {
                 this.notify.info(this.l('SavedSuccessfully'));
                 this.close();
             });
+    }
+
+    getSubscribedCount(): number {
+        if (!this.settings?.notifications) {
+            return 0;
+        }
+        return this.settings.notifications.filter((n) => n.isSubscribed).length;
     }
 
     close(): void {

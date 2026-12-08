@@ -1,40 +1,69 @@
-<!-- BEGIN: Horizontal Menu -->
-<div
-    id="kt_header_menu"
-    data-kt-menu="true"
-    [class]="menuClass"
->
-    <div class="menu-item here menu-lg-down-accordion me-lg-1" aria-haspopup="true" *ngIf="isMobileDevice()">
-        <menu-search-bar></menu-search-bar>
+<div class="tp-tbm-root">
+    <!-- Clinical Quick Bar (Desktop) -->
+    <div class="d-none d-lg-flex tp-tbm-quick-strip">
+        <div class="tp-tbm-status-pill" title="Trạng thái phòng khám">
+            <span class="tp-tbm-pulse-dot"></span>
+            <span class="d-none d-xl-inline">{{ currentDateLabel }}</span>
+            <span class="tp-tbm-sep d-none d-xl-inline">•</span>
+            <span class="tp-tbm-time">{{ currentTimeLabel }}</span>
+        </div>
+
+        <span class="tp-tbm-divider" *ngIf="compactQuickBarOnly"></span>
+
+        <ng-container *ngIf="compactQuickBarOnly">
+            <a *ngIf="permission.isGranted('Pages.Medical.Examination')"
+                routerLink="/app/admin/medical/examination/examination-create" class="tp-tbm-quick-btn is-primary"
+                [class.is-active]="isRouteActive('/app/admin/medical/examination/examination-create')">
+                <i class="fa-solid fa-plus"></i>
+                <span>Tạo phiếu khám</span>
+            </a>
+
+            <a *ngIf="permission.isGranted('Pages.Common.Customer')" routerLink="/app/admin/customer-list"
+                class="tp-tbm-quick-btn" [class.is-active]="isRouteActive('/app/admin/customer-list')">
+                <i class="fa-solid fa-hospital-user"></i>
+                <span>Khách hàng</span>
+            </a>
+
+            <!-- <a
+                routerLink="/app/admin/medical/electronic-medical-record"
+                class="tp-tbm-quick-btn"
+                [class.is-active]="isRouteActive('/app/admin/medical/electronic-medical-record')"
+            >
+                <i class="fa-solid fa-file-medical"></i>
+                <span>Bệnh án lưu tạm</span>
+                <span class="tp-tbm-pending-pill" *ngIf="emrPendingCount > 0">
+                    {{ emrPendingCount > 99 ? '99+' : emrPendingCount }}
+                </span>
+            </a> -->
+        </ng-container>
     </div>
-    <ng-container *ngFor="let item of menu.items">
-        <ng-container
-            *ngIf="item.name"
-            [ngTemplateOutlet]="kt_menu"
-            [ngTemplateOutletContext]="{ item: item, depth: 0 }"
-        ></ng-container>
-    </ng-container>
-    <div class="menu-item here menu-lg-down-accordion me-lg-1" aria-haspopup="true" *ngIf="!isMobileDevice()">
-        <menu-search-bar></menu-search-bar>
+
+    <!-- BEGIN: Horizontal Menu (when TopMenu mode is active) -->
+    <div *ngIf="!compactQuickBarOnly" id="kt_header_menu" data-kt-menu="true" [class]="menuClass + ' tp-tbm-menu'">
+        <div class="menu-item here menu-lg-down-accordion me-lg-1" aria-haspopup="true" *ngIf="isMobileDevice()">
+            <menu-search-bar></menu-search-bar>
+        </div>
+        <ng-container *ngFor="let item of menu.items">
+            <ng-container *ngIf="item.name" [ngTemplateOutlet]="kt_menu"
+                [ngTemplateOutletContext]="{ item: item, depth: 0 }"></ng-container>
+        </ng-container>
+        <div class="menu-item here menu-lg-down-accordion me-lg-1" aria-haspopup="true" *ngIf="!isMobileDevice()">
+            <menu-search-bar></menu-search-bar>
+        </div>
     </div>
+    <!-- END: Horizontal Menu -->
 </div>
-<!-- END: Horizontal Menu -->
 
 <ng-template #kt_menu let-item="item" let-parentItem="parentItem" let-depth="depth">
-    <div
-        aria-haspopup="true"
-        class="{{ getItemCssClasses(item, parentItem, depth) }} me-lg-1"
-        *ngIf="showMenuItem(item)"
-        data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
-        [attr.data-kt-menu-placement]="item.items.length ? (!parentItem ? 'bottom-start': 'right-start') : null"
-    >
+    <div aria-haspopup="true" class="{{ getItemCssClasses(item, parentItem, depth) }} me-lg-1"
+        *ngIf="showMenuItem(item)" data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
+        [attr.data-kt-menu-placement]="item.items.length ? (!parentItem ? 'bottom-start': 'right-start') : null">
         <!-- if item has submenu -->
         <ng-container *ngIf="item.items.length">
-            <span class="{{ getAnchorItemCssClasses(item, parentItem) }}" [ngClass]="{'active': isMenuItemIsActive(item)}">
-                <ng-container
-                    [ngTemplateOutlet]="kt_menu_item_inner"
-                    [ngTemplateOutletContext]="{ item: item, parentItem: parentItem, depth: depth + 1 }"
-                ></ng-container>
+            <span class="{{ getAnchorItemCssClasses(item, parentItem) }}"
+                [ngClass]="{'active': isMenuItemIsActive(item)}">
+                <ng-container [ngTemplateOutlet]="kt_menu_item_inner"
+                    [ngTemplateOutletContext]="{ item: item, parentItem: parentItem, depth: depth + 1 }"></ng-container>
 
                 <i *ngIf="item.items.length && !parentItem" class="la la-angle-down ms-2"></i>
                 <i *ngIf="item.items.length && parentItem" class="la la-angle-right"></i>
@@ -43,27 +72,14 @@
 
         <!-- if item hasn't sumbenu -->
         <ng-container *ngIf="!item.items.length">
-            <a
-                *ngIf="!item.external"
-                [routerLink]="item.route"
-                [ngClass]="{'active': isMenuItemIsActive(item)}"
-                [queryParams]="item.parameters"
-                class="{{ getAnchorItemCssClasses(item, parentItem) }}"
-            >
-                <ng-container
-                    [ngTemplateOutlet]="kt_menu_item_inner"
-                    [ngTemplateOutletContext]="{ item: item, parentItem: parentItem, depth: depth + 1 }"
-                ></ng-container>
+            <a *ngIf="!item.external" [routerLink]="item.route" [ngClass]="{'active': isMenuItemIsActive(item)}"
+                [queryParams]="item.parameters" class="{{ getAnchorItemCssClasses(item, parentItem) }}">
+                <ng-container [ngTemplateOutlet]="kt_menu_item_inner"
+                    [ngTemplateOutletContext]="{ item: item, parentItem: parentItem, depth: depth + 1 }"></ng-container>
             </a>
-            <a
-                *ngIf="item.external"
-                [attr.href]="[item.route]"
-                class="{{ getAnchorItemCssClasses(item, parentItem) }}"
-            >
-                <ng-container
-                    [ngTemplateOutlet]="kt_menu_item_inner"
-                    [ngTemplateOutletContext]="{ item: item, parentItem: parentItem, depth: depth + 1 }"
-                ></ng-container>
+            <a *ngIf="item.external" [attr.href]="[item.route]" class="{{ getAnchorItemCssClasses(item, parentItem) }}">
+                <ng-container [ngTemplateOutlet]="kt_menu_item_inner"
+                    [ngTemplateOutletContext]="{ item: item, parentItem: parentItem, depth: depth + 1 }"></ng-container>
             </a>
         </ng-container>
 
@@ -73,10 +89,8 @@
                 <span class="menu-arrow" [ngClass]="{ 'menu-arrow-adjust': !parentItem }"></span>
                 <div *ngIf="item.items.length" class="menu-subnav">
                     <ng-container *ngFor="let child of item.items">
-                        <ng-container
-                            [ngTemplateOutlet]="kt_menu"
-                            [ngTemplateOutletContext]="{ item: child, parentItem: item, depth: depth + 1 }"
-                        ></ng-container>
+                        <ng-container [ngTemplateOutlet]="kt_menu"
+                            [ngTemplateOutletContext]="{ item: child, parentItem: item, depth: depth + 1 }"></ng-container>
                     </ng-container>
                 </div>
             </div>
@@ -93,7 +107,8 @@
         <!-- menu item title text -->
         <span class="menu-title d-inline-flex align-items-center gap-2">
             <span>{{ item.name | localize }}</span>
-            <span *ngIf="item.badge" [ngClass]="item.badge.type" [title]="'Số hồ sơ chưa xử lý' | localize">{{ item.badge.value }}</span>
+            <span *ngIf="item.badge" [ngClass]="item.badge.type" [title]="'Số hồ sơ chưa xử lý' | localize">{{
+                item.badge.value }}</span>
         </span>
     </ng-container>
 </ng-template>

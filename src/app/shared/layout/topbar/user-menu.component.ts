@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, Input } from '@angular/core';
+import { Component, Injector, OnInit, Input } from '@angular/core';
 import { ThemesLayoutBaseComponent } from '../themes/themes-layout-base.component';
 import { LinkedUserDto, ProfileServiceProxy, UserLinkServiceProxy } from '@shared/service-proxies/service-proxies';
 import { LinkedAccountService } from '@app/shared/layout/linked-account.service';
@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 @Component({
     selector: 'user-menu',
     templateUrl: './user-menu.component.html',
+    styleUrls: ['./user-menu.component.scss'],
 })
 export class UserMenuComponent extends ThemesLayoutBaseComponent implements OnInit {
     @Input() iconOnly = false;

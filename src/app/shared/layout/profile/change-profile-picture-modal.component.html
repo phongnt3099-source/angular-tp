@@ -4,23 +4,32 @@
     class="modal fade"
     tabindex="-1"
     role="dialog"
-    aria-labelledby="myLargeModalLabel"
+    aria-labelledby="changeProfilePictureModalLabel"
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered tp-cpp-dialog">
+        <div class="modal-content tp-cpp-content">
             <form *ngIf="active" #changeProfilePictureModalForm="ngForm" (ngSubmit)="save()">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'ChangeProfilePicture' | localize }}</span>
-                    </h5>
-                    <button type="button" class="btn-close" [attr.aria-label]="l('Close')" (click)="close()">
+                <div class="tp-cpp-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="tp-cpp-icon-squircle">
+                            <i class="fa-solid fa-camera"></i>
+                        </span>
+                        <div>
+                            <h5 class="tp-cpp-title m-0" id="changeProfilePictureModalLabel">Đổi ảnh đại diện</h5>
+                            <div class="tp-cpp-subtitle">Tải ảnh lên và căn chỉnh khung hiển thị tài khoản</div>
+                        </div>
+                    </div>
+                    <button type="button" class="tp-cpp-close-btn" aria-label="Đóng" (click)="close()">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-5" *ngIf="canUseGravatar()">
-                        <label class="form-check form-check-custom form-check-solid py-1">
+
+                <div class="tp-cpp-body">
+                    <!-- Tùy chọn Gravatar nếu hệ thống bật -->
+                    <div class="tp-cpp-gravatar-card" *ngIf="canUseGravatar()">
+                        <label class="form-check form-check-custom form-check-solid m-0 d-flex align-items-center gap-2 cursor-pointer">
                             <input
                                 id="Profile_UseGravatarProfilePicture"
                                 type="checkbox"
@@ -28,59 +37,112 @@
                                 [(ngModel)]="useGravatarProfilePicture"
                                 class="form-check-input"
                             />
-                            <span class="form-check-label">
-                                {{ 'UseGravatarProfilePicture' | localize }}
+                            <span class="form-check-label fw-semibold text-dark">
+                                Sử dụng ảnh đại diện từ Gravatar
                             </span>
                         </label>
                     </div>
-                    <div class="mb-5">
-                        <div class="input-group">
-                            <div class="custom-file">
-                                <input
-                                    type="file"
-                                    id="uploadProfilePicture"
-                                    (change)="fileChangeEvent($event)"
-                                    [disabled]="useGravatarProfilePicture"
-                                />
-                                <label
-                                    class="custom-file-label"
-                                    #uploadProfilePictureInputLabel
-                                    for="uploadProfilePicture"
-                                >
-                                    {{ 'ChooseAFile' | localize }}
-                                </label>
-                            </div>
-                            <span class="form-text text-muted col-lg-12" [hidden]="useGravatarProfilePicture">
-                                {{ 'ProfilePicture_Change_Info' | localize: maxProfilPictureBytesUserFriendlyValue }}
-                            </span>
+
+                    <!-- Input file ẩn -->
+                    <input
+                        #fileInput
+                        type="file"
+                        id="uploadProfilePicture"
+                        accept="image/*"
+                        class="d-none"
+                        (change)="fileChangeEvent($event)"
+                        [disabled]="useGravatarProfilePicture"
+                    />
+
+                    <!-- Vùng kéo thả / chọn ảnh khi chưa chọn -->
+                    <div
+                        *ngIf="!useGravatarProfilePicture && !imageChangedEvent"
+                        class="tp-cpp-dropzone"
+                        [class.is-dragover]="isDragOver"
+                        (click)="triggerFilePicker()"
+                        (dragover)="onDragOver($event)"
+                        (dragleave)="onDragLeave($event)"
+                        (drop)="onDrop($event)"
+                    >
+                        <div class="tp-dropzone-squircle">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
                         </div>
+                        <div class="tp-dropzone-title">Kéo thả ảnh vào đây hoặc bấm để chọn tệp</div>
+                        <div class="tp-dropzone-sub">
+                            Hỗ trợ JPG, PNG, WEBP · Dung lượng tối đa {{ maxProfilPictureBytesUserFriendlyValue }}MB
+                        </div>
+                        <span class="tp-dropzone-btn">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span>Chọn ảnh từ máy</span>
+                        </span>
                     </div>
-                    <image-cropper
-                        [imageChangedEvent]="imageChangedEvent"
-                        [maintainAspectRatio]="true"
-                        [aspectRatio]="4 / 4"
-                        [resizeToWidth]="128"
-                        format="png"
-                        (imageCropped)="imageCroppedFile($event)"
-                        [hidden]="useGravatarProfilePicture"
-                    ></image-cropper>
+
+                    <!-- Studio cắt ảnh & xem trước khi đã chọn ảnh -->
+                    <ng-container *ngIf="!useGravatarProfilePicture && imageChangedEvent">
+                        <div class="tp-cpp-file-bar">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="tp-file-badge-icon"><i class="fa-solid fa-image"></i></span>
+                                <div class="min-w-0">
+                                    <div class="tp-file-name">{{ selectedFileName }}</div>
+                                    <div class="tp-file-size" *ngIf="selectedFileSizeText">{{ selectedFileSizeText }}</div>
+                                </div>
+                            </div>
+                            <button type="button" class="tp-change-file-btn" (click)="triggerFilePicker()">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                                <span>Chọn ảnh khác</span>
+                            </button>
+                        </div>
+
+                        <div class="tp-cpp-studio-grid">
+                            <div class="tp-cropper-stage">
+                                <image-cropper
+                                    [imageChangedEvent]="imageChangedEvent"
+                                    [maintainAspectRatio]="true"
+                                    [aspectRatio]="1"
+                                    [resizeToWidth]="256"
+                                    format="png"
+                                    (imageCropped)="imageCroppedFile($event)"
+                                ></image-cropper>
+                            </div>
+
+                            <div class="tp-preview-panel">
+                                <div class="tp-preview-heading">Xem trước hiển thị</div>
+                                <div class="tp-preview-items">
+                                    <div class="tp-preview-box">
+                                        <img
+                                            *ngIf="croppedPreviewUrl"
+                                            [src]="croppedPreviewUrl"
+                                            alt="Xem trước hình tròn"
+                                            class="tp-preview-circle"
+                                        />
+                                        <span>Thanh trên</span>
+                                    </div>
+                                    <div class="tp-preview-box">
+                                        <img
+                                            *ngIf="croppedPreviewUrl"
+                                            [src]="croppedPreviewUrl"
+                                            alt="Xem trước thẻ tài khoản"
+                                            class="tp-preview-rounded"
+                                        />
+                                        <span>Thẻ hồ sơ</span>
+                                    </div>
+                                </div>
+                                <div class="tp-preview-tip">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <span>Kéo khung vuông để căn giữa khuôn mặt</span>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
                 </div>
-                <div class="modal-footer">
-                    <button
-                        type="button"
-                        class="btn btn-light-primary fw-bold"
-                        (click)="close()"
-                        [disabled]="saving"
-                    >
-                        {{ 'Cancel' | localize }}
+
+                <div class="tp-cpp-footer">
+                    <button type="button" class="btn tp-cpp-btn-cancel" (click)="close()" [disabled]="saving">
+                        Hủy bỏ
                     </button>
-                    <button
-                        type="submit"
-                        class="btn btn-primary fw-bold"
-                        [disabled]="!changeProfilePictureModalForm.form.valid || saving"
-                    >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                    <button type="submit" class="btn tp-cpp-btn-save" [disabled]="!canSubmit">
+                        <i class="fa-solid" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                        <span>{{ saving ? 'Đang tải lên...' : 'Lưu ảnh đại diện' }}</span>
                     </button>
                 </div>
             </form>

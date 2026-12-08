@@ -564,7 +564,22 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   font-weight: 700 !important;
   padding: 5px 11px !important;
   border-radius: 8px !important;
+  max-width: 100%;
+  white-space: normal !important;
+  text-align: left;
+  line-height: 1.45;
+  word-break: break-word;
   transition: all 0.2s ease;
+
+  span {
+    min-width: 0;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  i {
+    flex-shrink: 0;
+  }
 
   &:hover:not(.disabled-badge) {
     border-color: $indigo-velvet;
@@ -1755,7 +1770,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid $border-hairline;
-  z-index: 1020;
+  z-index: 95 !important;
 
   .btn-nav-pill {
     display: inline-flex;
@@ -1831,7 +1846,7 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid $border-hairline;
   box-shadow: 0 -8px 28px rgba(24, 34, 48, 0.08);
-  z-index: 1035;
+  z-index: 95;
 
   .luxury-status-chip {
     font-size: var(--tp-fs-label);
@@ -2479,6 +2494,798 @@ $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
     &:hover {
       opacity: 1;
       color: #be123c;
+    }
+  }
+}
+
+.chief-complaint-field,
+.clinical-signs-field,
+.diagnosis-field {
+  position: relative;
+}
+
+.chief-complaint-popover {
+  position: relative;
+  margin-top: 8px;
+  z-index: 45;
+  background: #ffffff;
+  border: 1px solid #dbe2ee;
+  border-radius: 16px;
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+  animation: complaintPopoverIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  .complaint-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid #eef2f7;
+    font-size: var(--tp-fs-label);
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .complaint-selected-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .btn-close-complaint-popover {
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: var(--tp-fs-badge);
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    &:hover {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+  }
+
+  .complaint-popover-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px 12px;
+
+    @media (max-width: 1199.98px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 767.98px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .complaint-option-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #334155;
+    font-size: var(--tp-fs-td);
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    .option-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #ffffff;
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .option-text {
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    &:hover {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    &.is-selected {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #3730a3;
+      font-weight: 700;
+
+      .option-checkbox {
+        background: #4f46e5;
+        border-color: #4f46e5;
+      }
+    }
+  }
+}
+
+@keyframes complaintPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.clinical-signs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.clinical-sign-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #eef2f7;
+  background: #ffffff;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #f8fafc;
+    border-color: #dbe2ee;
+  }
+
+  &.is-selected {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+
+    .clinical-sign-toggle {
+      color: #3730a3;
+      font-weight: 700;
+
+      .option-checkbox {
+        background: #4f46e5;
+        border-color: #4f46e5;
+      }
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.clinical-sign-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  text-align: left;
+  color: #334155;
+  font-size: var(--tp-fs-td);
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+
+  .option-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 6px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #ffffff;
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .option-text {
+    min-width: 0;
+    word-break: break-word;
+  }
+}
+
+.clinical-location-input {
+  width: 150px;
+  flex-shrink: 0;
+  border: none;
+  border-bottom: 1.5px solid #cbd5e1;
+  background: transparent;
+  padding: 4px 6px;
+  font-size: var(--tp-fs-badge);
+  font-weight: 600;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.15s ease;
+
+  &::placeholder {
+    color: #94a3b8;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  &:focus {
+    border-bottom-color: #4f46e5;
+  }
+
+  @media (max-width: 767.98px) {
+    width: 100%;
+  }
+}
+
+.diagnosis-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  max-height: 320px;
+  overflow-y: auto;
+
+  .diagnosis-option-row {
+    &.is-recommended:not(.is-selected) {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+  }
+
+  .diagnosis-match-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+}
+
+/* ==========================================
+   DARK MODE COMPATIBILITY — EXAMINATION EDIT
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) {
+  .examination-luxury-wrapper {
+    background-color: #0b1120 !important;
+    color: #f1f5f9;
+  }
+
+  .text-slate-dark,
+  .text-dark,
+  .ultimate-title {
+    color: #f1f5f9 !important;
+  }
+
+  .text-slate-deep,
+  .form-label-luxury {
+    color: #cbd5e1 !important;
+  }
+
+  .text-muted {
+    color: #94a3b8 !important;
+  }
+
+  .ultimate-luxury-card {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .ultimate-luxury-header-zone,
+  .patient-card-header,
+  .payment-card-header {
+    background: #1e293b !important;
+    border-bottom-color: #334155 !important;
+  }
+
+  .ultimate-counter-badge {
+    background: rgba(148, 163, 184, 0.14) !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
+
+    .counter-num {
+      color: #f1f5f9 !important;
+    }
+
+    .counter-lbl {
+      color: #94a3b8 !important;
+    }
+  }
+
+  .luxury-badge {
+    background: rgba(99, 102, 241, 0.16) !important;
+    border-color: rgba(129, 140, 248, 0.3) !important;
+    color: #c7d2fe !important;
+  }
+
+  .luxury-segmented-control {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+
+    .segment-btn {
+      color: #94a3b8 !important;
+
+      &.active {
+        background: #1e293b !important;
+        color: #a5b4fc !important;
+      }
+    }
+  }
+
+  .btn-xray-shortcut-pill {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #c7d2fe !important;
+
+    &:hover {
+      background: #243247 !important;
+      border-color: #6366f1 !important;
+    }
+  }
+
+  /* Clinical inputs & popovers */
+  .form-style.luxury-textarea,
+  .doctor-inline-box,
+  .luxury-date-display-box,
+  .clinical-location-input,
+  .form-select.bg-light,
+  .luxury-select-clean {
+    background-color: #0f172a !important;
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+
+    &::placeholder {
+      color: #64748b !important;
+    }
+  }
+
+  .chief-complaint-popover {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.65) !important;
+
+    .complaint-popover-header {
+      background: #162032 !important;
+      border-bottom-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    .btn-close-complaint-popover {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+  }
+
+  .complaint-option-row,
+  .clinical-sign-row,
+  .diagnosis-options-list .diagnosis-option-row.is-recommended:not(.is-selected) {
+    background: #162032 !important;
+    border-color: #334155 !important;
+
+    .option-text {
+      color: #e2e8f0 !important;
+    }
+
+    &:hover {
+      background: #243247 !important;
+      border-color: #6366f1 !important;
+    }
+
+    &.is-selected {
+      background: rgba(99, 102, 241, 0.18) !important;
+      border-color: #6366f1 !important;
+    }
+  }
+
+  /* Treatment table & cards */
+  .luxury-table-container {
+    background: #162032 !important;
+    border-color: #334155 !important;
+  }
+
+  .luxury-table {
+    thead th {
+      background: #162032 !important;
+      border-bottom-color: #334155 !important;
+      color: #94a3b8 !important;
+    }
+
+    tbody tr {
+      background: #1e293b !important;
+      border-bottom-color: #334155 !important;
+      color: #e2e8f0 !important;
+
+      &:hover {
+        background: #243247 !important;
+      }
+    }
+  }
+
+  .luxury-input-number,
+  .luxury-grid-price-input,
+  .luxury-status-select {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+
+  .btn-luxury-tag {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .discount-popover-panel {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .mobile-treatment-card {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .btn-luxury-action {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+
+    &:hover {
+      background: #243247 !important;
+      border-color: #6366f1 !important;
+      color: #a5b4fc !important;
+    }
+  }
+
+  .btn-light {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+
+    &:hover {
+      background: #243247 !important;
+      color: #f1f5f9 !important;
+    }
+  }
+
+  .btn-light-primary {
+    background: rgba(99, 102, 241, 0.16) !important;
+    border-color: rgba(129, 140, 248, 0.3) !important;
+    color: #c7d2fe !important;
+  }
+
+  /* Billing summary */
+  .luxury-billing-summary {
+    background: #162032 !important;
+    border-color: #334155 !important;
+
+    .billing-label {
+      color: #94a3b8 !important;
+    }
+
+    .grand-total-luxury-box {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+    }
+
+    .luxury-divider-summary {
+      border-color: #334155 !important;
+    }
+  }
+
+  /* Right sidebar: Patient, Date/Doctor, Payment */
+  .ultimate-admin-flat-row:hover {
+    background: rgba(148, 163, 184, 0.08) !important;
+  }
+
+  .ultimate-admin-dot-tag {
+    color: #cbd5e1 !important;
+  }
+
+  .ultimate-customer-code-badge {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+
+    .code-value {
+      color: #a5b4fc !important;
+    }
+  }
+
+  .clinic-date-card,
+  .clinic-doctor-card,
+  .financial-row,
+  .bg-light-soft {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .medical-history-box {
+    background: rgba(244, 63, 94, 0.1) !important;
+    border-color: rgba(244, 63, 94, 0.28) !important;
+    color: #fecdd3 !important;
+  }
+
+  /* Modals inside examination-edit (Service Picker & Tooth Chart) */
+  .modal-content {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+
+  .modal-body.bg-white,
+  .modal-body-service,
+  .modal-main-services,
+  .modal-footer.bg-white,
+  .modal-footer.bg-light {
+    background: #1e293b !important;
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+
+  .modal-sidebar-categories {
+    background: #162032 !important;
+    border-color: #334155 !important;
+
+    .category-item {
+      background: transparent !important;
+      color: #cbd5e1 !important;
+
+      &:hover,
+      &.active {
+        background: rgba(99, 102, 241, 0.18) !important;
+        color: #c7d2fe !important;
+      }
+    }
+  }
+
+  .modal-search-input {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+
+  .modal-table-scroll {
+    .table {
+      color: #e2e8f0 !important;
+
+      thead.table-light th {
+        background: #162032 !important;
+        border-color: #334155 !important;
+        color: #94a3b8 !important;
+      }
+
+      tbody tr {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+
+        &:hover {
+          background: #243247 !important;
+        }
+
+        &.table-active {
+          background: rgba(99, 102, 241, 0.18) !important;
+        }
+      }
+
+      .badge.bg-light {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+      }
+    }
+  }
+
+  .tooth-chart-container,
+  .surface-right-panel,
+  .tooth-surface-svg-box,
+  .selected-summary-box,
+  .btn-group-toggle .toggle-btn:not(.active) {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .surface-chip-btn:not(.active) {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* Mobile sticky bars & draft banner */
+  .mobile-jump-nav-bar,
+  .mobile-sticky-bottom-bar {
+    background: rgba(15, 23, 42, 0.94) !important;
+    border-color: #334155 !important;
+
+    .btn-nav-pill {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+  }
+
+  .draft-recovery-banner {
+    background: #1e293b !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+
+    .draft-recovery-title {
+      color: #f1f5f9 !important;
+    }
+
+    .draft-recovery-desc {
+      color: #94a3b8 !important;
+    }
+  }
+
+  .luxury-divider {
+    .divider-line {
+      background: #334155 !important;
+    }
+
+    .divider-badge {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #94a3b8 !important;
+    }
+  }
+
+  /* Fix table thead Bootstrap --bs-table-bg, tooth badge, sidebar badges & labels */
+  .luxury-table-container .luxury-table,
+  .luxury-table {
+    --bs-table-bg: transparent !important;
+    --bs-table-color: #e2e8f0 !important;
+    --bs-table-border-color: #334155 !important;
+
+    thead,
+    thead tr,
+    thead tr th,
+    thead th {
+      background: #162032 !important;
+      background-color: #162032 !important;
+      --bs-table-bg: #162032 !important;
+      color: #94a3b8 !important;
+      border-bottom-color: #334155 !important;
+    }
+
+    tbody tr td {
+      background-color: transparent !important;
+      color: #e2e8f0 !important;
+    }
+  }
+
+  .btn-group-toggle {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+
+    .toggle-btn {
+      color: #94a3b8 !important;
+
+      &.active {
+        background: #4f46e5 !important;
+        color: #ffffff !important;
+      }
+    }
+  }
+
+  .premium-tooth-badge {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .small-tag-label {
+    color: #94a3b8 !important;
+  }
+
+  .luxury-billing-summary {
+    .final-label,
+    .debt-label,
+    .billing-unit {
+      color: #cbd5e1 !important;
+    }
+  }
+
+  .clinic-exam-code-badge-wrapper .exam-code-badge {
+    &.is-saved {
+      background: rgba(99, 102, 241, 0.16) !important;
+      border-color: rgba(129, 140, 248, 0.35) !important;
+      color: #c7d2fe !important;
+    }
+
+    &.is-new {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+      color: #6ee7b7 !important;
+    }
+  }
+
+  .clinic-date-icon-box,
+  .clinic-doctor-icon-avatar {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+  }
+
+  .clinic-date-display,
+  .clinic-doctor-card app-dropdown ::ng-deep .tp-select-trigger {
+    color: #f1f5f9 !important;
+  }
+
+  .clinic-date-subtext,
+  .clinic-doctor-subtext {
+    color: #94a3b8 !important;
+  }
+
+  .payment-card-header {
+    color: #f1f5f9 !important;
+
+    .badge.bg-warning-subtle,
+    .badge.bg-light-warning {
+      background: rgba(245, 158, 11, 0.16) !important;
+      color: #fbbf24 !important;
+      border: 1px solid rgba(245, 158, 11, 0.3) !important;
+    }
+
+    .badge.bg-success-subtle,
+    .badge.bg-light-success {
+      background: rgba(16, 185, 129, 0.16) !important;
+      color: #34d399 !important;
+      border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    }
+  }
+
+  .financial-row {
+    .fin-label {
+      color: #94a3b8 !important;
+    }
+
+    .fin-value {
+      color: #f1f5f9 !important;
     }
   }
 }

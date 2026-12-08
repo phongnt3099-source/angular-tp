@@ -665,3 +665,185 @@ $bg-body: #f8fafc;
         background-position: 0% 50%;
     }
 }
+
+/* ==========================================
+   DARK MODE COMPATIBILITY — EXAMINATION LIST
+   ========================================== */
+:host-context(html[data-bs-theme="dark"]) {
+    .treatment-list-wrapper {
+        background-color: #0b1120 !important;
+        color: #f1f5f9;
+    }
+
+    .luxury-kpi-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        box-shadow: 0 10px 25px -15px rgba(0, 0, 0, 0.5) !important;
+
+        .luxury-kpi-badge-wrapper {
+            background: #162032 !important;
+            border-color: #334155 !important;
+        }
+
+        .luxury-kpi-title {
+            color: #94a3b8 !important;
+        }
+
+        .luxury-kpi-number {
+            color: #f1f5f9 !important;
+        }
+    }
+
+    .premium-filter-card,
+    .premium-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .border-bottom {
+        border-color: #334155 !important;
+    }
+
+    .small-label-heading,
+    .form-filter-label {
+        color: #e2e8f0 !important;
+    }
+
+    .filter-hint-pill {
+        background-color: rgba(99, 102, 241, 0.16) !important;
+        border-color: rgba(129, 140, 248, 0.3) !important;
+        color: #c7d2fe !important;
+    }
+
+    .form-control-premium-sm,
+    .form-select-premium {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+
+        &::placeholder {
+            color: #64748b !important;
+        }
+    }
+
+    .table-premium {
+        thead th {
+            background-color: #162032 !important;
+            border-bottom-color: #334155 !important;
+            color: #94a3b8 !important;
+        }
+
+        tbody tr {
+            background-color: #1e293b !important;
+            border-bottom-color: #334155 !important;
+            color: #e2e8f0 !important;
+
+            &:hover {
+                background-color: #243247 !important;
+            }
+        }
+    }
+
+    .patient-profile-cell .patient-name,
+    .text-slate {
+        color: #f1f5f9 !important;
+    }
+
+    .patient-profile-cell .patient-phone,
+    .text-muted,
+    .text-slate-500 {
+        color: #94a3b8 !important;
+    }
+
+    .clickable-patient-link:hover {
+        .patient-name {
+            color: #a5b4fc !important;
+        }
+
+        .patient-phone {
+            color: #cbd5e1 !important;
+        }
+    }
+
+    .badge-code {
+        background-color: rgba(99, 102, 241, 0.18) !important;
+        color: #c7d2fe !important;
+    }
+
+    .amount-pill-danger {
+        background-color: rgba(244, 63, 94, 0.16) !important;
+        color: #fda4af !important;
+    }
+
+    .badge-soft-status {
+        &.waiting {
+            background-color: rgba(245, 158, 11, 0.16) !important;
+            color: #fbbf24 !important;
+        }
+
+        &.doing {
+            background-color: rgba(14, 165, 233, 0.16) !important;
+            color: #38bdf8 !important;
+        }
+
+        &.completed {
+            background-color: rgba(16, 185, 129, 0.16) !important;
+            color: #34d399 !important;
+        }
+
+        &.cancelled {
+            background-color: rgba(244, 63, 94, 0.16) !important;
+            color: #fb7185 !important;
+        }
+    }
+
+    .btn-action-table {
+        background-color: #0f172a !important;
+        color: #94a3b8 !important;
+
+        &.edit:hover {
+            background-color: rgba(99, 102, 241, 0.22) !important;
+            color: #a5b4fc !important;
+        }
+
+        &.delete:hover {
+            background-color: rgba(244, 63, 94, 0.18) !important;
+            color: #fb7185 !important;
+        }
+    }
+
+    .tp-data-card {
+        background: #162032 !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+
+    .tp-card-footer .btn-light {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #a5b4fc !important;
+    }
+
+    .card-footer-premium {
+        background-color: #162032 !important;
+        border-top-color: #334155 !important;
+        color: #94a3b8 !important;
+    }
+}
+
+::ng-deep html[data-bs-theme="dark"] .p-dropdown-panel {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
+
+    .p-dropdown-items .p-dropdown-item {
+        color: #e2e8f0 !important;
+
+        &:hover,
+        &.p-highlight {
+            background-color: rgba(99, 102, 241, 0.2) !important;
+            color: #c7d2fe !important;
+        }
+    }
+}

@@ -1132,3 +1132,492 @@ textarea.form-control {
         height: 175px;
     }
 }
+
+/* ====================================================================
+   APP-STYLE RESPONSIVE — KẾT QUẢ TÌM KIẾM & THIẾT LẬP MỐI QUAN HỆ
+   Tối ưu cho Mobile (<768px) & iPad / Xiaomi Pad 5 (768px - 1024px)
+   ==================================================================== */
+.crystal-relation-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    padding: 16px 18px !important;
+    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.12) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.tp-rel-pending-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.relation-item-row {
+    position: relative;
+    z-index: 1;
+    border-radius: 14px !important;
+    border: 1px solid #e5eaf3 !important;
+    background: #fafbfe !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+
+.relation-item-row:has(.luxury-dropdown-wrapper.show),
+.relation-item-row:has(.luxury-menu-panel.show) {
+    z-index: 9999 !important;
+    transform: none !important;
+}
+
+.luxury-dropdown-wrapper.show {
+    z-index: 9999 !important;
+}
+
+.relation-item-row:hover {
+    background: #ffffff !important;
+    border-color: #c7d2fe !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -10px rgba(79, 70, 229, 0.22) !important;
+}
+
+.tp-rel-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 4px;
+    white-space: normal !important;
+}
+
+.tp-rel-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.tp-rel-meta-chip i {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.tp-rel-meta-chip.is-addr {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.tp-rel-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+:host ::ng-deep .luxury-menu-panel.show {
+    max-height: 260px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.badge-luxury-connected {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #dbe2ee;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0f172a;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.badge-luxury-connected:active {
+    transform: scale(0.98);
+}
+
+.remove-tag-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #fff1f2;
+    color: #e11d48;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.remove-tag-btn:hover {
+    background: #e11d48;
+    color: #ffffff;
+}
+
+/* Tablet / iPad / Xiaomi Pad 5 (<= 1024px) */
+@media (max-width: 1024px) {
+    .crystal-relation-card {
+        padding: 14px !important;
+        border-radius: 16px !important;
+    }
+
+    .relation-item-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+        padding: 13px 14px !important;
+    }
+
+    .tp-rel-actions {
+        width: 100%;
+        margin-left: 0;
+        padding-top: 10px;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .tp-rel-actions .select-luxury-wrapper {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .tp-rel-actions .luxury-dropdown-wrapper {
+        width: 100%;
+        min-width: 0 !important;
+    }
+
+    .tp-rel-actions .select-emulate-btn {
+        min-height: 40px;
+    }
+
+    .tp-rel-actions .btn-luxury-connect,
+    .tp-rel-actions .btn-luxury-disconnect {
+        min-height: 40px;
+        padding: 8px 16px !important;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
+/* Mobile (<= 575.98px) */
+@media (max-width: 575.98px) {
+    .crystal-relation-card {
+        padding: 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .avatar-mini-luxury {
+        width: 34px;
+        height: 34px;
+        margin-right: 10px !important;
+    }
+
+    .tp-rel-actions {
+        flex-wrap: wrap;
+    }
+
+    .tp-rel-actions .select-luxury-wrapper {
+        flex: 1 1 100%;
+    }
+
+    .tp-rel-actions .btn-luxury-connect,
+    .tp-rel-actions .btn-luxury-disconnect {
+        width: 100%;
+        justify-content: center;
+    }
+
+    :host ::ng-deep .luxury-menu-panel.show {
+        left: 0 !important;
+        right: 0 !important;
+        min-width: 100% !important;
+        width: 100% !important;
+    }
+}
+
+/* ====================================================================
+   DARK MODE COMPATIBILITY — CREATE / EDIT CUSTOMER MODAL
+   ==================================================================== */
+:host-context(html[data-bs-theme="dark"]) .modal-content {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.7) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .modal-body {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .modal-footer {
+    background: #162032 !important;
+    border-top-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .modal-footer .btn-light {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .modal-footer .btn-light:hover {
+    background: #243247 !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .form-label,
+:host-context(html[data-bs-theme="dark"]) .text-dark,
+:host-context(html[data-bs-theme="dark"]) .custom-radio-large .form-check-label,
+:host-context(html[data-bs-theme="dark"]) .selected-value-text {
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .text-muted {
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-radio-large .form-check-input {
+    background-color: #0f172a !important;
+    border-color: #475569 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-text-input,
+:host-context(html[data-bs-theme="dark"]) .custom-toggle-input,
+:host-context(html[data-bs-theme="dark"]) .luxury-text-input-group,
+:host-context(html[data-bs-theme="dark"]) textarea.form-control {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-text-input:hover,
+:host-context(html[data-bs-theme="dark"]) .luxury-combo-wrapper-modern:hover {
+    background-color: #131c31 !important;
+    border-color: #475569 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-text-input:focus,
+:host-context(html[data-bs-theme="dark"]) textarea.form-control:focus,
+:host-context(html[data-bs-theme="dark"]) .luxury-combo-wrapper-modern:focus-within {
+    background-color: #0f172a !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .luxury-text-input::placeholder,
+:host-context(html[data-bs-theme="dark"]) textarea.form-control::placeholder,
+:host-context(html[data-bs-theme="dark"]) .custom-toggle-input .form-control::placeholder,
+:host-context(html[data-bs-theme="dark"]) .phone-inline-input::placeholder {
+    color: #64748b !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-toggle-input .input-group-text.bg-light {
+    background-color: transparent !important;
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-toggle-input .form-control {
+    background: transparent !important;
+    border: none !important;
+    border-left: 1px solid #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .btn-cccd-inline-scan {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    color: #a5b4fc !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .btn-cccd-inline-scan:hover {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .case-converter-actions .btn-case-action {
+    background-color: #162032 !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .case-converter-actions .btn-case-action:hover {
+    background-color: #243247 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Số điện thoại + chủ sở hữu inline */
+:host-context(html[data-bs-theme="dark"]) .luxury-combo-wrapper-modern {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .owner-inline-input,
+:host-context(html[data-bs-theme="dark"]) .phone-inline-input {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .separator-line {
+    color: #475569 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .btn-combo-action-modern {
+    background: rgba(99, 102, 241, 0.16) !important;
+    border-color: rgba(99, 102, 241, 0.3) !important;
+    color: #a5b4fc !important;
+}
+
+/* Khối tìm kiếm & thiết lập mối quan hệ gia đình */
+:host-context(html[data-bs-theme="dark"]) .manual-rel-search-box.bg-light,
+:host-context(html[data-bs-theme="dark"]) .family-cluster-zone {
+    background: #162032 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .crystal-relation-card {
+    background: #162032 !important;
+    border-color: #334155 !important;
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.45) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .relation-item-row {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .relation-item-row:hover {
+    background: #243247 !important;
+    border-color: #6366f1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .avatar-mini-luxury {
+    background: linear-gradient(135deg, #243247, #1e293b) !important;
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .rel-cus-name {
+    color: #f1f5f9 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .rel-cus-sub,
+:host-context(html[data-bs-theme="dark"]) .tp-rel-meta-chip,
+:host-context(html[data-bs-theme="dark"]) .tp-rel-meta-chip.is-addr {
+    color: #94a3b8 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .tp-rel-pending-pill {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+    color: #fbbf24 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .select-relation-luxury,
+:host-context(html[data-bs-theme="dark"]) .select-emulate-btn {
+    background-color: #0f172a !important;
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .select-emulate-btn:hover {
+    background: #1e293b !important;
+    border-color: #6366f1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .disabled-ctx .select-emulate-btn {
+    background-color: #162032 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) ::ng-deep .luxury-menu-panel,
+:host-context(html[data-bs-theme="dark"]) ::ng-deep .luxury-menu-panel.show {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.65) !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) ::ng-deep .luxury-item {
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) ::ng-deep .luxury-item:hover {
+    background-color: rgba(99, 102, 241, 0.16) !important;
+    color: #a5b4fc !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .dropdown-divider-luxury {
+    border-top-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .badge-luxury-connected {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .remove-tag-btn {
+    background: rgba(244, 63, 94, 0.15) !important;
+    color: #fda4af !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .badge-luxury-self {
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
+}
+
+/* Card Tiền sử bệnh lý */
+:host-context(html[data-bs-theme="dark"]) .card {
+    background: #162032 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .card-header.bg-white {
+    background-color: #162032 !important;
+    border-bottom: 1px solid #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .medical-section {
+    background: #162032 !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-checkbox-luxury {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-checkbox-luxury:hover {
+    background-color: #243247 !important;
+    border-color: #6366f1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .form-check-input-luxury {
+    background-color: #0f172a !important;
+    border-color: #475569 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .checkbox-text-label {
+    color: #cbd5e1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-checkbox-luxury:has(.form-check-input-luxury:checked) {
+    background-color: rgba(99, 102, 241, 0.14) !important;
+    border-color: #6366f1 !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .custom-checkbox-luxury:has(.form-check-input-luxury:checked) .checkbox-text-label {
+    color: #a5b4fc !important;
+}
+
+:host-context(html[data-bs-theme="dark"]) .other-medical input.form-control {
+    border-bottom-color: #475569 !important;
+    color: #f1f5f9 !important;
+}

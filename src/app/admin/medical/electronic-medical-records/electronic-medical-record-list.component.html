@@ -85,21 +85,19 @@
                     {{ 'Bộ lọc tìm kiếm nâng cao' | localize }}
                 </span>
                 <div class="d-flex align-items-center flex-wrap gap-2">
-                    <button
-                        *ngIf="pendingRecordsCount > 0 || isPendingQuickFilterActive"
-                        type="button"
-                        class="emr-pending-quick-btn"
-                        [class.is-active]="isPendingQuickFilterActive"
+                    <button *ngIf="pendingRecordsCount > 0 || isPendingQuickFilterActive" type="button"
+                        class="emr-pending-quick-btn" [class.is-active]="isPendingQuickFilterActive"
                         (click)="togglePendingQuickFilter()"
-                        [title]="'Bấm để lọc nhanh tất cả hồ sơ chưa xuất hóa đơn' | localize"
-                    >
+                        [title]="'Bấm để lọc nhanh tất cả hồ sơ chưa xuất hóa đơn' | localize">
                         <i class="fa-solid fa-bell"></i>
                         <span>{{ 'Hồ sơ cần xử lý' | localize }}</span>
                         <span class="emr-pending-count-chip">{{ pendingRecordsCount }}</span>
                     </button>
-                    <span class="badge bg-indigo-light text-indigo fw-bold px-3 py-1.5" style="font-size: var(--tp-fs-badge)">
+                    <span class="badge bg-indigo-light text-indigo fw-bold px-3 py-1.5"
+                        style="font-size: var(--tp-fs-badge)">
                         <i class="fa-solid fa-calendar-day me-1"></i>
-                        {{ (isPendingQuickFilterActive ? 'Đang lọc tất cả hồ sơ chưa xử lý' : 'Mặc định lọc trong 7 ngày gần nhất') | localize }}
+                        {{ (isPendingQuickFilterActive ? 'Đang lọc tất cả hồ sơ chưa xử lý' : 'Mặc định lọc trong 7 ngày
+                        gần nhất') | localize }}
                     </span>
                 </div>
             </div>
@@ -198,7 +196,8 @@
             </div>
 
             <!-- Dạng Thẻ (< 13 inch: Tablet / Mobile) -->
-            <div class="tp-view-panel tp-cards-grid" *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
+            <div class="tp-view-panel tp-cards-grid"
+                *ngIf="viewMode === 'card' && primengTableHelper.records?.length > 0">
                 <div class="tp-data-card" *ngFor="let record of primengTableHelper.records">
                     <div class="tp-card-top">
                         <div>
@@ -223,7 +222,8 @@
                         </div>
                         <div class="tp-meta-item">
                             <span class="tp-meta-lbl">{{ 'Ngày tạo' | localize }}</span>
-                            <span class="tp-meta-val">{{ (record.creatE_DT || record.visiT_DATE || record.createdDate) | date: 'dd/MM/yyyy HH:mm' }}</span>
+                            <span class="tp-meta-val">{{ (record.creatE_DT || record.visiT_DATE || record.createdDate) |
+                                date: 'dd/MM/yyyy HH:mm' }}</span>
                         </div>
                         <div class="tp-meta-item">
                             <span class="tp-meta-lbl">{{ 'CCCD' | localize }}</span>
@@ -254,108 +254,110 @@
 
             <div class="col primeng-datatable-container emr-table" [busyIf]="primengTableHelper.isLoading">
                 <div class="tp-view-panel" [class.d-none]="viewMode === 'card'">
-                <p-table #dataTable sortMode="multiple" (onLazyLoad)="getRecords($event)"
-                    [value]="primengTableHelper.records" rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
-                    [paginator]="false" [lazy]="true" dataKey="recorD_ID" [(selection)]="selectedRecords"
-                    [tableStyle]="{ 'min-width': '75rem' }" class="table-premium">
-                    <ng-template pTemplate="header">
-                        <tr>
-                            <th style="width: 4%">
-                                <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-                            </th>
-                            <th style="width: 5%; text-align: center">{{ 'STT' | localize }}</th>
-                            <th style="width: 11%; text-align: center" pSortableColumn="RECORD_ID">
-                                {{ 'Mã hồ sơ' | localize }}
-                                <p-sortIcon field="RECORD_ID"></p-sortIcon>
-                            </th>
-                            <th style="width: 16%; text-align: center" pSortableColumn="PATIENT_NAME">
-                                {{ 'Tên bệnh nhân' | localize }}
-                                <p-sortIcon field="PATIENT_NAME"></p-sortIcon>
-                            </th>
-                            <th style="width: 10%; text-align: center">{{ 'CCCD / Quốc tịch' | localize }}</th>
-                            <th style="width: 9%; text-align: center">{{ 'Ngày sinh' | localize }}</th>
-                            <th style="width: 13%; text-align: center">{{ 'Bác sĩ điều trị' | localize }}</th>
-                            <th style="width: 11%; text-align: center" pSortableColumn="CREATE_DT">
-                                {{ 'Ngày tạo' | localize }}
-                                <p-sortIcon field="CREATE_DT"></p-sortIcon>
-                            </th>
-                            <th style="width: 10%; text-align: center">{{ 'Ký số' | localize }}</th>
-                            <th style="width: 10%; text-align: center">{{ 'HĐĐT' | localize }}</th>
-                            <th style="width: 11%; text-align: center">{{ 'Thao tác' | localize }}</th>
-                        </tr>
-                    </ng-template>
+                    <p-table #dataTable sortMode="multiple" (onLazyLoad)="getRecords($event)"
+                        [value]="primengTableHelper.records" rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+                        [paginator]="false" [lazy]="true" dataKey="recorD_ID" [(selection)]="selectedRecords"
+                        [tableStyle]="{ 'min-width': '75rem' }" class="table-premium">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th style="width: 4%">
+                                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                                </th>
+                                <th style="width: 5%; text-align: center">{{ 'STT' | localize }}</th>
+                                <th style="width: 11%; text-align: center" pSortableColumn="EXM_CODE">
+                                    {{ 'Mã hồ sơ' | localize }}
+                                    <p-sortIcon field="EXM_CODE"></p-sortIcon>
+                                </th>
+                                <th style="width: 16%; text-align: center" pSortableColumn="PATIENT_NAME">
+                                    {{ 'Tên bệnh nhân' | localize }}
+                                    <p-sortIcon field="PATIENT_NAME"></p-sortIcon>
+                                </th>
+                                <th style="width: 10%; text-align: center">{{ 'CCCD / Quốc tịch' | localize }}</th>
+                                <th style="width: 9%; text-align: center">{{ 'Ngày sinh' | localize }}</th>
+                                <th style="width: 13%; text-align: center">{{ 'Bác sĩ điều trị' | localize }}</th>
+                                <th style="width: 11%; text-align: center" pSortableColumn="CREATE_DT">
+                                    {{ 'Ngày tạo' | localize }}
+                                    <p-sortIcon field="CREATE_DT"></p-sortIcon>
+                                </th>
+                                <th style="width: 10%; text-align: center">{{ 'Ký số' | localize }}</th>
+                                <th style="width: 10%; text-align: center">{{ 'HĐĐT' | localize }}</th>
+                                <th style="width: 11%; text-align: center">{{ 'Thao tác' | localize }}</th>
+                            </tr>
+                        </ng-template>
 
-                    <ng-template pTemplate="body" let-record let-i="rowIndex">
-                        <tr class="text-large-size" (click)="viewDetail(record)">
-                            <td (click)="$event.stopPropagation()">
-                                <p-tableCheckbox [value]="record"></p-tableCheckbox>
-                            </td>
-                            <td style="text-align: center">
-                                <span class="mo-header"></span>
-                                {{ filterInput && (dataTable.first ?? 0) + i + 1 }}
-                            </td>
-                            <td style="text-align: center">
-                                <span class="badge-code font-monospace">#{{ record.recorD_ID || record.code }}</span>
-                            </td>
-                            <td style="text-align: center">
-                                <div class="patient-profile-cell">
-                                    <div class="patient-name">{{ record.cuS_NAME || record.patientName }}</div>
-                                    <div class="patient-phone" *ngIf="record.cuS_PHONE || record.patientPhone">
-                                        <i class="fa-solid fa-phone-flip me-1"></i>
-                                        {{ record.cuS_PHONE || record.patientPhone }}
+                        <ng-template pTemplate="body" let-record let-i="rowIndex">
+                            <tr class="text-large-size" (click)="viewDetail(record)">
+                                <td (click)="$event.stopPropagation()">
+                                    <p-tableCheckbox [value]="record"></p-tableCheckbox>
+                                </td>
+                                <td style="text-align: center">
+                                    <span class="mo-header"></span>
+                                    {{ filterInput && (dataTable.first ?? 0) + i + 1 }}
+                                </td>
+                                <td style="text-align: center">
+                                    <span class="badge-code font-monospace">#{{ record.exM_CODE || record.code }}</span>
+                                </td>
+                                <td style="text-align: center">
+                                    <div class="patient-profile-cell">
+                                        <div class="patient-name">{{ record.cuS_NAME || record.patientName }}</div>
+                                        <div class="patient-phone" *ngIf="record.cuS_PHONE || record.patientPhone">
+                                            <i class="fa-solid fa-phone-flip me-1"></i>
+                                            {{ record.cuS_PHONE || record.patientPhone }}
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
-                            <td style="text-align: center" class="text-slate font-monospace">
-                                {{ record.cuS_NATIONALITY || record.patientNationalId || '—' }}
-                            </td>
-                            <td style="text-align: center" class="text-slate">
-                                {{ (record.cuS_DOB || record.patientDob) | date: 'dd/MM/yyyy' }}
-                            </td>
-                            <td style="text-align: center" class="text-slate">
-                                {{ record.doctoR_NAME || record.department || '—' }}
-                            </td>
-                            <td style="text-align: center">
-                                <span class="text-date fw-bold text-slate">
-                                    <i class="fa-regular fa-clock me-1 text-muted"></i>
-                                    {{ (record.creatE_DT || record.visiT_DATE || record.createdDate) | date: 'dd/MM/yyyy
-                                    HH:mm' }}
-                                </span>
-                            </td>
-                            <td style="text-align: center" class="text-center">
-                                <span [class]="getSigningStatusClass(record.sigN_STATUS ?? record.signingStatus)">
-                                    <span class="status-dot"></span>
-                                    {{ getSigningStatusLabel(record.sigN_STATUS ?? record.signingStatus) }}
-                                </span>
-                            </td>
-                            <td style="text-align: center" class="text-center">
-                                <div class="d-flex flex-column align-items-center gap-1">
-                                    <span
-                                        [class]="getInvoiceStatusClass(record.bkaV_INVOICE_STATUS ?? record.invoiceStatus)">
-                                        <span class="status-dot"></span>
-                                        {{ getInvoiceStatusLabel(record.bkaV_INVOICE_STATUS ?? record.invoiceStatus) }}
+                                </td>
+                                <td style="text-align: center" class="text-slate font-monospace">
+                                    {{ record.cuS_NATIONALITY || record.patientNationalId || '—' }}
+                                </td>
+                                <td style="text-align: center" class="text-slate">
+                                    {{ (record.cuS_DOB || record.patientDob) | date: 'dd/MM/yyyy' }}
+                                </td>
+                                <td style="text-align: center" class="text-slate">
+                                    {{ record.doctoR_NAME || record.department || '—' }}
+                                </td>
+                                <td style="text-align: center">
+                                    <span class="text-date fw-bold text-slate">
+                                        <i class="fa-regular fa-clock me-1 text-muted"></i>
+                                        {{ (record.creatE_DT || record.visiT_DATE || record.createdDate) | date:
+                                        'dd/MM/yyyy
+                                        HH:mm' }}
                                     </span>
-                                    <small class="font-monospace text-muted fw-bold" *ngIf="record.bkaV_INVOICE_NO">
-                                        #{{ record.bkaV_INVOICE_NO }}
-                                    </small>
-                                </div>
-                            </td>
-                            <td class="emr-actions-cell" (click)="$event.stopPropagation()">
-                                <button type="button" class="emr-action-trigger"
-                                    [class.is-open]="(activeActionRecord?.recorD_ID || activeActionRecord?.id) === (record.recorD_ID || record.id)"
-                                    [attr.aria-expanded]="(activeActionRecord?.recorD_ID || activeActionRecord?.id) === (record.recorD_ID || record.id)"
-                                    aria-haspopup="menu"
-                                    [attr.aria-label]="('Thao tác hồ sơ' | localize) + ' ' + (record.recorD_ID || record.code)"
-                                    (click)="toggleActionMenu($event, record)">
-                                    <span class="emr-trigger-icon"><i class="fa-solid fa-ellipsis"></i></span>
-                                    <span>{{ 'Thao tác' | localize }}</span>
-                                    <i class="fa-solid fa-chevron-down emr-trigger-chevron" style="color: #4b0082"
-                                        aria-hidden="true"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    </ng-template>
-                </p-table>
+                                </td>
+                                <td style="text-align: center" class="text-center">
+                                    <span [class]="getSigningStatusClass(record.sigN_STATUS ?? record.signingStatus)">
+                                        <span class="status-dot"></span>
+                                        {{ getSigningStatusLabel(record.sigN_STATUS ?? record.signingStatus) }}
+                                    </span>
+                                </td>
+                                <td style="text-align: center" class="text-center">
+                                    <div class="d-flex flex-column align-items-center gap-1">
+                                        <span
+                                            [class]="getInvoiceStatusClass(record.bkaV_INVOICE_STATUS ?? record.invoiceStatus)">
+                                            <span class="status-dot"></span>
+                                            {{ getInvoiceStatusLabel(record.bkaV_INVOICE_STATUS ?? record.invoiceStatus)
+                                            }}
+                                        </span>
+                                        <small class="font-monospace text-muted fw-bold" *ngIf="record.bkaV_INVOICE_NO">
+                                            #{{ record.bkaV_INVOICE_NO }}
+                                        </small>
+                                    </div>
+                                </td>
+                                <td class="emr-actions-cell" (click)="$event.stopPropagation()">
+                                    <button type="button" class="emr-action-trigger"
+                                        [class.is-open]="(activeActionRecord?.recorD_ID || activeActionRecord?.id) === (record.recorD_ID || record.id)"
+                                        [attr.aria-expanded]="(activeActionRecord?.recorD_ID || activeActionRecord?.id) === (record.recorD_ID || record.id)"
+                                        aria-haspopup="menu"
+                                        [attr.aria-label]="('Thao tác hồ sơ' | localize) + ' ' + (record.recorD_ID || record.code)"
+                                        (click)="toggleActionMenu($event, record)">
+                                        <span class="emr-trigger-icon"><i class="fa-solid fa-ellipsis"></i></span>
+                                        <span>{{ 'Thao tác' | localize }}</span>
+                                        <i class="fa-solid fa-chevron-down emr-trigger-chevron" style="color: #4b0082"
+                                            aria-hidden="true"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
                 </div>
 
                 <div class="primeng-no-data py-5 text-center text-muted border-top"
@@ -631,7 +633,8 @@
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         {{ 'Xóa hoá đơn điện tử' | localize }}
                     </h5>
-                    <button type="button" class="btn-close" (click)="closeDeleteModal()" [disabled]="isDeleteProcessing"></button>
+                    <button type="button" class="btn-close" (click)="closeDeleteModal()"
+                        [disabled]="isDeleteProcessing"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="d-flex align-items-start gap-3">
@@ -641,11 +644,14 @@
                         </div>
                         <div>
                             <p class="text-dark fw-medium mb-1 fs-6">
-                                {{ 'Thao tác này sẽ xóa hóa đơn khỏi hệ thống BKAV e-Invoice và không thể hoàn tác. Bạn có chắc chắn muốn xóa?' | localize }}
+                                {{ 'Thao tác này sẽ xóa hóa đơn khỏi hệ thống BKAV e-Invoice và không thể hoàn tác. Bạn
+                                có chắc chắn muốn xóa?' | localize }}
                             </p>
-                            <small class="text-muted" *ngIf="selectedDeleteRecord?.recorD_ID || selectedDeleteRecord?.code">
+                            <small class="text-muted"
+                                *ngIf="selectedDeleteRecord?.recorD_ID || selectedDeleteRecord?.code">
                                 {{ 'Hồ sơ bệnh án:' | localize }}
-                                <strong class="font-monospace text-dark">#{{ selectedDeleteRecord?.recorD_ID || selectedDeleteRecord?.code }}</strong>
+                                <strong class="font-monospace text-dark">#{{ selectedDeleteRecord?.recorD_ID ||
+                                    selectedDeleteRecord?.code }}</strong>
                                 <span *ngIf="selectedDeleteRecord?.customeR_NAME || selectedDeleteRecord?.patientName">
                                     — {{ selectedDeleteRecord?.customeR_NAME || selectedDeleteRecord?.patientName }}
                                 </span>
@@ -992,7 +998,8 @@
                                 <input type="radio" class="btn-check" name="batchInvType" id="batchInvTypeConsumer"
                                     [(ngModel)]="batchInvoiceOptions.invoiceType" value="consumer" />
                                 <label class="btn btn-outline-primary" for="batchInvTypeConsumer">
-                                    <i class="fa-solid fa-basket-shopping me-1"></i>{{ 'Bán cho người tiêu dùng' | localize }}
+                                    <i class="fa-solid fa-basket-shopping me-1"></i>{{ 'Bán cho người tiêu dùng' |
+                                    localize }}
                                 </label>
 
                                 <!-- Option 2: Cá nhân (Bệnh nhân) -->
@@ -1022,7 +1029,9 @@
                                 <strong class="d-block text-dark fs-6 mb-0.5">
                                     {{ 'Hóa đơn sẽ được xuất với thông tin: Bán cho người tiêu dùng' | localize }}
                                 </strong>
-                                <span>{{ 'Toàn bộ thông tin đơn vị mua (Tên công ty, MST, Địa chỉ) được để trống theo quy định xuất hóa đơn khách lẻ. Thao tác xuất nhanh nhất cho lễ tân.' | localize }}</span>
+                                <span>{{ 'Toàn bộ thông tin đơn vị mua (Tên công ty, MST, Địa chỉ) được để trống theo
+                                    quy định xuất hóa đơn khách lẻ. Thao tác xuất nhanh nhất cho lễ tân.' | localize
+                                    }}</span>
                             </div>
                         </div>
 
@@ -1053,14 +1062,18 @@
                         </div>
 
                         <!-- TRƯỜNG HỢP 3: Nếu chọn Cá nhân (personal hoặc individual) -->
-                        <div *ngIf="batchInvoiceOptions.invoiceType === 'personal' || batchInvoiceOptions.invoiceType === 'individual'">
+                        <div
+                            *ngIf="batchInvoiceOptions.invoiceType === 'personal' || batchInvoiceOptions.invoiceType === 'individual'">
                             <!-- Khi chọn > 1 hồ sơ: Ẩn các ô input và hiển thị cảnh báo -->
                             <div *ngIf="selectedRecords.length > 1"
                                 class="alert alert-info d-flex align-items-center gap-2.5 mb-0 rounded-3 border-0 py-2.5 px-3">
                                 <i class="fa-solid fa-circle-info fs-5 text-indigo flex-shrink-0"></i>
                                 <div class="small">
-                                    <strong class="d-block text-dark">{{ 'Hệ thống sẽ tự động lấy thông tin cá nhân của từng bệnh nhân' | localize }}</strong>
-                                    <span class="text-muted">{{ 'Họ tên, số điện thoại, mã số thuế cá nhân / CCCD và địa chỉ sẽ được tự động trích xuất tương ứng theo từng hồ sơ bệnh án.' | localize }}</span>
+                                    <strong class="d-block text-dark">{{ 'Hệ thống sẽ tự động lấy thông tin cá nhân của
+                                        từng bệnh nhân' | localize }}</strong>
+                                    <span class="text-muted">{{ 'Họ tên, số điện thoại, mã số thuế cá nhân / CCCD và địa
+                                        chỉ sẽ được tự động trích xuất tương ứng theo từng hồ sơ bệnh án.' | localize
+                                        }}</span>
                                 </div>
                             </div>
 

@@ -20,6 +20,11 @@ import { FormsModule } from '@angular/forms';
   `,
   styles: [`
     select { cursor: pointer; font-weight: 600; color: #475569; text-align: center; }
+    :host-context(html[data-bs-theme="dark"]) select {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
   `]
 })
 export class SimpleDropdownComponent {

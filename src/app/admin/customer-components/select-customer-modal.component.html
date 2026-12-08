@@ -1,0 +1,159 @@
+<div
+    appBsModal
+    #selectCustomerModal="bs-modal"
+    class="modal fade"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="selectCustomerModalLabel"
+    (onShown)="onShown()"
+    aria-hidden="true"
+    [config]="{ backdrop: 'static', keyboard: false }"
+>
+    <div class="modal-dialog modal-lg modal-dialog-centered tp-scm-dialog">
+        <div class="modal-content tp-scm-content">
+            <!-- Header -->
+            <div class="tp-scm-header">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="tp-scm-icon-squircle">
+                        <i class="fa-solid fa-hospital-user"></i>
+                    </span>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h5 class="tp-scm-title m-0" id="selectCustomerModalLabel">{{ title }}</h5>
+                            <span class="tp-scm-count-chip" *ngIf="primengTableHelper.totalRecordsCount > 0">
+                                {{ primengTableHelper.totalRecordsCount }} hồ sơ
+                            </span>
+                        </div>
+                        <div class="tp-scm-subtitle">{{ subtitle }}</div>
+                    </div>
+                </div>
+                <button type="button" class="tp-scm-create-btn" (click)="openCreateCustomerModal()">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Tạo nhanh khách hàng</span>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="tp-scm-body">
+                <!-- Search Bar -->
+                <div class="tp-scm-search-bar">
+                    <div class="tp-scm-search-input-wrap">
+                        <i class="fa-solid fa-magnifying-glass tp-scm-search-icon"></i>
+                        <input
+                            #searchInput
+                            [(ngModel)]="filterText"
+                            (ngModelChange)="onFilterInputChange($event)"
+                            name="customerFilterText"
+                            class="tp-scm-search-input"
+                            (keyup.enter)="search()"
+                            placeholder="Nhập họ tên bệnh nhân hoặc số điện thoại..."
+                            type="text"
+                        />
+                        <button
+                            *ngIf="filterText"
+                            type="button"
+                            class="tp-scm-clear-input"
+                            (click)="clearSearch()"
+                            title="Xóa từ khóa"
+                        >
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <button type="button" class="tp-scm-search-btn" (click)="search()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Tìm kiếm</span>
+                    </button>
+                </div>
+
+                <!-- Patient Card List -->
+                <div class="tp-scm-list-shell" [busyIf]="primengTableHelper.isLoading">
+                    <div class="tp-scm-cards-list" *ngIf="primengTableHelper.records?.length > 0">
+                        <div
+                            class="tp-scm-patient-card"
+                            *ngFor="let record of primengTableHelper.records"
+                            (click)="selectCustomer(record)"
+                        >
+                            <div class="tp-scm-patient-main">
+                                <div class="tp-scm-patient-top">
+                                    <span class="tp-scm-patient-name">{{ record.cuS_NAME }}</span>
+                                    <span class="tp-scm-code-pill" *ngIf="record.cuS_CODE">
+                                        #{{ record.cuS_CODE }}
+                                    </span>
+                                    <span class="tp-scm-gender-pill" *ngIf="record.cuS_GENDER === 1 || record.cuS_GENDER === 2">
+                                        {{ record.cuS_GENDER === 1 ? 'Nam' : 'Nữ' }}
+                                        <ng-container *ngIf="record.age"> • {{ record.age }} tuổi</ng-container>
+                                    </span>
+                                </div>
+
+                                <div class="tp-scm-patient-meta">
+                                    <span class="tp-scm-meta-chip">
+                                        <i class="fa-solid fa-phone"></i>
+                                        <span class="font-monospace">{{ formatPhoneNumber(record.cuS_PHONE) }}</span>
+                                    </span>
+                                    <span class="tp-scm-meta-chip" *ngIf="record.cuS_DOB">
+                                        <i class="fa-regular fa-calendar"></i>
+                                        <span>{{ record.cuS_DOB | date: 'dd/MM/yyyy' }}</span>
+                                    </span>
+                                    <span class="tp-scm-meta-chip is-address" *ngIf="record.cuS_ADDRESS">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                        <span>{{ record.cuS_ADDRESS }}</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="tp-scm-patient-right">
+                                <span class="tp-scm-debt-pill" *ngIf="record.debtAmount > 0">
+                                    Nợ {{ record.debtAmount | number }}đ
+                                </span>
+                                <button
+                                    type="button"
+                                    class="tp-scm-select-btn"
+                                    (click)="selectCustomer(record); $event.stopPropagation()"
+                                >
+                                    <span>Chọn</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tp-scm-empty" *ngIf="primengTableHelper.totalRecordsCount == 0 && !primengTableHelper.isLoading">
+                        <div class="tp-scm-empty-icon">
+                            <i class="fa-solid fa-user-slash"></i>
+                        </div>
+                        <div class="tp-scm-empty-title">Không tìm thấy khách hàng phù hợp</div>
+                        <div class="tp-scm-empty-sub">Thử nhập lại họ tên hoặc số điện thoại khác để tìm kiếm.</div>
+                    </div>
+
+                    <div
+                        class="tp-scm-paging-bar"
+                        [class.d-none]="
+                            !primengTableHelper.totalRecordsCount || primengTableHelper.totalRecordsCount === 0
+                        "
+                    >
+                        <p-paginator
+                            [rows]="primengTableHelper.defaultRecordsCountPerPage"
+                            #paginator
+                            (onPageChange)="getCustomers($event)"
+                            [totalRecords]="primengTableHelper.totalRecordsCount"
+                            [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                            [showCurrentPageReport]="true"
+                            [currentPageReportTemplate]="
+                                'Tổng số: ' + primengTableHelper.totalRecordsCount + ' khách hàng'
+                            "
+                        ></p-paginator>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="tp-scm-footer">
+                <span class="tp-scm-footer-tip">
+                    <i class="fa-solid fa-circle-info me-1 text-primary"></i>
+                    Nhấp vào thẻ bệnh nhân hoặc nút <strong>Chọn</strong> để nạp thông tin vào phiếu khám.
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+<createCustomerModal #createCustomerModal (modalSave)="onCustomerCreated($event)"></createCustomerModal>

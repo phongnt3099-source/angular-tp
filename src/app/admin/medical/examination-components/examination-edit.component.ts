@@ -48,6 +48,7 @@ import { TreatmentPlanComponent } from './treatment-plan/treatment-plan.componen
 import { MedicalAttachmentComponent } from '../medical-attachment/medical-attachment.component';
 import { ExaminationDraftService, ExaminationDraftPayload } from './examination-draft.service';
 import { EmrPendingBadgeService } from '@app/shared/layout/nav/emr-pending-badge.service';
+import { SelectCustomerModalComponent } from '../../customer-components/select-customer-modal.component';
 
 @Component({
   templateUrl: './examination-edit.component.html',
@@ -58,6 +59,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   @ViewChild('paginator', { static: true }) paginator!: Paginator;
   @ViewChild('createTransactionModal', { static: true }) createTransactionModal!: CreateTransactionModalComponent;
   @ViewChild('createAppointmentModal', { static: true }) createAppointmentModal!: CreateAppointmentModalComponent;
+  @ViewChild('selectCustomerModal', { static: true }) selectCustomerModal?: SelectCustomerModalComponent;
   @ViewChild(TreatmentPlanComponent) treatmentPlanComp?: TreatmentPlanComponent;
   @ViewChild('medicalAttachmentComp') medicalAttachmentComp?: MedicalAttachmentComponent;
 
@@ -88,6 +90,61 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
   // Định nghĩa mã hóa danh mục răng theo quy chuẩn quốc tế FDI
   readonly adultTeethUR = ADULT_TEETH_UR;
+
+  readonly chiefComplaintSuggestions: string[] = [
+    'Đau răng',
+    'Chảy máu răng',
+    'Răng lung lay',
+    'Răng mọc lệch/khấp khểnh',
+    'Mất răng',
+    'Muốn phục hồi răng thẩm mỹ',
+    'Muốn niềng răng',
+    'Muốn cắm implant/ kiểm tra implant',
+    'Muốn kiểm tra răng sứ cũ',
+    'Muốn trám răng',
+    'Muốn nhổ răng',
+    'Muốn cạo vôi răng',
+    'Khám định kỳ/ Khám tổng quát tình trạng răng miệng',
+  ];
+  showChiefComplaintSuggestions = false;
+
+  readonly clinicalSignSuggestions: string[] = [
+    'Bệnh nhân bị đau nhức răng, đã uống thuốc nhưng chưa khỏi, hôm nay đến khám và điều trị',
+    'Bệnh nhân bị đau nhức răng, chưa uống thuốc hoặc điều trị trước đó, hôm nay đến khám và điều trị',
+    'Bệnh nhân bị chảy máu chân răng, hôm nay đến khám và điều trị',
+    'Bệnh nhân đã mất răng lâu ngày, mong muốn được phục hồi',
+    'Bệnh nhân bị mất răng do té/ngã/tai nạn, mong muốn được phục hồi',
+    'Bệnh nhân có răng mọc lệch/chen chúc lâu ngày, mong muốn sắp đều',
+    'Bệnh nhân thăm khám định kỳ, tổng quát tình trạng răng miệng',
+    'Bệnh nhân thăm khám định kỳ theo hướng dẫn/lịch hẹn của bác sĩ trước đó',
+  ];
+  showClinicalSignSuggestions = false;
+  clinicalSignToothLocations: Record<number, string> = {};
+
+  readonly diagnosisSuggestionRules: { label: string; keywords: string[] }[] = [
+    { label: 'Sâu ngà sâu', keywords: ['đau răng', 'đau nhức', 'trám răng', 'ê buốt'] },
+    { label: 'Viêm tủy răng cấp / không hồi phục', keywords: ['đau răng', 'đau nhức', 'uống thuốc nhưng chưa khỏi'] },
+    { label: 'Viêm quanh chóp răng', keywords: ['đau răng', 'đau nhức', 'uống thuốc nhưng chưa khỏi'] },
+    { label: 'Viêm quanh thân răng (răng khôn mọc kẹt / lệch)', keywords: ['đau răng', 'đau nhức', 'mọc lệch', 'nhổ răng'] },
+    { label: 'Mòn cổ răng / Quá cảm ngà', keywords: ['đau răng', 'ê buốt', 'trám răng'] },
+    { label: 'Viêm nướu do mảng bám / cao răng', keywords: ['chảy máu', 'cạo vôi'] },
+    { label: 'Viêm nha chu mạn tính', keywords: ['chảy máu', 'lung lay'] },
+    { label: 'Viêm nha chu tiến triển gây tiêu xương / lung lay răng', keywords: ['lung lay', 'chảy máu'] },
+    { label: 'Vôi răng độ II - III kèm viêm nướu', keywords: ['cạo vôi', 'chảy máu'] },
+    { label: 'Sang chấn khớp cắn / Chấn thương răng', keywords: ['lung lay', 'té', 'ngã', 'tai nạn'] },
+    { label: 'Mất răng từng phần - Chỉ định phục hình Implant / Cầu răng', keywords: ['mất răng', 'implant'] },
+    { label: 'Mất răng do chấn thương - Cần đánh giá xương ổ răng', keywords: ['mất răng', 'té', 'ngã', 'tai nạn'] },
+    { label: 'Sai khớp cắn - Răng mọc lệch / chen chúc', keywords: ['mọc lệch', 'khấp khểnh', 'chen chúc', 'niềng răng', 'sắp đều'] },
+    { label: 'Nhiễm màu men răng / Răng thưa - Chỉ định thẩm mỹ', keywords: ['thẩm mỹ', 'phục hồi răng thẩm mỹ'] },
+    { label: 'Phục hình răng sứ cũ hở bờ / đổi màu / viêm nướu quanh mão', keywords: ['răng sứ cũ'] },
+    { label: 'Sâu men / Sâu ngà - Chỉ định trám thẩm mỹ Composite', keywords: ['trám răng'] },
+    { label: 'Răng sâu vỡ lớn không thể bảo tồn - Chỉ định nhổ', keywords: ['nhổ răng', 'đau nhức'] },
+    { label: 'Răng khôn mọc lệch / gây biến chứng - Chỉ định tiểu phẫu nhổ', keywords: ['nhổ răng', 'mọc lệch'] },
+    { label: 'Cao răng / Mảng bám - Cần lấy cao răng định kỳ', keywords: ['cạo vôi', 'định kỳ'] },
+    { label: 'Tình trạng răng miệng ổn định - Theo dõi định kỳ 6 tháng', keywords: ['định kỳ', 'tổng quát'] },
+    { label: 'Đánh giá sau điều trị / Tái khám theo lịch hẹn', keywords: ['lịch hẹn', 'hướng dẫn'] },
+  ];
+  showDiagnosisSuggestions = false;
   readonly adultTeethUL = ADULT_TEETH_UL;
   readonly adultTeethLL = ADULT_TEETH_LL;
   readonly adultTeethLR = ADULT_TEETH_LR;
@@ -176,6 +233,16 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     this.startDraftAutoSave();
   }
 
+  get isEmrLocked(): boolean {
+    const exam: any = this.examination;
+    return !!(exam?.iS_EMR_LOCKED || exam?.isEmrLocked || Number(exam?.emR_SIGN_STATUS) === 1);
+  }
+
+  get emrSignStatus(): number {
+    const exam: any = this.examination;
+    return Number(exam?.emR_SIGN_STATUS ?? exam?.emrSignStatus ?? 0);
+  }
+
   /**
    * Lắng nghe đồng bộ thời gian thực giữa Máy tính PC và Tablet/Điện thoại
    */
@@ -233,11 +300,21 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   @HostListener('document:click', ['$event'])
-  onDocumentClick(): void {
+  onDocumentClick(event?: MouseEvent): void {
     if (this.treatmentDetails && this.treatmentDetails.length) {
       this.treatmentDetails.forEach(d => {
         d.showDiscountPanel = false;
       });
+    }
+    const target = event?.target as HTMLElement | null;
+    if (this.showChiefComplaintSuggestions && (!target || !target.closest('.chief-complaint-field'))) {
+      this.showChiefComplaintSuggestions = false;
+    }
+    if (this.showClinicalSignSuggestions && (!target || !target.closest('.clinical-signs-field'))) {
+      this.showClinicalSignSuggestions = false;
+    }
+    if (this.showDiagnosisSuggestions && (!target || !target.closest('.diagnosis-field'))) {
+      this.showDiagnosisSuggestions = false;
     }
   }
 
@@ -256,6 +333,33 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   // KHỞI TẠO VÀ TẢI DỮ LIỆU
   // =================================================================
   loadData(): void {
+    if (!this.id) {
+      this.onSetCreateDT();
+      this.saving = true;
+      forkJoin({
+        doctors: this._employeeService.cM_EMPLOYEE_DROPDOWNLIST('Bác Sĩ').pipe(catchError(() => of([]))),
+        services: this._serviceService.cM_SERVICES_GetByType('', '').pipe(catchError(() => of([]))),
+        serviceTypes: this._serviceTypeService.cM_SERVICES_GetAll().pipe(catchError(() => of([])))
+      })
+        .pipe(finalize(() => (this.saving = false)))
+        .subscribe((res) => {
+          if (this.isDestroyed) return;
+          this.alertVisible = true;
+          this.serviceTypes = res.serviceTypes || [];
+          this.cachedServices = res.services || [];
+          this.listDoctors = res.doctors || [];
+          if (!this.selectedDoctor) {
+            this.selectedDoctor = this.examination.exM_DOCTOR_ID = this.listDoctors.length > 0
+              ? this.listDoctors.reduce((max, current) =>
+                current.emP_NO > max.emP_NO ? current : max
+              ).emP_ID
+              : '';
+          }
+          setTimeout(() => this.selectCustomerModal?.show(), 80);
+        });
+      return;
+    }
+
     if (this.id.startsWith('KH')) {
       this.onSetCreateDT();
       this.saving = true;
@@ -289,6 +393,29 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     } else {
       this.notify.error('Không tồn tại ID');
     }
+  }
+
+  openSelectCustomerModal(): void {
+    this.selectCustomerModal?.show();
+  }
+
+  onCustomerSelectedFromModal(customer: CM_CUSTOMER_ENTITY): void {
+    if (!customer?.cuS_ID) {
+      return;
+    }
+    this.id = customer.cuS_ID;
+    this.patientInfo = customer;
+    this.examination.exM_PATIENT_ID = customer.cuS_ID;
+
+    this._customerService
+      .cM_CUSTOMER_GetById(customer.cuS_ID)
+      .pipe(catchError(() => of(customer)))
+      .subscribe((fullCustomer) => {
+        if (this.isDestroyed) return;
+        this.patientInfo = fullCustomer || customer;
+        this.captureBaselineSnapshot();
+        this.checkAndHandleDraftOnLoad();
+      });
   }
 
   loadExaminationData(id: string): void {
@@ -501,8 +628,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       return;
     }
 
-    // Regex bắt từng cụm "R<số_răng>" kèm theo "(<danh_sách_mặt>)" nếu có
-    const regex = /R(\d+)(?:\s*\(([^)]+)\))?/gi;
+    const regex = /R?(\d+)(?:\s*\(([^)]+)\))?/gi;
     let match: RegExpExecArray | null;
 
     while ((match = regex.exec(toothStr)) !== null) {
@@ -517,50 +643,19 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
             .split(',')
             .map(s => s.trim().toUpperCase())
             .filter(s => s.length > 0);
-        } else {
+        } else if (!this.toothSurfacesMap[toothNum]) {
           this.toothSurfacesMap[toothNum] = [];
         }
       }
     }
 
-    // Tự động focus vào răng đầu tiên (hoặc răng cuối cùng) để hiện sẵn sơ đồ mặt bên phải
     if (this.selectedTeethList.length > 0) {
       this.activeToothForSurface = this.selectedTeethList[0];
-
-      // Tự động bật đúng tab Răng Người Lớn (11-48) hoặc Răng Sữa (51-85)
       const firstTooth = this.selectedTeethList[0];
       this.toothType = firstTooth >= 51 ? 'CHILD' : 'ADULT';
     }
     this.updateAvailableSurfaces();
   }
-
-  // toggleTooth(tooth: number): void {
-  //   if (!this.selectedRowForTooth) return;
-
-  //   const currentTeeth = this.selectedRowForTooth.tD_TOOTH_NUMBER
-  //     ? this.selectedRowForTooth.tD_TOOTH_NUMBER.split(',').map(t => t.trim()).filter(t => t !== '')
-  //     : [];
-
-  //   const toothStr = tooth.toString();
-  //   const index = currentTeeth.indexOf(toothStr);
-
-  //   if (index > -1) {
-  //     currentTeeth.splice(index, 1);
-  //   } else {
-  //     currentTeeth.push(toothStr);
-  //   }
-
-  //   currentTeeth.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
-  //   this.selectedRowForTooth.tD_TOOTH_NUMBER = currentTeeth.join(', ');
-  //   this.selectedRowForTooth.tD_QUANTITY = currentTeeth.length > 0 ? currentTeeth.length : 1;
-  //   this.onQuantityChange(this.selectedRowForTooth);
-  // }
-
-  // isSelected(tooth: number): boolean {
-  //   if (!this.selectedRowForTooth || !this.selectedRowForTooth.tD_TOOTH_NUMBER) return false;
-  //   const currentTeeth = this.selectedRowForTooth.tD_TOOTH_NUMBER.split(',').map(t => parseInt(t.trim(), 10));
-  //   return currentTeeth.includes(tooth);
-  // }
 
   selectUpperJaw(): void {
     if (!this.selectedRowForTooth) return;
@@ -587,6 +682,11 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   clearSelectedTeeth(): void {
+    this.selectedTeethList = [];
+    this.toothSurfacesMap = {};
+    this.activeToothForSurface = null;
+    this.updateAvailableSurfaces();
+
     if (this.selectedRowForTooth) {
       this.selectedRowForTooth.tD_TOOTH_NUMBER = '';
       this.selectedRowForTooth.tD_QUANTITY = 1;
@@ -666,6 +766,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     if (idx > -1) {
       if (this.activeToothForSurface !== t) {
         this.activeToothForSurface = t;
+        this.updateAvailableSurfaces();
         return;
       }
       this.selectedTeethList.splice(idx, 1);
@@ -721,11 +822,11 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     this.syncToothSelectionString();
   }
 
-  syncToothSelectionString(): void {
+  syncToothSelectionString(shouldSyncQuantity = true): void {
     if (!this.selectedRowForTooth) return;
-    const formatted = this.selectedTeethList
-      .slice()
-      .sort((a, b) => a - b)
+
+    const sortedTeeth = this.selectedTeethList.slice().sort((a, b) => a - b);
+    const formatted = sortedTeeth
       .map(t => {
         const surfaces = this.toothSurfacesMap[t] || [];
         return surfaces.length > 0 ? `R${t} (${surfaces.join(', ')})` : `R${t}`;
@@ -733,6 +834,11 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       .join(', ');
 
     this.selectedRowForTooth.tD_TOOTH_NUMBER = formatted;
+
+    if (shouldSyncQuantity) {
+      this.selectedRowForTooth.tD_QUANTITY = sortedTeeth.length > 0 ? sortedTeeth.length : 1;
+      this.onQuantityChange(this.selectedRowForTooth);
+    }
   }
 
   trackBySurfaceCode(index: number, item: { code: string; shortLabel: string }): string {
@@ -751,16 +857,21 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   private mergeSelectedTeeth(newTeeth: number[]): void {
     if (!this.selectedRowForTooth) return;
 
-    const currentTeeth = this.selectedRowForTooth.tD_TOOTH_NUMBER
-      ? this.selectedRowForTooth.tD_TOOTH_NUMBER.split(',').map(t => parseInt(t.trim(), 10)).filter(t => !isNaN(t))
-      : [];
+    const resultSet = new Set<number>([...this.selectedTeethList, ...newTeeth]);
+    this.selectedTeethList = Array.from(resultSet).sort((a, b) => a - b);
 
-    const resultSet = new Set([...currentTeeth, ...newTeeth]);
-    const resultArr = Array.from(resultSet).sort((a, b) => a - b);
+    newTeeth.forEach(t => {
+      if (!this.toothSurfacesMap[t]) {
+        this.toothSurfacesMap[t] = [];
+      }
+    });
 
-    this.selectedRowForTooth.tD_TOOTH_NUMBER = resultArr.map(t => t.toString()).join(', ');
-    this.selectedRowForTooth.tD_QUANTITY = resultArr.length > 0 ? resultArr.length : 1;
-    this.onQuantityChange(this.selectedRowForTooth);
+    if (!this.activeToothForSurface && this.selectedTeethList.length > 0) {
+      this.activeToothForSurface = this.selectedTeethList[0];
+    }
+
+    this.updateAvailableSurfaces();
+    this.syncToothSelectionString(true);
   }
 
   // =================================================================
@@ -1041,6 +1152,216 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
   onTreatmentPlansChange(plans: MED_TREATMENT_PLAN_LOG_ENTITY[]): void {
     this.treatmentPlanLogs = plans || [];
+    this.scheduleDraftSave();
+  }
+
+  openChiefComplaintSuggestions(): void {
+    this.showChiefComplaintSuggestions = true;
+  }
+
+  closeChiefComplaintSuggestions(): void {
+    this.showChiefComplaintSuggestions = false;
+  }
+
+  get selectedChiefComplaintCount(): number {
+    return this.chiefComplaintSuggestions.filter(s => this.isChiefComplaintSelected(s)).length;
+  }
+
+  private parseChiefComplaintItems(): string[] {
+    const raw = (this.examination?.exM_CHIEF_COMPLAINT || '').trim();
+    if (!raw) {
+      return [];
+    }
+    return raw
+      .split(/[\n,;]+/)
+      .map(item => item.trim())
+      .filter(Boolean);
+  }
+
+  isChiefComplaintSelected(suggestion: string): boolean {
+    const target = suggestion.trim().toLowerCase();
+    return this.parseChiefComplaintItems().some(item => item.toLowerCase() === target);
+  }
+
+  toggleChiefComplaintSuggestion(suggestion: string): void {
+    if (!this.examination) {
+      return;
+    }
+    const items = this.parseChiefComplaintItems();
+    const target = suggestion.trim().toLowerCase();
+    const existingIndex = items.findIndex(item => item.toLowerCase() === target);
+
+    if (existingIndex >= 0) {
+      items.splice(existingIndex, 1);
+    } else {
+      items.push(suggestion);
+    }
+
+    this.examination.exM_CHIEF_COMPLAINT = items.join(', ');
+    this.scheduleDraftSave();
+  }
+
+  openClinicalSignSuggestions(): void {
+    this.syncClinicalSignLocationsFromText();
+    this.showClinicalSignSuggestions = true;
+  }
+
+  closeClinicalSignSuggestions(): void {
+    this.showClinicalSignSuggestions = false;
+  }
+
+  get selectedClinicalSignCount(): number {
+    return this.clinicalSignSuggestions.filter((_, idx) => this.isClinicalSignSelected(idx)).length;
+  }
+
+  private parseClinicalSignLines(): string[] {
+    const raw = (this.examination?.exM_CLINICAL_SIGNS || '').trim();
+    if (!raw) {
+      return [];
+    }
+    return raw
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean);
+  }
+
+  private formatClinicalSignLine(index: number): string {
+    const base = this.clinicalSignSuggestions[index];
+    const loc = (this.clinicalSignToothLocations[index] || '').trim();
+    return loc ? `${base} (${loc})` : base;
+  }
+
+  private findClinicalSignLineIndex(lines: string[], suggestion: string): number {
+    const target = suggestion.trim().toLowerCase();
+    return lines.findIndex(line => {
+      const normalized = line.toLowerCase();
+      return normalized === target || normalized.startsWith(`${target} (`);
+    });
+  }
+
+  private syncClinicalSignLocationsFromText(): void {
+    const lines = this.parseClinicalSignLines();
+    this.clinicalSignSuggestions.forEach((suggestion, idx) => {
+      const lineIdx = this.findClinicalSignLineIndex(lines, suggestion);
+      if (lineIdx >= 0) {
+        const line = lines[lineIdx];
+        const rest = line.slice(suggestion.length).trim();
+        if (rest.startsWith('(') && rest.endsWith(')')) {
+          this.clinicalSignToothLocations[idx] = rest.slice(1, -1).trim();
+        }
+      }
+    });
+  }
+
+  isClinicalSignSelected(index: number): boolean {
+    const lines = this.parseClinicalSignLines();
+    return this.findClinicalSignLineIndex(lines, this.clinicalSignSuggestions[index]) >= 0;
+  }
+
+  toggleClinicalSignSuggestion(index: number): void {
+    if (!this.examination) {
+      return;
+    }
+    const lines = this.parseClinicalSignLines();
+    const suggestion = this.clinicalSignSuggestions[index];
+    const existingIdx = this.findClinicalSignLineIndex(lines, suggestion);
+
+    if (existingIdx >= 0) {
+      lines.splice(existingIdx, 1);
+    } else {
+      lines.push(this.formatClinicalSignLine(index));
+    }
+
+    this.examination.exM_CLINICAL_SIGNS = lines.join('\n');
+    this.scheduleDraftSave();
+  }
+
+  onClinicalSignLocationChange(index: number, value: string): void {
+    this.clinicalSignToothLocations[index] = value;
+    if (!this.examination) {
+      return;
+    }
+    const lines = this.parseClinicalSignLines();
+    const existingIdx = this.findClinicalSignLineIndex(lines, this.clinicalSignSuggestions[index]);
+    if (existingIdx >= 0) {
+      lines[existingIdx] = this.formatClinicalSignLine(index);
+      this.examination.exM_CLINICAL_SIGNS = lines.join('\n');
+      this.scheduleDraftSave();
+    }
+  }
+
+  openDiagnosisSuggestions(): void {
+    this.showDiagnosisSuggestions = true;
+  }
+
+  closeDiagnosisSuggestions(): void {
+    this.showDiagnosisSuggestions = false;
+  }
+
+  get hasDiagnosisContext(): boolean {
+    return !!(
+      (this.examination?.exM_CHIEF_COMPLAINT || '').trim() ||
+      (this.examination?.exM_CLINICAL_SIGNS || '').trim()
+    );
+  }
+
+  get rankedDiagnosisSuggestions(): { label: string; isRecommended: boolean }[] {
+    const contextText = `${this.examination?.exM_CHIEF_COMPLAINT || ''} ${this.examination?.exM_CLINICAL_SIGNS || ''}`.toLowerCase();
+    const scored = this.diagnosisSuggestionRules.map(rule => {
+      const score = contextText.trim()
+        ? rule.keywords.reduce((acc, kw) => (contextText.includes(kw) ? acc + 1 : acc), 0)
+        : 0;
+      return {
+        label: rule.label,
+        score,
+        isRecommended: score > 0,
+      };
+    });
+
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .map(({ label, isRecommended }) => ({ label, isRecommended }));
+  }
+
+  get selectedDiagnosisCount(): number {
+    return this.diagnosisSuggestionRules.filter(r => this.isDiagnosisSelected(r.label)).length;
+  }
+
+  trackByDiagnosisLabel(_index: number, item: { label: string }): string {
+    return item.label;
+  }
+
+  private parseDiagnosisItems(): string[] {
+    const raw = (this.examination?.exM_DIAGNOSIS || '').trim();
+    if (!raw) {
+      return [];
+    }
+    return raw
+      .split(/[\n,;]+/)
+      .map(item => item.trim())
+      .filter(Boolean);
+  }
+
+  isDiagnosisSelected(label: string): boolean {
+    const target = label.trim().toLowerCase();
+    return this.parseDiagnosisItems().some(item => item.toLowerCase() === target);
+  }
+
+  toggleDiagnosisSuggestion(label: string): void {
+    if (!this.examination) {
+      return;
+    }
+    const items = this.parseDiagnosisItems();
+    const target = label.trim().toLowerCase();
+    const existingIdx = items.findIndex(item => item.toLowerCase() === target);
+
+    if (existingIdx >= 0) {
+      items.splice(existingIdx, 1);
+    } else {
+      items.push(label);
+    }
+
+    this.examination.exM_DIAGNOSIS = items.join(', ');
     this.scheduleDraftSave();
   }
 
