@@ -1,0 +1,833 @@
+<div [@routerTransition] class="emr-a4-workspace-wrapper">
+    <!-- Header chuẩn của hệ thống -->
+    <app-header [title]="'Biên tập & Ký số Hồ sơ Bệnh án Điện tử' | localize" [buttonText]="'Lưu bệnh án' | localize"
+        [permission]="!isReadOnly" (addClicked)="saveClinicalRecord()" [showPrint]="true"
+        (printClicked)="printA4Sheet()">
+    </app-header>
+
+    <!-- Thanh công cụ nổi hiện đại (Điều hướng mục, Zoom, Trả phiếu) -->
+    <div class="emr-a4-control-bar sticky-top no-print">
+        <div class="emr-a4-control-inner">
+            <!-- Trái: Quay lại & Thu gọn/Mở rộng -->
+            <div class="a4-bar-left d-flex align-items-center gap-2 flex-shrink-0">
+                <button type="button" class="btn-a4-back" (click)="goBackToList()"
+                    title="{{ 'Quay lại danh sách' | localize }}">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="d-none d-sm-inline">{{ 'Danh sách' | localize }}</span>
+                </button>
+
+                <span class="a4-bar-sep"></span>
+
+                <button type="button" class="btn-a4-toggle" (click)="toggleAllSections()"
+                    [title]="(isAllSectionsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả') | localize">
+                    <i class="fa-solid" [ngClass]="isAllSectionsExpanded ? 'fa-compress' : 'fa-expand'"></i>
+                    <span class="d-none d-xl-inline">{{ (isAllSectionsExpanded ? 'Thu gọn' : 'Mở rộng') | localize
+                        }}</span>
+                </button>
+            </div>
+
+            <!-- Giữa: Rail điều hướng nhanh I → IX -->
+            <nav class="a4-nav-rail" aria-label="Điều hướng mục bệnh án">
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-admin', 'admin')">I. Hành
+                    chính</button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-anamnesis', 'anamnesis')">II.
+                    Bệnh sử</button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-clinical', 'clinical')">III.
+                    Khám RHM</button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-odontogram', 'odontogram')">IV.
+                    Răng</button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-paraclinical', 'paraclinical')">
+                    <span>V. Cận LS</span>
+                    <span class="a4-chip-badge" *ngIf="attachmentCount > 0">{{ attachmentCount }}</span>
+                </button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-diagnosis', 'diagnosis')">VI.
+                    Chẩn đoán</button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-treatments', 'treatments')">
+                    <span>VII. Chỉ định</span>
+                    <span class="a4-chip-badge" *ngIf="recordDetails.length">{{ recordDetails.length }}</span>
+                </button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-progress', 'progress')">VIII.
+                    Diễn tiến</button>
+                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-advice', 'advice')">IX. Ký
+                    số</button>
+            </nav>
+
+            <!-- Phải: Zoom & Trả phiếu -->
+            <div class="a4-bar-right d-flex align-items-center gap-2 flex-shrink-0">
+                <div class="a4-zoom-group d-none d-lg-inline-flex">
+                    <button type="button" [class.active]="zoomLevel === 90" (click)="setZoom(90)">90%</button>
+                    <button type="button" [class.active]="zoomLevel === 100" (click)="setZoom(100)">100%</button>
+                    <button type="button" [class.active]="zoomLevel === 110" (click)="setZoom(110)">110%</button>
+                </div>
+
+                <button type="button" class="btn-a4-return" *ngIf="!isRecordSigned && !hasActiveBkavInvoice"
+                    (click)="openReturnToExam()"
+                    title="{{ 'Mở khóa phiếu khám để sửa dịch vụ, răng tính tiền hoặc viện phí' | localize }}">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="d-none d-md-inline">{{ 'Trả phiếu' | localize }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner trạng thái đã ký số (Chỉ xem) -->
+    <div class="emr-a4-signed-banner-wrap no-print" *ngIf="isRecordSigned">
+        <div class="emr-a4-signed-banner">
+            <div class="d-flex align-items-center gap-3">
+                <span class="signed-orb"><i class="fa-solid fa-shield-check"></i></span>
+                <div>
+                    <div class="fw-black text-emerald fs-6">
+                        {{ 'Hồ sơ bệnh án điện tử đã được bác sĩ ký số xác nhận' | localize }}
+                    </div>
+                    <div class="small text-slate-deep">
+                        {{ 'Toàn bộ nội dung chuyên môn và tài chính đã được niêm phong toàn vẹn. Nếu cần sửa đổi, vui
+                        lòng thực hiện hủy chữ ký số trước.' | localize }}
+                    </div>
+                </div>
+            </div>
+            <span class="badge bg-emerald-subtle text-emerald px-3 py-2 rounded-pill fw-black">
+                <i class="fa-solid fa-lock me-1"></i>{{ 'Đã khóa toàn vẹn' | localize }}
+            </span>
+        </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- KHUNG TỜ BỆNH ÁN CHUẨN A4 (210MM - BAO QUÁT TOÀN BỘ NỘI DUNG)   -->
+    <!-- =============================================================== -->
+    <div class="emr-a4-stage">
+        <div class="emr-a4-paper-sheet" [style.zoom]="zoomLevel + '%'">
+
+            <!-- QUỐC HIỆU & TIÊU ĐỀ BỆNH ÁN CHUẨN BỘ Y TẾ -->
+            <div class="a4-official-header">
+                <div class="a4-header-left">
+                    <div class="clinic-brand-name">{{ 'PHÒNG KHÁM CHUYÊN KHOA RĂNG HÀM MẶT' | localize }}</div>
+                    <div class="clinic-sub-dept">{{ 'Khoa Răng Hàm Mặt — Hệ thống Bệnh án Điện tử' | localize }}</div>
+                </div>
+                <div class="a4-header-center text-center">
+                    <h1 class="a4-doc-title">{{ 'BỆNH ÁN NGOẠI TRÚ RĂNG HÀM MẶT' | localize }}</h1>
+                    <div class="a4-doc-subtitle">
+                        {{ 'Mã hồ sơ' | localize }}: <strong class="font-monospace">#{{ examination?.exM_CODE}}</strong>
+                        <span class="mx-2">•</span>
+                        {{ 'Ngày khám' | localize }}: <strong>{{ (examination?.creatE_DT) | date:'dd/MM/yyyy'
+                            }}</strong>
+                    </div>
+                </div>
+                <div class="a4-header-right text-end">
+                    <div class="a4-meta-code">MS: 16/BV-01</div>
+                    <div class="a4-meta-code mt-1">
+                        {{ 'Mã BN' | localize }}: <strong>{{ customer?.cuS_CODE || '—' }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cảnh báo tiền sử y khoa nổi bật ngay đầu tờ bệnh án -->
+            <div class="a4-medical-alert-strip"
+                *ngIf="recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY || customer?.isHuyetAp || customer?.isBenhTim || customer?.isDiUng || customer?.isMauKhongDong">
+                <i class="fa-solid fa-triangle-exclamation text-crimson fs-5 flex-shrink-0"></i>
+                <div>
+                    <strong class="text-crimson text-uppercase me-2">{{ 'LƯU Ý TIỀN SỬ Y KHOA:' | localize }}</strong>
+                    <span class="fw-bold text-slate-dark">{{ recordDraft.medicaL_HISTORY }}</span>
+                </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- MỤC I: HÀNH CHÍNH BỆNH NHÂN (THU GỌN ĐƯỢC)                  -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-admin">
+                <div class="a4-section-header" (click)="toggleSection('admin')">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="a4-roman-badge">I</span>
+                        <h2 class="a4-section-title">{{ 'HÀNH CHÍNH BỆNH NHÂN' | localize }}</h2>
+                        <span class="a4-collapsed-preview" *ngIf="!sections.admin">
+                            {{ customer?.cuS_NAME || examination?.patienT_NAME }} • {{ getPatientAge(customer?.cuS_DOB)
+                            }} • {{ customer?.cuS_PHONE || '—' }}
+                        </span>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.admin ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.admin">
+                    <div class="a4-admin-grid">
+                        <div class="a4-field-cell span-2" [class.is-customer-editable]="canEditCustomer"
+                            (click)="canEditCustomer && openEditCustomerModal()"
+                            [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
+                            <span class="a4-lbl">1. Họ và tên (In hoa):</span>
+                            <span class="a4-val fw-black text-uppercase a4-editable-val">{{ customer?.cuS_NAME ||
+                                examination?.patienT_NAME || '—' }}</span>
+                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="a4-field-cell" [class.is-customer-editable]="canEditCustomer"
+                            (click)="canEditCustomer && openEditCustomerModal()"
+                            [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
+                            <span class="a4-lbl">2. Ngày sinh:</span>
+                            <span class="a4-val a4-editable-val">{{ (customer?.cuS_DOB) | date:'dd/MM/yyyy'
+                                }} ({{ getPatientAge(customer?.cuS_DOB) }})</span>
+                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="a4-field-cell" [class.is-customer-editable]="canEditCustomer"
+                            (click)="canEditCustomer && openEditCustomerModal()"
+                            [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
+                            <span class="a4-lbl">3. Giới tính:</span>
+                            <span class="a4-val a4-editable-val">{{ customer?.cuS_GENDER === 1 ? 'Nam' :
+                                customer?.cuS_GENDER === 2 ?
+                                'Nữ' : 'Khác' }}</span>
+                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="a4-field-cell" [class.is-customer-editable]="canEditCustomer"
+                            (click)="canEditCustomer && openEditCustomerModal()"
+                            [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
+                            <span class="a4-lbl">4. Số CCCD / Định danh:</span>
+                            <span class="a4-val font-monospace a4-editable-val">{{ customer?.cuS_CCCD || '—' }}</span>
+                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="a4-field-cell" [class.is-customer-editable]="canEditCustomer"
+                            (click)="canEditCustomer && openEditCustomerModal()"
+                            [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
+                            <span class="a4-lbl">5. Điện thoại liên hệ:</span>
+                            <span class="a4-val fw-bold text-indigo a4-editable-val">{{ customer?.cuS_PHONE || '—'
+                                }}</span>
+                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="a4-field-cell span-2" [class.is-customer-editable]="canEditCustomer"
+                            (click)="canEditCustomer && openEditCustomerModal()"
+                            [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
+                            <span class="a4-lbl">6. Địa chỉ cư trú:</span>
+                            <span class="a4-val a4-editable-val">{{ customer?.cuS_ADDRESS_FULL || customer?.cuS_ADDRESS
+                                ||
+                                '—' }}</span>
+                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                        </div>
+                        <div class="a4-field-cell span-2">
+                            <span class="a4-lbl">7. Bác sĩ điều trị phụ trách:</span>
+                            <span class="a4-val fw-bold">BS. {{ examination?.doctoR_NAME || '—' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC II: LÝ DO ĐẾN KHÁM & BỆNH SỬ (THU GỌN ĐƯỢC)             -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-anamnesis">
+                <div class="a4-section-header" (click)="toggleSection('anamnesis')">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="a4-roman-badge">II</span>
+                        <h2 class="a4-section-title">{{ 'LÝ DO ĐẾN KHÁM & BỆNH SỬ' | localize }}</h2>
+                        <span class="a4-collapsed-preview text-truncate" *ngIf="!sections.anamnesis">
+                            {{ recordDraft.chieF_COMPLAINT || ('Chưa nhập lý do khám' | localize) }}
+                        </span>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.anamnesis ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.anamnesis">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="a4-input-label">1. Lý do đến khám (Chief Complaint):</label>
+                            <textarea class="a4-textarea" rows="2" [(ngModel)]="recordDraft.chieF_COMPLAINT"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Nhập lý do đến khám chính của bệnh nhân...' | localize }}"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="a4-input-label">2. Tiền sử bệnh toàn thân (Medical History):</label>
+                            <textarea class="a4-textarea" rows="2" [(ngModel)]="recordDraft.medicaL_HISTORY"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Dị ứng thuốc, huyết áp, tim mạch, tiểu đường, máu khó đông...' | localize }}"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="a4-input-label">3. Tiền sử chuyên khoa Răng Hàm Mặt (Dental History):</label>
+                            <textarea class="a4-textarea" rows="2" [(ngModel)]="recordDraft.dentaL_HISTORY"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Các lần nhổ răng, điều trị tủy, phục hình, phẫu thuật hàm mặt trước đây...' | localize }}"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC III: KHÁM LÂM SÀNG CHUYÊN KHOA RHM (THU GỌN ĐƯỢC)       -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-clinical">
+                <div class="a4-section-header" (click)="toggleSection('clinical')">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="a4-roman-badge">III</span>
+                        <h2 class="a4-section-title">{{ 'KHÁM LÂM SÀNG CHUYÊN KHOA RĂNG HÀM MẶT' | localize }}</h2>
+                        <span class="a4-collapsed-preview text-truncate" *ngIf="!sections.clinical">
+                            {{ clinicalSignsObj.intraOralExam || clinicalSignsObj.extraOralExam || ('Chưa nhập nội dung
+                            khám lâm sàng' | localize) }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-light-primary fw-bold py-1 px-2 no-print"
+                            *ngIf="!isReadOnly && sections.clinical"
+                            (click)="$event.stopPropagation(); fillNormalClinicalTemplate()"
+                            title="{{ 'Điền nhanh mẫu khám bình thường cho các ô đang trống' | localize }}">
+                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>{{ 'Mẫu bình thường' | localize }}
+                        </button>
+                        <button type="button" class="btn-section-collapse no-print">
+                            <i class="fa-solid" [ngClass]="sections.clinical ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.clinical">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="a4-input-label">1. Khám ngoài mặt & Khớp TDH:</label>
+                            <textarea class="a4-textarea" rows="3" [(ngModel)]="clinicalSignsObj.extraOralExam"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Mặt cân xứng, khớp thái dương hàm, hạch ngoại vi...' | localize }}"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="a4-input-label">2. Khám trong miệng (Mô mềm, Răng):</label>
+                            <textarea class="a4-textarea" rows="3" [(ngModel)]="clinicalSignsObj.intraOralExam"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Niêm mạc miệng, lưỡi, sàn miệng, tình trạng thân răng...' | localize }}"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="a4-input-label">3. Tình trạng nha chu & Khớp cắn:</label>
+                            <textarea class="a4-textarea" rows="3" [(ngModel)]="clinicalSignsObj.periodontalStatus"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Tình trạng lợi, cao răng, túi nha chu, khớp cắn...' | localize }}"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC IV: SƠ ĐỒ RĂNG TỔNG QUÁT FDI (THU GỌN ĐƯỢC)             -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-odontogram">
+                <div class="a4-section-header" (click)="toggleSection('odontogram')">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="a4-roman-badge">IV</span>
+                        <h2 class="a4-section-title">{{ 'SƠ ĐỒ RĂNG TỔNG QUÁT (CHUẨN FDI)' | localize }}</h2>
+
+                        <!-- Cụm chuyển nhanh 3 loại hàm răng -->
+                        <div class="odontogram-mode-switcher no-print" (click)="$event.stopPropagation()">
+                            <button type="button" class="mode-btn"
+                                [class.active]="odontogramMode === OdontogramMode.Permanent"
+                                (click)="setOdontogramMode(OdontogramMode.Permanent)">
+                                {{ 'Răng vĩnh viễn' | localize }}
+                            </button>
+                            <button type="button" class="mode-btn"
+                                [class.active]="odontogramMode === OdontogramMode.Deciduous"
+                                (click)="setOdontogramMode(OdontogramMode.Deciduous)">
+                                {{ 'Răng trẻ em' | localize }}
+                            </button>
+                            <button type="button" class="mode-btn"
+                                [class.active]="odontogramMode === OdontogramMode.Mixed"
+                                (click)="setOdontogramMode(OdontogramMode.Mixed)">
+                                {{ 'Răng hỗn hợp' | localize }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.odontogram ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.odontogram">
+                    <div class="a4-odontogram-box">
+                        <!-- NHÃN HÀM TRÊN -->
+                        <div class="odontogram-jaw-label mb-1">
+                            <span>
+                                {{ (odontogramMode === 'deciduous' ? 'BÊN PHẢI (CUNG 5)' : odontogramMode === 'mixed' ?
+                                'BÊN PHẢI (CUNG 1 / 5)' : 'BÊN PHẢI (CUNG 1)') | localize }}
+                            </span>
+                            <span class="fw-black text-indigo">{{ 'HÀM TRÊN' | localize }}</span>
+                            <span>
+                                {{ (odontogramMode === 'deciduous' ? 'BÊN TRÁI (CUNG 6)' : odontogramMode === 'mixed' ?
+                                'BÊN TRÁI (CUNG 2 / 6)' : 'BÊN TRÁI (CUNG 2)') | localize }}
+                            </span>
+                        </div>
+
+                        <!-- HÀNG RĂNG VĨNH VIỄN HÀM TRÊN (18..11 | 21..28) -->
+                        <div class="odontogram-row" *ngIf="showPermanentTeeth">
+                            <div class="odontogram-quadrant border-end-heavy">
+                                <button type="button" *ngFor="let t of upperRightTeeth" class="tooth-cell"
+                                    [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                            <div class="odontogram-quadrant">
+                                <button type="button" *ngFor="let t of upperLeftTeeth" class="tooth-cell"
+                                    [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- HÀNG RĂNG TRẺ EM HÀM TRÊN (55..51 | 61..65) -->
+                        <div class="odontogram-row deciduous-row" *ngIf="showDeciduousTeeth">
+                            <div class="odontogram-quadrant deciduous-quadrant border-end-heavy justify-content-end">
+                                <button type="button" *ngFor="let t of upperRightDeciduous"
+                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                            <div class="odontogram-quadrant deciduous-quadrant justify-content-start">
+                                <button type="button" *ngFor="let t of upperLeftDeciduous"
+                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- HÀNG RĂNG TRẺ EM HÀM DƯỚI (85..81 | 71..75) -->
+                        <div class="odontogram-row deciduous-row border-top-heavy" *ngIf="showDeciduousTeeth">
+                            <div class="odontogram-quadrant deciduous-quadrant border-end-heavy justify-content-end">
+                                <button type="button" *ngFor="let t of lowerRightDeciduous"
+                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                            <div class="odontogram-quadrant deciduous-quadrant justify-content-start">
+                                <button type="button" *ngFor="let t of lowerLeftDeciduous"
+                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- HÀNG RĂNG VĨNH VIỄN HÀM DƯỚI (48..41 | 31..38) -->
+                        <div class="odontogram-row" [class.border-top-heavy]="!showDeciduousTeeth"
+                            *ngIf="showPermanentTeeth">
+                            <div class="odontogram-quadrant border-end-heavy">
+                                <button type="button" *ngFor="let t of lowerRightTeeth" class="tooth-cell"
+                                    [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                            <div class="odontogram-quadrant">
+                                <button type="button" *ngFor="let t of lowerLeftTeeth" class="tooth-cell"
+                                    [attr.data-condition]="getToothCondition(t)"
+                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
+                                    (click)="cycleToothCondition(t)"
+                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
+                                        getTreatedSurfacesLabel(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
+                                        }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- NHÃN HÀM DƯỚI -->
+                        <div class="odontogram-jaw-label mt-1">
+                            <span>
+                                {{ (odontogramMode === 'deciduous' ? 'BÊN PHẢI (CUNG 8)' : odontogramMode === 'mixed' ?
+                                'BÊN PHẢI (CUNG 4 / 8)' : 'BÊN PHẢI (CUNG 4)') | localize }}
+                            </span>
+                            <span class="fw-black text-indigo">{{ 'HÀM DƯỚI' | localize }}</span>
+                            <span>
+                                {{ (odontogramMode === 'deciduous' ? 'BÊN TRÁI (CUNG 7)' : odontogramMode === 'mixed' ?
+                                'BÊN TRÁI (CUNG 3 / 7)' : 'BÊN TRÁI (CUNG 3)') | localize }}
+                            </span>
+                        </div>
+
+                        <!-- Tóm tắt các răng & mặt răng điều trị đợt này -->
+                        <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-2"
+                            *ngIf="treatedTeethSummaryList.length > 0">
+                            <span class="small fw-bold text-indigo">
+                                <i class="fa-solid fa-tooth me-1"></i>{{ 'Răng & mặt răng điều trị đợt này:' | localize
+                                }}
+                            </span>
+                            <span
+                                class="badge bg-indigo-subtle text-indigo border border-indigo-subtle px-2 py-1 font-monospace"
+                                *ngFor="let item of treatedTeethSummaryList">
+                                R{{ item.tooth }}<ng-container *ngIf="item.surfaces"> ({{ item.surfaces
+                                    }})</ng-container>
+                            </span>
+                        </div>
+
+                        <!-- Chú thích tình trạng răng -->
+                        <div class="odontogram-legend-strip mt-2 pt-2 border-top">
+                            <span class="legend-chip" *ngFor="let item of toothConditionLegend">
+                                <strong *ngIf="item.short">[{{ item.short }}]</strong> {{ item.label }}
+                            </span>
+                            <span class="legend-chip text-indigo fw-bold">
+                                <i class="fa-solid fa-square me-1"></i>{{ 'Viền đậm: Răng điều trị (viền đứt: răng trẻ
+                                em)' | localize }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC V: CẬN LÂM SÀNG & PHIM X-QUANG (THU GỌN ĐƯỢC)           -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-paraclinical">
+                <div class="a4-section-header" (click)="toggleSection('paraclinical')">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="a4-roman-badge">V</span>
+                        <h2 class="a4-section-title">{{ 'KẾT QUẢ CẬN LÂM SÀNG & CHẨN ĐOÁN HÌNH ẢNH' | localize }}</h2>
+                        <span class="a4-collapsed-preview text-truncate" *ngIf="!sections.paraclinical">
+                            {{ recordDraft.paraclinicaL_NOTE || ('Bấm để mở ghi chú X-Quang / Xét nghiệm' | localize) }}
+                        </span>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.paraclinical ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.paraclinical">
+                    <div class="mb-3">
+                        <label class="a4-input-label">{{ 'Nhận định phim X-Quang (Panorama, ConeBeam CT, Chóp răng) &
+                            Xét nghiệm:' | localize }}</label>
+                        <textarea class="a4-textarea" rows="2" [(ngModel)]="recordDraft.paraclinicaL_NOTE"
+                            [disabled]="isReadOnly"
+                            placeholder="{{ 'Nhập kết quả đọc phim X-Quang, xét nghiệm máu đông chảy...' | localize }}"></textarea>
+                    </div>
+
+                    <div class="no-print" *ngIf="customer?.cuS_ID">
+                        <app-medical-attachment #medicalAttachmentComp [refId]="recordId" refType="XRAY"
+                            title="Hình ảnh X-Quang & Cận lâm sàng đính kèm" iconClass="fa-solid fa-x-ray"
+                            [autoConfirm]="true" [collapsible]="true" [isExpanded]="false" [canUpload]="!isReadOnly"
+                            [canDelete]="!isReadOnly">
+                        </app-medical-attachment>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC VI: CHẨN ĐOÁN XÁC ĐỊNH & MÃ ICD-10 (THU GỌN ĐƯỢC)       -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-diagnosis">
+                <div class="a4-section-header" (click)="toggleSection('diagnosis')">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="a4-roman-badge">VI</span>
+                        <h2 class="a4-section-title">{{ 'CHẨN ĐOÁN XÁC ĐỊNH & MÃ BỆNH ICD-10' | localize }}</h2>
+                        <span class="a4-collapsed-preview text-truncate" *ngIf="!sections.diagnosis">
+                            <strong *ngIf="recordDraft.icD10_CODE">[{{ recordDraft.icD10_CODE }}]</strong> {{
+                            recordDraft.diagnosis || '—' }}
+                        </span>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.diagnosis ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.diagnosis">
+                    <div class="row g-3 align-items-start">
+                        <div class="col-md-5">
+                            <label class="a4-input-label">{{ 'Mã bệnh ICD-10:' | localize }}</label>
+                            <div class="d-flex flex-column gap-2">
+                                <input type="text" class="a4-input font-monospace fw-bold text-indigo"
+                                    [(ngModel)]="recordDraft.icD10_CODE" [disabled]="isReadOnly"
+                                    placeholder="{{ 'VD: K04.0, K02.1...' | localize }}" />
+                                <div class="no-print">
+                                    <app-dropdown [dataList]="dentalIcd10List" labelField="displaY_TEXT"
+                                        valueField="icD10_CODE" [placeholder]="'Chọn nhanh mã ICD-10 RHM...' | localize"
+                                        [disable]="isReadOnly" [(selectedValue)]="recordDraft.icD10_CODE"
+                                        (selectedValueChange)="onSelectIcd10Preset($event)">
+                                    </app-dropdown>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="a4-input-label">{{ 'Chẩn đoán xác định (Bệnh chính & Bệnh kèm theo):' |
+                                localize }}</label>
+                            <textarea class="a4-textarea fw-bold" rows="3" [(ngModel)]="recordDraft.diagnosis"
+                                [disabled]="isReadOnly"
+                                placeholder="{{ 'Nhập chẩn đoán chuyên khoa đầy đủ trước khi ký số...' | localize }}"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC VII: CHỈ ĐỊNH DỊCH VỤ & VIỆN PHÍ (READ-ONLY ĐỐI CHIẾU)  -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-treatments">
+                <div class="a4-section-header" (click)="toggleSection('treatments')">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="a4-roman-badge">VII</span>
+                        <h2 class="a4-section-title">{{ 'CHỈ ĐỊNH DỊCH VỤ, THỦ THUẬT & VIỆN PHÍ' | localize }}</h2>
+                        <span class="a4-badge-readonly">
+                            <i class="fa-solid fa-lock me-1"></i>{{ 'Đồng bộ từ Phiếu khám' | localize }}
+                        </span>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.treatments ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.treatments">
+                    <div class="table-responsive">
+                        <table class="a4-clinical-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 6%" class="text-center">STT</th>
+                                    <th style="width: 36%">{{ 'Tên dịch vụ / Thủ thuật nha khoa' | localize }}</th>
+                                    <th style="width: 18%">{{ 'Vị trí răng' | localize }}</th>
+                                    <th style="width: 8%" class="text-center">SL</th>
+                                    <th style="width: 15%" class="text-end">{{ 'Đơn giá' | localize }}</th>
+                                    <th style="width: 17%" class="text-end">{{ 'Thành tiền' | localize }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of recordDetails; let i = index">
+                                    <td class="text-center">{{ i + 1 }}</td>
+                                    <td class="fw-bold">{{ item.srV_NAME }}</td>
+                                    <td>{{ item.tD_TOOTH_NUMBER || '—' }}</td>
+                                    <td class="text-center fw-bold">{{ item.quantity }}</td>
+                                    <td class="text-end">{{ item.uniT_PRICE | number:'1.0-0' }} đ</td>
+                                    <td class="text-end fw-bold">{{ item.linE_TOTAL | number:'1.0-0' }} đ</td>
+                                </tr>
+                                <tr *ngIf="recordDetails.length === 0">
+                                    <td colspan="6" class="text-center text-muted py-3">{{ 'Không có dịch vụ chỉ định' |
+                                        localize }}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr *ngIf="examination?.totaL_DISCOUNT">
+                                    <td colspan="5" class="text-end fw-bold">{{ 'Tổng giảm giá:' | localize }}</td>
+                                    <td class="text-end text-crimson fw-bold">-{{ examination?.totaL_DISCOUNT |
+                                        number:'1.0-0' }} đ</td>
+                                </tr>
+                                <tr class="a4-total-row">
+                                    <td colspan="5" class="text-end fw-black text-uppercase">{{ 'Tổng chi phí điều trị:'
+                                        | localize }}</td>
+                                    <td class="text-end fw-black text-indigo fs-6">{{ (examination?.totaL_AMOUNT || 0) |
+                                        number:'1.0-0' }} đ</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top small text-muted no-print"
+                        *ngIf="!isRecordSigned && !hasActiveBkavInvoice">
+                        <span>{{ 'Cần bổ sung dịch vụ, sửa răng tính tiền hoặc điều chỉnh giảm giá?' | localize
+                            }}</span>
+                        <button type="button" class="btn btn-link btn-sm text-indigo fw-bold p-0"
+                            (click)="openReturnToExam()">
+                            <i class="fa-solid fa-rotate-left me-1"></i>{{ 'Mở khóa trả về phiếu khám' | localize }}
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC VIII: KẾ HOẠCH & DIỄN TIẾN ĐIỀU TRỊ (THU GỌN ĐƯỢC)      -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block" id="sec-progress">
+                <div class="a4-section-header" (click)="toggleSection('progress')">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="a4-roman-badge">VIII</span>
+                        <h2 class="a4-section-title">{{ 'KẾ HOẠCH & DIỄN TIẾN ĐIỀU TRỊ' | localize }}</h2>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.progress ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.progress">
+                    <div class="mb-3">
+                        <label class="a4-input-label">{{ 'Tổng quan kế hoạch điều trị:' | localize }}</label>
+                        <textarea class="a4-textarea" rows="2" [(ngModel)]="recordDraft.treatmenT_PLAN_NOTE"
+                            [disabled]="isReadOnly"></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="a4-input-label mb-0">{{ 'Ghi nhận diễn tiến thủ thuật trong buổi khám:' | localize
+                            }}</label>
+                        <button type="button" class="btn btn-sm btn-light-primary fw-bold no-print" *ngIf="!isReadOnly"
+                            (click)="addProgressNote()">
+                            <i class="fa-solid fa-plus me-1"></i>{{ 'Thêm mốc diễn tiến' | localize }}
+                        </button>
+                    </div>
+
+                    <table class="a4-clinical-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 18%">{{ 'Thời gian' | localize }}</th>
+                                <th style="width: 34%">{{ 'Diễn biến lâm sàng' | localize }}</th>
+                                <th style="width: 32%">{{ 'Thủ thuật đã thực hiện' | localize }}</th>
+                                <th style="width: 12%">{{ 'Bác sĩ' | localize }}</th>
+                                <th style="width: 4%" class="no-print" *ngIf="!isReadOnly"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let note of progressNotes; let i = index">
+                                <td>
+                                    <input type="text" class="a4-cell-input font-monospace" [(ngModel)]="note.date"
+                                        [disabled]="isReadOnly" />
+                                </td>
+                                <td>
+                                    <textarea class="a4-cell-textarea" rows="2" [(ngModel)]="note.content"
+                                        [disabled]="isReadOnly"></textarea>
+                                </td>
+                                <td>
+                                    <textarea class="a4-cell-textarea" rows="2" [(ngModel)]="note.procedure"
+                                        [disabled]="isReadOnly"></textarea>
+                                </td>
+                                <td>
+                                    <input type="text" class="a4-cell-input" [(ngModel)]="note.doctorName"
+                                        [disabled]="isReadOnly" />
+                                </td>
+                                <td class="text-center no-print" *ngIf="!isReadOnly">
+                                    <button type="button" class="btn btn-sm text-danger p-1"
+                                        (click)="removeProgressNote(i)">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- =========================================================== -->
+            <!-- MỤC IX: LỜI DẶN BÁC SĨ & XÁC NHẬN CHỮ KÝ SỐ                 -->
+            <!-- =========================================================== -->
+            <section class="a4-section-block mb-0" id="sec-advice">
+                <div class="a4-section-header" (click)="toggleSection('advice')">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="a4-roman-badge">IX</span>
+                        <h2 class="a4-section-title">{{ 'LỜI DẶN CỦA BÁC SĨ & XÁC NHẬN CHỮ KÝ SỐ' | localize }}</h2>
+                    </div>
+                    <button type="button" class="btn-section-collapse no-print">
+                        <i class="fa-solid" [ngClass]="sections.advice ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                    </button>
+                </div>
+
+                <div class="a4-section-body" *ngIf="sections.advice">
+                    <div class="mb-4">
+                        <label class="a4-input-label">{{ 'Lời dặn sau điều trị & Lịch tái khám:' | localize }}</label>
+                        <textarea class="a4-textarea" rows="2" [(ngModel)]="recordDraft.doctoR_ADVICE"
+                            [disabled]="isReadOnly"></textarea>
+                    </div>
+
+                    <!-- Khối chữ ký xác nhận cuối tờ bệnh án A4 -->
+                    <div class="a4-signature-footer">
+                        <div class="a4-sig-col text-center">
+                            <div class="fw-bold text-uppercase">{{ 'NGƯỜI BỆNH / ĐẠI DIỆN' | localize }}</div>
+                            <div class="small text-muted fst-italic mb-3">{{ '(Ký, ghi rõ họ tên)' | localize }}</div>
+                            <div class="fw-bold mt-5">{{ customer?.cuS_NAME || examination?.patienT_NAME }}</div>
+                        </div>
+
+                        <div class="a4-sig-col text-center">
+                            <div class="small fst-italic text-muted mb-1">
+                                {{ 'Ngày' | localize }} {{ (examination?.signeD_DT || examination?.visiT_DATE ||
+                                examination?.creatE_DT) | date:'dd' }}
+                                {{ 'tháng' | localize }} {{ (examination?.signeD_DT || examination?.visiT_DATE ||
+                                examination?.creatE_DT) | date:'MM' }}
+                                {{ 'năm' | localize }} {{ (examination?.signeD_DT || examination?.visiT_DATE ||
+                                examination?.creatE_DT) | date:'yyyy' }}
+                            </div>
+                            <div class="fw-bold text-uppercase">{{ 'BÁC SĨ KHÁM & ĐIỀU TRỊ' | localize }}</div>
+                            <div class="small text-muted fst-italic mb-3">{{ '(Ký số xác thực hồ sơ bệnh án)' | localize
+                                }}</div>
+
+                            <!-- Con dấu điện tử đỏ khi đã ký số -->
+                            <div class="a4-digital-seal mx-auto my-2" *ngIf="isRecordSigned">
+                                <div class="seal-top"><i class="fa-solid fa-circle-check me-1"></i>ĐÃ KÝ SỐ ĐIỆN TỬ
+                                </div>
+                                <div class="seal-doctor">BS. {{ examination?.signeD_BY || examination?.doctoR_NAME }}
+                                </div>
+                                <div class="seal-time" *ngIf="examination?.signeD_DT">{{ examination?.signeD_DT |
+                                    date:'dd/MM/yyyy HH:mm:ss' }}</div>
+                            </div>
+
+                            <div class="fw-bold mt-4" *ngIf="!isRecordSigned">
+                                BS. {{ examination?.doctoR_NAME || '—' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Modal Trả về phiếu khám dùng chung -->
+    <app-return-record-to-exam-modal #returnExamModal
+        (returned)="onExamReturned($event)"></app-return-record-to-exam-modal>
+
+    <createCustomerModal #createCustomerModal (modalSave)="onCustomerUpdated()"></createCustomerModal>
+
+    <!-- Global Loading Overlay -->
+    <div class="emr-loading-overlay d-flex flex-column align-items-center justify-content-center no-print"
+        *ngIf="loading || saving">
+        <div class="emr-spinner-wrapper position-relative mb-3">
+            <div class="emr-clinic-spinner"></div>
+            <i class="fa-solid fa-tooth position-absolute top-50 start-50 translate-middle fs-4 emr-spinner-icon"></i>
+        </div>
+        <h5 class="emr-loading-title fw-black mb-1">
+            {{ (loading ? 'Đang tải dữ liệu hồ sơ bệnh án...' : 'Đang lưu dữ liệu hồ sơ bệnh án...') | localize }}
+        </h5>
+        <p class="emr-loading-subtitle fw-semibold mb-0">
+            {{ 'Vui lòng không đóng trình duyệt hoặc tải lại trang' | localize }}
+        </p>
+    </div>
+</div>

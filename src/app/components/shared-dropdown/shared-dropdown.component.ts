@@ -25,7 +25,7 @@ import { FormsModule } from '@angular/forms';
             <span class="all-badge-text">{{ allOptionLabel }}</span>
           </span>
         } @else {
-          <span [class.placeholder]="!getDisplayLabel()">
+          <span [class.tp-placeholder]="!getDisplayLabel()">
             {{ getDisplayLabel() || placeholder }}
           </span>
         }
@@ -249,14 +249,14 @@ export class SharedDropdownComponent implements OnDestroy {
     if (!el) return;
 
     const rect = el.getBoundingClientRect();
-    const panelMaxWidth = 320;
     const estimatedPanelHeight = 260;
+    const actualWidth = Math.min(rect.width, window.innerWidth - 20);
 
     // Tính vị trí cơ bản (dưới trigger)
     this.panelTop = rect.bottom + 4;
+    this.panelWidth = actualWidth;
     this.panelLeft = Math.max(10,
-      Math.min(rect.left, window.innerWidth - panelMaxWidth - 10));
-    this.panelWidth = Math.min(rect.width, window.innerWidth - 20);
+      Math.min(rect.left, window.innerWidth - actualWidth - 10));
 
     // Lật lên trên nếu panel tràn xuống dưới viewport
     if (rect.bottom + estimatedPanelHeight > window.innerHeight) {

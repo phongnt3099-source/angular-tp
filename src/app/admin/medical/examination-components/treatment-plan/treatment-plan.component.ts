@@ -40,6 +40,7 @@ export class TreatmentPlanComponent extends AppComponentBase implements OnChange
     @Input() treatmentDetails: ExtendedTreatmentDetail[] = [];
     @Input() listDoctors: CM_EMPLOYEE_ENTITY[] = [];
     @Input() defaultDoctorId = '';
+    @Input() readOnly = false;
 
     // Phát sự kiện về examination-edit khi tạo mới phiếu khám (chưa có EXM_ID)
     @Output() plansChange = new EventEmitter<MED_TREATMENT_PLAN_LOG_ENTITY[]>();
@@ -166,6 +167,9 @@ export class TreatmentPlanComponent extends AppComponentBase implements OnChange
      * Mở form thêm mới 1 mốc kế hoạch / buổi điều trị tiếp theo
      */
     openAddStepForm(preselectedTdId?: string | null, presetAction?: PlanActionType): void {
+        if (this.readOnly) {
+            return;
+        }
         this.isExpanded = true;
         this.isEditMode = false;
         this.editingLocalIndex = -1;
@@ -207,6 +211,9 @@ export class TreatmentPlanComponent extends AppComponentBase implements OnChange
      * Mở form chỉnh sửa 1 mốc đã có (dùng MED_TREATMENT_PLAN_Upd)
      */
     openEditStepForm(step: TreatmentPlanItem): void {
+        if (this.readOnly) {
+            return;
+        }
         this.isExpanded = true;
         this.isEditMode = true;
         this.editingLocalIndex = this.planSteps.indexOf(step);
@@ -345,6 +352,9 @@ export class TreatmentPlanComponent extends AppComponentBase implements OnChange
     }
 
     deleteStep(step: TreatmentPlanItem): void {
+        if (this.readOnly) {
+            return;
+        }
         this.message.confirm(
             `Bạn có chắc chắn muốn xóa mốc "Buổi ${step.tpL_SESSION_NO}" khỏi kế hoạch điều trị không?`,
             'Xác nhận xóa mốc kế hoạch',

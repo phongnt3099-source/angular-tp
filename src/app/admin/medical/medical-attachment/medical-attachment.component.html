@@ -214,11 +214,11 @@
                             {{ file.fileNameOld }}
                         </div>
 
-                        <!-- Vùng Ghi chú lâm sàng + Tippy.js Tooltip -->
+                        <!-- Vùng Ghi chú lâm sàng -->
                         <div class="pacs-note-zone mb-2" (click)="$event.stopPropagation()">
-                            <!-- Chế độ xem + Tippy hover -->
+                            <!-- Chế độ xem -->
                             <ng-container *ngIf="editingNoteAttachId !== file.attachId">
-                                <div #noteTippyTarget [attr.data-tippy-note]="file.notes || ''" class="pacs-note-pill"
+                                <div [title]="file.notes || ''" class="pacs-note-pill"
                                     [class.has-note]="!!file.notes" [class.is-editable]="canUpload"
                                     (click)="startEditNote(file, $event)">
                                     <i class="fas" [ngClass]="file.notes ? 'fa-notes-medical' : 'fa-plus-circle'"></i>

@@ -24,6 +24,10 @@ import { TabViewModule } from 'primeng/tabview';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DocumentPreviewModalComponent } from './medical-attachment/document-preview-modal.component';
 import { SelectCustomerModalComponent } from '../customer-components/select-customer-modal.component';
+import { CreateCustomerModalComponent } from '../customer-components/create-customer-modal.component';
+import { ReturnRecordToExamModalComponent } from './electronic-medical-records/return-record-to-exam-modal.component';
+import { BkavInvoiceConfigModalComponent } from './electronic-medical-records/bkav-invoice-config-modal.component';
+import { ElectronicMedicalRecordEditComponent } from './electronic-medical-records/electronic-medical-record-edit.component';
 
 @NgModule({
     declarations: [
@@ -34,7 +38,10 @@ import { SelectCustomerModalComponent } from '../customer-components/select-cust
         MedicalAttachmentComponent,
         ElectronicMedicalRecordListComponent,
         ElectronicMedicalRecordDetailComponent,
-        DocumentPreviewModalComponent
+        DocumentPreviewModalComponent,
+        ReturnRecordToExamModalComponent,
+        BkavInvoiceConfigModalComponent,
+        ElectronicMedicalRecordEditComponent
     ],
     imports: [
         CommonModule,
@@ -50,6 +57,7 @@ import { SelectCustomerModalComponent } from '../customer-components/select-cust
         DatePickerComponent,
         QRCodeComponent,
         SelectCustomerModalComponent,
+        CreateCustomerModalComponent,
 
         // PrimeNG Modules
         CalendarModule,

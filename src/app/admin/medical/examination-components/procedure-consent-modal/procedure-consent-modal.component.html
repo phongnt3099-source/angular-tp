@@ -70,10 +70,13 @@
 
           <!-- Nút Xem trước phiếu -->
           <button type="button" class="btn-luxury-action btn-luxury-print"
-            *ngIf="isAllBatchItemsSigned || consentData?.status === 'SIGNED'" [disabled]="isPdfPreviewOpen"
-            (click)="openConsentPdfPreview()" title="Xem trước phiếu cam kết PDF">
-            <i class="fa-solid fa-eye"></i>
-            <span>Xem phiếu PDF</span>
+            *ngIf="isAllBatchItemsSigned || consentData?.status === 'SIGNED'"
+            [disabled]="isPdfPreviewOpen || isPdfGenerating" (click)="openConsentPdfPreview()"
+            [title]="isPdfGenerating ? 'Hệ thống đang tạo file PDF, vui lòng chờ...' : 'Xem trước phiếu cam kết PDF'">
+            <span *ngIf="isPdfGenerating" class="spinner-border spinner-border-sm text-icon-indigo" role="status"
+              aria-hidden="true"></span>
+            <i *ngIf="!isPdfGenerating" class="fa-solid fa-eye"></i>
+            <span>{{ isPdfGenerating ? 'Đang tạo PDF...' : 'Xem phiếu PDF' }}</span>
           </button>
         </div>
       </div>
@@ -81,6 +84,57 @@
 
     <!-- NỘI DUNG CUỘN CHÍNH (TABLET TOUCH OPTIMIZED SCROLL) -->
     <div class="consent-body">
+
+      <!-- Thanh tiến trình xuất & lưu trữ PDF (Khởi tạo -> Tạo file PDF -> Lưu trữ file -> Hoàn tất) -->
+      <div class="pdf-process-banner mb-4" *ngIf="isPdfProcessVisible"
+        [class.is-completed]="pdfProcessStatus === 'COMPLETED'" [class.is-error]="pdfProcessStatus === 'ERROR'">
+        <div class="pdf-process-head d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="pdf-process-icon-box">
+              <span *ngIf="pdfProcessStatus === 'PROCESSING'" class="spinner-border spinner-border-sm" role="status"
+                aria-hidden="true"></span>
+              <i *ngIf="pdfProcessStatus === 'COMPLETED'" class="fa-solid fa-circle-check"></i>
+              <i *ngIf="pdfProcessStatus === 'ERROR'" class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <div>
+              <div class="pdf-process-title">
+                {{ pdfProcessStatus === 'ERROR' ? 'Xuất file PDF gặp sự cố' : (pdfProcessStatus === 'COMPLETED' ?
+                'Xuất file PDF thành công' : 'Đang xử lý file PDF chứng từ') }}
+              </div>
+              <div class="pdf-process-sub">{{ pdfStatusText }}</div>
+            </div>
+          </div>
+
+          <span class="pdf-process-badge">
+            <ng-container *ngIf="pdfProcessStatus === 'PROCESSING'">{{ pdfProgressPercent }}%</ng-container>
+            <ng-container *ngIf="pdfProcessStatus === 'COMPLETED'">100% • Sẵn sàng</ng-container>
+            <ng-container *ngIf="pdfProcessStatus === 'ERROR'">Lỗi xử lý</ng-container>
+          </span>
+        </div>
+
+        <!-- Thanh tiến trình mượt -->
+        <div class="pdf-progress-track mb-3">
+          <div class="pdf-progress-fill" [style.width.%]="pdfProgressPercent"></div>
+        </div>
+
+        <!-- 4 bước trực quan -->
+        <div class="pdf-stepper-grid">
+          <div *ngFor="let item of pdfSteps" class="pdf-step-node"
+            [class.is-green]="pdfProcessStatus !== 'ERROR' && item.step <= pdfActiveStep"
+            [class.is-current]="pdfProcessStatus === 'PROCESSING' && item.step === pdfActiveStep"
+            [class.is-error]="pdfProcessStatus === 'ERROR' && item.step <= pdfActiveStep">
+            <div class="pdf-step-dot">
+              <i *ngIf="pdfProcessStatus !== 'ERROR' && (pdfProcessStatus === 'COMPLETED' || item.step < pdfActiveStep)"
+                class="fa-solid fa-check"></i>
+              <i *ngIf="pdfProcessStatus === 'ERROR' && item.step <= pdfActiveStep" class="fa-solid fa-xmark"></i>
+              <span
+                *ngIf="(pdfProcessStatus === 'PROCESSING' && item.step >= pdfActiveStep) || (pdfProcessStatus === 'ERROR' && item.step > pdfActiveStep)">{{
+                item.step }}</span>
+            </div>
+            <span class="pdf-step-label">{{ item.label }}</span>
+          </div>
+        </div>
+      </div>
 
       <!-- Banner thông báo lỗi khi lưu trữ Backend -->
       <div class="luxury-alert-banner alert-rose mb-4" *ngIf="saveError">
@@ -201,7 +255,7 @@
                         <i class="fa-solid fa-circle-check me-1"></i>{{ item.consenT_DOC_ID || 'Đã niêm phong' }}
                       </span>
                       <button *ngIf="item.consenT_DOC_ID" type="button" class="btn-luxury-action py-1 px-2"
-                        [disabled]="isDownloading"
+                        [disabled]="isDownloading || isPdfGenerating"
                         (click)="$event.stopPropagation(); printConsentDocument(item.consenT_DOC_ID)"
                         title="Tải/In phiếu cam kết của thủ thuật này">
                         <span *ngIf="isDownloading && downloadingDocId === item.consenT_DOC_ID"
@@ -723,14 +777,16 @@
               </button>
 
               <button type="button" class="btn-luxury-action btn-luxury-print py-2.5 px-4"
-                *ngIf="consentData.status === 'SIGNED'" [disabled]="isDownloading" (click)="printConsentDocument()">
+                *ngIf="consentData.status === 'SIGNED'" [disabled]="isDownloading || isPdfGenerating"
+                (click)="printConsentDocument()">
                 <span
-                  *ngIf="isDownloading && (!downloadingDocId || downloadingDocId === consentData.consentCode || downloadingDocId === consentData.id)"
-                  class="spinner-border spinner-border-sm text-primary" role="status" aria-hidden="true"></span>
+                  *ngIf="isPdfGenerating || (isDownloading && (!downloadingDocId || downloadingDocId === consentData.consentCode || downloadingDocId === consentData.id))"
+                  class="spinner-border spinner-border-sm text-icon-indigo" role="status" aria-hidden="true"></span>
                 <span
-                  *ngIf="!(isDownloading && (!downloadingDocId || downloadingDocId === consentData.consentCode || downloadingDocId === consentData.id))"
+                  *ngIf="!(isPdfGenerating || (isDownloading && (!downloadingDocId || downloadingDocId === consentData.consentCode || downloadingDocId === consentData.id)))"
                   class="btn-luxury-icon-wrapper"><i class="fa-solid fa-print"></i></span>
-                <span>{{ isDownloading ? 'Đang tải PDF...' : 'In phiếu' }}</span>
+                <span>{{ isPdfGenerating ? 'Đang xuất PDF...' : (isDownloading ? 'Đang tải PDF...' : 'In phiếu')
+                  }}</span>
               </button>
 
               <!-- Nút Xác nhận ký lớn cho Tablet -->

@@ -4,6 +4,7 @@ import { ExaminationListComponent } from './examination-components/examination-l
 import { ExaminationEditComponent } from './examination-components/examination-edit.component';
 import { ElectronicMedicalRecordListComponent } from './electronic-medical-records/electronic-medical-record-list.component';
 import { ElectronicMedicalRecordDetailComponent } from './electronic-medical-records/electronic-medical-record-detail.component';
+import { ElectronicMedicalRecordEditComponent } from './electronic-medical-records/electronic-medical-record-edit.component';
 
 const routes: Routes = [
     // 1. Khám & Điều trị (Examination)
@@ -40,6 +41,12 @@ const routes: Routes = [
         path: 'electronic-medical-record',
         component: ElectronicMedicalRecordListComponent,
         pathMatch: 'full',
+    },
+    {
+        path: 'electronic-medical-record-edit/:id',
+        component: ElectronicMedicalRecordEditComponent,
+        pathMatch: 'full',
+        //    data: { permission: 'Pages.Medical.EMR' } 
     }
 ];
 

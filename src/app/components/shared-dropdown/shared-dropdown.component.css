@@ -26,7 +26,10 @@
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
 
-.placeholder { color: #6c757d; }
+.tp-placeholder {
+  color: #6c757d;
+  background-color: transparent;
+}
 
 .arrow {
   color: #6c757d;
@@ -123,6 +126,8 @@
   /* top/left/width thật do Angular set qua [style.xxx.px] trong TS */
   top: auto;
   left: auto;
+  min-width: 0;
+  max-width: none;
   margin-top: 0;
   z-index: 999999999;
 }
@@ -294,7 +299,7 @@
   color: #d1d5db;
 }
 
-.tp-dropdown.is-disabled .placeholder {
+.tp-dropdown.is-disabled .tp-placeholder {
   color: #d1d5db;
 }
 
@@ -345,7 +350,7 @@
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
-:host-context(html[data-bs-theme="dark"]) .placeholder,
+:host-context(html[data-bs-theme="dark"]) .tp-placeholder,
 :host-context(html[data-bs-theme="dark"]) .arrow {
   color: #94a3b8;
 }
@@ -446,6 +451,6 @@
 }
 
 :host-context(html[data-bs-theme="dark"]) .tp-dropdown.is-disabled .arrow,
-:host-context(html[data-bs-theme="dark"]) .tp-dropdown.is-disabled .placeholder {
+:host-context(html[data-bs-theme="dark"]) .tp-dropdown.is-disabled .tp-placeholder {
   color: #64748b;
 }

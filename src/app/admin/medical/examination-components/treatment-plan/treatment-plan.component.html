@@ -34,7 +34,7 @@
             </div>
 
             <button type="button" class="btn-luxury-primary d-inline-flex align-items-center gap-2"
-                (click)="openAddStepForm()">
+                [disabled]="readOnly" (click)="openAddStepForm()">
                 <i class="fa-solid fa-plus text-gold"></i>
                 <span>{{ 'Ghi nhận buổi / Đổi kế hoạch' | localize }}</span>
             </button>
@@ -253,12 +253,12 @@
                                 </button>
 
                                 <button type="button" class="btn-step-icon btn-step-edit"
-                                    (click)="openEditStepForm(step)" title="{{ 'Sửa mốc này' | localize }}">
+                                    [disabled]="readOnly" (click)="openEditStepForm(step)" title="{{ 'Sửa mốc này' | localize }}">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
 
                                 <button type="button" class="btn-step-icon btn-step-delete"
-                                    (click)="deleteStep(step)" title="{{ 'Xóa mốc này' | localize }}">
+                                    [disabled]="readOnly" (click)="deleteStep(step)" title="{{ 'Xóa mốc này' | localize }}">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </button>
                             </div>
@@ -299,7 +299,7 @@
                         {{ 'Phác đồ tổng quát toàn ca khám' | localize }}
                     </span>
                     <button type="button" class="btn-luxury-action btn-luxury-edit py-1 px-3"
-                        (click)="openAddStepForm(null, 'PROGRESS')">
+                        [disabled]="readOnly" (click)="openAddStepForm(null, 'PROGRESS')">
                         <i class="fa-solid fa-plus text-indigo"></i>
                         <span>{{ 'Thêm diễn tiến chung' | localize }}</span>
                     </button>
@@ -324,11 +324,11 @@
                                 <i class="fa-solid fa-calendar-plus"></i>
                             </button>
                             <button type="button" class="btn-step-icon btn-step-edit"
-                                (click)="openEditStepForm(st)" title="{{ 'Sửa mốc này' | localize }}">
+                                [disabled]="readOnly" (click)="openEditStepForm(st)" title="{{ 'Sửa mốc này' | localize }}">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
                             <button type="button" class="btn-step-icon btn-step-delete"
-                                (click)="deleteStep(st)" title="{{ 'Xóa mốc này' | localize }}">
+                                [disabled]="readOnly" (click)="deleteStep(st)" title="{{ 'Xóa mốc này' | localize }}">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -348,7 +348,7 @@
                             }}</span>
                     </div>
                     <button type="button" class="btn-luxury-action btn-luxury-edit py-1 px-3"
-                        [disabled]="!srv.tD_ID || srv.tD_ID.startsWith('TD_TEMP_')"
+                        [disabled]="readOnly || !srv.tD_ID || srv.tD_ID.startsWith('TD_TEMP_')"
                         (click)="openAddStepForm(srv.tD_ID, 'PROGRESS')">
                         <i class="fa-solid fa-plus text-indigo"></i>
                         <span>{{ 'Ghi nhận cho dịch vụ này' | localize }}</span>
@@ -377,11 +377,11 @@
                                 <i class="fa-solid fa-calendar-plus"></i>
                             </button>
                             <button type="button" class="btn-step-icon btn-step-edit"
-                                (click)="openEditStepForm(st)" title="{{ 'Sửa mốc này' | localize }}">
+                                [disabled]="readOnly" (click)="openEditStepForm(st)" title="{{ 'Sửa mốc này' | localize }}">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
                             <button type="button" class="btn-step-icon btn-step-delete"
-                                (click)="deleteStep(st)" title="{{ 'Xóa mốc này' | localize }}">
+                                [disabled]="readOnly" (click)="deleteStep(st)" title="{{ 'Xóa mốc này' | localize }}">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>

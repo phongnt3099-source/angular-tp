@@ -55,6 +55,18 @@ export class DocumentPreviewModalComponent implements OnChanges, OnDestroy {
 
     isFullscreen = false;
 
+    // Pan / Hand Tool State
+    isPanMode = false;
+    isPanning = false;
+    panX = 0;
+    panY = 0;
+    private panStartX = 0;
+    private panStartY = 0;
+    private panOriginX = 0;
+    private panOriginY = 0;
+    private scrollOriginLeft = 0;
+    private scrollOriginTop = 0;
+
     // Image State
     resolvedImageUrl: string | null = null;
     private _createdBlobUrl: string | null = null;
@@ -90,6 +102,25 @@ export class DocumentPreviewModalComponent implements OnChanges, OnDestroy {
         if (this.isVisible && this.fileKind === 'PDF' && this.pdfDoc) {
             this.calculateFitWidthScale().then(() => this.renderAllPdfPages());
         }
+    }
+
+    @HostListener('document:mousemove', ['$event'])
+    onDocumentMouseMove(event: MouseEvent): void {
+        if (!this.isPanning) return;
+        this.applyPanDelta(event.clientX - this.panStartX, event.clientY - this.panStartY);
+    }
+
+    @HostListener('document:touchmove', ['$event'])
+    onDocumentTouchMove(event: TouchEvent): void {
+        if (!this.isPanning || !event.touches || event.touches.length === 0) return;
+        const touch = event.touches[0];
+        this.applyPanDelta(touch.clientX - this.panStartX, touch.clientY - this.panStartY);
+    }
+
+    @HostListener('document:mouseup')
+    @HostListener('document:touchend')
+    onDocumentPanEnd(): void {
+        this.isPanning = false;
     }
 
     private initPreview(): void {
@@ -206,6 +237,15 @@ export class DocumentPreviewModalComponent implements OnChanges, OnDestroy {
         const next = Math.min(2.5, Math.max(0.5, +(this.zoomLevel + delta).toFixed(2)));
         if (next !== this.zoomLevel) {
             this.zoomLevel = next;
+            if (next <= 1.0) {
+                this.panX = 0;
+                this.panY = 0;
+                if (this.fileKind === 'IMAGE') {
+                    this.isPanMode = false;
+                }
+            } else if (this.fileKind === 'IMAGE') {
+                this.isPanMode = true;
+            }
             if (this.fileKind === 'PDF') {
                 this.renderAllPdfPages();
             }
@@ -214,8 +254,57 @@ export class DocumentPreviewModalComponent implements OnChanges, OnDestroy {
 
     resetFitWidth(): void {
         this.zoomLevel = 1.0;
+        this.panX = 0;
+        this.panY = 0;
+        this.isPanMode = false;
         if (this.fileKind === 'PDF') {
             this.calculateFitWidthScale().then(() => this.renderAllPdfPages());
+        }
+    }
+
+    togglePanMode(): void {
+        this.isPanMode = !this.isPanMode;
+    }
+
+    get imageTransform(): string {
+        return `translate(${this.panX}px, ${this.panY}px) scale(${this.zoomLevel}) rotate(${this.rotationDeg}deg)`;
+    }
+
+    onPanStart(event: MouseEvent | TouchEvent): void {
+        const canPan = this.isPanMode || (this.fileKind === 'IMAGE' && this.zoomLevel > 1);
+        if (!canPan) return;
+
+        if (event instanceof MouseEvent) {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            this.panStartX = event.clientX;
+            this.panStartY = event.clientY;
+        } else if (event.touches && event.touches.length > 0) {
+            this.panStartX = event.touches[0].clientX;
+            this.panStartY = event.touches[0].clientY;
+        } else {
+            return;
+        }
+
+        this.isPanning = true;
+        if (this.fileKind === 'IMAGE') {
+            this.panOriginX = this.panX;
+            this.panOriginY = this.panY;
+        } else if (this.fileKind === 'PDF' && this.pagesScrollContainer?.nativeElement) {
+            const el = this.pagesScrollContainer.nativeElement;
+            this.scrollOriginLeft = el.scrollLeft;
+            this.scrollOriginTop = el.scrollTop;
+        }
+    }
+
+    private applyPanDelta(dx: number, dy: number): void {
+        if (this.fileKind === 'IMAGE') {
+            this.panX = this.panOriginX + dx;
+            this.panY = this.panOriginY + dy;
+        } else if (this.fileKind === 'PDF' && this.pagesScrollContainer?.nativeElement) {
+            const el = this.pagesScrollContainer.nativeElement;
+            el.scrollLeft = this.scrollOriginLeft - dx;
+            el.scrollTop = this.scrollOriginTop - dy;
         }
     }
 
@@ -305,6 +394,9 @@ export class DocumentPreviewModalComponent implements OnChanges, OnDestroy {
     toggleFullscreen(): void {
         this.isFullscreen = !this.isFullscreen;
         this.zoomLevel = 1.0;
+        this.panX = 0;
+        this.panY = 0;
+        this.isPanMode = false;
 
         if (this.fileKind === 'PDF' && this.pdfDoc) {
             // Chờ DOM cập nhật kích thước container mới rồi render lại trang PDF vừa khít
@@ -330,6 +422,10 @@ export class DocumentPreviewModalComponent implements OnChanges, OnDestroy {
         this.pdfTotalPages = 0;
         this._activePdfBlob = null;
         this.isFullscreen = false;
+        this.isPanMode = false;
+        this.isPanning = false;
+        this.panX = 0;
+        this.panY = 0;
     }
 
 

@@ -1,10 +1,11 @@
 <div [@routerTransition] class="examination-luxury-wrapper">
     <!-- App Header Bar -->
     <app-header [title]="'Tạo/Chỉnh sửa Phiếu Khám' | localize" [buttonText]="'Lưu phiếu khám' | localize"
-        [permission]="'Pages.Medical.Examination.Create' | permission" (addClicked)="onSaveExamination()"
-        [showPrint]="'Pages.Medical.Examination.Print' | permission" (printClicked)="printExamination()"
-        [showConsent]="treatmentDetails.length > 0" [consentButtonText]="consentHeaderButtonText"
-        [isAllConsentSigned]="isAllConsentSigned" (consentClicked)="openBatchConsentModal()"></app-header>
+        [permission]="!isEmrLocked && ('Pages.Medical.Examination.Create' | permission)"
+        (addClicked)="onSaveExamination()" [showPrint]="'Pages.Medical.Examination.Print' | permission"
+        (printClicked)="printExamination()" [showConsent]="!isEmrLocked && treatmentDetails.length > 0"
+        [consentButtonText]="consentHeaderButtonText" [isAllConsentSigned]="isAllConsentSigned"
+        (consentClicked)="openBatchConsentModal()"></app-header>
 
     <!-- Quick Section Jump Navigation Bar for Mobile & Tablet (< 1200px) -->
     <div class="mobile-jump-nav-bar d-xl-none sticky-top">
@@ -53,9 +54,11 @@
                         {{ 'Phát hiện dữ liệu phiếu khám chưa lưu' | localize }}
                     </div>
                     <div class="draft-recovery-desc">
-                        <span>Bệnh nhân: <strong>{{ pendingRecoveryDraft.patientName || patientInfo?.cuS_NAME || id }}</strong></span>
+                        <span>Bệnh nhân: <strong>{{ pendingRecoveryDraft.patientName || patientInfo?.cuS_NAME || id
+                                }}</strong></span>
                         <span class="mx-2">•</span>
-                        <span>Lưu lúc: <strong>{{ pendingRecoveryDraft.savedAt | date:'HH:mm:ss dd/MM/yyyy' }}</strong></span>
+                        <span>Lưu lúc: <strong>{{ pendingRecoveryDraft.savedAt | date:'HH:mm:ss dd/MM/yyyy'
+                                }}</strong></span>
                         <span class="mx-2" *ngIf="pendingRecoveryDraft.treatmentDetails?.length">•</span>
                         <span *ngIf="pendingRecoveryDraft.treatmentDetails?.length">
                             <strong>{{ pendingRecoveryDraft.treatmentDetails.length }}</strong> dịch vụ
@@ -77,6 +80,33 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Banner Thông Báo Khóa Phiếu (EMR Đã Khóa / Ký Số) -->
+    <div class="emr-locked-container" *ngIf="isEmrLocked">
+        <div class="emr-locked-banner">
+            <div class="emr-locked-orb flex-shrink-0">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div class="min-w-0 flex-grow-1">
+                <div class="emr-locked-title">
+                    {{ (emrSignStatus === 1
+                    ? 'Phiếu khám đã được khóa chỉnh sửa (Bệnh án đã ký số)'
+                    : 'Phiếu khám đang tạm khóa (Đã chuyển sang Hồ sơ bệnh án điện tử)') | localize }}
+                </div>
+                <div class="emr-locked-desc">
+                    {{ (emrSignStatus === 1
+                    ? 'Hồ sơ bệnh án điện tử đã hoàn tất ký số. Mọi trường thông tin, dịch vụ và giao dịch thu tiền đã
+                    chuyển sang chế độ chỉ xem.'
+                    : 'Dữ liệu đã đồng bộ sang hồ sơ bệnh án tạm. Nếu cần điều chỉnh dịch vụ hoặc viện phí, vui lòng
+                    thực hiện "Trả về phiếu khám" trên màn hình Bệnh án.') | localize }}
+                </div>
+            </div>
+            <span class="emr-locked-badge flex-shrink-0">
+                <i class="fa-solid fa-shield-halved me-1"></i>
+                {{ 'Chỉ xem' | localize }}
+            </span>
         </div>
     </div>
 
@@ -142,8 +172,8 @@
                             title="{{ 'Dữ liệu đang được tự động sao lưu vào trình duyệt để phòng mất điện/thoát nhầm' | localize }}">
                             <i class="fa-solid fa-cloud-arrow-up text-emerald"></i>
                             <span>{{ 'Đã lưu nháp lúc' | localize }} {{ lastDraftSavedAt | date:'HH:mm:ss' }}</span>
-                            <button type="button" class="btn-discard-draft" (click)="discardLocalDraft()"
-                                title="{{ 'Xóa bản nháp này' | localize }}">
+                            <button type="button" class="btn-discard-draft" *ngIf="!isEmrLocked"
+                                (click)="discardLocalDraft()" title="{{ 'Xóa bản nháp này' | localize }}">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </span>
@@ -155,7 +185,8 @@
                             <span class="xray-count-badge" *ngIf="attachmentCount > 0">{{ attachmentCount }}</span>
                         </button>
                         <span class="luxury-badge badge-visit">
-                            <span class="badge-icon-box"><i class="fa-solid fa-notes-medical text-icon-indigo"></i></span>
+                            <span class="badge-icon-box"><i
+                                    class="fa-solid fa-notes-medical text-icon-indigo"></i></span>
                             <span class="badge-text">{{ 'Hồ sơ lâm sàng' | localize }}</span>
                         </span>
                     </div>
@@ -180,7 +211,7 @@
                                                 <app-dropdown [dataList]="listDoctors" labelField="emP_NAME"
                                                     valueField="emP_ID"
                                                     [placeholder]="'Chọn bác sĩ điều trị...' | localize"
-                                                    [(selectedValue)]="selectedDoctor"
+                                                    [disable]="isEmrLocked" [(selectedValue)]="selectedDoctor"
                                                     (selectedValueChange)="scheduleDraftSave()"></app-dropdown>
                                             </div>
                                         </div>
@@ -201,14 +232,17 @@
                                                 </span>
                                             </div>
                                             <button type="button" class="btn-luxury-action btn-luxury-edit"
-                                                (click)="mobileCreationDatePicker.openPicker()" *ngIf="!examination?.exM_CODE"
+                                                (click)="mobileCreationDatePicker.openPicker()"
+                                                *ngIf="!examination?.exM_CODE && !isEmrLocked"
                                                 title="{{ 'Đổi ngày tạo' | localize }}">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                                 <span>{{ 'Đổi ngày' | localize }}</span>
                                             </button>
                                             <date-picker #mobileCreationDatePicker class="creation-date-picker-hidden"
-                                                [(ngModel)]="invoiceCreationDate" (ngModelChange)="onCreationDateChange($event)"
-                                                [maxDate]="rawMaxCurrentDate" [disabled]="!!examination?.exM_CODE"
+                                                [(ngModel)]="invoiceCreationDate"
+                                                (ngModelChange)="onCreationDateChange($event)"
+                                                [maxDate]="rawMaxCurrentDate"
+                                                [disabled]="!!examination?.exM_CODE || isEmrLocked"
                                                 name="mobileInvoiceCreationDate"></date-picker>
                                         </div>
                                     </div>
@@ -223,38 +257,39 @@
                                 <span>{{ 'Lý do đến khám (Chief Complaint)' | localize }}</span>
                             </label>
                             <div class="chief-complaint-field">
-                                <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CHIEF_COMPLAINT"
-                                    (focus)="openChiefComplaintSuggestions()"
-                                    (click)="openChiefComplaintSuggestions()"
+                                <textarea class="form-style luxury-textarea"
+                                    [(ngModel)]="examination.exM_CHIEF_COMPLAINT" [disabled]="isEmrLocked"
+                                    (focus)="!isEmrLocked && openChiefComplaintSuggestions()"
+                                    (click)="!isEmrLocked && openChiefComplaintSuggestions()"
                                     (keydown.escape)="closeChiefComplaintSuggestions()"
-                                    (ngModelChange)="scheduleDraftSave()"
-                                    rows="2"
+                                    (ngModelChange)="scheduleDraftSave()" rows="2"
                                     placeholder="{{ 'Bấm vào đây để chọn gợi ý hoặc nhập lý do đến khám...' | localize }}"></textarea>
 
-                                <div class="chief-complaint-popover" *ngIf="showChiefComplaintSuggestions">
+                                <div class="chief-complaint-popover"
+                                    *ngIf="!isEmrLocked && showChiefComplaintSuggestions">
                                     <div class="complaint-popover-header">
                                         <div class="d-flex align-items-center gap-2">
                                             <i class="fa-solid fa-wand-magic-sparkles text-indigo"></i>
                                             <span>{{ 'Gợi ý lý do đến khám' | localize }}</span>
-                                            <span class="complaint-selected-count" *ngIf="selectedChiefComplaintCount > 0">
+                                            <span class="complaint-selected-count"
+                                                *ngIf="selectedChiefComplaintCount > 0">
                                                 {{ selectedChiefComplaintCount }}
                                             </span>
                                         </div>
-                                        <button type="button" class="btn-close-complaint-popover" (click)="closeChiefComplaintSuggestions()">
+                                        <button type="button" class="btn-close-complaint-popover"
+                                            (click)="closeChiefComplaintSuggestions()">
                                             <i class="fa-solid fa-check me-1"></i>{{ 'Xong' | localize }}
                                         </button>
                                     </div>
 
                                     <div class="complaint-popover-grid">
-                                        <button
-                                            *ngFor="let suggestion of chiefComplaintSuggestions"
-                                            type="button"
+                                        <button *ngFor="let suggestion of chiefComplaintSuggestions" type="button"
                                             class="complaint-option-row"
                                             [class.is-selected]="isChiefComplaintSelected(suggestion)"
-                                            (click)="toggleChiefComplaintSuggestion(suggestion)"
-                                        >
+                                            (click)="toggleChiefComplaintSuggestion(suggestion)">
                                             <span class="option-checkbox">
-                                                <i class="fa-solid fa-check" *ngIf="isChiefComplaintSelected(suggestion)"></i>
+                                                <i class="fa-solid fa-check"
+                                                    *ngIf="isChiefComplaintSelected(suggestion)"></i>
                                             </span>
                                             <span class="option-text">{{ suggestion }}</span>
                                         </button>
@@ -270,52 +305,46 @@
                                 <span>{{ 'Dấu hiệu lâm sàng (Clinical Signs)' | localize }}</span>
                             </label>
                             <div class="clinical-signs-field">
-                                <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_CLINICAL_SIGNS"
-                                    (focus)="openClinicalSignSuggestions()"
-                                    (click)="openClinicalSignSuggestions()"
+                                <textarea class="form-style luxury-textarea"
+                                    [(ngModel)]="examination.exM_CLINICAL_SIGNS" [disabled]="isEmrLocked"
+                                    (focus)="!isEmrLocked && openClinicalSignSuggestions()"
+                                    (click)="!isEmrLocked && openClinicalSignSuggestions()"
                                     (keydown.escape)="closeClinicalSignSuggestions()"
-                                    (ngModelChange)="scheduleDraftSave()"
-                                    rows="3"
+                                    (ngModelChange)="scheduleDraftSave()" rows="3"
                                     placeholder="{{ 'Bấm vào đây để chọn gợi ý lâm sàng hoặc nhập trực tiếp...' | localize }}"></textarea>
 
-                                <div class="chief-complaint-popover clinical-signs-popover" *ngIf="showClinicalSignSuggestions">
+                                <div class="chief-complaint-popover clinical-signs-popover"
+                                    *ngIf="!isEmrLocked && showClinicalSignSuggestions">
                                     <div class="complaint-popover-header">
                                         <div class="d-flex align-items-center gap-2">
                                             <i class="fa-solid fa-wand-magic-sparkles text-indigo"></i>
                                             <span>{{ 'Gợi ý dấu hiệu lâm sàng' | localize }}</span>
-                                            <span class="complaint-selected-count" *ngIf="selectedClinicalSignCount > 0">
+                                            <span class="complaint-selected-count"
+                                                *ngIf="selectedClinicalSignCount > 0">
                                                 {{ selectedClinicalSignCount }}
                                             </span>
                                         </div>
-                                        <button type="button" class="btn-close-complaint-popover" (click)="closeClinicalSignSuggestions()">
+                                        <button type="button" class="btn-close-complaint-popover"
+                                            (click)="closeClinicalSignSuggestions()">
                                             <i class="fa-solid fa-check me-1"></i>{{ 'Xong' | localize }}
                                         </button>
                                     </div>
 
                                     <div class="clinical-signs-list">
-                                        <div
-                                            *ngFor="let sign of clinicalSignSuggestions; let i = index"
-                                            class="clinical-sign-row"
-                                            [class.is-selected]="isClinicalSignSelected(i)"
-                                        >
-                                            <button
-                                                type="button"
-                                                class="clinical-sign-toggle"
-                                                (click)="toggleClinicalSignSuggestion(i)"
-                                            >
+                                        <div *ngFor="let sign of clinicalSignSuggestions; let i = index"
+                                            class="clinical-sign-row" [class.is-selected]="isClinicalSignSelected(i)">
+                                            <button type="button" class="clinical-sign-toggle"
+                                                (click)="toggleClinicalSignSuggestion(i)">
                                                 <span class="option-checkbox">
                                                     <i class="fa-solid fa-check" *ngIf="isClinicalSignSelected(i)"></i>
                                                 </span>
                                                 <span class="option-text">{{ sign }}</span>
                                             </button>
-                                            <input
-                                                type="text"
-                                                class="clinical-location-input"
+                                            <input type="text" class="clinical-location-input"
                                                 [ngModel]="clinicalSignToothLocations[i] || ''"
                                                 (ngModelChange)="onClinicalSignLocationChange(i, $event)"
                                                 (click)="$event.stopPropagation()"
-                                                [placeholder]="'Vị trí hàm/răng' | localize"
-                                            />
+                                                [placeholder]="'Vị trí hàm/răng' | localize" />
                                         </div>
                                     </div>
                                 </div>
@@ -330,23 +359,25 @@
                             </label>
                             <div class="diagnosis-field">
                                 <textarea class="form-style luxury-textarea" [(ngModel)]="examination.exM_DIAGNOSIS"
-                                    (focus)="openDiagnosisSuggestions()"
-                                    (click)="openDiagnosisSuggestions()"
-                                    (keydown.escape)="closeDiagnosisSuggestions()"
-                                    (ngModelChange)="scheduleDraftSave()"
+                                    [disabled]="isEmrLocked" (focus)="!isEmrLocked && openDiagnosisSuggestions()"
+                                    (click)="!isEmrLocked && openDiagnosisSuggestions()"
+                                    (keydown.escape)="closeDiagnosisSuggestions()" (ngModelChange)="scheduleDraftSave()"
                                     rows="3"
                                     placeholder="{{ 'Bấm vào đây để xem gợi ý chẩn đoán theo triệu chứng hoặc tự nhập...' | localize }}"></textarea>
 
-                                <div class="chief-complaint-popover diagnosis-popover" *ngIf="showDiagnosisSuggestions">
+                                <div class="chief-complaint-popover diagnosis-popover"
+                                    *ngIf="!isEmrLocked && showDiagnosisSuggestions">
                                     <div class="complaint-popover-header">
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
                                             <i class="fa-solid fa-wand-magic-sparkles text-indigo"></i>
-                                            <span>{{ (hasDiagnosisContext ? 'Gợi ý chẩn đoán theo triệu chứng đã chọn' : 'Gợi ý chẩn đoán thường gặp') | localize }}</span>
+                                            <span>{{ (hasDiagnosisContext ? 'Gợi ý chẩn đoán theo triệu chứng đã chọn' :
+                                                'Gợi ý chẩn đoán thường gặp') | localize }}</span>
                                             <span class="complaint-selected-count" *ngIf="selectedDiagnosisCount > 0">
                                                 {{ selectedDiagnosisCount }}
                                             </span>
                                         </div>
-                                        <button type="button" class="btn-close-complaint-popover" (click)="closeDiagnosisSuggestions()">
+                                        <button type="button" class="btn-close-complaint-popover"
+                                            (click)="closeDiagnosisSuggestions()">
                                             <i class="fa-solid fa-check me-1"></i>{{ 'Xong' | localize }}
                                         </button>
                                     </div>
@@ -354,14 +385,13 @@
                                     <div class="diagnosis-options-list">
                                         <button
                                             *ngFor="let item of rankedDiagnosisSuggestions; trackBy: trackByDiagnosisLabel"
-                                            type="button"
-                                            class="complaint-option-row diagnosis-option-row"
+                                            type="button" class="complaint-option-row diagnosis-option-row"
                                             [class.is-selected]="isDiagnosisSelected(item.label)"
                                             [class.is-recommended]="item.isRecommended"
-                                            (click)="toggleDiagnosisSuggestion(item.label)"
-                                        >
+                                            (click)="toggleDiagnosisSuggestion(item.label)">
                                             <span class="option-checkbox">
-                                                <i class="fa-solid fa-check" *ngIf="isDiagnosisSelected(item.label)"></i>
+                                                <i class="fa-solid fa-check"
+                                                    *ngIf="isDiagnosisSelected(item.label)"></i>
                                             </span>
                                             <span class="option-text flex-grow-1">{{ item.label }}</span>
                                             <span class="diagnosis-match-pill" *ngIf="item.isRecommended">
@@ -381,15 +411,15 @@
                 <app-medical-attachment #medicalAttachmentComp [refId]="patientInfo.cuS_ID"
                     [exmId]="examination?.exM_ID || ''" refType="XRAY" title="Hình ảnh X-Quang & Hồ sơ bệnh án"
                     iconClass="fa-solid fa-x-ray" [autoConfirm]="true" [collapsible]="true" [isExpanded]="false"
-                    [canUpload]="isGranted('Pages.Medical.Examination.Update') || isGranted('Pages.Medical.Examination.Create')"
-                    [canDelete]="isGranted('Pages.Medical.Examination.Delete')">
+                    [canUpload]="!isEmrLocked && (isGranted('Pages.Medical.Examination.Update') || isGranted('Pages.Medical.Examination.Create'))"
+                    [canDelete]="!isEmrLocked && isGranted('Pages.Medical.Examination.Delete')">
                 </app-medical-attachment>
             </div>
 
             <!-- 3. Card Kế Hoạch & Diễn Tiến Điều Trị (Mặc định thu gọn, bấm để sổ ra) -->
             <app-treatment-plan [examinationId]="examination?.exM_ID || ''" [initialPlans]="treatmentPlanLogs"
                 [treatmentDetails]="treatmentDetails" [listDoctors]="listDoctors" [defaultDoctorId]="selectedDoctor"
-                (plansChange)="onTreatmentPlansChange($event)"
+                [readOnly]="isEmrLocked" (plansChange)="onTreatmentPlansChange($event)"
                 (requestCreateAppointment)="onRequestAppointmentFromPlan($event)">
             </app-treatment-plan>
 
@@ -425,7 +455,7 @@
                         </div>
 
                         <button type="button" class="btn-luxury-primary d-inline-flex align-items-center gap-2"
-                            (click)="openServiceModal()">
+                            [disabled]="isEmrLocked" (click)="openServiceModal()">
                             <i class="fa-solid fa-layer-group text-gold"></i>
                             <span>{{ 'Chọn dịch vụ' | localize }}</span>
                         </button>
@@ -440,14 +470,14 @@
                             <table class="table luxury-table align-middle mb-0" style="min-width: 960px">
                                 <thead>
                                     <tr>
-                                        <th style="width: 27%">{{ 'Dịch vụ / Vị trí Răng' | localize }}</th>
+                                        <th style="width: 24%">{{ 'Dịch vụ / Vị trí Răng' | localize }}</th>
                                         <th style="width: 7%" class="text-center">{{ 'SL' | localize }}</th>
-                                        <th style="width: 14%" class="text-end">{{ 'Đơn giá' | localize }}</th>
-                                        <th style="width: 14%" class="text-end">{{ 'Giá sau giảm' | localize }}</th>
-                                        <th style="width: 13%">{{ 'Trạng thái' | localize }}</th>
-                                        <th style="width: 10%">{{ 'Bảo hành' | localize }}</th>
+                                        <th style="width: 13%" class="text-end">{{ 'Đơn giá' | localize }}</th>
+                                        <th style="width: 13%" class="text-end">{{ 'Giá sau giảm' | localize }}</th>
+                                        <th style="width: 15%">{{ 'Trạng thái' | localize }}</th>
+                                        <th style="width: 12%">{{ 'Bảo hành' | localize }}</th>
                                         <th style="width: 11%" class="text-end">{{ 'Thành tiền' | localize }}</th>
-                                        <th style="width: 4%" class="text-center"></th>
+                                        <th style="width: 5%" class="text-center"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -465,13 +495,15 @@
                                                     <span>{{ 'Răng:' | localize }}</span>
                                                 </span>
                                                 <span
-                                                    class="badge premium-tooth-badge d-inline-flex align-items-center gap-2"
-                                                    [class.cursor-pointer]="+item.tD_STATUS === 0"
-                                                    [class.disabled-badge]="+item.tD_STATUS !== 0"
-                                                    (click)="+item.tD_STATUS === 0 && openToothChart(item)">
-                                                    <span>{{ item.tD_TOOTH_NUMBER || ('Chưa chọn' | localize) }}</span>
+                                                    class="badge premium-tooth-badge d-inline-flex align-items-center gap-2 cursor-pointer"
+                                                    [class.disabled-badge]="+item.tD_STATUS !== 0 || isEmrLocked"
+                                                    [title]="item.tD_TOOTH_NUMBER || ''" (click)="openToothChart(item)">
+                                                    <span>{{ formatToothDisplay(item.tD_TOOTH_NUMBER) }}</span>
                                                     <i class="fa-solid fa-pen-to-square small text-indigo"
-                                                        *ngIf="+item.tD_STATUS === 0"></i>
+                                                        *ngIf="+item.tD_STATUS === 0 && !isEmrLocked"></i>
+                                                    <i class="fa-solid fa-eye small text-muted"
+                                                        *ngIf="isEmrLocked || +item.tD_STATUS !== 0"
+                                                        title="{{ 'Xem sơ đồ răng' | localize }}"></i>
                                                 </span>
 
                                                 <!-- Badge Ký cam kết thủ thuật -->
@@ -518,7 +550,8 @@
                                             <input type="number"
                                                 class="form-control luxury-input-number text-center mx-auto"
                                                 [(ngModel)]="item.tD_QUANTITY" (change)="onQuantityChange(item)"
-                                                [name]="'qty_' + i" min="1" [disabled]="+item.tD_STATUS !== 0" />
+                                                [name]="'qty_' + i" min="1"
+                                                [disabled]="isEmrLocked || +item.tD_STATUS !== 0" />
                                         </td>
 
                                         <!-- Cột 3: Đơn giá gốc & Popover Giảm giá -->
@@ -533,7 +566,8 @@
                                                             [ngModel]="item.displayPrice || (item.tD_UNIT_PRICE | number: '1.0-0')"
                                                             (ngModelChange)="onGridPriceRawChange($event, item)"
                                                             (blur)="onGridPriceBlur(item)"
-                                                            [disabled]="+item.tD_STATUS !== 0" placeholder="0" />
+                                                            [disabled]="isEmrLocked || +item.tD_STATUS !== 0"
+                                                            placeholder="0" />
                                                         <span class="currency-premium">đ</span>
                                                     </div>
                                                     <span
@@ -546,7 +580,7 @@
                                                 <button type="button"
                                                     class="btn btn-luxury-tag mt-2 d-inline-flex align-items-center gap-2"
                                                     [class.tag-danger]="item.discountValue > 0 && +item.tD_STATUS === 0"
-                                                    [disabled]="+item.tD_STATUS !== 0"
+                                                    [disabled]="isEmrLocked || +item.tD_STATUS !== 0"
                                                     (click)="toggleDiscountPanel(item, $event)">
                                                     <i class="fa-solid fa-tags icon-gold-mini"></i>
                                                     <span>
@@ -595,7 +629,7 @@
                                                     [ngModel]="item.tD_FINAL_PRICE_PER_UNIT | number"
                                                     (ngModelChange)="onFinalPricePerUnitChange(item, $event)"
                                                     [name]="'finalPricePerUnit_' + i"
-                                                    [disabled]="+item.tD_STATUS !== 0" />
+                                                    [disabled]="isEmrLocked || +item.tD_STATUS !== 0" />
                                                 <span class="currency-premium text-emerald">đ</span>
                                             </div>
                                         </td>
@@ -603,7 +637,7 @@
                                         <!-- Cột 5: Trạng thái điều trị -->
                                         <td>
                                             <select class="form-select luxury-status-select"
-                                                [(ngModel)]="item.tD_STATUS"
+                                                [(ngModel)]="item.tD_STATUS" [disabled]="isEmrLocked"
                                                 (change)="item.tD_STATUS = +item.tD_STATUS; onStatusChange(item)"
                                                 [name]="'status_' + i" [class.status-yet]="+item.tD_STATUS === 0"
                                                 [class.status-doing]="+item.tD_STATUS === 1"
@@ -627,23 +661,28 @@
                                                     </span>
                                                     <div class="expired-date-picker-wrapper">
                                                         <small
-                                                            class="text-muted d-flex align-items-center gap-1 expired-date-text text-nowrap">
+                                                            class="text-muted d-flex align-items-center gap-1 expired-date-text text-nowrap"
+                                                            [class.cursor-pointer]="!isEmrLocked"
+                                                            (click)="!isEmrLocked && warrantyDatePicker.openPicker()">
                                                             <span>{{ 'Hạn:' | localize }}</span>
                                                             <strong
                                                                 class="text-indigo editable-date d-inline-flex align-items-center gap-1">
                                                                 <span>{{ item.tD_WARRANTY_EXPIRED_DATE | date:
                                                                     'dd/MM/yyyy' }}</span>
-                                                                <i
+                                                                <i *ngIf="!isEmrLocked"
                                                                     class="fa-solid fa-pen-to-square small-edit-icon text-indigo"></i>
                                                             </strong>
                                                         </small>
-                                                        <input type="date" class="invisible-warranty-date-picker"
-                                                            [ngModel]="item.tD_WARRANTY_EXPIRED_DATE | date: 'yyyy-MM-dd'"
-                                                            (ngModelChange)="onWarrantyDateChange($event, item)" />
+                                                        <date-picker #warrantyDatePicker
+                                                            class="creation-date-picker-hidden"
+                                                            [ngModel]="item.tD_WARRANTY_EXPIRED_DATE"
+                                                            (ngModelChange)="onWarrantyDateChange($event, item)"
+                                                            [disabled]="isEmrLocked"
+                                                            [name]="'warrantyDate_' + i"></date-picker>
                                                     </div>
                                                 </ng-container>
                                                 <ng-template #statusNotDone>
-                                                    <span class="badge bg-premium-info-light text-nowrap">
+                                                    <span class="badge bg-premium-info-light warranty-pending-badge">
                                                         {{ 'Kích hoạt khi xong' | localize }}
                                                     </span>
                                                 </ng-template>
@@ -663,8 +702,9 @@
                                         <td class="text-center">
                                             <button class="btn btn-luxury-delete"
                                                 [class.text-danger]="+item.tD_STATUS === 0"
-                                                (click)="+item.tD_STATUS === 0 && removeRow(i)"
-                                                [disabled]="+item.tD_STATUS !== 0" title="{{ 'Xóa dòng' | localize }}">
+                                                (click)="!isEmrLocked && +item.tD_STATUS === 0 && removeRow(i)"
+                                                [disabled]="isEmrLocked || +item.tD_STATUS !== 0"
+                                                title="{{ 'Xóa dòng' | localize }}">
                                                 <i class="fa-regular fa-trash-can fs-6"></i>
                                             </button>
                                         </td>
@@ -684,8 +724,9 @@
                                         <span class="fw-black text-slate-dark fs-5 lh-base">{{ item.srV_NAME }}</span>
                                     </div>
                                     <button type="button" class="btn-luxury-action btn-luxury-delete py-2 px-3"
-                                        [disabled]="+item.tD_STATUS !== 0"
-                                        (click)="+item.tD_STATUS === 0 && removeRow(i)" title="{{ 'Xóa' | localize }}">
+                                        [disabled]="isEmrLocked || +item.tD_STATUS !== 0"
+                                        (click)="!isEmrLocked && +item.tD_STATUS === 0 && removeRow(i)"
+                                        title="{{ 'Xóa' | localize }}">
                                         <i class="fa-regular fa-trash-can"></i>
                                     </button>
                                 </div>
@@ -699,15 +740,16 @@
                                                 <i class="fa-solid fa-tooth text-cyan me-2"></i>
                                                 <span>{{ 'Vị trí răng (FDI):' | localize }}</span>
                                             </label>
-                                            <div class="badge premium-tooth-badge w-100 py-2 px-3 d-flex align-items-center justify-content-between"
-                                                [class.cursor-pointer]="+item.tD_STATUS === 0"
-                                                [class.disabled-badge]="+item.tD_STATUS !== 0"
-                                                (click)="+item.tD_STATUS === 0 && openToothChart(item)">
-                                                <span class="text-truncate fs-6">{{ item.tD_TOOTH_NUMBER || ('Chưa chọn'
-                                                    |
-                                                    localize) }}</span>
+                                            <div class="badge premium-tooth-badge w-100 py-2 px-3 d-flex align-items-center justify-content-between cursor-pointer"
+                                                [class.disabled-badge]="+item.tD_STATUS !== 0 || isEmrLocked"
+                                                [title]="item.tD_TOOTH_NUMBER || ''" (click)="openToothChart(item)">
+                                                <span class="text-truncate fs-6">{{
+                                                    formatToothDisplay(item.tD_TOOTH_NUMBER) }}</span>
                                                 <i class="fa-solid fa-pen-to-square ms-2 text-indigo"
-                                                    *ngIf="+item.tD_STATUS === 0"></i>
+                                                    *ngIf="+item.tD_STATUS === 0 && !isEmrLocked"></i>
+                                                <i class="fa-solid fa-eye ms-2 text-muted"
+                                                    *ngIf="isEmrLocked || +item.tD_STATUS !== 0"
+                                                    title="{{ 'Xem sơ đồ răng' | localize }}"></i>
                                             </div>
                                         </div>
                                         <div class="col-12 col-sm-6">
@@ -716,7 +758,7 @@
                                                 <span>{{ 'Trạng thái:' | localize }}</span>
                                             </label>
                                             <select class="form-select luxury-status-select w-100 max-w-none py-2"
-                                                [(ngModel)]="item.tD_STATUS"
+                                                [(ngModel)]="item.tD_STATUS" [disabled]="isEmrLocked"
                                                 (change)="item.tD_STATUS = +item.tD_STATUS; onStatusChange(item)"
                                                 [name]="'m_status_' + i" [class.status-yet]="+item.tD_STATUS === 0"
                                                 [class.status-doing]="+item.tD_STATUS === 1"
@@ -738,7 +780,8 @@
                                             </label>
                                             <input type="number" class="form-control text-center fw-black fs-6 py-2"
                                                 [(ngModel)]="item.tD_QUANTITY" (change)="onQuantityChange(item)"
-                                                [name]="'m_qty_' + i" min="1" [disabled]="+item.tD_STATUS !== 0" />
+                                                [name]="'m_qty_' + i" min="1"
+                                                [disabled]="isEmrLocked || +item.tD_STATUS !== 0" />
                                         </div>
                                         <div class="col-8 col-sm-9">
                                             <label class="form-label-luxury mb-2">
@@ -750,13 +793,14 @@
                                                         [ngModel]="item.displayPrice || (item.tD_UNIT_PRICE | number: '1.0-0')"
                                                         (ngModelChange)="onGridPriceRawChange($event, item)"
                                                         (blur)="onGridPriceBlur(item)"
-                                                        [disabled]="+item.tD_STATUS !== 0" placeholder="0" />
+                                                        [disabled]="isEmrLocked || +item.tD_STATUS !== 0"
+                                                        placeholder="0" />
                                                     <span class="input-group-text currency-premium fs-6">đ</span>
                                                 </div>
 
                                                 <button type="button" class="btn btn-luxury-tag py-2 px-3"
                                                     [class.tag-danger]="item.discountValue > 0 && +item.tD_STATUS === 0"
-                                                    [disabled]="+item.tD_STATUS !== 0"
+                                                    [disabled]="isEmrLocked || +item.tD_STATUS !== 0"
                                                     (click)="toggleDiscountPanel(item, $event)"
                                                     title="{{ 'Giảm giá' | localize }}">
                                                     <i class="fa-solid fa-tags icon-gold-mini fs-6"></i>
@@ -850,8 +894,7 @@
                                     <!-- Hàng 4: Bảo hành nếu có -->
                                     <div class="mt-3 pt-3 border-top-dashed d-flex justify-content-between align-items-center"
                                         *ngIf="item.tD_HAS_WARRANTY">
-                                        <span
-                                            class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-2">
+                                        <span class="badge bg-luxury-gold-light d-inline-flex align-items-center gap-2">
                                             <i class="fa-solid fa-shield-halved text-luxury-gold"></i>
                                             <span>{{ convertMonthsToYears(item) }}</span>
                                         </span>
@@ -879,7 +922,7 @@
                             khám' | localize }}</p>
                         <button type="button"
                             class="btn-luxury-primary px-4 py-2 d-inline-flex align-items-center gap-2"
-                            (click)="openServiceModal()">
+                            [disabled]="isEmrLocked" (click)="openServiceModal()">
                             <i class="fa-solid fa-layer-group text-gold"></i>
                             <span>{{ 'Chọn dịch vụ từ danh mục' | localize }}</span>
                         </button>
@@ -907,11 +950,12 @@
                                     </span>
                                     <div class="input-group luxury-input-group">
                                         <input type="text" class="form-control text-end fw-bold"
+                                            [disabled]="isEmrLocked"
                                             [ngModel]="globalDiscountValue === 0 ? '' : (globalDiscountValue | number)"
                                             (ngModelChange)="onGlobalDiscountValueChange($event)"
                                             name="globalDiscountValue" />
                                         <select class="form-select fw-bold bg-light luxury-select-clean"
-                                            [(ngModel)]="globalDiscountType"
+                                            [disabled]="isEmrLocked" [(ngModel)]="globalDiscountType"
                                             (ngModelChange)="onGlobalDiscountTypeChange()" name="globalDiscountType">
                                             <option value="VND">đ</option>
                                             <option value="PERCENT">%</option>
@@ -990,8 +1034,9 @@
                         <i class="fa-solid fa-id-card text-indigo"></i>
                         <span class="code-value">{{ patientInfo.cuS_CODE || 'Chưa chọn' }}</span>
                     </span>
-                    <div class="mt-3" *ngIf="!examination?.exM_ID">
-                        <button type="button" class="btn btn-sm btn-light-primary fw-bold px-3" (click)="openSelectCustomerModal()">
+                    <div class="mt-3" *ngIf="!examination?.exM_ID && !isEmrLocked">
+                        <button type="button" class="btn btn-sm btn-light-primary fw-bold px-3" [disabled]="isEmrLocked"
+                            (click)="openSelectCustomerModal()">
                             <i class="fa-solid fa-user-pen me-1"></i>
                             {{ patientInfo?.cuS_ID ? 'Đổi khách hàng' : 'Chọn khách hàng' }}
                         </button>
@@ -1085,7 +1130,7 @@
                             </label>
 
                             <div class="clinic-date-card d-flex align-items-center justify-content-between p-3 position-relative"
-                                [class.is-disabled]="!!examination?.exM_CODE">
+                                [class.is-disabled]="!!examination?.exM_CODE || isEmrLocked">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="clinic-date-icon-box d-flex align-items-center justify-content-center">
                                         <i class="fa-solid fa-calendar-days text-indigo fs-4"></i>
@@ -1108,7 +1153,7 @@
                                 <div class="d-flex align-items-center position-relative target-actions-zone">
                                     <button type="button"
                                         class="btn btn-sm btn-light border fw-bold shadow-sm text-dark d-inline-flex align-items-center gap-2 px-3 py-2 btn-action-trigger"
-                                        [disabled]="!!examination?.exM_CODE"
+                                        [disabled]="!!examination?.exM_CODE || isEmrLocked"
                                         (click)="creationDatePicker.openPicker()">
                                         <i class="fa-solid fa-arrow-rotate-left text-indigo"></i>
                                         <span>{{ 'Lùi ngày' | localize }}</span>
@@ -1116,7 +1161,8 @@
 
                                     <date-picker #creationDatePicker class="creation-date-picker-hidden"
                                         [(ngModel)]="invoiceCreationDate" (ngModelChange)="onCreationDateChange($event)"
-                                        [maxDate]="rawMaxCurrentDate" [disabled]="!!examination?.exM_CODE"
+                                        [maxDate]="rawMaxCurrentDate"
+                                        [disabled]="!!examination?.exM_CODE || isEmrLocked"
                                         name="invoiceCreationDate"></date-picker>
                                 </div>
                             </div>
@@ -1146,7 +1192,7 @@
                                                     <app-dropdown #doctorDropdown [dataList]="listDoctors"
                                                         labelField="emP_NAME" valueField="emP_ID"
                                                         [placeholder]="'Chọn bác sĩ điều trị...' | localize"
-                                                        [(selectedValue)]="selectedDoctor"
+                                                        [(selectedValue)]="selectedDoctor" [disable]="isEmrLocked"
                                                         (selectedValueChange)="scheduleDraftSave()"
                                                         customClass="dropdown-up"></app-dropdown>
                                                 </div>
@@ -1254,9 +1300,11 @@
                                     </span>
 
                                     <div class="action-log-zone" *ngIf="
+                                        !isEmrLocked && (
                                             (isLast && isGranted('Pages.Finance_Transaction.EditLast')) ||
                                             isAdminBypass
-                                        ">
+                                        )
+                                    ">
                                         <button type="button" class="btn-icon-log text-primary me-1"
                                             (click)="editLog(log)" title="Sửa">
                                             <i class="fa-solid fa-pen"></i>
@@ -1280,7 +1328,7 @@
 
                     <!-- Nút Lập Phiếu Thu Tiền Cao Cấp -->
                     <div class="payment-action-wrapper mt-4"
-                        *ngIf="examination.exM_FINAL_AMOUNT - examination.totaL_PAID > 0">
+                        *ngIf="!isEmrLocked && (examination.exM_FINAL_AMOUNT - examination.totaL_PAID > 0)">
                         <button type="button" class="btn btn-ultimate-cinematic w-100" (click)="openReceiptModal()">
                             <div class="laze-border-line"></div>
                             <div class="photon-particles">
@@ -1946,7 +1994,7 @@
                                         <div class="surface-chips-grid">
                                             <button type="button"
                                                 *ngFor="let s of availableSurfaces; trackBy: trackBySurfaceCode"
-                                                class="surface-chip-btn"
+                                                class="surface-chip-btn" [disabled]="isToothChartReadOnly"
                                                 [class.active]="hasSurface(activeToothForSurface, s.code)"
                                                 (click)="toggleSurface(activeToothForSurface, s.code)">
                                                 <span class="surface-code-pill">{{ s.code }}</span>
@@ -2008,17 +2056,17 @@
                     class="modal-footer bg-light p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div class="quick-select-btns d-flex flex-wrap gap-2 me-auto">
                         <button type="button" class="btn-luxury-action btn-luxury-edit py-2 px-3"
-                            (click)="selectUpperJaw()">
+                            [disabled]="isToothChartReadOnly" (click)="selectUpperJaw()">
                             <i class="fa-solid fa-arrow-up text-indigo"></i>
                             <span>{{ 'Hàm trên' | localize }}</span>
                         </button>
                         <button type="button" class="btn-luxury-action btn-luxury-edit py-2 px-3"
-                            (click)="selectLowerJaw()">
+                            [disabled]="isToothChartReadOnly" (click)="selectLowerJaw()">
                             <i class="fa-solid fa-arrow-down text-indigo"></i>
                             <span>{{ 'Hàm dưới' | localize }}</span>
                         </button>
                         <button type="button" class="btn-luxury-action btn-luxury-edit py-2 px-3"
-                            (click)="selectAllTeeth()">
+                            [disabled]="isToothChartReadOnly" (click)="selectAllTeeth()">
                             <i class="fa-solid fa-check-double text-indigo"></i>
                             <span>{{ 'Tất cả' | localize }}</span>
                         </button>
@@ -2026,15 +2074,15 @@
 
                     <div class="d-flex gap-2">
                         <button type="button" class="btn-luxury-action btn-luxury-delete py-2 px-3"
-                            (click)="clearSelectedTeeth()">
+                            [disabled]="isToothChartReadOnly" (click)="clearSelectedTeeth()">
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>{{ 'Xóa chọn' | localize }}</span>
                         </button>
                         <button type="button"
                             class="btn-luxury-primary py-2 px-4 d-inline-flex align-items-center gap-2"
                             (click)="closeToothChart()">
-                            <i class="fa-solid fa-check"></i>
-                            <span>{{ 'Áp dụng' | localize }}</span>
+                            <i class="fa-solid" [ngClass]="isToothChartReadOnly ? 'fa-xmark' : 'fa-check'"></i>
+                            <span>{{ (isToothChartReadOnly ? 'Đóng' : 'Áp dụng') | localize }}</span>
                         </button>
                     </div>
                 </div>
@@ -2067,7 +2115,7 @@
                         <i class="fa-solid fa-print text-indigo fs-6"></i>
                     </button>
                     <button type="button" class="btn-luxury-primary px-4 py-2 d-flex align-items-center gap-2"
-                        (click)="onSaveExamination()" [disabled]="saving">
+                        (click)="onSaveExamination()" [disabled]="saving || isEmrLocked">
                         <i class="fa-solid fa-floppy-disk"></i>
                         <span>{{ 'Lưu phiếu' | localize }}</span>
                     </button>
@@ -2091,7 +2139,8 @@
 
     <createTransactionModal #createTransactionModal (modalSave)="loadData()"></createTransactionModal>
     <createAppointmentModal #createAppointmentModal></createAppointmentModal>
-    <selectCustomerModal #selectCustomerModal (customerSelected)="onCustomerSelectedFromModal($event)"></selectCustomerModal>
+    <selectCustomerModal #selectCustomerModal (customerSelected)="onCustomerSelectedFromModal($event)">
+    </selectCustomerModal>
 
     <!-- Modal Ký Phiếu Đồng Ý Thủ Thuật Nha Khoa Chuẩn Y Tế -->
     <app-procedure-consent-modal [isVisible]="isConsentModalOpen" [treatmentDetail]="selectedTreatmentForConsent"

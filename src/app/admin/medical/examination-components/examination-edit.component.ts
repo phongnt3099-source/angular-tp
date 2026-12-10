@@ -49,6 +49,7 @@ import { MedicalAttachmentComponent } from '../medical-attachment/medical-attach
 import { ExaminationDraftService, ExaminationDraftPayload } from './examination-draft.service';
 import { EmrPendingBadgeService } from '@app/shared/layout/nav/emr-pending-badge.service';
 import { SelectCustomerModalComponent } from '../../customer-components/select-customer-modal.component';
+import { FdiToothConstants } from '../fdi-tooth.constants';
 
 @Component({
   templateUrl: './examination-edit.component.html',
@@ -89,7 +90,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   examination: MED_EXAMINATION_ENTITY = new MED_EXAMINATION_ENTITY();
 
   // Định nghĩa mã hóa danh mục răng theo quy chuẩn quốc tế FDI
-  readonly adultTeethUR = ADULT_TEETH_UR;
+
 
   readonly chiefComplaintSuggestions: string[] = [
     'Đau răng',
@@ -145,6 +146,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     { label: 'Đánh giá sau điều trị / Tái khám theo lịch hẹn', keywords: ['lịch hẹn', 'hướng dẫn'] },
   ];
   showDiagnosisSuggestions = false;
+  readonly adultTeethUR = ADULT_TEETH_UR;
   readonly adultTeethUL = ADULT_TEETH_UL;
   readonly adultTeethLL = ADULT_TEETH_LL;
   readonly adultTeethLR = ADULT_TEETH_LR;
@@ -396,6 +398,9 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   openSelectCustomerModal(): void {
+    if (this.isEmrLocked) {
+      return;
+    }
     this.selectCustomerModal?.show();
   }
 
@@ -545,6 +550,9 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   // MODAL CHỌN DỊCH VỤ DỮ LIỆU LỚN
   // =================================================================
   openServiceModal(): void {
+    if (this.isEmrLocked) {
+      return;
+    }
     this.isServiceModalOpen = true;
     this.modalSearchKeyword = '';
     this.selectedModalTypeId = null;
@@ -606,6 +614,10 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   // =================================================================
   // SƠ ĐỒ CHỌN RĂNG (DENTAL TOOTH CHART)
   // =================================================================
+  get isToothChartReadOnly(): boolean {
+    return this.isEmrLocked || (this.selectedRowForTooth != null && +this.selectedRowForTooth.tD_STATUS !== 0);
+  }
+
   openToothChart(row: any): void {
     this.selectedRowForTooth = row;
     this.parseToothSelectionString(row?.tD_TOOTH_NUMBER);
@@ -613,9 +625,12 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   closeToothChart(): void {
+    const readOnly = this.isToothChartReadOnly;
     this.isToothModalOpen = false;
     this.selectedRowForTooth = null;
-    this.scheduleDraftSave();
+    if (!readOnly) {
+      this.scheduleDraftSave();
+    }
   }
 
   parseToothSelectionString(toothStr: string | null | undefined): void {
@@ -652,13 +667,13 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     if (this.selectedTeethList.length > 0) {
       this.activeToothForSurface = this.selectedTeethList[0];
       const firstTooth = this.selectedTeethList[0];
-      this.toothType = firstTooth >= 51 ? 'CHILD' : 'ADULT';
+      this.toothType = FdiToothConstants.isDeciduous(String(firstTooth)) ? 'CHILD' : 'ADULT';
     }
     this.updateAvailableSurfaces();
   }
 
   selectUpperJaw(): void {
-    if (!this.selectedRowForTooth) return;
+    if (!this.selectedRowForTooth || this.isToothChartReadOnly) return;
     const upperTeeth = this.toothType === 'ADULT'
       ? [...this.adultTeethUR, ...this.adultTeethUL]
       : [...this.childTeethUR, ...this.childTeethUL];
@@ -666,7 +681,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   selectLowerJaw(): void {
-    if (!this.selectedRowForTooth) return;
+    if (!this.selectedRowForTooth || this.isToothChartReadOnly) return;
     const lowerTeeth = this.toothType === 'ADULT'
       ? [...this.adultTeethLR, ...this.adultTeethLL]
       : [...this.childTeethLR, ...this.childTeethLL];
@@ -674,7 +689,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   selectAllTeeth(): void {
-    if (!this.selectedRowForTooth) return;
+    if (!this.selectedRowForTooth || this.isToothChartReadOnly) return;
     const allTeeth = this.toothType === 'ADULT'
       ? [...this.adultTeethUR, ...this.adultTeethUL, ...this.adultTeethLR, ...this.adultTeethLL]
       : [...this.childTeethUR, ...this.childTeethUL, ...this.childTeethLR, ...this.childTeethLL];
@@ -682,6 +697,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   clearSelectedTeeth(): void {
+    if (this.isToothChartReadOnly) return;
     this.selectedTeethList = [];
     this.toothSurfacesMap = {};
     this.activeToothForSurface = null;
@@ -693,6 +709,97 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
       this.onQuantityChange(this.selectedRowForTooth);
     }
     this.closeToothChart();
+  }
+
+  /**
+   * Rút gọn hiển thị danh sách răng cho bác sĩ dễ quan sát (Toàn hàm / Hàm trên / Hàm dưới),
+   * dữ liệu gốc item.tD_TOOTH_NUMBER vẫn giữ nguyên để lưu DB và xem chi tiết qua tooltip.
+   */
+  formatToothDisplay(toothStr: string | null | undefined): string {
+    const raw = (toothStr || '').trim();
+    if (!raw) {
+      return this.l('Chưa chọn');
+    }
+
+    const tokens = raw.split(',').map(t => t.trim()).filter(Boolean);
+    const toothNums = tokens
+      .map(t => {
+        const m = t.match(/\d+/);
+        return m ? parseInt(m[0], 10) : NaN;
+      })
+      .filter(n => !isNaN(n));
+
+    if (toothNums.length === 0) {
+      return raw;
+    }
+
+    const numSet = new Set<number>(toothNums);
+    const hasAll = (arr: number[]) => arr.every(n => numSet.has(n));
+
+    const adultUpper = [...this.adultTeethUR, ...this.adultTeethUL];
+    const adultLower = [...this.adultTeethLR, ...this.adultTeethLL];
+    const childUpper = [...this.childTeethUR, ...this.childTeethUL];
+    const childLower = [...this.childTeethLR, ...this.childTeethLL];
+
+    const isAdultUpper = hasAll(adultUpper);
+    const isAdultLower = hasAll(adultLower);
+    const isChildUpper = hasAll(childUpper);
+    const isChildLower = hasAll(childLower);
+
+    const parts: string[] = [];
+    const consumed = new Set<number>();
+
+    if (isAdultUpper && isAdultLower) {
+      parts.push(this.l('Toàn hàm (32 răng)'));
+      adultUpper.forEach(n => consumed.add(n));
+      adultLower.forEach(n => consumed.add(n));
+    } else {
+      if (isAdultUpper) {
+        parts.push(this.l('Hàm trên (16 răng)'));
+        adultUpper.forEach(n => consumed.add(n));
+      }
+      if (isAdultLower) {
+        parts.push(this.l('Hàm dưới (16 răng)'));
+        adultLower.forEach(n => consumed.add(n));
+      }
+    }
+
+    if (isChildUpper && isChildLower) {
+      parts.push(this.l('Toàn hàm sữa (20 răng)'));
+      childUpper.forEach(n => consumed.add(n));
+      childLower.forEach(n => consumed.add(n));
+    } else {
+      if (isChildUpper) {
+        parts.push(this.l('Hàm trên sữa (10 răng)'));
+        childUpper.forEach(n => consumed.add(n));
+      }
+      if (isChildLower) {
+        parts.push(this.l('Hàm dưới sữa (10 răng)'));
+        childLower.forEach(n => consumed.add(n));
+      }
+    }
+
+    const remainingTokens = tokens.filter(t => {
+      const m = t.match(/\d+/);
+      const n = m ? parseInt(m[0], 10) : NaN;
+      return isNaN(n) || !consumed.has(n);
+    });
+
+    if (parts.length > 0) {
+      if (remainingTokens.length > 0) {
+        const extra = remainingTokens.length > 4
+          ? `${remainingTokens.slice(0, 4).join(', ')} (+${remainingTokens.length - 4})`
+          : remainingTokens.join(', ');
+        parts.push(extra);
+      }
+      return parts.join(' • ');
+    }
+
+    if (tokens.length > 5) {
+      return `${tokens.slice(0, 4).join(', ')} (+${tokens.length - 4} ${this.l('răng')})`;
+    }
+
+    return raw;
   }
 
   toothSurfacesMap: { [tooth: number]: string[] } = {};
@@ -763,6 +870,13 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
   toggleTooth(t: number): void {
     const idx = this.selectedTeethList.indexOf(t);
+    if (this.isToothChartReadOnly) {
+      if (idx > -1) {
+        this.activeToothForSurface = t;
+        this.updateAvailableSurfaces();
+      }
+      return;
+    }
     if (idx > -1) {
       if (this.activeToothForSurface !== t) {
         this.activeToothForSurface = t;
@@ -796,7 +910,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   toggleSurface(t: number, code: string): void {
-    if (!t) return;
+    if (!t || this.isToothChartReadOnly) return;
     const current = this.toothSurfacesMap[t] ? [...this.toothSurfacesMap[t]] : [];
     const idx = current.indexOf(code);
 
@@ -1033,6 +1147,9 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   removeRow(index: number): void {
+    if (this.isEmrLocked) {
+      return;
+    }
     this.treatmentDetails.splice(index, 1);
     this.calculateInvoice();
   }
@@ -1041,6 +1158,10 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   // LƯU PHIẾU KHÁM & BACKEND SYNC
   // =================================================================
   onSaveExamination(): void {
+    if (this.isEmrLocked) {
+      this.notify.warn('Phiếu khám đã được khóa, không thể chỉnh sửa.');
+      return;
+    }
     this.calculateInvoice();
 
     if (!this.examination.exM_PATIENT_ID) {
@@ -1156,6 +1277,9 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   openChiefComplaintSuggestions(): void {
+    if (this.isEmrLocked) {
+      return;
+    }
     this.showChiefComplaintSuggestions = true;
   }
 
@@ -1202,6 +1326,9 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   openClinicalSignSuggestions(): void {
+    if (this.isEmrLocked) {
+      return;
+    }
     this.syncClinicalSignLocationsFromText();
     this.showClinicalSignSuggestions = true;
   }
@@ -1291,6 +1418,9 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   openDiagnosisSuggestions(): void {
+    if (this.isEmrLocked) {
+      return;
+    }
     this.showDiagnosisSuggestions = true;
   }
 
@@ -2059,7 +2189,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   scheduleDraftSave(): void {
-    if (this.isInitializingDraftBaseline || this.saving) return;
+    if (this.isInitializingDraftBaseline || this.saving || this.isEmrLocked) return;
     this.draftSaveTrigger$.next();
   }
 
@@ -2118,7 +2248,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   hasUnsavedChanges(): boolean {
-    if (!this.baselineSnapshot || !this.id) return false;
+    if (this.isEmrLocked || !this.baselineSnapshot || !this.id) return false;
     try {
       const current = JSON.stringify(this.buildCurrentSnapshotObject());
       return current !== this.baselineSnapshot;
@@ -2156,10 +2286,13 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     if (this.isDestroyed || this.draftCheckedOnInit || !this.id) return;
     this.draftCheckedOnInit = true;
 
+    if (this.isEmrLocked) {
+      this._examDraftService.clearDraft(this.appSession.userId, this.id);
+      return;
+    }
+
     const draft = this._examDraftService.getDraftByKey(this.appSession.userId, this.id);
     if (!draft) return;
-
-    // Hiển thị thông báo khôi phục gắn trực tiếp trong component (tự biến mất ngay khi rời trang, khôi phục tại chỗ không mở tab mới)
     this.pendingRecoveryDraft = draft;
   }
 

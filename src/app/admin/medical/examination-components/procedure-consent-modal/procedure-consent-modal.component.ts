@@ -110,6 +110,24 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
   consentPdfProxyUrl: string | null = null;
   previewPdfDocId: string | null = null;
 
+  // Trạng thái thanh tiến trình xuất & lưu trữ PDF (Hangfire + Cache polling)
+  isPdfGenerating = false;
+  isPdfProcessVisible = false;
+  isPdfCompletedBanner = false;
+  pdfProcessStatus: 'IDLE' | 'PROCESSING' | 'COMPLETED' | 'ERROR' = 'IDLE';
+  pdfProgressPercent = 0;
+  pdfStatusText = '';
+  private pdfPollingTimer: any = null;
+  private pdfProgressAnimTimer: any = null;
+  private pdfHideBannerTimer: any = null;
+
+  readonly pdfSteps: { step: number; label: string }[] = [
+    { step: 1, label: 'Khởi tạo' },
+    { step: 2, label: 'Tạo file PDF' },
+    { step: 3, label: 'Lưu trữ file' },
+    { step: 4, label: 'Hoàn tất' }
+  ];
+
   // Quản lý Dialog Từ chối
   isRefusalDialogOpen = false;
   refusalReasonText = '';
@@ -158,6 +176,10 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
           this.activeViewMode = 'TABLET_SIGNING';
           this.notify.success('Đã nhận chữ ký xác nhận từ thiết bị của khách hàng!');
           this.consentSaved.emit(this.consentData);
+          if (signedData.id && signedData.id.startsWith('DOC-')) {
+            this.showPdfProcessingBar();
+            this.startPdfGenerationTracking([signedData.id], false);
+          }
         }
       }
     });
@@ -172,6 +194,7 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
           this.initCanvas();
         }, 300);
       } else if (!this.isVisible) {
+        this.stopAllPdfTimers();
         this.isLoadingRisks = false;
         if (this.risksSubscription) {
           this.risksSubscription.unsubscribe();
@@ -193,6 +216,7 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
   }
 
   ngOnDestroy(): void {
+    this.stopAllPdfTimers();
     this.stopQrCountdown();
     this.stopQrStatusPolling();
     if (this.qrSessionId) {
@@ -221,6 +245,8 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
       this.notify.warn('Hệ thống đang lưu phiếu cam kết, vui lòng chờ trong giây lát.');
       return;
     }
+
+    this.stopAllPdfTimers();
 
     if (this.isRefusalDialogOpen) {
       this.closeRefusalDialog();
@@ -379,12 +405,23 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
     this.hasSignature = false;
     this.activeViewMode = 'DOCTOR';
     this.loadRisks('Chỉ định điều trị nha khoa', false);
+
+    if (allSigned) {
+      const signedDocIds = Array.from(
+        new Set(this.signedBatchItems.map(i => i.consenT_DOC_ID).filter((id): id is string => !!id))
+      );
+      if (signedDocIds.length > 0) {
+        this.startPdfGenerationTracking(signedDocIds, true);
+      }
+    }
   }
 
   /**
    * Khởi tạo hoặc load dữ liệu phiếu đồng ý thủ thuật
    */
   initConsentData(): void {
+    this.resetPdfProcessState();
+
     if (this.isBatchMode) {
       this.initBatchConsentData();
       return;
@@ -411,6 +448,7 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
       const docCode = this.consentData.consentCode || this.consentData.id;
       if (docCode && (docCode.startsWith('DOC-') || this.consentData.status === 'SIGNED')) {
         this.reloadSignedDocumentFromBackend(docCode);
+        this.startPdfGenerationTracking([docCode], true);
       }
       return;
     }
@@ -1165,6 +1203,11 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
 
         this.notify.success(`Đã ký cam kết thành công cho ${results.length} thủ thuật!`);
         this.batchConsentSaved.emit(results);
+        const batchDocIds = Array.from(new Set(results.map(r => r.docId).filter((id): id is string => !!id)));
+        if (batchDocIds.length > 0) {
+          this.showPdfProcessingBar();
+          this.startPdfGenerationTracking(batchDocIds, false);
+        }
         return true;
       } catch (err: any) {
         console.error('Lỗi khi lưu cam kết hàng loạt:', err);
@@ -1219,6 +1262,8 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
       this.hasSignature = true;
       this.notify.success(`Ký và niêm phong phiếu thành công! (Mã chứng từ: ${docId})`);
       this.consentSaved.emit(consent);
+      this.showPdfProcessingBar();
+      this.startPdfGenerationTracking([docId], false);
       return true;
     } catch (err: any) {
       console.error('Lỗi khi lưu phiếu đồng ý thủ thuật:', err);
@@ -1609,6 +1654,176 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
       this.medConsentService.invalidateQrSignSession(sessId).subscribe({
         error: () => { }
       });
+    }
+  }
+
+  private startPdfGenerationTracking(docIds: string[], isInitialOpenCheck = false): void {
+    this.stopAllPdfTimers();
+    if (!docIds || docIds.length === 0) return;
+
+    // Hàm xử lý 1 nhịp kiểm tra Cache
+    const checkCacheOnce = async () => {
+      if (!this.isVisible) {
+        this.stopAllPdfTimers();
+        return;
+      }
+
+      try {
+        const res = await firstValueFrom(this.medConsentService.pollConsentPdfCacheStatus(docIds));
+
+        switch (res?.overallStatus) {
+          case 'PROCESSING':
+            // Vẫn đang chạy trong Hangfire -> Đảm bảo thanh process đang bật và tiếp tục poll
+            if (!this.isPdfProcessVisible) {
+              this.showPdfProcessingBar();
+            }
+            break;
+
+          case 'COMPLETED':
+            // Hangfire báo xong qua Cache -> Ngắt polling, mở khóa nút, hiện 100% và tự đóng sau 5s
+            this.stopAllPdfTimers();
+            if (isInitialOpenCheck && !this.isPdfProcessVisible) {
+              // Mở lại modal và đã xong sẵn -> Mở nút ngay, không cần làm phiền bằng banner
+              this.isPdfGenerating = false;
+            } else {
+              this.completePdfProgressBar();
+            }
+            break;
+
+          case 'FAILED':
+            // Hangfire báo lỗi -> Ngắt polling hoàn toàn, báo lỗi rõ ràng
+            this.stopAllPdfTimers();
+            this.isPdfGenerating = true; // Vẫn khóa nút Xem/In vì chưa có file
+            this.isPdfProcessVisible = true;
+            this.isPdfCompletedBanner = false;
+            this.pdfProcessStatus = 'ERROR';
+            this.pdfStatusText = res.errorMessage || 'Xuất file PDF thất bại. Vui lòng thử lại.';
+            this.notify.error(this.pdfStatusText);
+            break;
+
+          case 'NOT_IN_CACHE':
+          default:
+            // KHÔNG CÓ TRONG CACHE -> NGỪNG HOÀN TOÀN POLLING -> GỌI DB 1 LẦN DUY NHẤT
+            this.stopAllPdfTimers();
+            await this.fallbackVerifyFromDatabase(docIds, isInitialOpenCheck);
+            break;
+        }
+      } catch (err) {
+        // Lỗi mạng tạm thời -> dừng polling để tránh spam server
+        this.stopAllPdfTimers();
+        console.warn('Lỗi kiểm tra cache PDF:', err);
+      }
+    };
+
+    // Chạy kiểm tra ngay nhịp đầu tiên (0ms)
+    checkCacheOnce();
+
+    // Sau đó lặp mỗi 2 giây (chỉ chạy tiếp nếu status vẫn là PROCESSING)
+    this.pdfPollingTimer = setInterval(() => {
+      if (this.isPdfGenerating) {
+        checkCacheOnce();
+      } else {
+        this.stopAllPdfTimers();
+      }
+    }, 2000);
+  }
+
+  /**
+   * Chỉ chạy 1 lần duy nhất khi Cache trả về NOT_IN_CACHE
+   */
+  private async fallbackVerifyFromDatabase(docIds: string[], isInitialOpenCheck: boolean): Promise<void> {
+    try {
+      const existsInDb = await firstValueFrom(this.medConsentService.verifyConsentPdfExistsInDb(docIds));
+
+      if (existsInDb) {
+        // Trường hợp 1: Đã có file trong DB (do cache hết hạn 15p) -> Mở khóa nút ngay
+        this.isPdfGenerating = false;
+        if (isInitialOpenCheck) {
+          this.isPdfProcessVisible = false;
+        } else {
+          this.completePdfProgressBar();
+        }
+      } else {
+        // Trường hợp 2: Không có trong cache VÀ cũng không có trong DB -> Job trước đó đã thất bại/mất
+        this.isPdfGenerating = true;
+        this.isPdfProcessVisible = true;
+        this.isPdfCompletedBanner = false;
+        this.pdfProcessStatus = 'ERROR';
+        this.pdfProgressPercent = 0;
+        this.pdfStatusText = 'File PDF chưa được khởi tạo hoặc quá trình xuất trước đó bị gián đoạn.';
+      }
+    } catch (err) {
+      console.error('Lỗi kiểm tra DB fallback:', err);
+    }
+  }
+
+  get pdfActiveStep(): number {
+    if (this.pdfProcessStatus === 'COMPLETED' || this.pdfProgressPercent >= 100) return 4;
+    if (this.pdfProgressPercent >= 60) return 3;
+    if (this.pdfProgressPercent >= 25) return 2;
+    return 1;
+  }
+
+  private showPdfProcessingBar(): void {
+    this.isPdfGenerating = true;
+    this.isPdfProcessVisible = true;
+    this.isPdfCompletedBanner = false;
+    this.pdfProcessStatus = 'PROCESSING';
+    this.pdfProgressPercent = 15;
+    this.pdfStatusText = 'Đang khởi tạo tiến trình xuất file PDF...';
+
+    if (!this.pdfProgressAnimTimer) {
+      this.pdfProgressAnimTimer = setInterval(() => {
+        if (this.pdfProgressPercent < 90) {
+          this.pdfProgressPercent += 3;
+          if (this.pdfProgressPercent >= 60) {
+            this.pdfStatusText = 'Đang lưu trữ file PDF lên hệ thống...';
+          } else if (this.pdfProgressPercent >= 25) {
+            this.pdfStatusText = 'Đang tạo nội dung & chữ ký trên file PDF...';
+          }
+        }
+      }, 500);
+    }
+  }
+
+  private completePdfProgressBar(): void {
+    this.stopAllPdfTimers();
+    this.isPdfGenerating = false;
+    this.isPdfProcessVisible = true;
+    this.isPdfCompletedBanner = true;
+    this.pdfProcessStatus = 'COMPLETED';
+    this.pdfProgressPercent = 100;
+    this.pdfStatusText = 'File PDF đã sẵn sàng để xem và in phiếu.';
+
+    this.pdfHideBannerTimer = setTimeout(() => {
+      this.isPdfProcessVisible = false;
+      this.isPdfCompletedBanner = false;
+      this.pdfHideBannerTimer = null;
+    }, 5000);
+  }
+
+  private resetPdfProcessState(): void {
+    this.stopAllPdfTimers();
+    this.isPdfGenerating = false;
+    this.isPdfProcessVisible = false;
+    this.isPdfCompletedBanner = false;
+    this.pdfProcessStatus = 'IDLE';
+    this.pdfProgressPercent = 0;
+    this.pdfStatusText = '';
+  }
+
+  stopAllPdfTimers(): void {
+    if (this.pdfPollingTimer) {
+      clearInterval(this.pdfPollingTimer);
+      this.pdfPollingTimer = null;
+    }
+    if (this.pdfProgressAnimTimer) {
+      clearInterval(this.pdfProgressAnimTimer);
+      this.pdfProgressAnimTimer = null;
+    }
+    if (this.pdfHideBannerTimer) {
+      clearTimeout(this.pdfHideBannerTimer);
+      this.pdfHideBannerTimer = null;
     }
   }
 

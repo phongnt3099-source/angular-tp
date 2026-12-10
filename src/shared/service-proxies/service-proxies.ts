@@ -8150,6 +8150,186 @@ export class EMRServiceProxy {
     }
 
     /**
+     * @param recordId (optional) 
+     * @param reason (optional) 
+     * @return Success
+     */
+    mED_RECORD_DRAFT_ReturnToExam(recordId: string | undefined, reason: string | undefined): Observable<CommonResult> {
+        let url_ = this.baseUrl + "/api/services/app/EMR/MED_RECORD_DRAFT_ReturnToExam?";
+        if (recordId === null)
+            throw new Error("The parameter 'recordId' cannot be null.");
+        else if (recordId !== undefined)
+            url_ += "recordId=" + encodeURIComponent("" + recordId) + "&";
+        if (reason === null)
+            throw new Error("The parameter 'reason' cannot be null.");
+        else if (reason !== undefined)
+            url_ += "reason=" + encodeURIComponent("" + reason) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMED_RECORD_DRAFT_ReturnToExam(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMED_RECORD_DRAFT_ReturnToExam(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CommonResult>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CommonResult>;
+        }));
+    }
+
+    protected processMED_RECORD_DRAFT_ReturnToExam(response: HttpResponseBase): Observable<CommonResult> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = CommonResult.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    mED_RECORD_DRAFT_Upd(body: MED_RECORD_DRAFT_ENTITY | undefined): Observable<CommonResult> {
+        let url_ = this.baseUrl + "/api/services/app/EMR/MED_RECORD_DRAFT_Upd";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMED_RECORD_DRAFT_Upd(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMED_RECORD_DRAFT_Upd(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<CommonResult>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<CommonResult>;
+        }));
+    }
+
+    protected processMED_RECORD_DRAFT_Upd(response: HttpResponseBase): Observable<CommonResult> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = CommonResult.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param keywords (optional) 
+     * @return Success
+     */
+    mED_ICD10_DENTAL_Dropdown(keywords: string | undefined): Observable<MED_ICD10_DENTAL_ENTITY[]> {
+        let url_ = this.baseUrl + "/api/services/app/EMR/MED_ICD10_DENTAL_Dropdown?";
+        if (keywords === null)
+            throw new Error("The parameter 'keywords' cannot be null.");
+        else if (keywords !== undefined)
+            url_ += "keywords=" + encodeURIComponent("" + keywords) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMED_ICD10_DENTAL_Dropdown(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMED_ICD10_DENTAL_Dropdown(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<MED_ICD10_DENTAL_ENTITY[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<MED_ICD10_DENTAL_ENTITY[]>;
+        }));
+    }
+
+    protected processMED_ICD10_DENTAL_Dropdown(response: HttpResponseBase): Observable<MED_ICD10_DENTAL_ENTITY[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(MED_ICD10_DENTAL_ENTITY.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @return Success
      */
     getPendingCount(): Observable<number> {
@@ -12590,6 +12770,119 @@ export class MedConsentServiceProxy {
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    pollConsentPdfCacheStatus(body: string[] | undefined): Observable<ConsentPdfPollingResultDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/PollConsentPdfCacheStatus";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPollConsentPdfCacheStatus(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPollConsentPdfCacheStatus(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ConsentPdfPollingResultDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ConsentPdfPollingResultDto>;
+        }));
+    }
+
+    protected processPollConsentPdfCacheStatus(response: HttpResponseBase): Observable<ConsentPdfPollingResultDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ConsentPdfPollingResultDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    verifyConsentPdfExistsInDb(body: string[] | undefined): Observable<boolean> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/VerifyConsentPdfExistsInDb";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processVerifyConsentPdfExistsInDb(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processVerifyConsentPdfExistsInDb(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<boolean>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<boolean>;
+        }));
+    }
+
+    protected processVerifyConsentPdfExistsInDb(response: HttpResponseBase): Observable<boolean> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -25427,6 +25720,7 @@ export interface IBkavCancelInvoiceInput {
 export class BkavCreateInvoiceInput implements IBkavCreateInvoiceInput {
     invoiceDate!: DateTime;
     note!: string | undefined;
+    billID!: string | undefined;
     billCode!: string | undefined;
     currencyID!: string | undefined;
     exchangeRate!: number;
@@ -25462,6 +25756,7 @@ export class BkavCreateInvoiceInput implements IBkavCreateInvoiceInput {
         if (_data) {
             this.invoiceDate = _data["invoiceDate"] ? DateTime.fromISO(_data["invoiceDate"].toString()) : <any>undefined;
             this.note = _data["note"];
+            this.billID = _data["billID"];
             this.billCode = _data["billCode"];
             this.currencyID = _data["currencyID"];
             this.exchangeRate = _data["exchangeRate"];
@@ -25498,6 +25793,7 @@ export class BkavCreateInvoiceInput implements IBkavCreateInvoiceInput {
         data = typeof data === 'object' ? data : {};
         data["invoiceDate"] = this.invoiceDate ? this.invoiceDate.toString() : <any>undefined;
         data["note"] = this.note;
+        data["billID"] = this.billID;
         data["billCode"] = this.billCode;
         data["currencyID"] = this.currencyID;
         data["exchangeRate"] = this.exchangeRate;
@@ -25527,6 +25823,7 @@ export class BkavCreateInvoiceInput implements IBkavCreateInvoiceInput {
 export interface IBkavCreateInvoiceInput {
     invoiceDate: DateTime;
     note: string | undefined;
+    billID: string | undefined;
     billCode: string | undefined;
     currencyID: string | undefined;
     exchangeRate: number;
@@ -25950,6 +26247,7 @@ export interface IBkavInvoiceItemDto {
 export class BkavUpdateInvoiceInput implements IBkavUpdateInvoiceInput {
     invoiceDate!: DateTime;
     note!: string | undefined;
+    billID!: string | undefined;
     billCode!: string | undefined;
     currencyID!: string | undefined;
     exchangeRate!: number;
@@ -25986,6 +26284,7 @@ export class BkavUpdateInvoiceInput implements IBkavUpdateInvoiceInput {
         if (_data) {
             this.invoiceDate = _data["invoiceDate"] ? DateTime.fromISO(_data["invoiceDate"].toString()) : <any>undefined;
             this.note = _data["note"];
+            this.billID = _data["billID"];
             this.billCode = _data["billCode"];
             this.currencyID = _data["currencyID"];
             this.exchangeRate = _data["exchangeRate"];
@@ -26023,6 +26322,7 @@ export class BkavUpdateInvoiceInput implements IBkavUpdateInvoiceInput {
         data = typeof data === 'object' ? data : {};
         data["invoiceDate"] = this.invoiceDate ? this.invoiceDate.toString() : <any>undefined;
         data["note"] = this.note;
+        data["billID"] = this.billID;
         data["billCode"] = this.billCode;
         data["currencyID"] = this.currencyID;
         data["exchangeRate"] = this.exchangeRate;
@@ -26053,6 +26353,7 @@ export class BkavUpdateInvoiceInput implements IBkavUpdateInvoiceInput {
 export interface IBkavUpdateInvoiceInput {
     invoiceDate: DateTime;
     note: string | undefined;
+    billID: string | undefined;
     billCode: string | undefined;
     currencyID: string | undefined;
     exchangeRate: number;
@@ -28060,6 +28361,58 @@ export interface IConfirmUploadInput {
     refType: string | undefined;
     note: string | undefined;
     files: PendingFileInput[] | undefined;
+}
+
+export class ConsentPdfPollingResultDto implements IConsentPdfPollingResultDto {
+    overallStatus!: string | undefined;
+    errorMessage!: string | undefined;
+    completedDocIds!: string[] | undefined;
+
+    constructor(data?: IConsentPdfPollingResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.overallStatus = _data["overallStatus"];
+            this.errorMessage = _data["errorMessage"];
+            if (Array.isArray(_data["completedDocIds"])) {
+                this.completedDocIds = [] as any;
+                for (let item of _data["completedDocIds"])
+                    this.completedDocIds!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): ConsentPdfPollingResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ConsentPdfPollingResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["overallStatus"] = this.overallStatus;
+        data["errorMessage"] = this.errorMessage;
+        if (Array.isArray(this.completedDocIds)) {
+            data["completedDocIds"] = [];
+            for (let item of this.completedDocIds)
+                data["completedDocIds"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface IConsentPdfPollingResultDto {
+    overallStatus: string | undefined;
+    errorMessage: string | undefined;
+    completedDocIds: string[] | undefined;
 }
 
 export class ConstructorInfo implements IConstructorInfo {
@@ -36865,6 +37218,102 @@ export interface IMED_EXAMINATION_ENTITY {
     totaL_PAID: number | undefined;
 }
 
+export class MED_ICD10_DENTAL_ENTITY implements IMED_ICD10_DENTAL_ENTITY {
+    icD10_ID!: string | undefined;
+    tenanT_ID!: number | undefined;
+    icD10_CODE!: string | undefined;
+    icD10_NAME!: string | undefined;
+    icD10_NAME_EN!: string | undefined;
+    displaY_TEXT!: string | undefined;
+    categorY_NAME!: string | undefined;
+    keywords!: string | undefined;
+    iS_FAVORITE!: boolean;
+    sorT_ORDER!: number;
+    iS_ACTIVE!: boolean;
+    iS_SYSTEM_DEFAULT!: boolean;
+    makeR_ID!: string | undefined;
+    creatE_DT!: DateTime | undefined;
+    updatE_BY!: string | undefined;
+    updatE_DT!: DateTime | undefined;
+
+    constructor(data?: IMED_ICD10_DENTAL_ENTITY) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.icD10_ID = _data["icD10_ID"];
+            this.tenanT_ID = _data["tenanT_ID"];
+            this.icD10_CODE = _data["icD10_CODE"];
+            this.icD10_NAME = _data["icD10_NAME"];
+            this.icD10_NAME_EN = _data["icD10_NAME_EN"];
+            this.displaY_TEXT = _data["displaY_TEXT"];
+            this.categorY_NAME = _data["categorY_NAME"];
+            this.keywords = _data["keywords"];
+            this.iS_FAVORITE = _data["iS_FAVORITE"];
+            this.sorT_ORDER = _data["sorT_ORDER"];
+            this.iS_ACTIVE = _data["iS_ACTIVE"];
+            this.iS_SYSTEM_DEFAULT = _data["iS_SYSTEM_DEFAULT"];
+            this.makeR_ID = _data["makeR_ID"];
+            this.creatE_DT = _data["creatE_DT"] ? DateTime.fromISO(_data["creatE_DT"].toString()) : <any>undefined;
+            this.updatE_BY = _data["updatE_BY"];
+            this.updatE_DT = _data["updatE_DT"] ? DateTime.fromISO(_data["updatE_DT"].toString()) : <any>undefined;
+        }
+    }
+
+    static fromJS(data: any): MED_ICD10_DENTAL_ENTITY {
+        data = typeof data === 'object' ? data : {};
+        let result = new MED_ICD10_DENTAL_ENTITY();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["icD10_ID"] = this.icD10_ID;
+        data["tenanT_ID"] = this.tenanT_ID;
+        data["icD10_CODE"] = this.icD10_CODE;
+        data["icD10_NAME"] = this.icD10_NAME;
+        data["icD10_NAME_EN"] = this.icD10_NAME_EN;
+        data["displaY_TEXT"] = this.displaY_TEXT;
+        data["categorY_NAME"] = this.categorY_NAME;
+        data["keywords"] = this.keywords;
+        data["iS_FAVORITE"] = this.iS_FAVORITE;
+        data["sorT_ORDER"] = this.sorT_ORDER;
+        data["iS_ACTIVE"] = this.iS_ACTIVE;
+        data["iS_SYSTEM_DEFAULT"] = this.iS_SYSTEM_DEFAULT;
+        data["makeR_ID"] = this.makeR_ID;
+        data["creatE_DT"] = this.creatE_DT ? this.creatE_DT.toString() : <any>undefined;
+        data["updatE_BY"] = this.updatE_BY;
+        data["updatE_DT"] = this.updatE_DT ? this.updatE_DT.toString() : <any>undefined;
+        return data;
+    }
+}
+
+export interface IMED_ICD10_DENTAL_ENTITY {
+    icD10_ID: string | undefined;
+    tenanT_ID: number | undefined;
+    icD10_CODE: string | undefined;
+    icD10_NAME: string | undefined;
+    icD10_NAME_EN: string | undefined;
+    displaY_TEXT: string | undefined;
+    categorY_NAME: string | undefined;
+    keywords: string | undefined;
+    iS_FAVORITE: boolean;
+    sorT_ORDER: number;
+    iS_ACTIVE: boolean;
+    iS_SYSTEM_DEFAULT: boolean;
+    makeR_ID: string | undefined;
+    creatE_DT: DateTime | undefined;
+    updatE_BY: string | undefined;
+    updatE_DT: DateTime | undefined;
+}
+
 export class MED_RECORD_DETAIL_ENTITY implements IMED_RECORD_DETAIL_ENTITY {
     detaiL_ID!: string | undefined;
     recorD_ID!: string | undefined;
@@ -37014,6 +37463,18 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
     patienT_ID!: string | undefined;
     patienT_NAME!: string | undefined;
     cuS_PHONE_OWNER!: string | undefined;
+    tenanT_ID!: number | undefined;
+    chieF_COMPLAINT!: string | undefined;
+    medicaL_HISTORY!: string | undefined;
+    dentaL_HISTORY!: string | undefined;
+    clinicaL_SIGNS!: string | undefined;
+    paraclinicaL_NOTE!: string | undefined;
+    diagnosis!: string | undefined;
+    icD10_CODE!: string | undefined;
+    treatmenT_PLAN_NOTE!: string | undefined;
+    doctoR_ADVICE!: string | undefined;
+    tootH_CHART_JSON!: string | undefined;
+    progresS_NOTES_JSON!: string | undefined;
     keywords!: string | undefined;
     signinG_STATUS!: string | undefined;
     invoicE_STATUS!: string | undefined;
@@ -37067,6 +37528,18 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
             this.patienT_ID = _data["patienT_ID"];
             this.patienT_NAME = _data["patienT_NAME"];
             this.cuS_PHONE_OWNER = _data["cuS_PHONE_OWNER"];
+            this.tenanT_ID = _data["tenanT_ID"];
+            this.chieF_COMPLAINT = _data["chieF_COMPLAINT"];
+            this.medicaL_HISTORY = _data["medicaL_HISTORY"];
+            this.dentaL_HISTORY = _data["dentaL_HISTORY"];
+            this.clinicaL_SIGNS = _data["clinicaL_SIGNS"];
+            this.paraclinicaL_NOTE = _data["paraclinicaL_NOTE"];
+            this.diagnosis = _data["diagnosis"];
+            this.icD10_CODE = _data["icD10_CODE"];
+            this.treatmenT_PLAN_NOTE = _data["treatmenT_PLAN_NOTE"];
+            this.doctoR_ADVICE = _data["doctoR_ADVICE"];
+            this.tootH_CHART_JSON = _data["tootH_CHART_JSON"];
+            this.progresS_NOTES_JSON = _data["progresS_NOTES_JSON"];
             this.keywords = _data["keywords"];
             this.signinG_STATUS = _data["signinG_STATUS"];
             this.invoicE_STATUS = _data["invoicE_STATUS"];
@@ -37120,6 +37593,18 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
         data["patienT_ID"] = this.patienT_ID;
         data["patienT_NAME"] = this.patienT_NAME;
         data["cuS_PHONE_OWNER"] = this.cuS_PHONE_OWNER;
+        data["tenanT_ID"] = this.tenanT_ID;
+        data["chieF_COMPLAINT"] = this.chieF_COMPLAINT;
+        data["medicaL_HISTORY"] = this.medicaL_HISTORY;
+        data["dentaL_HISTORY"] = this.dentaL_HISTORY;
+        data["clinicaL_SIGNS"] = this.clinicaL_SIGNS;
+        data["paraclinicaL_NOTE"] = this.paraclinicaL_NOTE;
+        data["diagnosis"] = this.diagnosis;
+        data["icD10_CODE"] = this.icD10_CODE;
+        data["treatmenT_PLAN_NOTE"] = this.treatmenT_PLAN_NOTE;
+        data["doctoR_ADVICE"] = this.doctoR_ADVICE;
+        data["tootH_CHART_JSON"] = this.tootH_CHART_JSON;
+        data["progresS_NOTES_JSON"] = this.progresS_NOTES_JSON;
         data["keywords"] = this.keywords;
         data["signinG_STATUS"] = this.signinG_STATUS;
         data["invoicE_STATUS"] = this.invoicE_STATUS;
@@ -37166,6 +37651,18 @@ export interface IMED_RECORD_DRAFT_ENTITY {
     patienT_ID: string | undefined;
     patienT_NAME: string | undefined;
     cuS_PHONE_OWNER: string | undefined;
+    tenanT_ID: number | undefined;
+    chieF_COMPLAINT: string | undefined;
+    medicaL_HISTORY: string | undefined;
+    dentaL_HISTORY: string | undefined;
+    clinicaL_SIGNS: string | undefined;
+    paraclinicaL_NOTE: string | undefined;
+    diagnosis: string | undefined;
+    icD10_CODE: string | undefined;
+    treatmenT_PLAN_NOTE: string | undefined;
+    doctoR_ADVICE: string | undefined;
+    tootH_CHART_JSON: string | undefined;
+    progresS_NOTES_JSON: string | undefined;
     keywords: string | undefined;
     signinG_STATUS: string | undefined;
     invoicE_STATUS: string | undefined;

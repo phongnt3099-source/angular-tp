@@ -1,0 +1,59 @@
+<div class="modal fade show d-block return-modal-backdrop" tabindex="-1" role="dialog" *ngIf="visible">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content return-modal-content">
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <div class="icon-box-header">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h5 class="modal-title-custom mb-0">
+                            {{ 'Mở khóa phiếu khám' | localize }}
+                        </h5>
+                        <div class="modal-subtitle-custom" *ngIf="target">
+                            <span class="header-code-pill font-monospace">#{{ target.exmCode || target.recordId }}</span>
+                            <span *ngIf="target.patientName" class="text-truncate">• {{ target.patientName }}</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white shadow-none" (click)="close()"
+                    [disabled]="isProcessing" [attr.aria-label]="'Close' | localize"></button>
+            </div>
+
+            <div class="modal-body return-modal-body">
+                <div class="form-group mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="return-form-label mb-0">
+                            {{ 'Lý do mở khóa' | localize }} <span class="text-danger">*</span>
+                        </label>
+                        <small class="text-muted fw-semibold font-monospace">{{ reason?.length || 0 }}/500</small>
+                    </div>
+                    <textarea class="form-control return-textarea" rows="3" maxlength="500" [(ngModel)]="reason"
+                        [disabled]="isProcessing"
+                        placeholder="{{ 'Nhập lý do (tối thiểu 5 ký tự)...' | localize }}"></textarea>
+                </div>
+
+                <label class="return-switch-box mb-0" for="chkOpenExamAfterReturnShared">
+                    <span class="switch-label-text">
+                        {{ 'Mở trang chỉnh sửa ngay sau khi mở khóa' | localize }}
+                    </span>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="chkOpenExamAfterReturnShared"
+                            [(ngModel)]="openExamAfterReturn" [disabled]="isProcessing" />
+                    </div>
+                </label>
+            </div>
+
+            <div class="modal-footer return-modal-footer">
+                <button type="button" class="btn btn-luxury-cancel" (click)="close()" [disabled]="isProcessing">
+                    {{ 'Hủy' | localize }}
+                </button>
+                <button type="button" class="btn btn-luxury-confirm" (click)="confirm()"
+                    [disabled]="isProcessing || !reason || reason.trim().length < 5">
+                    <i class="fa-solid me-2" [ngClass]="isProcessing ? 'fa-spinner fa-spin' : 'fa-unlock'"></i>
+                    <span>{{ 'Mở khóa' | localize }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

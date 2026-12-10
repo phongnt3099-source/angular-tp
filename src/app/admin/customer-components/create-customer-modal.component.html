@@ -25,7 +25,7 @@
                     </div>
                 </div>
 
-                <div class="modal-body row">
+                <div class="modal-body row" [busyIf]="isLoad">
                     <!-- KHUNG QUÉT MÃ QR CCCD BẰNG CAMERA / WEBCAM -->
                     <div class="col-12 mb-4" *ngIf="isScannerOpen">
                         <div class="cccd-scanner-card" [class.fill-light-active]="screenFillLight">
@@ -616,7 +616,9 @@
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="close()">
                         {{ 'HỦY BỎ' | localize }}
                     </button>
-                    <button type="submit" [disabled]="saving" class="btn btn-primary rounded-pill px-5 fw-bold shadow">
+                    <button type="submit" [disabled]="saving || isLoad" [buttonBusy]="saving"
+                        [busyText]="'Đang lưu...' | localize"
+                        class="btn btn-primary rounded-pill px-5 fw-bold shadow">
                         <i class="fa fa-save"></i>
                         <span>{{ 'LƯU KHÁCH HÀNG' | localize }}</span>
                     </button>

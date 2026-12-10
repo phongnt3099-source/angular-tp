@@ -27,6 +27,7 @@ import {
     InvoiceStatus,
     MED_RECORD_DRAFT_ENTITY,
 } from '@shared/service-proxies/service-proxies';
+import { ReturnRecordToExamModalComponent } from './return-record-to-exam-modal.component';
 
 export interface BatchCreateInvoiceOptions {
     invoiceDate: string;
@@ -65,6 +66,7 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
     @ViewChild('paginator', { static: true }) paginator!: Paginator;
     @ViewChild('actionMenuEl') actionMenuEl?: ElementRef<HTMLElement>;
     @ViewChild('detailDrawer') detailDrawer?: ElectronicMedicalRecordDetailComponent;
+    @ViewChild('returnExamModal') returnExamModal?: ReturnRecordToExamModalComponent;
 
     activeActionRecord: any = null;
     selectedRecordId: string | null = null;
@@ -655,7 +657,7 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
                         receiverEmail: email,
                         isSendSms: false,
                         receiverMobile: phone,
-                        note: `Hoá đơn dịch vụ nha khoa theo hồ sơ #${code}`,
+                        note: `Hoá đơn dịch vụ nha khoa`,
                     };
 
                     this.showCreateInvoiceModal = true;
@@ -677,11 +679,6 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
         const code = record?.recorD_ID || record?.code;
         if (!code) return;
 
-        if (!this.invoiceOptions.buyerName || !this.invoiceOptions.buyerName.trim()) {
-            this.notify.warn(this.l('Vui lòng nhập họ tên người mua hàng'));
-            return;
-        }
-
         if (this.invoiceOptions.invoiceType === 'company') {
             if (!this.invoiceOptions.buyerUnitName?.trim()) {
                 this.notify.warn(this.l('Vui lòng nhập tên công ty / đơn vị nhận hoá đơn'));
@@ -689,6 +686,11 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
             }
             if (!this.invoiceOptions.buyerTaxCode?.trim()) {
                 this.notify.warn(this.l('Vui lòng nhập mã số thuế công ty'));
+                return;
+            }
+        } else if (this.invoiceOptions.invoiceType === 'personal' || (this.invoiceOptions.invoiceType as any) === 'individual') {
+            if (!this.invoiceOptions.buyerName || !this.invoiceOptions.buyerName.trim()) {
+                this.notify.warn(this.l('Vui lòng nhập họ tên người mua hàng'));
                 return;
             }
         }
@@ -719,12 +721,13 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
         input.billCode = code;
         input.appointmentId = undefined;
         input.patientId = undefined;
-        input.buyerName = this.invoiceOptions.buyerName.trim();
-        input.buyerTaxCode = this.invoiceOptions.buyerTaxCode?.trim() || undefined;
-        input.buyerUnitName = this.invoiceOptions.invoiceType === 'company' && this.invoiceOptions.buyerUnitName?.trim()
+        const isConsumer = this.invoiceOptions.invoiceType === 'consumer';
+        input.buyerName = isConsumer ? 'Bán cho người tiêu dùng' : (this.invoiceOptions.buyerName?.trim() || 'Khách hàng');
+        input.buyerTaxCode = isConsumer ? undefined : (this.invoiceOptions.buyerTaxCode?.trim() || undefined);
+        input.buyerUnitName = !isConsumer && this.invoiceOptions.invoiceType === 'company' && this.invoiceOptions.buyerUnitName?.trim()
             ? this.invoiceOptions.buyerUnitName.trim()
             : undefined;
-        input.buyerAddress = this.invoiceOptions.buyerAddress?.trim() || undefined;
+        input.buyerAddress = isConsumer ? undefined : (this.invoiceOptions.buyerAddress?.trim() || undefined);
         input.buyerBankAccount = this.invoiceOptions.buyerBankAccount?.trim() || undefined;
         input.payMethodID = Number(this.invoiceOptions.payMethodID) || 1;
 
@@ -1552,6 +1555,27 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
             link.href = `data:${mimeType};base64,${content}`;
             link.download = fileName;
             link.click();
+        }
+    }
+    //Modal trả về 
+    canReturnToExam(record: any): boolean {
+        const signSt = record?.sigN_STATUS ?? record?.signingStatus;
+        const isSigned = signSt === 1 || String(signSt) === '1' || String(signSt) === 'S';
+        const invSt = Number(record?.bkaV_INVOICE_STATUS ?? record?.invoiceStatus ?? 0);
+        return !isSigned && (invSt === 0 || invSt === 4);
+    }
+
+    openReturnToExam(record: any): void {
+        this.returnExamModal.show({
+            recordId: record.recorD_ID || record.code,
+            exmCode: record.exM_CODE || record.recorD_ID,
+            patientName: record.cuS_NAME || record.patientName,
+        });
+    }
+
+    onExamReturned(evt: { recordId: string; navigated: boolean }): void {
+        if (!evt.navigated) {
+            this.refreshList();
         }
     }
 

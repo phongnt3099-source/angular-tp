@@ -3,21 +3,21 @@
 
         <!-- Header bar đồng bộ Luxury Super Design System -->
         <div class="doc-preview-header">
-            <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="doc-header-main">
                 <div class="doc-emblem-box">
                     <i class="fa-solid" [ngClass]="fileKind === 'PDF' ? 'fa-file-shield' : 'fa-x-ray'"></i>
                 </div>
-                <div class="min-w-0">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <h5 class="doc-preview-title mb-0 text-truncate">{{ title }}</h5>
+                <div class="doc-header-text">
+                    <div class="doc-title-row">
+                        <h5 class="doc-preview-title mb-0" [title]="title">{{ title }}</h5>
                         <span class="doc-seal-pill" *ngIf="badgeText">
                             <i class="fa-solid fa-circle-check"></i>
                             <span>{{ badgeText }}</span>
                         </span>
                     </div>
-                    <div class="d-flex align-items-center gap-2 mt-1" *ngIf="docCode || subtitle">
+                    <div class="doc-sub-row" *ngIf="docCode || subtitle">
                         <span class="doc-code-tag" *ngIf="docCode">{{ docCode }}</span>
-                        <span class="doc-sub-hint text-truncate" *ngIf="subtitle">{{ docCode ? '• ' + subtitle :
+                        <span class="doc-sub-hint" *ngIf="subtitle" [title]="subtitle">{{ docCode ? '• ' + subtitle :
                             subtitle }}</span>
                     </div>
                 </div>
@@ -71,7 +71,8 @@
 
             <!-- Render PDF từng trang A4 trắng sáng (gắn #pagesScrollContainer để tự động Fit-to-Width) -->
             <div #pagesScrollContainer *ngIf="!isLoading && !errorMessage && fileKind === 'PDF' && pdfTotalPages > 0"
-                class="doc-pages-scroll">
+                class="doc-pages-scroll" [class.pan-mode]="isPanMode" [class.is-panning]="isPanning"
+                (mousedown)="onPanStart($event)" (touchstart)="onPanStart($event)">
                 <div class="doc-a4-page" *ngFor="let p of [].constructor(pdfTotalPages); let idx = index">
                     <canvas [id]="'shared-pdf-page-' + (idx + 1)"></canvas>
                 </div>
@@ -79,10 +80,11 @@
 
             <!-- Render Ảnh X-Quang / Lâm sàng -->
             <div *ngIf="!isLoading && !errorMessage && fileKind === 'IMAGE' && resolvedImageUrl"
-                class="doc-image-stage">
-                <img [src]="resolvedImageUrl" [alt]="title"
-                    [style.transform]="'scale(' + zoomLevel + ') rotate(' + rotationDeg + 'deg)'"
-                    class="doc-preview-img" />
+                class="doc-image-stage" [class.pan-mode]="isPanMode || zoomLevel > 1" [class.is-panning]="isPanning"
+                (mousedown)="onPanStart($event)" (touchstart)="onPanStart($event)">
+                <img [src]="resolvedImageUrl" [alt]="title" draggable="false"
+                    [style.transform]="imageTransform"
+                    class="doc-preview-img" [class.is-panning]="isPanning" />
             </div>
 
             <!-- Thanh điều khiển nổi (Floating Glass Dock) -->
@@ -102,6 +104,14 @@
                 </button>
 
                 <span class="dock-sep"></span>
+                <button type="button" class="dock-btn" [class.active]="isPanMode" (click)="togglePanMode()"
+                    [title]="isPanMode ? 'Tắt chế độ kéo di chuyển' : 'Bàn tay kéo di chuyển xem toàn bộ file/ảnh'">
+                    <i class="fa-solid fa-hand"></i>
+                </button>
+                <button type="button" class="dock-btn" *ngIf="zoomLevel !== 1 || panX !== 0 || panY !== 0"
+                    (click)="resetFitWidth()" title="Đưa về mặc định (100% & căn giữa)">
+                    <i class="fa-solid fa-arrows-to-dot"></i>
+                </button>
                 <button type="button" class="dock-btn" [class.active]="isFullscreen" (click)="toggleFullscreen()"
                     [title]="isFullscreen ? 'Thu nhỏ màn hình' : 'Xem toàn màn hình'">
                     <i class="fa-solid" [ngClass]="isFullscreen ? 'fa-compress' : 'fa-expand'"></i>

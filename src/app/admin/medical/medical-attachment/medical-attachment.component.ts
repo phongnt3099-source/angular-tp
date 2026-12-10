@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Injector, Input, OnChanges, OnDestroy, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { Component, Injector, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { HttpClient, HttpEventType, HttpRequest } from '@angular/common/http';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { AppConsts } from '@shared/AppConsts';
@@ -14,8 +14,7 @@ import {
     UpdateAttachmentNoteInput,
 } from '@shared/service-proxies/service-proxies';
 import { finalize, catchError } from 'rxjs/operators';
-import { forkJoin, of, firstValueFrom, Subscription } from 'rxjs';
-import tippy, { Instance as TippyInstance } from 'tippy.js';
+import { forkJoin, of, firstValueFrom } from 'rxjs';
 
 export interface UploadingFileQueueItem {
     id: string;
@@ -37,7 +36,7 @@ export interface UploadingFileQueueItem {
     templateUrl: './medical-attachment.component.html',
     styleUrls: ['./medical-attachment.component.scss'],
 })
-export class MedicalAttachmentComponent extends AppComponentBase implements OnChanges, AfterViewInit, OnDestroy {
+export class MedicalAttachmentComponent extends AppComponentBase implements OnChanges, OnDestroy {
     @Input() refId: string;
     @Input() exmId: string = '';
     @Input() refType: 'XRAY' | 'LAB_TEST' | 'CUSTOMER_DOC' | string = 'XRAY';
@@ -48,10 +47,6 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
     @Input() autoConfirm: boolean = true;
     @Input() collapsible: boolean = false;
     @Input() isExpanded: boolean = true;
-
-    @ViewChildren('noteTippyTarget') noteTippyTargets!: QueryList<ElementRef<HTMLElement>>;
-    private _tippyInstances: TippyInstance[] = [];
-    private _tippySub?: Subscription;
 
     readonly MAX_PROXY_SIZE = 10 * 1024 * 1024;
     readonly MAX_DIRECT_SIZE = 200 * 1024 * 1024;
@@ -84,55 +79,6 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
         private _http: HttpClient,
     ) {
         super(injector);
-    }
-
-    // ngAfterViewChecked(): void {
-    //     this.syncTippyTooltips();
-    // }
-
-    ngAfterViewInit(): void {
-        this.rebuildTippyTooltips();
-        this._tippySub = this.noteTippyTargets.changes.subscribe(() => {
-            this.rebuildTippyTooltips();
-        });
-    }
-
-    private syncTippyTooltips(): void {
-        if (!this.noteTippyTargets) return;
-        this.noteTippyTargets.forEach((elRef) => {
-            const el = elRef.nativeElement;
-            const tippyEl = el as HTMLElement & { _tippy?: TippyInstance };
-            const content = el.getAttribute('data-tippy-note');
-
-            if (!content) {
-                if (tippyEl._tippy) {
-                    tippyEl._tippy.destroy();
-                }
-                return;
-            }
-
-            if (tippyEl._tippy) {
-                tippyEl._tippy.setContent(content);
-            } else {
-                const instance = tippy(el, {
-                    content,
-                    placement: 'top',
-                    arrow: true,
-                    theme: 'translucent',
-                    maxWidth: 320,
-                    animation: 'shift-away',
-                    appendTo: () => document.body,
-                });
-                this._tippyInstances.push(instance);
-            }
-        });
-    }
-
-    private destroyAllTippies(): void {
-        this._tippyInstances.forEach((inst) => {
-            try { inst.destroy(); } catch { }
-        });
-        this._tippyInstances = [];
     }
 
     public get hasActiveUploads(): boolean {
@@ -176,8 +122,6 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
     }
 
     ngOnDestroy(): void {
-        this._tippySub?.unsubscribe();
-        this.destroyAllTippies();
         this.revokeAllBlobUrls();
     }
 
@@ -203,7 +147,6 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
 
         request$.pipe(finalize(() => (this.isLoadingList = false))).subscribe({
             next: ({ allCustomerFiles, currentExmFiles }) => {
-                this.destroyAllTippies();
                 this.revokeAllBlobUrls();
                 this._currentExmPaths.clear();
 
@@ -267,7 +210,6 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
                     this.editingNoteAttachId = null;
                     this.editingNoteDraft = '';
                     this.notify.success('Đã lưu ghi chú lâm sàng.');
-                    setTimeout(() => this.rebuildTippyTooltips());
                 },
                 error: () => {
                     this.notify.error('Không thể cập nhật ghi chú.');
@@ -686,27 +628,5 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
         if (!dateStr) return null;
         const parsed = new Date(dateStr);
         return isNaN(parsed.getTime()) ? null : parsed;
-    }
-
-    private rebuildTippyTooltips(): void {
-        this.destroyAllTippies();
-        if (!this.noteTippyTargets) return;
-
-        this.noteTippyTargets.forEach((elRef) => {
-            const el = elRef.nativeElement;
-            const content = el.getAttribute('data-tippy-note');
-            if (!content) return;
-
-            const instance = tippy(el, {
-                content,
-                placement: 'top',
-                arrow: true,
-                theme: 'translucent',
-                maxWidth: 320,
-                animation: 'shift-away',
-                appendTo: () => document.body,
-            });
-            this._tippyInstances.push(instance);
-        });
     }
 }

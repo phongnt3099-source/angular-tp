@@ -144,17 +144,22 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         (this.customer as any).familY_ID = null;
 
         if (id) {
-            this._customerService.cM_CUSTOMER_GetById(id).subscribe((result) => {
-                this.customer = result;
-                this.selectedCity = this.customer.cuS_CITY || '';
-                this.selectedWard = this.customer.cuS_WARD || '';
-                this.selectedNationality = this.customer.cuS_NATIONALITY || '';
-                if (result['cuS_DOB']) {
-                    (this.customer as any).cuS_DOB = new Date(result['cuS_DOB']);
-                }
-                this.checkDuplicatePhone(this.customer.cuS_PHONE, this.customer.cuS_ID);
-                this.refreshRelationList();
-                this.loadDropdowns();
+            this._customerService.cM_CUSTOMER_GetById(id).subscribe({
+                next: (result) => {
+                    this.customer = result;
+                    this.selectedCity = this.customer.cuS_CITY || '';
+                    this.selectedWard = this.customer.cuS_WARD || '';
+                    this.selectedNationality = this.customer.cuS_NATIONALITY || '';
+                    if (result['cuS_DOB']) {
+                        (this.customer as any).cuS_DOB = new Date(result['cuS_DOB']);
+                    }
+                    this.checkDuplicatePhone(this.customer.cuS_PHONE, this.customer.cuS_ID);
+                    this.refreshRelationList();
+                    this.loadDropdowns();
+                },
+                error: () => {
+                    this.isLoad = false;
+                },
             });
         } else {
             this.init();
@@ -1463,9 +1468,11 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     private loadDropdowns(): void {
         this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('PROVINCE', 'CITY_PROVINCE').subscribe(res => this.provinces = res);
         this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('NAT', 'NATIONALITY').subscribe(res => this.nationalities = res);
-        this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('WARD', this.customer.cuS_CITY).subscribe(res => {
-            this.wards = res;
-            this.isLoad = false;
-        });
+        this._commonLookupService
+            .cM_ALLCODE_DROPDOWNLIST('WARD', this.customer.cuS_CITY)
+            .pipe(finalize(() => (this.isLoad = false)))
+            .subscribe(res => {
+                this.wards = res;
+            });
     }
 }
