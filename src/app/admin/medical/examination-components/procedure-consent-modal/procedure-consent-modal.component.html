@@ -15,7 +15,7 @@
             <i class="fa-solid fa-file-contract text-icon-indigo fs-4"></i>
           </div>
           <div>
-            <h4 class="consent-title mb-1.5">
+            <h4 class="consent-title mb-2">
               {{ isBatchMode ? 'PHIẾU ĐỒNG Ý THỰC HIỆN CÁC CHỈ ĐỊNH THỦ THUẬT' : 'PHIẾU ĐỒNG Ý THỰC HIỆN THỦ THUẬT NHA
               KHOA' }}
             </h4>
@@ -388,7 +388,7 @@
 
               <!-- Tầng A: Nguy cơ thường gặp -->
               <div class="risk-section mb-4">
-                <div class="risk-section-title d-flex align-items-center gap-2 mb-2.5">
+                <div class="risk-section-title d-flex align-items-center gap-2 mb-3">
                   <span class="risk-tier-badge tier-a">A</span>
                   <span class="fw-black text-slate-dark text-uppercase">Nguy cơ thường gặp (Phản ứng sinh lý lành
                     tính)</span>
@@ -416,7 +416,7 @@
 
               <!-- Tầng B: Nguy cơ ít gặp nhưng nghiêm trọng -->
               <div class="risk-section mb-4">
-                <div class="risk-section-title d-flex align-items-center gap-2 mb-2.5">
+                <div class="risk-section-title d-flex align-items-center gap-2 mb-3">
                   <span class="risk-tier-badge tier-b">B</span>
                   <span class="fw-black text-crimson text-uppercase">Nguy cơ ít gặp nhưng nghiêm trọng (Cần theo dõi &
                     xử trí y khoa)</span>
@@ -444,7 +444,7 @@
 
               <!-- Tầng C: Nguy cơ đặc thù theo tiền sử bệnh nhân -->
               <div class="risk-section" *ngIf="patientSpecificRisks.length > 0">
-                <div class="risk-section-title d-flex align-items-center gap-2 mb-2.5">
+                <div class="risk-section-title d-flex align-items-center gap-2 mb-3">
                   <span class="risk-tier-badge tier-c">C</span>
                   <span class="fw-black text-amber-dark text-uppercase">Nguy cơ đặc thù theo tiền sử bệnh nền</span>
                 </div>
@@ -477,11 +477,11 @@
           <div>
             <div class="text-muted fw-bold small text-uppercase mb-1">Trạng thái tư vấn chuyên môn</div>
             <div class="fs-6 fw-black text-emerald" *ngIf="consentData.isDoctorVerified">
-              <i class="fa-solid fa-circle-check me-1.5"></i>Bác sĩ đã xác nhận lúc {{ consentData.doctorVerifiedAt |
+              <i class="fa-solid fa-circle-check me-2"></i>Bác sĩ đã xác nhận lúc {{ consentData.doctorVerifiedAt |
               date: 'dd/MM/yyyy HH:mm' }}
             </div>
             <div class="fs-6 fw-black text-amber-dark" *ngIf="!consentData.isDoctorVerified">
-              <i class="fa-solid fa-clock me-1.5"></i>Chưa xác nhận tư vấn (Đang ở bước chuẩn bị)
+              <i class="fa-solid fa-clock me-2"></i>Chưa xác nhận tư vấn (Đang ở bước chuẩn bị)
             </div>
           </div>
 
@@ -604,10 +604,10 @@
                   Đã ký trước đó: {{ signedBatchItems.length }}
                 </span>
               </div>
-              <div class="d-flex flex-wrap gap-2.5" *ngIf="getSelectedBatchItems().length > 0">
+              <div class="d-flex flex-wrap gap-3" *ngIf="getSelectedBatchItems().length > 0">
                 <div *ngFor="let item of getSelectedBatchItems()" class="luxury-procedure-chip">
                   <div class="fw-black text-slate-dark fs-6">{{ item.srV_NAME }}</div>
-                  <div class="small fw-bold text-icon-indigo mt-0.5" *ngIf="item.tD_TOOTH_NUMBER">
+                  <div class="small fw-bold text-icon-indigo mt-1" *ngIf="item.tD_TOOTH_NUMBER">
                     Răng số: {{ item.tD_TOOTH_NUMBER }}
                   </div>
                 </div>
@@ -742,7 +742,7 @@
                     <div class="small fw-bold text-muted text-uppercase">Bác sĩ phụ trách tư vấn</div>
                     <div class="fs-6 fw-black text-slate-dark">BS. {{ consentData.doctorName }} (Mã: {{
                       consentData.doctorCode }})</div>
-                    <div class="text-emerald fw-bold small mt-0.5" *ngIf="consentData.isDoctorVerified">
+                    <div class="text-emerald fw-bold small mt-1" *ngIf="consentData.isDoctorVerified">
                       <i class="fa-solid fa-check me-1"></i>Đã phê duyệt nội dung tư vấn
                     </div>
                   </div>
@@ -764,19 +764,19 @@
           <!-- FOOTER ACTION CỦA TABLET -->
           <div class="ultimate-card-footer d-flex flex-wrap justify-content-between align-items-center gap-3">
             <!-- Nút Từ chối -->
-            <button type="button" class="btn-luxury-action btn-luxury-delete py-2.5 px-4" *ngIf="!consentData.isLocked"
+            <button type="button" class="btn-luxury-action btn-luxury-delete py-2 px-4" *ngIf="!consentData.isLocked"
               (click)="openRefusalDialog()">
               <span class="btn-luxury-icon-wrapper"><i class="fa-solid fa-ban"></i></span>
               <span>Từ chối thực hiện</span>
             </button>
             <div *ngIf="consentData.isLocked"></div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2.5">
-              <button type="button" class="btn-luxury-action py-2.5 px-4" (click)="onCloseModal()">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button type="button" class="btn-luxury-action py-2 px-4" (click)="onCloseModal()">
                 Đóng
               </button>
 
-              <button type="button" class="btn-luxury-action btn-luxury-print py-2.5 px-4"
+              <button type="button" class="btn-luxury-action btn-luxury-print py-2 px-4"
                 *ngIf="consentData.status === 'SIGNED'" [disabled]="isDownloading || isPdfGenerating"
                 (click)="printConsentDocument()">
                 <span
@@ -841,7 +841,7 @@
         placeholder="Nhập lý do chi tiết..."></textarea>
     </div>
 
-    <div class="d-flex justify-content-end gap-2.5">
+    <div class="d-flex justify-content-end gap-3">
       <button type="button" class="btn-luxury-action px-4" (click)="closeRefusalDialog()">
         Hủy bỏ
       </button>
@@ -911,7 +911,7 @@
           </div>
           <div class="fw-bold text-dark mb-1">Mã QR đã hết hiệu lực</div>
           <div class="small text-muted mb-3">Phiên bảo mật 5 phút đã kết thúc</div>
-          <button type="button" class="btn-luxury-primary py-2 px-3.5 small d-inline-flex align-items-center gap-2"
+          <button type="button" class="btn-luxury-primary py-2 px-3 small d-inline-flex align-items-center gap-2"
             (click)="openQrCodeModal()">
             <i class="fa-solid fa-arrows-rotate"></i>
             <span>Tạo mã mới</span>

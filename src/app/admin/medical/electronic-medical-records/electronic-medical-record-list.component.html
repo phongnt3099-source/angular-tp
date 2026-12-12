@@ -296,7 +296,8 @@
                                     {{ filterInput && (dataTable.first ?? 0) + i + 1 }}
                                 </td>
                                 <td style="text-align: center">
-                                    <span class="badge-code font-monospace">#{{ record.exM_CODE || record.code }}</span>
+                                    <span class="badge-code font-monospace">#{{ record.recorD_ID || record.code
+                                        }}</span>
                                 </td>
                                 <td style="text-align: center">
                                     <div class="patient-profile-cell">
@@ -479,7 +480,7 @@
 
             <!-- Nếu đã có hoá đơn trên BKAV -->
             <ng-container *ngIf="actionRecord.bkaV_INVOICE_STATUS && actionRecord.bkaV_INVOICE_STATUS > 0">
-                <li>
+                <!-- <li>
                     <button type="button" role="menuitem" class="emr-menu-action"
                         (click)="viewInvoiceOnline(actionRecord); closeActionMenu()">
                         <span class="emr-menu-icon tone-sky">
@@ -491,7 +492,7 @@
                         </span>
                         <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
                     </button>
-                </li>
+                </li> -->
                 <li>
                     <button type="button" role="menuitem" class="emr-menu-action"
                         (click)="downloadInvoicePdf(actionRecord); closeActionMenu()">
@@ -505,7 +506,7 @@
                         <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
                     </button>
                 </li>
-                <li>
+                <li *ngIf="actionRecord.bkaV_INVOICE_STATUS === 2 ">
                     <button type="button" role="menuitem" class="emr-menu-action"
                         (click)="syncInvoiceStatus(actionRecord); closeActionMenu()">
                         <span class="emr-menu-icon tone-indigo">
@@ -518,7 +519,7 @@
                         <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
                     </button>
                 </li>
-                <li *ngIf="actionRecord.bkaV_INVOICE_STATUS === 2 || actionRecord.bkaV_INVOICE_STATUS === '2'">
+                <!-- <li *ngIf="actionRecord.bkaV_INVOICE_STATUS === 2 || actionRecord.bkaV_INVOICE_STATUS === '2'">
                     <button type="button" role="menuitem" class="emr-menu-action" disabled="false"
                         (click)="publishInvoice(actionRecord); closeActionMenu()">
                         <span class="emr-menu-icon tone-emerald">
@@ -530,7 +531,7 @@
                         </span>
                         <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
                     </button>
-                </li>
+                </li> -->
                 <!-- Xóa hoá đơn điện tử (Áp dụng khi trạng thái là Draft hoặc Created) -->
                 <li *ngIf="canDeleteInvoice(actionRecord?.bkaV_INVOICE_STATUS)">
                     <button type="button" role="menuitem" class="emr-menu-action"
@@ -541,19 +542,6 @@
                         <span class="emr-menu-action-copy">
                             <strong class="text-danger">{{ 'Xóa hoá đơn điện tử' | localize }}</strong>
                             <small>{{ 'Xóa hóa đơn nháp/chưa phát hành' | localize }}</small>
-                        </span>
-                        <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
-                    </button>
-                </li>
-                <li *ngIf="actionRecord.bkaV_INVOICE_STATUS === 2 || actionRecord.bkaV_INVOICE_STATUS === '2'">
-                    <button type="button" role="menuitem" class="emr-menu-action"
-                        (click)="openCancelInvoiceModal(actionRecord); closeActionMenu()">
-                        <span class="emr-menu-icon tone-rose">
-                            <i class="fa-solid fa-ban" style="color: #dc2626"></i>
-                        </span>
-                        <span class="emr-menu-action-copy">
-                            <strong class="text-danger">{{ 'Hủy hoá đơn điện tử' | localize }}</strong>
-                            <small>{{ 'Hủy HĐĐT trên BKAV' | localize }}</small>
                         </span>
                         <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
                     </button>
@@ -643,51 +631,65 @@
     </div>
 
     <!-- Modal Xác nhận Xóa hoá đơn điện tử BKAV từ danh sách -->
-    <div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showDeleteModal"
-        style="background: rgba(0, 0, 0, 0.55); z-index: 1100;">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg rounded-3">
-                <div class="modal-header border-bottom py-3 bg-light">
-                    <h5 class="modal-title fw-bold text-danger d-flex align-items-center mb-0">
-                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
-                        {{ 'Xóa hoá đơn điện tử' | localize }}
-                    </h5>
-                    <button type="button" class="btn-close" (click)="closeDeleteModal()"
-                        [disabled]="isDeleteProcessing"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="rounded-circle bg-danger-subtle text-danger p-3 d-flex align-items-center justify-content-center flex-shrink-0"
-                            style="width: 48px; height: 48px;">
-                            <i class="fa-regular fa-trash-can fs-4"></i>
+    <div class="modal fade show d-block emr-delete-backdrop" tabindex="-1" role="dialog" *ngIf="showDeleteModal"
+        (click)="closeDeleteModal()">
+        <div class="modal-dialog modal-dialog-centered emr-delete-dialog" role="document"
+            (click)="$event.stopPropagation()">
+            <div class="modal-content emr-delete-content">
+                <div class="emr-delete-header">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="emr-delete-icon-box">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
                         </div>
-                        <div>
-                            <p class="text-dark fw-medium mb-1 fs-6">
-                                {{ 'Thao tác này sẽ xóa hóa đơn khỏi hệ thống BKAV e-Invoice và không thể hoàn tác. Bạn
-                                có chắc chắn muốn xóa?' | localize }}
-                            </p>
-                            <small class="text-muted"
+                        <div class="min-w-0">
+                            <h5 class="emr-delete-title mb-0">
+                                {{ 'Xóa hoá đơn điện tử BKAV' | localize }}
+                            </h5>
+                            <div class="emr-delete-subtitle"
                                 *ngIf="selectedDeleteRecord?.recorD_ID || selectedDeleteRecord?.code">
-                                {{ 'Hồ sơ bệnh án:' | localize }}
-                                <strong class="font-monospace text-dark">#{{ selectedDeleteRecord?.recorD_ID ||
-                                    selectedDeleteRecord?.code }}</strong>
-                                <span *ngIf="selectedDeleteRecord?.customeR_NAME || selectedDeleteRecord?.patientName">
-                                    — {{ selectedDeleteRecord?.customeR_NAME || selectedDeleteRecord?.patientName }}
+                                <span class="emr-delete-code-pill font-monospace">
+                                    #{{ selectedDeleteRecord?.exM_CODE || selectedDeleteRecord?.code }}
                                 </span>
-                            </small>
+                                <span class="text-truncate"
+                                    *ngIf="selectedDeleteRecord?.customeR_NAME || selectedDeleteRecord?.patientName">
+                                    • {{ selectedDeleteRecord?.customeR_NAME || selectedDeleteRecord?.patientName }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="emr-delete-close-btn" (click)="closeDeleteModal()"
+                        [disabled]="isDeleteProcessing" [attr.aria-label]="'Close' | localize">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="emr-delete-body">
+                    <div class="emr-delete-warning-box">
+                        <div class="emr-delete-warn-orb">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="emr-delete-warn-heading">
+                                {{ 'Xác nhận thao tác không thể hoàn tác' | localize }}
+                            </div>
+                            <p class="emr-delete-warn-desc mb-0">
+                                {{ 'Thao tác này sẽ xóa hóa đơn khỏi hệ thống BKAV e-Invoice và không thể hoàn tác. Bạn
+                                có chắc chắn muốn tiếp tục?' | localize }}
+                            </p>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top py-2 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm" (click)="closeDeleteModal()"
+
+                <div class="emr-delete-footer">
+                    <button type="button" class="btn emr-btn-cancel" (click)="closeDeleteModal()"
                         [disabled]="isDeleteProcessing">
                         {{ 'Đóng' | localize }}
                     </button>
-                    <button type="button" class="btn btn-danger btn-sm px-3 fw-bold" (click)="confirmDeleteInvoice()"
+                    <button type="button" class="btn emr-btn-danger" (click)="confirmDeleteInvoice()"
                         [disabled]="isDeleteProcessing">
-                        <i class="fa-solid fa-spinner fa-spin me-1" *ngIf="isDeleteProcessing"></i>
-                        <i class="fa-regular fa-trash-can me-1" *ngIf="!isDeleteProcessing"></i>
-                        {{ 'Xác nhận xóa' | localize }}
+                        <i class="fa-solid fa-spinner fa-spin me-2" *ngIf="isDeleteProcessing"></i>
+                        <i class="fa-regular fa-trash-can me-2" *ngIf="!isDeleteProcessing"></i>
+                        <span>{{ isDeleteProcessing ? ('Đang xóa...' | localize) : ('Xác nhận xóa' | localize) }}</span>
                     </button>
                 </div>
             </div>
@@ -698,31 +700,22 @@
     <!-- ===================================================== -->
     <!-- Modal Cấu hình Tạo hoá đơn đơn lẻ (Single Invoice)    -->
     <!-- ===================================================== -->
-    <app-bkav-invoice-config-modal
-        [visible]="showCreateInvoiceModal"
-        mode="single"
-        [processing]="isInvoiceProcessing"
+    <app-bkav-invoice-config-modal [visible]="showCreateInvoiceModal" mode="single" [processing]="isInvoiceProcessing"
         [recordCode]="selectedRecordForInvoice?.recorD_ID || selectedRecordForInvoice?.code || ''"
         [patientName]="selectedRecordDetail?.customer?.cuS_NAME || selectedRecordDetail?.examination?.patienT_NAME || invoiceOptions.buyerName || ''"
-        [options]="invoiceOptions"
-        [recordDetails]="selectedRecordDetail?.recordDetails || []"
-        [totalAmount]="invoiceTotalAmount || 0"
-        (onClose)="closeCreateInvoiceModal()"
+        [options]="invoiceOptions" [recordDetails]="selectedRecordDetail?.recordDetails || []"
+        [totalAmount]="invoiceTotalAmount || 0" (onClose)="closeCreateInvoiceModal()"
         (onConfirm)="confirmCreateInvoice()">
     </app-bkav-invoice-config-modal>
 
     <!-- ===================================================== -->
     <!-- Modal Cấu hình Tạo hoá đơn hàng loạt (Batch Invoice) -->
     <!-- ===================================================== -->
-    <app-bkav-invoice-config-modal
-        [visible]="showBatchInvoiceModal"
-        mode="batch"
-        [processing]="batchInvoiceProcessing"
-        [selectedCount]="selectedRecords?.length || 0"
-        [options]="batchInvoiceOptions"
-        (onClose)="closeBatchInvoiceModal()"
-        (onConfirm)="confirmBatchCreateInvoice()">
+    <app-bkav-invoice-config-modal [visible]="showBatchInvoiceModal" mode="batch" [processing]="batchInvoiceProcessing"
+        [selectedCount]="selectedRecords?.length || 0" [options]="batchInvoiceOptions"
+        (onClose)="closeBatchInvoiceModal()" (onConfirm)="confirmBatchCreateInvoice()">
     </app-bkav-invoice-config-modal>
 
-    <app-return-record-to-exam-modal #returnExamModal (returned)="onExamReturned($event)"></app-return-record-to-exam-modal>
+    <app-return-record-to-exam-modal #returnExamModal
+        (returned)="onExamReturned($event)"></app-return-record-to-exam-modal>
 </div>

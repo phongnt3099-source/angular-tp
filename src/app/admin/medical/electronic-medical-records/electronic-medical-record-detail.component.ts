@@ -11,7 +11,7 @@ import {
     InvoiceSendOptions,
     SigningStatus,
     ToothConditionCode,
-} from './mock-data';
+} from './electronic-medical-record.types';
 import {
     BkavCancelInvoiceInput,
     BkavCreateInvoiceInput,

@@ -1661,6 +1661,8 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
     this.stopAllPdfTimers();
     if (!docIds || docIds.length === 0) return;
 
+    let notInCacheGraceCount = 0;
+
     // Hàm xử lý 1 nhịp kiểm tra Cache
     const checkCacheOnce = async () => {
       if (!this.isVisible) {
@@ -1673,6 +1675,7 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
 
         switch (res?.overallStatus) {
           case 'PROCESSING':
+            notInCacheGraceCount = 0;
             // Vẫn đang chạy trong Hangfire -> Đảm bảo thanh process đang bật và tiếp tục poll
             if (!this.isPdfProcessVisible) {
               this.showPdfProcessingBar();
@@ -1703,6 +1706,11 @@ export class ProcedureConsentModalComponent extends AppComponentBase implements 
 
           case 'NOT_IN_CACHE':
           default:
+            // Nếu vừa mới ký xong (!isInitialOpenCheck), cho phép chờ tối đa 2 nhịp (4s) phòng trường hợp Job chưa kịp ghi Cache
+            if (!isInitialOpenCheck && notInCacheGraceCount < 2) {
+              notInCacheGraceCount++;
+              break;
+            }
             // KHÔNG CÓ TRONG CACHE -> NGỪNG HOÀN TOÀN POLLING -> GỌI DB 1 LẦN DUY NHẤT
             this.stopAllPdfTimers();
             await this.fallbackVerifyFromDatabase(docIds, isInitialOpenCheck);

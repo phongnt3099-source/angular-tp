@@ -12152,6 +12152,306 @@ export class MedConsentServiceProxy {
     }
 
     /**
+     * @param filter (optional) 
+     * @param riskCategory (optional) 
+     * @param riskSeverity (optional) 
+     * @param srvTypeId (optional) 
+     * @param isActive (optional) 
+     * @return Success
+     */
+    getProcedureRisks(filter: string | undefined, riskCategory: string | undefined, riskSeverity: string | undefined, srvTypeId: string | undefined, isActive: boolean | undefined): Observable<ProcedureRiskConfigDto[]> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/GetProcedureRisks?";
+        if (filter === null)
+            throw new Error("The parameter 'filter' cannot be null.");
+        else if (filter !== undefined)
+            url_ += "Filter=" + encodeURIComponent("" + filter) + "&";
+        if (riskCategory === null)
+            throw new Error("The parameter 'riskCategory' cannot be null.");
+        else if (riskCategory !== undefined)
+            url_ += "RiskCategory=" + encodeURIComponent("" + riskCategory) + "&";
+        if (riskSeverity === null)
+            throw new Error("The parameter 'riskSeverity' cannot be null.");
+        else if (riskSeverity !== undefined)
+            url_ += "RiskSeverity=" + encodeURIComponent("" + riskSeverity) + "&";
+        if (srvTypeId === null)
+            throw new Error("The parameter 'srvTypeId' cannot be null.");
+        else if (srvTypeId !== undefined)
+            url_ += "SrvTypeId=" + encodeURIComponent("" + srvTypeId) + "&";
+        if (isActive === null)
+            throw new Error("The parameter 'isActive' cannot be null.");
+        else if (isActive !== undefined)
+            url_ += "IsActive=" + encodeURIComponent("" + isActive) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetProcedureRisks(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetProcedureRisks(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ProcedureRiskConfigDto[]>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ProcedureRiskConfigDto[]>;
+        }));
+    }
+
+    protected processGetProcedureRisks(response: HttpResponseBase): Observable<ProcedureRiskConfigDto[]> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ProcedureRiskConfigDto.fromJS(item));
+            }
+            else {
+                result200 = <any>null;
+            }
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param riskId (optional) 
+     * @return Success
+     */
+    getProcedureRiskById(riskId: string | undefined): Observable<ProcedureRiskConfigDto> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/GetProcedureRiskById?";
+        if (riskId === null)
+            throw new Error("The parameter 'riskId' cannot be null.");
+        else if (riskId !== undefined)
+            url_ += "riskId=" + encodeURIComponent("" + riskId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("get", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processGetProcedureRiskById(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processGetProcedureRiskById(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ProcedureRiskConfigDto>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ProcedureRiskConfigDto>;
+        }));
+    }
+
+    protected processGetProcedureRiskById(response: HttpResponseBase): Observable<ProcedureRiskConfigDto> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProcedureRiskConfigDto.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    createProcedureRisk(body: CreateOrUpdateProcedureRiskInput | undefined): Observable<string> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/CreateProcedureRisk";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "text/plain"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCreateProcedureRisk(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCreateProcedureRisk(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<string>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<string>;
+        }));
+    }
+
+    protected processCreateProcedureRisk(response: HttpResponseBase): Observable<string> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result200 = resultData200 !== undefined ? resultData200 : <any>null;
+    
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    updateProcedureRisk(body: CreateOrUpdateProcedureRiskInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/UpdateProcedureRisk";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("put", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUpdateProcedureRisk(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUpdateProcedureRisk(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUpdateProcedureRisk(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @param riskId (optional) 
+     * @return Success
+     */
+    deleteProcedureRisk(riskId: string | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/MedConsent/DeleteProcedureRisk?";
+        if (riskId === null)
+            throw new Error("The parameter 'riskId' cannot be null.");
+        else if (riskId !== undefined)
+            url_ += "riskId=" + encodeURIComponent("" + riskId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+            })
+        };
+
+        return this.http.request("delete", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processDeleteProcedureRisk(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processDeleteProcedureRisk(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processDeleteProcedureRisk(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
      * @param body (optional) 
      * @return Success
      */
@@ -28902,6 +29202,94 @@ export interface ICreateOrUpdateLanguageInput {
     language: ApplicationLanguageEditDto;
 }
 
+export class CreateOrUpdateProcedureRiskInput implements ICreateOrUpdateProcedureRiskInput {
+    riskId!: string | undefined;
+    srvTypeId!: string | undefined;
+    srvId!: string | undefined;
+    groupId!: string | undefined;
+    keywords!: string | undefined;
+    customerFlagName!: string | undefined;
+    riskCategory!: string | undefined;
+    riskSeverity!: string | undefined;
+    riskTitle!: string | undefined;
+    riskDescription!: string | undefined;
+    isMandatory!: boolean;
+    isAutoChecked!: boolean;
+    isActive!: boolean;
+    lstOdr!: number;
+
+    constructor(data?: ICreateOrUpdateProcedureRiskInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.riskId = _data["riskId"];
+            this.srvTypeId = _data["srvTypeId"];
+            this.srvId = _data["srvId"];
+            this.groupId = _data["groupId"];
+            this.keywords = _data["keywords"];
+            this.customerFlagName = _data["customerFlagName"];
+            this.riskCategory = _data["riskCategory"];
+            this.riskSeverity = _data["riskSeverity"];
+            this.riskTitle = _data["riskTitle"];
+            this.riskDescription = _data["riskDescription"];
+            this.isMandatory = _data["isMandatory"];
+            this.isAutoChecked = _data["isAutoChecked"];
+            this.isActive = _data["isActive"];
+            this.lstOdr = _data["lstOdr"];
+        }
+    }
+
+    static fromJS(data: any): CreateOrUpdateProcedureRiskInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateOrUpdateProcedureRiskInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["riskId"] = this.riskId;
+        data["srvTypeId"] = this.srvTypeId;
+        data["srvId"] = this.srvId;
+        data["groupId"] = this.groupId;
+        data["keywords"] = this.keywords;
+        data["customerFlagName"] = this.customerFlagName;
+        data["riskCategory"] = this.riskCategory;
+        data["riskSeverity"] = this.riskSeverity;
+        data["riskTitle"] = this.riskTitle;
+        data["riskDescription"] = this.riskDescription;
+        data["isMandatory"] = this.isMandatory;
+        data["isAutoChecked"] = this.isAutoChecked;
+        data["isActive"] = this.isActive;
+        data["lstOdr"] = this.lstOdr;
+        return data;
+    }
+}
+
+export interface ICreateOrUpdateProcedureRiskInput {
+    riskId: string | undefined;
+    srvTypeId: string | undefined;
+    srvId: string | undefined;
+    groupId: string | undefined;
+    keywords: string | undefined;
+    customerFlagName: string | undefined;
+    riskCategory: string | undefined;
+    riskSeverity: string | undefined;
+    riskTitle: string | undefined;
+    riskDescription: string | undefined;
+    isMandatory: boolean;
+    isAutoChecked: boolean;
+    isActive: boolean;
+    lstOdr: number;
+}
+
 export class CreateOrUpdateRoleInput implements ICreateOrUpdateRoleInput {
     role!: RoleEditDto;
     grantedPermissionNames!: string[];
@@ -41253,6 +41641,114 @@ export interface IProcedureDetailSignItem {
     procedureName: string | undefined;
     relevantTeeth: string | undefined;
     documentContent: string | undefined;
+}
+
+export class ProcedureRiskConfigDto implements IProcedureRiskConfigDto {
+    riskId!: string;
+    tenantId!: number | undefined;
+    srvTypeId!: string | undefined;
+    srvId!: string | undefined;
+    groupId!: string | undefined;
+    keywords!: string | undefined;
+    customerFlagName!: string | undefined;
+    riskCategory!: string | undefined;
+    riskSeverity!: string | undefined;
+    riskTitle!: string | undefined;
+    riskDescription!: string | undefined;
+    isMandatory!: boolean;
+    isAutoChecked!: boolean;
+    isActive!: boolean;
+    lstOdr!: number;
+    createDt!: DateTime | undefined;
+    makerId!: string | undefined;
+    srvTypeName!: string | undefined;
+    srvName!: string | undefined;
+
+    constructor(data?: IProcedureRiskConfigDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.riskId = _data["riskId"];
+            this.tenantId = _data["tenantId"];
+            this.srvTypeId = _data["srvTypeId"];
+            this.srvId = _data["srvId"];
+            this.groupId = _data["groupId"];
+            this.keywords = _data["keywords"];
+            this.customerFlagName = _data["customerFlagName"];
+            this.riskCategory = _data["riskCategory"];
+            this.riskSeverity = _data["riskSeverity"];
+            this.riskTitle = _data["riskTitle"];
+            this.riskDescription = _data["riskDescription"];
+            this.isMandatory = _data["isMandatory"];
+            this.isAutoChecked = _data["isAutoChecked"];
+            this.isActive = _data["isActive"];
+            this.lstOdr = _data["lstOdr"];
+            this.createDt = _data["createDt"] ? DateTime.fromISO(_data["createDt"].toString()) : <any>undefined;
+            this.makerId = _data["makerId"];
+            this.srvTypeName = _data["srvTypeName"];
+            this.srvName = _data["srvName"];
+        }
+    }
+
+    static fromJS(data: any): ProcedureRiskConfigDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProcedureRiskConfigDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["riskId"] = this.riskId;
+        data["tenantId"] = this.tenantId;
+        data["srvTypeId"] = this.srvTypeId;
+        data["srvId"] = this.srvId;
+        data["groupId"] = this.groupId;
+        data["keywords"] = this.keywords;
+        data["customerFlagName"] = this.customerFlagName;
+        data["riskCategory"] = this.riskCategory;
+        data["riskSeverity"] = this.riskSeverity;
+        data["riskTitle"] = this.riskTitle;
+        data["riskDescription"] = this.riskDescription;
+        data["isMandatory"] = this.isMandatory;
+        data["isAutoChecked"] = this.isAutoChecked;
+        data["isActive"] = this.isActive;
+        data["lstOdr"] = this.lstOdr;
+        data["createDt"] = this.createDt ? this.createDt.toString() : <any>undefined;
+        data["makerId"] = this.makerId;
+        data["srvTypeName"] = this.srvTypeName;
+        data["srvName"] = this.srvName;
+        return data;
+    }
+}
+
+export interface IProcedureRiskConfigDto {
+    riskId: string;
+    tenantId: number | undefined;
+    srvTypeId: string | undefined;
+    srvId: string | undefined;
+    groupId: string | undefined;
+    keywords: string | undefined;
+    customerFlagName: string | undefined;
+    riskCategory: string | undefined;
+    riskSeverity: string | undefined;
+    riskTitle: string | undefined;
+    riskDescription: string | undefined;
+    isMandatory: boolean;
+    isAutoChecked: boolean;
+    isActive: boolean;
+    lstOdr: number;
+    createDt: DateTime | undefined;
+    makerId: string | undefined;
+    srvTypeName: string | undefined;
+    srvName: string | undefined;
 }
 
 export class ProcedureRiskDto implements IProcedureRiskDto {

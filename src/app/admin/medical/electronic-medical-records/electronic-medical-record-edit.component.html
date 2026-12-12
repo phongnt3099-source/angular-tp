@@ -588,7 +588,8 @@
                                 <div class="no-print">
                                     <app-dropdown [dataList]="dentalIcd10List" labelField="displaY_TEXT"
                                         valueField="icD10_CODE" [placeholder]="'Chọn nhanh mã ICD-10 RHM...' | localize"
-                                        [disable]="isReadOnly" [(selectedValue)]="recordDraft.icD10_CODE"
+                                        [disable]="isReadOnly" [useFixedPanel]="true"
+                                        [(selectedValue)]="recordDraft.icD10_CODE"
                                         (selectedValueChange)="onSelectIcd10Preset($event)">
                                     </app-dropdown>
                                 </div>

@@ -8,11 +8,14 @@ import { Subscription } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { DateTime } from 'luxon';
 import {
+    BatchCreateInvoiceOptions,
+    BatchInvoiceProgress,
     ElectronicMedicalRecord,
+    InvoiceSendOptions,
     SigningStatus,
     MOCK_DEPARTMENTS,
-} from './mock-data';
-import { ElectronicMedicalRecordDetailComponent, InvoiceSendOptions } from './electronic-medical-record-detail.component';
+} from './electronic-medical-record.types';
+import { ElectronicMedicalRecordDetailComponent } from './electronic-medical-record-detail.component';
 import { EmrPendingBadgeService } from '@app/shared/layout/nav/emr-pending-badge.service';
 import {
     BatchCreateInvoiceRequest,
@@ -28,33 +31,6 @@ import {
     MED_RECORD_DRAFT_ENTITY,
 } from '@shared/service-proxies/service-proxies';
 import { ReturnRecordToExamModalComponent } from './return-record-to-exam-modal.component';
-
-export interface BatchCreateInvoiceOptions {
-    invoiceDate: string;
-    invoiceType: 'consumer' | 'company' | string;
-    payMethodID: number;
-    receiveTypeID: number;
-    isSendEmail: boolean;
-    receiverEmail?: string | null;
-    isSendSms: boolean;
-    receiverMobile?: string | null;
-    note?: string | null;
-    companyUnitName?: string | null;
-    companyTaxCode?: string | null;
-    companyAddress?: string | null;
-    buyerName?: string | null;
-    buyerTaxCode?: string | null;
-    buyerAddress?: string | null;
-}
-
-export interface BatchInvoiceProgress {
-    processed: number;
-    total: number;
-    percent: number;
-    succeeded: number;
-    failed: number;
-    message?: string;
-}
 
 @Component({
     templateUrl: './electronic-medical-record-list.component.html',
@@ -555,10 +531,10 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
         if (!code) return;
 
         // Nếu đã có hoá đơn ở trạng thái Created (2) -> Hỏi phát hành & ký số
-        if (record.bkaV_INVOICE_STATUS === 2 || record.invoiceStatus === 2) {
-            this.publishInvoice(record, event);
-            return;
-        }
+        // if (record.bkaV_INVOICE_STATUS === 2 || record.invoiceStatus === 2) {
+        //     this.publishInvoice(record, event);
+        //     return;
+        // }
 
         // Nếu đã phát hành / ký số thành công
         if (record.bkaV_INVOICE_STATUS === 3 || record.invoiceStatus === 3) {
@@ -657,7 +633,7 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
                         receiverEmail: email,
                         isSendSms: false,
                         receiverMobile: phone,
-                        note: `Hoá đơn dịch vụ nha khoa`,
+                        note: `Hoá đơn dịch vụ nha khoa theo hồ sơ`,
                     };
 
                     this.showCreateInvoiceModal = true;
@@ -897,48 +873,48 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
     /**
      * Phát hành hoá đơn điện tử
      */
-    publishInvoice(record: any, event?: Event): void {
-        event?.stopPropagation();
-        const code = record.recorD_ID || record.code;
-        if (!code) return;
+    // publishInvoice(record: any, event?: Event): void {
+    //     event?.stopPropagation();
+    //     const code = record.recorD_ID || record.code;
+    //     if (!code) return;
 
-        this.message.confirm(
-            this.l(`Bạn có chắc chắn muốn phát hành hoá đơn điện tử cho hồ sơ #${code} không?`),
-            this.l('Phát hành hoá đơn điện tử'),
-            (isConfirmed) => {
-                if (!isConfirmed) return;
+    //     this.message.confirm(
+    //         this.l(`Bạn có chắc chắn muốn phát hành hoá đơn điện tử cho hồ sơ #${code} không?`),
+    //         this.l('Phát hành hoá đơn điện tử'),
+    //         (isConfirmed) => {
+    //             if (!isConfirmed) return;
 
-                this.primengTableHelper.showLoadingIndicator();
-                this._invoiceService
-                    .getList(code, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, 0, 1)
-                    .subscribe({
-                        next: (res) => {
-                            if (res && res.items && res.items.length > 0 && res.items[0].id) {
-                                this._invoiceService
-                                    .publish(res.items[0].id)
-                                    .pipe(finalize(() => this.primengTableHelper.hideLoadingIndicator()))
-                                    .subscribe({
-                                        next: () => {
-                                            this.notify.success(this.l('Phát hành hoá đơn điện tử BKAV thành công!'));
-                                            this.refreshList();
-                                        },
-                                        error: (err) => {
-                                            console.error('[EMR Invoice] Publish error:', err);
-                                        },
-                                    });
-                            } else {
-                                this.primengTableHelper.hideLoadingIndicator();
-                                this.notify.warn(this.l('Không tìm thấy hoá đơn để phát hành'));
-                            }
-                        },
-                        error: (err) => {
-                            this.primengTableHelper.hideLoadingIndicator();
-                            console.error('[EMR Invoice] GetList error:', err);
-                        },
-                    });
-            }
-        );
-    }
+    //             this.primengTableHelper.showLoadingIndicator();
+    //             this._invoiceService
+    //                 .getList(code, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, 0, 1)
+    //                 .subscribe({
+    //                     next: (res) => {
+    //                         if (res && res.items && res.items.length > 0 && res.items[0].id) {
+    //                             this._invoiceService
+    //                                 .publish(res.items[0].id)
+    //                                 .pipe(finalize(() => this.primengTableHelper.hideLoadingIndicator()))
+    //                                 .subscribe({
+    //                                     next: () => {
+    //                                         this.notify.success(this.l('Phát hành hoá đơn điện tử BKAV thành công!'));
+    //                                         this.refreshList();
+    //                                     },
+    //                                     error: (err) => {
+    //                                         console.error('[EMR Invoice] Publish error:', err);
+    //                                     },
+    //                                 });
+    //                         } else {
+    //                             this.primengTableHelper.hideLoadingIndicator();
+    //                             this.notify.warn(this.l('Không tìm thấy hoá đơn để phát hành'));
+    //                         }
+    //                     },
+    //                     error: (err) => {
+    //                         this.primengTableHelper.hideLoadingIndicator();
+    //                         console.error('[EMR Invoice] GetList error:', err);
+    //                     },
+    //                 });
+    //         }
+    //     );
+    // }
 
     /**
      * Hủy hoá đơn điện tử

@@ -1,4 +1,6 @@
 
+import { IBatchInvoiceOptions } from '@shared/service-proxies/service-proxies';
+
 export enum SigningStatus {
     Unsigned = 'N', // Chưa ký
     Pending = 'P', // Chờ ký
@@ -112,6 +114,29 @@ export interface InvoiceSendOptions {
     receiverMobile: string;
     note: string;
     autoPublish?: boolean;
+}
+
+
+export interface BatchCreateInvoiceOptions extends Omit<IBatchInvoiceOptions, 'invoiceDate' | 'invoiceType'> {
+    invoiceDate: string; // YYYY-MM-DD
+    invoiceType: 'consumer' | 'personal' | 'individual' | 'company';
+    receiverEmail?: string | null;
+    receiverMobile?: string | null;
+    buyerName?: string | null;
+    buyerTaxCode?: string | null;
+    buyerAddress?: string | null;
+}
+
+export type BkavInvoiceConfigOptions = Partial<InvoiceSendOptions> & Partial<BatchCreateInvoiceOptions>;
+
+
+export interface BatchInvoiceProgress {
+    processed: number;
+    total: number;
+    percent: number;
+    succeeded: number;
+    failed: number;
+    message?: string;
 }
 
 export type ToothConditionCode = 'normal' | 'caries' | 'filled' | 'endo' | 'crown' | 'implant' | 'missing';

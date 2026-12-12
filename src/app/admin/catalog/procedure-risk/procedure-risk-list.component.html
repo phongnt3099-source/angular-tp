@@ -1,0 +1,298 @@
+<div [@routerTransition]>
+    <app-header
+        [title]="'Danh mục Nguy cơ & Tai biến' | localize"
+        [buttonText]="'Thêm mới' | localize"
+        class="d-block mb-5"
+        [permission]="'Pages.Common.ProcedureRisk.Create' | permission"
+        (addClicked)="openCreateModal()"
+    ></app-header>
+
+    <div class="risk-page-container">
+        <div class="risk-surface-card" [busyIf]="loading">
+            <!-- Bộ lọc tìm kiếm -->
+            <div class="risk-filter-bar">
+                <div class="risk-search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input
+                        type="text"
+                        class="risk-search-input"
+                        [(ngModel)]="filterText"
+                        (input)="applyFilters()"
+                        [placeholder]="'Tìm tiêu đề, mô tả, từ khóa, mã nhóm...' | localize"
+                    />
+                </div>
+
+                <div class="risk-filter-controls">
+                    <select class="risk-filter-select" [(ngModel)]="filterSrvTypeId" (change)="applyFilters()">
+                        <option value="ALL">{{ 'Tất cả nhóm thủ thuật' | localize }}</option>
+                        <option *ngFor="let st of serviceTypes" [value]="st.sT_ID">{{ st.sT_NAME }}</option>
+                    </select>
+
+                    <select class="risk-filter-select" [(ngModel)]="filterSeverity" (change)="applyFilters()">
+                        <option value="ALL">{{ 'Tất cả mức độ' | localize }}</option>
+                        <option value="LOW">{{ 'Thấp' | localize }}</option>
+                        <option value="MEDIUM">{{ 'Trung bình' | localize }}</option>
+                        <option value="HIGH">{{ 'Cao' | localize }}</option>
+                        <option value="CRITICAL">{{ 'Nghiêm trọng' | localize }}</option>
+                    </select>
+
+                    <select class="risk-filter-select" [(ngModel)]="filterStatus" (change)="applyFilters()">
+                        <option value="ALL">{{ 'Tất cả trạng thái' | localize }}</option>
+                        <option value="ACTIVE">{{ 'Đang hoạt động' | localize }}</option>
+                        <option value="INACTIVE">{{ 'Đang ẩn' | localize }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Thanh Tầng A/B/C & Chuyển đổi Card/Table -->
+            <div class="risk-toolbar">
+                <div class="risk-tier-tabs">
+                    <button type="button" class="tier-tab-btn" [class.active]="filterCategory === 'ALL'"
+                        (click)="setCategoryFilter('ALL')">
+                        <span>{{ 'Tất cả' | localize }}</span>
+                        <span class="tab-count">{{ allRisks.length }}</span>
+                    </button>
+                    <button type="button" class="tier-tab-btn" [class.active]="filterCategory === 'COMMON'"
+                        (click)="setCategoryFilter('COMMON')">
+                        <span class="mini-tier tier-a">A</span>
+                        <span>{{ 'Thường gặp' | localize }}</span>
+                        <span class="tab-count">{{ countByCategory('COMMON') }}</span>
+                    </button>
+                    <button type="button" class="tier-tab-btn" [class.active]="filterCategory === 'RARE_SEVERE'"
+                        (click)="setCategoryFilter('RARE_SEVERE')">
+                        <span class="mini-tier tier-b">B</span>
+                        <span>{{ 'Nghiêm trọng' | localize }}</span>
+                        <span class="tab-count">{{ countByCategory('RARE_SEVERE') }}</span>
+                    </button>
+                    <button type="button" class="tier-tab-btn" [class.active]="filterCategory === 'PATIENT_SPECIFIC'"
+                        (click)="setCategoryFilter('PATIENT_SPECIFIC')">
+                        <span class="mini-tier tier-c">C</span>
+                        <span>{{ 'Bệnh nền' | localize }}</span>
+                        <span class="tab-count">{{ countByCategory('PATIENT_SPECIFIC') }}</span>
+                    </button>
+                </div>
+
+                <div class="risk-view-switcher">
+                    <button type="button" class="view-btn" [class.active]="viewMode === 'card'"
+                        (click)="viewMode = 'card'">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>{{ 'Theo tầng' | localize }}</span>
+                    </button>
+                    <button type="button" class="view-btn" [class.active]="viewMode === 'table'"
+                        (click)="viewMode = 'table'">
+                        <i class="fa-solid fa-table-list"></i>
+                        <span>{{ 'Dạng bảng' | localize }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="risk-empty-state" *ngIf="!loading && filteredRisks.length === 0">
+                <div class="empty-orb mb-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="empty-title">{{ 'Chưa có dữ liệu cấu hình nguy cơ phù hợp' | localize }}</div>
+                <div class="empty-sub">
+                    {{ 'Hãy thử thay đổi bộ lọc hoặc bấm "Thêm mới" để thiết lập danh mục nguy cơ y khoa.' | localize }}
+                </div>
+            </div>
+
+            <!-- VIEW 1: DẠNG THẺ PHÂN TẦNG A / B / C -->
+            <div class="risk-sections-wrap" *ngIf="viewMode === 'card' && filteredRisks.length > 0">
+                <!-- Tầng A -->
+                <div class="risk-group-block" *ngIf="commonRisks.length > 0">
+                    <div class="risk-group-heading">
+                        <span class="tier-pill tier-a">A</span>
+                        <span class="group-title">{{ 'Nguy cơ thường gặp (Phản ứng sinh lý lành tính)' | localize }}</span>
+                        <span class="group-count">{{ commonRisks.length }}</span>
+                    </div>
+                    <div class="risk-cards-grid">
+                        <ng-container *ngTemplateOutlet="riskCardTpl; context: { $implicit: commonRisks }"></ng-container>
+                    </div>
+                </div>
+
+                <!-- Tầng B -->
+                <div class="risk-group-block" *ngIf="rareSevereRisks.length > 0">
+                    <div class="risk-group-heading">
+                        <span class="tier-pill tier-b">B</span>
+                        <span class="group-title">{{ 'Nguy cơ ít gặp nhưng nghiêm trọng' | localize }}</span>
+                        <span class="group-count">{{ rareSevereRisks.length }}</span>
+                    </div>
+                    <div class="risk-cards-grid">
+                        <ng-container *ngTemplateOutlet="riskCardTpl; context: { $implicit: rareSevereRisks }"></ng-container>
+                    </div>
+                </div>
+
+                <!-- Tầng C -->
+                <div class="risk-group-block" *ngIf="patientSpecificRisks.length > 0">
+                    <div class="risk-group-heading">
+                        <span class="tier-pill tier-c">C</span>
+                        <span class="group-title">{{ 'Nguy cơ đặc thù theo tiền sử bệnh nền' | localize }}</span>
+                        <span class="group-count">{{ patientSpecificRisks.length }}</span>
+                    </div>
+                    <div class="risk-cards-grid">
+                        <ng-container *ngTemplateOutlet="riskCardTpl; context: { $implicit: patientSpecificRisks }"></ng-container>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: DẠNG BẢNG -->
+            <div class="risk-table-wrap" *ngIf="viewMode === 'table' && filteredRisks.length > 0">
+                <p-table [value]="filteredRisks" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 20, 50]"
+                    styleClass="p-datatable-sm risk-p-table" [responsiveLayout]="'scroll'">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th style="width: 70px" class="text-center">#</th>
+                            <th style="width: 140px">{{ 'Phân tầng' | localize }}</th>
+                            <th>{{ 'Tiêu đề & Mô tả nguy cơ' | localize }}</th>
+                            <th style="width: 180px">{{ 'Nhóm / Thủ thuật' | localize }}</th>
+                            <th style="width: 120px" class="text-center">{{ 'Mức độ' | localize }}</th>
+                            <th style="width: 150px" class="text-center">{{ 'Cấu hình' | localize }}</th>
+                            <th style="width: 110px" class="text-center">{{ 'Thao tác' | localize }}</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-item>
+                        <tr [class.row-inactive]="!item.isActive">
+                            <td class="text-center font-monospace fw-bold">{{ item.lstOdr }}</td>
+                            <td>
+                                <span class="table-tier-badge" [ngClass]="getCategoryBadge(item.riskCategory).cls">
+                                    <strong>{{ getCategoryBadge(item.riskCategory).tier }}</strong>
+                                    <span>{{ getCategoryBadge(item.riskCategory).label }}</span>
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-slate-dark">{{ item.riskTitle }}</div>
+                                <div class="small text-muted text-line-2">{{ item.riskDescription }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-bold font-monospace text-indigo">{{ item.groupId }}</div>
+                                <div class="small text-muted" *ngIf="item.srvTypeName || item.srvName">
+                                    {{ item.srvName || item.srvTypeName }}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="sev-pill" [attr.data-sev]="item.riskSeverity">
+                                    {{ getSeverityLabel(item.riskSeverity) }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex flex-wrap justify-content-center gap-1">
+                                    <span class="cfg-pill is-mandatory" *ngIf="item.isMandatory">Bắt buộc</span>
+                                    <span class="cfg-pill is-auto" *ngIf="item.isAutoChecked">Tự tích</span>
+                                    <span class="cfg-pill is-off" *ngIf="!item.isActive">Đang ẩn</span>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <button type="button" class="risk-icon-btn btn-edit"
+                                        *ngIf="'Pages.Common.ProcedureRisk.Update' | permission"
+                                        (click)="openEditModal(item)" title="Chỉnh sửa">
+                                        <i class="fa-regular fa-pen-to-square"></i>
+                                    </button>
+                                    <button type="button" class="risk-icon-btn btn-del"
+                                        *ngIf="'Pages.Common.ProcedureRisk.Delete' | permission"
+                                        (click)="openDeleteModal(item)" title="Xóa">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Card -->
+    <ng-template #riskCardTpl let-items>
+        <div class="risk-item-card" *ngFor="let item of items" [class.is-inactive]="!item.isActive">
+            <div class="card-head">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <span class="order-chip font-monospace">#{{ item.lstOdr }}</span>
+                    <span class="sev-pill" [attr.data-sev]="item.riskSeverity">
+                        {{ getSeverityLabel(item.riskSeverity) }}
+                    </span>
+                    <span class="group-code-chip font-monospace">{{ item.groupId }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <button type="button" class="risk-icon-btn btn-edit"
+                        *ngIf="'Pages.Common.ProcedureRisk.Update' | permission"
+                        (click)="openEditModal(item)" title="Chỉnh sửa">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                    <button type="button" class="risk-icon-btn btn-del"
+                        *ngIf="'Pages.Common.ProcedureRisk.Delete' | permission"
+                        (click)="openDeleteModal(item)" title="Xóa">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-title">{{ item.riskTitle }}</div>
+            <p class="card-desc mb-3">{{ item.riskDescription }}</p>
+
+            <div class="card-meta-tags">
+                <span class="cfg-pill is-mandatory" *ngIf="item.isMandatory">
+                    <i class="fa-solid fa-asterisk"></i> Bắt buộc
+                </span>
+                <span class="cfg-pill is-auto" *ngIf="item.isAutoChecked">
+                    <i class="fa-solid fa-check-double"></i> Tự động tích
+                </span>
+                <span class="cfg-pill is-flag" *ngIf="item.customerFlagName">
+                    <i class="fa-solid fa-heart-pulse"></i> {{ item.customerFlagName }}
+                </span>
+                <span class="cfg-pill is-scope" *ngIf="item.srvTypeName || item.srvName">
+                    <i class="fa-solid fa-tooth"></i> {{ item.srvName || item.srvTypeName }}
+                </span>
+                <span class="cfg-pill is-off" *ngIf="!item.isActive">
+                    <i class="fa-solid fa-eye-slash"></i> Đang ẩn
+                </span>
+            </div>
+        </div>
+    </ng-template>
+
+    <!-- Modal Thêm / Sửa -->
+    <app-create-or-edit-procedure-risk-modal #riskModal [serviceTypes]="serviceTypes" [services]="services"
+        (modalSave)="reloadRisks()"></app-create-or-edit-procedure-risk-modal>
+
+    <!-- Modal Xác nhận Xóa -->
+    <div class="modal fade show d-block risk-del-backdrop" tabindex="-1" role="dialog" *ngIf="showDeleteModal"
+        (click)="closeDeleteModal()">
+        <div class="modal-dialog modal-dialog-centered risk-del-dialog" role="document"
+            (click)="$event.stopPropagation()">
+            <div class="modal-content risk-del-content">
+                <div class="risk-del-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="risk-del-orb">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </div>
+                        <div>
+                            <h5 class="risk-del-title mb-0">{{ 'Xác nhận xóa cấu hình nguy cơ' | localize }}</h5>
+                            <div class="risk-del-sub">{{ riskToDelete?.riskTitle }}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="risk-del-close" (click)="closeDeleteModal()" [disabled]="deleting">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="risk-del-body">
+                    <p class="mb-0">
+                        {{ 'Cấu hình nguy cơ này sẽ bị ẩn khỏi danh mục và không còn hiển thị trên các phiếu cam kết thủ thuật mới. Bạn có chắc chắn muốn xóa?' | localize }}
+                    </p>
+                </div>
+                <div class="risk-del-footer">
+                    <button type="button" class="btn risk-del-btn-cancel" (click)="closeDeleteModal()"
+                        [disabled]="deleting">
+                        {{ 'Đóng' | localize }}
+                    </button>
+                    <button type="button" class="btn risk-del-btn-confirm" (click)="confirmDelete()"
+                        [disabled]="deleting">
+                        <i class="fa-solid fa-spinner fa-spin me-2" *ngIf="deleting"></i>
+                        <i class="fa-regular fa-trash-can me-2" *ngIf="!deleting"></i>
+                        <span>{{ (deleting ? 'Đang xóa...' : 'Xác nhận xóa') | localize }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

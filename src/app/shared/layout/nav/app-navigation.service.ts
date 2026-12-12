@@ -204,13 +204,19 @@ export class AppNavigationService {
                         'Nhóm thủ thuật',
                         'Pages.Common.ServiceType',
                         'fa-solid fa-folder-tree',
-                        '/app/admin/procedure-group'
+                        '/app/admin/catalog/procedure-group'
                     ),
                     new AppMenuItem(
                         'Thủ thuật',
                         'Pages.Common.Service',
                         'fa-solid fa-tooth',
-                        '/app/admin/procedure'
+                        '/app/admin/catalog/procedure'
+                    ),
+                    new AppMenuItem(
+                        'Nguy cơ & Tai biến',
+                        'Pages.Common.ProcedureRisk',
+                        'fa-solid fa-triangle-exclamation',
+                        '/app/admin/catalog/procedure-risk'
                     ),
                 ]
             ),

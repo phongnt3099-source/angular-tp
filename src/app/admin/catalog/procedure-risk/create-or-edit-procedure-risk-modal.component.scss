@@ -1,0 +1,366 @@
+.risk-modal-backdrop {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1150;
+
+    i:not([class*="text-"]) {
+        color: inherit !important;
+    }
+}
+
+.risk-modal-dialog {
+    max-width: 920px;
+    width: 95vw;
+}
+
+.risk-modal-content {
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 24px 60px -14px rgba(15, 23, 42, 0.25);
+}
+
+.risk-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 1.2rem 1.6rem;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.risk-header-orb {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    color: #d97706;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.risk-modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.risk-modal-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.risk-close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+}
+
+.risk-modal-body {
+    padding: 1.4rem 1.6rem;
+    max-height: 76vh;
+    overflow-y: auto;
+    background: #ffffff;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.45);
+        border-radius: 999px;
+    }
+}
+
+.risk-field-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.risk-input {
+    border-radius: 10px !important;
+    border: 1px solid #cbd5e1 !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 14px !important;
+    padding: 0.55rem 0.85rem !important;
+    transition: all 0.16s ease !important;
+
+    &:focus {
+        background-color: #ffffff !important;
+        border-color: #4f46e5 !important;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+    }
+}
+
+.risk-tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.risk-tier-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.18s ease;
+
+    .tier-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    .tier-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .tier-sub {
+        font-size: 12px;
+        font-weight: 500;
+        color: #64748b;
+    }
+
+    &.tier-a .tier-badge {
+        background: rgba(79, 70, 229, 0.12);
+        color: #4f46e5;
+    }
+
+    &.tier-b .tier-badge {
+        background: rgba(225, 29, 72, 0.12);
+        color: #e11d48;
+    }
+
+    &.tier-c .tier-badge {
+        background: rgba(217, 119, 6, 0.14);
+        color: #b45309;
+    }
+
+    &.is-active.tier-a {
+        background: rgba(79, 70, 229, 0.06);
+        border-color: #4f46e5;
+        .tier-check { color: #4f46e5 !important; }
+    }
+
+    &.is-active.tier-b {
+        background: rgba(225, 29, 72, 0.06);
+        border-color: #e11d48;
+        .tier-check { color: #e11d48 !important; }
+    }
+
+    &.is-active.tier-c {
+        background: rgba(245, 158, 11, 0.08);
+        border-color: #d97706;
+        .tier-check { color: #d97706 !important; }
+    }
+}
+
+.risk-severity-segmented {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+
+    .sev-btn {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 7px 6px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        &.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+
+            &[data-sev="HIGH"] { color: #d97706; }
+            &[data-sev="CRITICAL"] { color: #e11d48; }
+            &[data-sev="LOW"] { color: #059669; }
+            &[data-sev="MEDIUM"] { color: #4f46e5; }
+        }
+    }
+}
+
+.risk-switch-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: all 0.18s ease;
+
+    &.is-on {
+        background: rgba(16, 185, 129, 0.05);
+        border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .switch-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .switch-sub {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .risk-switch {
+        padding-left: 0 !important;
+        min-height: auto !important;
+    }
+
+    .form-check-input {
+        width: 2.3rem;
+        height: 1.2rem;
+        margin: 0 !important;
+        float: none !important;
+        cursor: pointer;
+
+        &:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+    }
+}
+
+.risk-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 1rem 1.6rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.risk-btn-cancel {
+    border-radius: 999px !important;
+    padding: 0.55rem 1.45rem !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #475569 !important;
+}
+
+.risk-btn-save {
+    border-radius: 999px !important;
+    padding: 0.55rem 1.6rem !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.38) !important;
+}
+
+@media (max-width: 767.98px) {
+    .risk-tier-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+:host-context(html[data-bs-theme="dark"]) {
+    .risk-modal-content,
+    .risk-modal-header,
+    .risk-modal-body {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f1f5f9;
+    }
+
+    .risk-modal-title,
+    .risk-tier-card .tier-title,
+    .risk-switch-card .switch-title {
+        color: #f8fafc;
+    }
+
+    .risk-modal-sub,
+    .risk-field-label,
+    .risk-tier-card .tier-sub,
+    .risk-switch-card .switch-sub {
+        color: #94a3b8;
+    }
+
+    .risk-close-btn,
+    .risk-tier-card,
+    .risk-switch-card,
+    .risk-severity-segmented {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    .risk-input {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    .risk-severity-segmented .sev-btn.active {
+        background: #1e293b;
+        color: #f8fafc;
+    }
+
+    .risk-modal-footer {
+        background: #162032;
+        border-top-color: #334155;
+    }
+
+    .risk-btn-cancel {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+}

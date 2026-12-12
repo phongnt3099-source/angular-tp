@@ -1,4 +1,4 @@
-﻿import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 
 @NgModule({
@@ -125,20 +125,19 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
                         data: { permission: '' },
                     },
                     {
+                        path: 'catalog',
+                        loadChildren: () => import('./catalog/catalog.module').then((m) => m.CatalogModule),
+                        data: { permission: '' },
+                    },
+                    {
                         path: 'procedure-group',
-                        loadChildren: () =>
-                            import('./procedure-group-components/procedure-group-components.module').then(
-                                (m) => m.ProcedureGroupComponentsModule
-                            ),
-                        data: { permission: 'Pages.Common.ServiceType' },
+                        redirectTo: 'catalog/procedure-group',
+                        pathMatch: 'full',
                     },
                     {
                         path: 'procedure',
-                        loadChildren: () =>
-                            import('./procedure-components/procedure-components.module').then(
-                                (m) => m.ProcedureComponentsModule
-                            ),
-                        data: { permission: 'Pages.Common.Service' },
+                        redirectTo: 'catalog/procedure',
+                        pathMatch: 'full',
                     },
                     {
                         path: 'employee',

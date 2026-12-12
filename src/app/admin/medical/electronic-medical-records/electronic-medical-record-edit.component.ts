@@ -13,7 +13,7 @@ import {
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { DateTime } from 'luxon';
-import { ToothConditionCode, TreatmentProgressNote } from './mock-data';
+import { ToothConditionCode, TreatmentProgressNote } from './electronic-medical-record.types';
 import { ReturnRecordToExamModalComponent } from './return-record-to-exam-modal.component';
 import { MedicalAttachmentComponent } from '../medical-attachment/medical-attachment.component';
 import { CreateCustomerModalComponent } from '../../customer-components/create-customer-modal.component';

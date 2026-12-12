@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Injector, Input, Output } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
+import { MED_RECORD_DETAIL_ENTITY } from '@shared/service-proxies/service-proxies';
+import { BkavInvoiceConfigOptions } from './electronic-medical-record.types';
 
 @Component({
     selector: 'app-bkav-invoice-config-modal',
@@ -15,9 +17,9 @@ export class BkavInvoiceConfigModalComponent extends AppComponentBase {
     @Input() patientName = '';
     @Input() selectedCount = 0;
 
-    @Input() options: any = {};
+    @Input() options: BkavInvoiceConfigOptions = {};
 
-    @Input() recordDetails: any[] = [];
+    @Input() recordDetails: MED_RECORD_DETAIL_ENTITY[] = [];
     @Input() totalAmount = 0;
 
     @Output() onClose = new EventEmitter<void>();

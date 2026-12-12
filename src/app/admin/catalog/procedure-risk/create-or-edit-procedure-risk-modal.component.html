@@ -1,0 +1,186 @@
+<div class="modal fade show d-block risk-modal-backdrop" tabindex="-1" role="dialog" *ngIf="visible"
+    (click)="close()">
+    <div class="modal-dialog modal-dialog-centered risk-modal-dialog" role="document" (click)="$event.stopPropagation()">
+        <div class="modal-content risk-modal-content">
+            <!-- Header -->
+            <div class="risk-modal-header">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <div class="risk-header-orb">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h5 class="risk-modal-title mb-0">
+                            {{ (isEditMode ? 'Cập nhật cấu hình nguy cơ' : 'Thêm mới cấu hình nguy cơ') | localize }}
+                        </h5>
+                        <div class="risk-modal-sub">
+                            {{ 'Thiết lập nội dung tư vấn hiển thị trên Phiếu cam kết thủ thuật' | localize }}
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="risk-close-btn" (click)="close()" [disabled]="saving"
+                    [attr.aria-label]="'Close' | localize">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="risk-modal-body" [busyIf]="loading">
+                <!-- 1. Phân tầng nguy cơ A / B / C -->
+                <div class="mb-4">
+                    <label class="risk-field-label mb-2">
+                        {{ 'Phân tầng nguy cơ' | localize }} <span class="text-danger">*</span>
+                    </label>
+                    <div class="risk-tier-grid">
+                        <button type="button" *ngFor="let cat of categories" class="risk-tier-card"
+                            [ngClass]="cat.tone" [class.is-active]="form.riskCategory === cat.value"
+                            (click)="form.riskCategory = cat.value">
+                            <span class="tier-badge">{{ cat.tier }}</span>
+                            <div class="text-start min-w-0">
+                                <div class="tier-title">{{ cat.title | localize }}</div>
+                                <div class="tier-sub">{{ cat.subtitle | localize }}</div>
+                            </div>
+                            <i class="fa-solid fa-circle-check tier-check ms-auto"
+                                *ngIf="form.riskCategory === cat.value"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Phạm vi áp dụng -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="risk-field-label">
+                            {{ 'Mã nhóm (GROUP_ID)' | localize }} <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select risk-input" [(ngModel)]="form.groupId">
+                            <option *ngFor="let g of groupPresets" [value]="g.value">{{ g.label }}</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="risk-field-label">{{ 'Nhóm thủ thuật áp dụng' | localize }}</label>
+                        <select class="form-select risk-input" [(ngModel)]="form.srvTypeId"
+                            (ngModelChange)="onServiceTypeChanged()">
+                            <option [ngValue]="undefined">{{ '-- Tất cả nhóm thủ thuật --' | localize }}</option>
+                            <option *ngFor="let st of serviceTypes" [ngValue]="st.sT_ID">{{ st.sT_NAME }}</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="risk-field-label">{{ 'Thủ thuật cụ thể' | localize }}</label>
+                        <select class="form-select risk-input" [(ngModel)]="form.srvId">
+                            <option [ngValue]="undefined">{{ '-- Áp dụng theo nhóm --' | localize }}</option>
+                            <option *ngFor="let s of filteredServices" [ngValue]="s.srV_ID">{{ s.srV_NAME }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3. Tiêu đề & Mức độ -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label class="risk-field-label">
+                            {{ 'Tiêu đề nguy cơ' | localize }} <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control risk-input" [(ngModel)]="form.riskTitle"
+                            placeholder="{{ 'VD: Sưng nề, bầm tím nhẹ vùng can thiệp' | localize }}" />
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="risk-field-label">{{ 'Mức độ nghiêm trọng' | localize }}</label>
+                        <div class="risk-severity-segmented">
+                            <button type="button" *ngFor="let sev of severities" class="sev-btn"
+                                [attr.data-sev]="sev.value" [class.active]="form.riskSeverity === sev.value"
+                                (click)="form.riskSeverity = sev.value">
+                                {{ sev.label | localize }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Mô tả chi tiết -->
+                <div class="mb-3">
+                    <label class="risk-field-label">
+                        {{ 'Mô tả chi tiết hiển thị trên phiếu cam kết' | localize }} <span class="text-danger">*</span>
+                    </label>
+                    <textarea class="form-control risk-input" rows="3" [(ngModel)]="form.riskDescription"
+                        placeholder="{{ 'Nhập giải thích y khoa rõ ràng để bác sĩ tư vấn và bệnh nhân đọc hiểu...' | localize }}"></textarea>
+                </div>
+
+                <!-- 5. Từ khóa, Bệnh nền (nếu Tầng C) & Thứ tự -->
+                <div class="row g-3 mb-3">
+                    <div [ngClass]="form.riskCategory === 'PATIENT_SPECIFIC' ? 'col-md-5' : 'col-md-9'">
+                        <label class="risk-field-label">{{ 'Từ khóa nhận diện (KEYWORDS)' | localize }}</label>
+                        <input type="text" class="form-control risk-input" [(ngModel)]="form.keywords"
+                            placeholder="{{ 'VD: nhổ răng khôn, tiểu phẫu, implant...' | localize }}" />
+                    </div>
+
+                    <div class="col-md-4" *ngIf="form.riskCategory === 'PATIENT_SPECIFIC'">
+                        <label class="risk-field-label">{{ 'Cờ bệnh nền khách hàng' | localize }}</label>
+                        <select class="form-select risk-input" [(ngModel)]="form.customerFlagName">
+                            <option *ngFor="let f of comorbidityFlags" [value]="f.value">{{ f.label }}</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="risk-field-label">{{ 'Thứ tự hiển thị' | localize }}</label>
+                        <input type="number" class="form-control risk-input font-monospace" [(ngModel)]="form.lstOdr"
+                            min="0" />
+                    </div>
+                </div>
+
+                <!-- 6. Tuỳ chọn hành vi -->
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="risk-switch-card" [class.is-on]="form.isMandatory">
+                            <div>
+                                <div class="switch-title">{{ 'Bắt buộc tư vấn' | localize }}</div>
+                                <div class="switch-sub">{{ 'Hiển thị ưu tiên trên phiếu' | localize }}</div>
+                            </div>
+                            <div class="form-check form-switch risk-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    [(ngModel)]="form.isMandatory" />
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="risk-switch-card" [class.is-on]="form.isAutoChecked">
+                            <div>
+                                <div class="switch-title">{{ 'Tự động tích sẵn' | localize }}</div>
+                                <div class="switch-sub">{{ 'Chọn mặc định khi mở phiếu' | localize }}</div>
+                            </div>
+                            <div class="form-check form-switch risk-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    [(ngModel)]="form.isAutoChecked" />
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="risk-switch-card" [class.is-on]="form.isActive">
+                            <div>
+                                <div class="switch-title">{{ 'Đang hoạt động' | localize }}</div>
+                                <div class="switch-sub">{{ 'Áp dụng cho ca khám mới' | localize }}</div>
+                            </div>
+                            <div class="form-check form-switch risk-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                    [(ngModel)]="form.isActive" />
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="risk-modal-footer">
+                <button type="button" class="btn risk-btn-cancel" (click)="close()" [disabled]="saving">
+                    {{ 'Hủy bỏ' | localize }}
+                </button>
+                <button type="button" class="btn risk-btn-save" (click)="save()" [disabled]="saving || loading">
+                    <i class="fa-solid fa-spinner fa-spin me-2" *ngIf="saving"></i>
+                    <i class="fa-solid fa-floppy-disk me-2" *ngIf="!saving"></i>
+                    <span>{{ (saving ? 'Đang lưu...' : (isEditMode ? 'Lưu thay đổi' : 'Tạo cấu hình')) | localize }}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
