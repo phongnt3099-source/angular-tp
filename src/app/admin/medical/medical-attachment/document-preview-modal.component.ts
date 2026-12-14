@@ -14,8 +14,8 @@ import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs/operators';
 import * as pdfjsLib from 'pdfjs-dist';
 
-(pdfjsLib as any).GlobalWorkerOptions.workerSrc =
-    `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+const workerExt = pdfjsLib.version?.startsWith('3.') ? 'js' : 'mjs';
+(pdfjsLib as any).GlobalWorkerOptions.workerSrc = `assets/pdfjs/pdf.worker.min.${workerExt}`;
 
 export type PreviewFileKind = 'PDF' | 'IMAGE';
 

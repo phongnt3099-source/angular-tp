@@ -18,7 +18,7 @@
 
         <button class="btn-luxury-print" [hidden]="!showPrint" (click)="onPrintClick()">
           <span class="icon-inner"><i class="fa-solid fa-print"></i></span>
-          In hoá đơn
+          {{ printButtonText }}
         </button>
 
         <button class="btn-prime-add shadow" [hidden]="!permission" (click)="onAddClick()">

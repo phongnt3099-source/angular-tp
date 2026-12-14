@@ -107,7 +107,8 @@ $border-hairline: #cbd5e1;
     flex-shrink: 0;
     transition: all 0.15s ease;
 
-    &:hover {
+    &:hover,
+    &.active {
         background: #ffffff;
         color: $indigo-deep;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
@@ -169,6 +170,48 @@ $border-hairline: #cbd5e1;
     }
 }
 
+.btn-a4-save {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 10px;
+    background: $indigo-velvet;
+    border: 1px solid $indigo-deep;
+    color: #ffffff;
+    font-size: var(--tp-fs-label);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    i {
+        color: #ffffff !important;
+    }
+
+    &:hover:not(:disabled) {
+        background: $indigo-deep;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    &.has-changes {
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
+    }
+
+    .unsaved-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #fbbf24;
+        box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
+    }
+}
+
 :host-context(html[data-bs-theme="dark"]) {
     .emr-a4-control-inner {
         background: rgba(30, 41, 59, 0.92);
@@ -207,7 +250,8 @@ $border-hairline: #cbd5e1;
     .a4-nav-chip {
         color: #94a3b8;
 
-        &:hover {
+        &:hover,
+        &.active {
             background: #1e293b;
             color: #c7d2fe;
         }
@@ -277,11 +321,12 @@ $border-hairline: #cbd5e1;
     min-height: 297mm;
     background: $surface-paper;
     color: $ink-primary;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    box-shadow: 0 18px 48px -12px rgba(15, 23, 42, 0.16);
-    padding: 28px 34px 36px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 14px 40px -16px rgba(15, 23, 42, 0.12);
+    padding: 30px 36px 40px;
     box-sizing: border-box;
+    transition: max-width 0.2s ease;
 }
 
 @media print {
@@ -348,10 +393,11 @@ $border-hairline: #cbd5e1;
 
 /* --- CÁC MỤC THU GỌN / MỞ RỘNG TRÊN TỜ A4 --- */
 .a4-section-block {
-    border: 1px solid #dbe2ee;
-    border-radius: 10px;
-    margin-bottom: 12px;
+    border: 1px solid #e6ecf5;
+    border-radius: 12px;
+    margin-bottom: 16px;
     background: #ffffff;
+    box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.04);
 }
 
 .a4-section-header {
@@ -359,16 +405,16 @@ $border-hairline: #cbd5e1;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 14px;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-    border-radius: 9px 9px 0 0;
+    padding: 11px 16px;
+    background: #fafcff;
+    border-bottom: 1px solid #edf2f7;
+    border-radius: 11px 11px 0 0;
     cursor: pointer;
     user-select: none;
     transition: background-color 0.15s ease;
 
     &:hover {
-        background: #f1f5f9;
+        background: #f3f6fc;
     }
 }
 
@@ -412,13 +458,14 @@ $border-hairline: #cbd5e1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 26px;
-    height: 24px;
-    padding: 0 7px;
-    border-radius: 6px;
-    background: $indigo-velvet;
-    color: #ffffff;
-    font-size: var(--tp-fs-label);
+    min-width: 28px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 7px;
+    background: #eef2ff;
+    color: $indigo-deep;
+    border: 1px solid #c7d2fe;
+    font-size: var(--tp-fs-caption);
     font-weight: 800;
 }
 
@@ -461,7 +508,132 @@ $border-hairline: #cbd5e1;
 }
 
 .a4-section-body {
+    padding: 16px 18px;
+}
+
+/* --- DẤU HIỆU SINH TỒN (VITAL SIGNS) --- */
+.a4-vitals-box {
     padding: 12px 14px;
+    border-radius: 11px;
+    background: #fafcff;
+    border: 1px solid #e6ecf5;
+}
+
+.a4-vitals-title {
+    font-size: var(--tp-fs-label);
+    font-weight: 800;
+    color: $ink-primary;
+}
+
+.a4-vitals-grid {
+    display: grid;
+    gap: 10px 12px;
+
+    &.a4-vitals-row-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        @media (max-width: 768px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &.a4-vitals-row-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        @media (max-width: 768px) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.a4-vital-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.a4-vital-label {
+    font-size: var(--tp-fs-caption);
+    font-weight: 700;
+    color: $ink-secondary;
+    margin: 0;
+}
+
+.a4-vital-input-group {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus-within {
+        border-color: $indigo-velvet;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+    }
+}
+
+.a4-vital-bmi-group {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+.a4-vital-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 6px 8px;
+    font-size: var(--tp-fs-input);
+    color: $ink-primary;
+
+    &:disabled {
+        color: $ink-secondary;
+        cursor: not-allowed;
+    }
+}
+
+.a4-vital-unit {
+    flex-shrink: 0;
+    padding: 0 8px 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $ink-muted;
+    white-space: nowrap;
+}
+
+.a4-bmi-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+
+    &.bmi-normal {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    &.bmi-under {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    &.bmi-over {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    &.bmi-obese {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
 }
 
 /* --- LƯỚI HÀNH CHÍNH & Ô NHẬP LIỆU TRÊN A4 --- */
@@ -510,10 +682,18 @@ $border-hairline: #cbd5e1;
     font-size: var(--tp-fs-input);
     line-height: 1.55;
     color: $ink-primary;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    background: #ffffff;
+    border: 1px solid #dce4f0;
+    border-radius: 9px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+    &::placeholder {
+        color: #94a3b8;
+    }
+
+    &:hover:not(:disabled):not(:focus) {
+        border-color: #b8c7dc;
+    }
 
     &:focus {
         background: #ffffff;
@@ -523,7 +703,7 @@ $border-hairline: #cbd5e1;
     }
 
     &:disabled {
-        background: #f1f5f9;
+        background: #f8fafc;
         color: $ink-primary;
         opacity: 1;
         cursor: default;
@@ -579,22 +759,11 @@ $border-hairline: #cbd5e1;
 
         .tooth-cell.is-deciduous {
             width: calc((100% - 28px) / 8);
-            min-width: 38px;
-            height: 40px;
+            min-width: 40px;
+            height: auto;
+            min-height: 54px;
             border-style: dashed;
         }
-    }
-
-    .tooth-surface-tag {
-        font-size: 9px;
-        line-height: 1.1;
-        font-weight: 800;
-        color: $indigo-deep;
-        max-width: 100%;
-        padding: 0 2px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .tooth-cell {
@@ -602,16 +771,105 @@ $border-hairline: #cbd5e1;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        height: 40px;
+        gap: 3px;
+        min-height: 54px;
+        padding: 4px 2px;
         border: 1px solid #94a3b8;
         border-radius: 7px;
         background: #ffffff;
-        font-size: 11.5px;
+        color: $ink-primary;
+        font-size: 11px;
         font-weight: 800;
         cursor: pointer;
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+
+        &:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.14);
+        }
+
+        &.is-menu-open {
+            position: relative;
+            z-index: 3;
+            border-color: $indigo-velvet !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.28), 0 6px 14px rgba(79, 70, 229, 0.22);
+            transform: translateY(-2px);
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+
+        .tooth-cell-top {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            line-height: 1.1;
+        }
+
+        .tooth-num {
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .tooth-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 14px;
+            height: 14px;
+            padding: 0 3px;
+            border-radius: 4px;
+            font-size: 9.5px;
+            font-weight: 900;
+            line-height: 1;
+            background: rgba(15, 23, 42, 0.08);
+        }
+
+        .tooth-mini-diagram {
+            width: 22px;
+            height: 22px;
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 1px;
+            border: 1px solid rgba(148, 163, 184, 0.55);
+            transition: all 0.15s ease;
+            pointer-events: none;
+
+            &.has-active {
+                border-color: $indigo-velvet;
+                box-shadow: 0 1px 4px rgba(79, 70, 229, 0.22);
+            }
+
+            &.is-missing {
+                opacity: 0.45;
+            }
+
+            svg {
+                width: 100%;
+                height: 100%;
+                display: block;
+
+                .mini-zone {
+                    fill: #f8fafc;
+                    stroke: #64748b;
+                    stroke-width: 1.35;
+                    stroke-linejoin: round;
+                    transition: fill 0.15s ease;
+
+                    &.active {
+                        fill: $indigo-velvet;
+                        stroke: $indigo-deep;
+                    }
+                }
+            }
+        }
 
         &.has-treatment {
-            border: 2px solid $indigo-velvet;
+            border-width: 2px;
+            border-color: $indigo-velvet;
             background: #eef2ff;
         }
 
@@ -619,51 +877,90 @@ $border-hairline: #cbd5e1;
             background: #fff1f2;
             border-color: #e11d48;
             color: #be123c;
+
+            .tooth-mark {
+                background: #e11d48;
+                color: #ffffff;
+            }
         }
 
         &[data-condition='filled'] {
             background: #eff6ff;
             border-color: #2563eb;
             color: #1d4ed8;
+
+            .tooth-mark {
+                background: #2563eb;
+                color: #ffffff;
+            }
         }
 
         &[data-condition='endo'] {
             background: #fffbeb;
             border-color: #d97706;
             color: #b45309;
+
+            .tooth-mark {
+                background: #d97706;
+                color: #ffffff;
+            }
         }
 
         &[data-condition='crown'] {
             background: #f5f3ff;
             border-color: #7c3aed;
             color: #6d28d9;
+
+            .tooth-mark {
+                background: #7c3aed;
+                color: #ffffff;
+            }
         }
 
         &[data-condition='implant'] {
             background: #ecfdf5;
             border-color: #059669;
             color: #047857;
+
+            .tooth-mark {
+                background: #059669;
+                color: #ffffff;
+            }
         }
 
         &[data-condition='missing'] {
             background: #e2e8f0;
             border-color: #64748b;
-            text-decoration: line-through;
+            color: #475569;
+
+            .tooth-num {
+                text-decoration: line-through;
+            }
+
+            .tooth-mark {
+                background: #475569;
+                color: #ffffff;
+            }
         }
 
-        .tooth-mark {
-            font-size: 10px;
-            min-height: 11px;
-            font-weight: 900;
+        &.has-treatment[data-condition]:not([data-condition='normal']) {
+            border-width: 2.5px;
         }
     }
 
     .odontogram-legend-strip {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 10px 14px;
         font-size: 11.5px;
         color: $ink-secondary;
+
+        .legend-chip[data-condition='caries'] .legend-code { color: #be123c; }
+        .legend-chip[data-condition='filled'] .legend-code { color: #1d4ed8; }
+        .legend-chip[data-condition='endo'] .legend-code { color: #b45309; }
+        .legend-chip[data-condition='crown'] .legend-code { color: #6d28d9; }
+        .legend-chip[data-condition='implant'] .legend-code { color: #047857; }
+        .legend-chip[data-condition='missing'] .legend-code { color: #475569; }
     }
 }
 
@@ -770,6 +1067,14 @@ $border-hairline: #cbd5e1;
         background: transparent !important;
         padding: 0 !important;
         resize: none !important;
+    }
+
+    .a4-odontogram-box,
+    .a4-odontogram-box .tooth-cell,
+    .a4-odontogram-box .tooth-mark,
+    .a4-odontogram-box .mini-zone.active {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
     }
 }
 
@@ -1012,5 +1317,33 @@ $border-hairline: #cbd5e1;
 
     .emr-spinner-icon {
         color: #818cf8;
+    }
+
+    .a4-vitals-box {
+        background: #162032;
+        border-color: #334155;
+    }
+
+    .a4-vitals-title {
+        color: #f1f5f9;
+    }
+
+    .a4-vital-label,
+    .a4-vital-unit {
+        color: #94a3b8;
+    }
+
+    .a4-vital-input-group {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    .a4-vital-bmi-group {
+        background: rgba(99, 102, 241, 0.16);
+        border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    .a4-vital-input {
+        color: #f1f5f9;
     }
 }

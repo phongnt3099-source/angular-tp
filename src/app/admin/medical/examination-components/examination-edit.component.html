@@ -409,8 +409,9 @@
             <!-- 2. Kho Phim X-Quang & Cận Lâm Sàng (Ngay sau Khám Lâm Sàng, mặc định thu gọn tinh tế) -->
             <div id="section-attachments" class="mb-4" *ngIf="patientInfo?.cuS_ID">
                 <app-medical-attachment #medicalAttachmentComp [refId]="patientInfo.cuS_ID"
-                    [exmId]="examination?.exM_ID || ''" refType="XRAY" title="Hình ảnh X-Quang & Hồ sơ bệnh án"
-                    iconClass="fa-solid fa-x-ray" [autoConfirm]="true" [collapsible]="true" [isExpanded]="false"
+                    [exmId]="examination?.exM_ID || ''" [enableRecordLink]="true" layoutMode="grouped" refType="XRAY"
+                    title="Hình ảnh X-Quang & Hồ sơ bệnh án" iconClass="fa-solid fa-x-ray" [autoConfirm]="true"
+                    [collapsible]="true" [isExpanded]="false"
                     [canUpload]="!isEmrLocked && (isGranted('Pages.Medical.Examination.Update') || isGranted('Pages.Medical.Examination.Create'))"
                     [canDelete]="!isEmrLocked && isGranted('Pages.Medical.Examination.Delete')">
                 </app-medical-attachment>
@@ -1500,24 +1501,29 @@
                 </div>
 
                 <!-- BODY SPLIT-VIEW (TRÁI: SƠ ĐỒ HÀM | PHẢI: MẶT ĐIỀU TRỊ) -->
-                <div class="modal-body p-3 p-md-4 bg-white">
-                    <div class="row g-3 g-lg-4 align-items-stretch">
+                <div class="modal-body p-3 p-md-4 bg-white d-flex flex-column tooth-modal-body-fixed">
+                    <div *ngIf="isToothChartReadOnly"
+                        class="alert alert-warning py-2 px-3 mb-2 d-flex align-items-center gap-2 small fw-semibold flex-shrink-0">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>{{ 'Dịch vụ đang điều trị / đã hoàn tất hoặc phiếu đã khóa bệnh án nên chỉ cho phép xem vị trí răng.' | localize }}</span>
+                    </div>
+                    <div class="row g-3 g-lg-4 align-items-stretch flex-grow-1 min-h-0">
 
                         <!-- CỘT TRÁI: SƠ ĐỒ CUNG HÀM -->
-                        <div class="col-lg-8 d-flex flex-column">
-                            <div class="d-flex justify-content-center mb-3">
+                        <div class="col-xl-8 d-flex flex-column min-h-0">
+                            <div class="d-flex justify-content-center mb-2 flex-shrink-0">
                                 <div class="btn-group-toggle shadow-sm">
                                     <button type="button" class="toggle-btn d-inline-flex align-items-center gap-2"
                                         [class.active]="toothType === 'ADULT'" (click)="toothType = 'ADULT'">
                                         <i class="fa-solid fa-user-tie" [class.text-indigo]="toothType === 'ADULT'"
                                             [class.text-muted]="toothType !== 'ADULT'"></i>
-                                        <span>{{ 'Răng Người Lớn' | localize }}</span>
+                                        <span>{{ 'Răng Vĩnh Viễn' | localize }}</span>
                                     </button>
                                     <button type="button" class="toggle-btn d-inline-flex align-items-center gap-2"
-                                        [class.active]="toothType === 'CHILD'" (click)="toothType = 'CHILD'">
-                                        <i class="fa-solid fa-child" [class.text-amber]="toothType === 'CHILD'"
-                                            [class.text-muted]="toothType !== 'CHILD'"></i>
-                                        <span>{{ 'Răng Trẻ Em (Sữa)' | localize }}</span>
+                                        [class.active]="toothType === 'MIXED'" (click)="toothType = 'MIXED'">
+                                        <i class="fa-solid fa-children" [class.text-amber]="toothType === 'MIXED'"
+                                            [class.text-muted]="toothType !== 'MIXED'"></i>
+                                        <span>{{ 'Răng Hỗn Hợp' | localize }}</span>
                                     </button>
                                 </div>
                             </div>
@@ -1527,380 +1533,185 @@
                                 <span>{{ 'Vuốt ngang để xem đủ cung hàm' | localize }}</span>
                             </div>
 
-                            <div class="tooth-chart-scroll-wrapper flex-grow-1 d-flex align-items-center">
-                                <!-- ================= SƠ ĐỒ RĂNG NGƯỜI LỚN ================= -->
-                                <div class="tooth-chart-container w-100" *ngIf="toothType === 'ADULT'">
+                            <div class="tooth-chart-scroll-wrapper flex-grow-1 d-flex align-items-center"
+                                [class.is-grabbing]="isToothChartGrabbing"
+                                (pointerdown)="onToothChartPointerDown($event)"
+                                (pointermove)="onToothChartPointerMove($event)"
+                                (pointerup)="onToothChartPointerUp()"
+                                (pointercancel)="onToothChartPointerUp()"
+                                (pointerleave)="onToothChartPointerUp()">
+                                <!-- ================= SƠ ĐỒ RĂNG NGƯỜI LỚN / RĂNG HỖN HỢP ================= -->
+                                <div class="tooth-chart-container w-100">
                                     <!-- Nhãn Hàm Trên -->
                                     <div class="jaw-orientation-bar mb-2">
-                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
-                                            (Cung
-                                            1)' | localize }}</span>
+                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ (toothType ===
+                                            'MIXED' ? 'Bên Phải (Cung 1 / 5)' : 'Bên Phải (Cung 1)') | localize
+                                            }}</span>
                                         <span class="jaw-center-badge">{{ 'HÀM TRÊN' | localize }}</span>
-                                        <span>{{ 'Bên Trái (Cung 2)' | localize }}<i
-                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
+                                        <span>{{ (toothType === 'MIXED' ? 'Bên Trái (Cung 2 / 6)' : 'Bên Trái (Cung 2)')
+                                            | localize }}<i class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
                                     </div>
 
-                                    <!-- Hàng Hàm Trên (Cung 1 | Cung 2) -->
-                                    <div class="jaw-row border-bottom-2 pb-3 mb-3">
+                                    <!-- Hàng Hàm Trên Vĩnh Viễn (Cung 1 | Cung 2) -->
+                                    <div class="jaw-row"
+                                        [ngClass]="toothType === 'MIXED' ? 'pb-2 mb-2' : 'border-bottom-2 pb-3 mb-3'">
                                         <!-- Cung 1 (18 -> 11) -->
                                         <div class="quadrant border-end-2 pe-2 pe-md-3 justify-content-end">
-                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethUR">
-                                                <button type="button" class="tooth-img-element"
-                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <!-- Mini-SVG hiển thị mặt đã chọn -->
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
+                                            <ng-container *ngFor="let t of adultTeethUR">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: false }"></ng-container>
+                                            </ng-container>
                                         </div>
 
                                         <!-- Cung 2 (21 -> 28) -->
                                         <div class="quadrant ps-2 ps-md-3 justify-content-start">
-                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethUL">
-                                                <button type="button" class="tooth-img-element"
-                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
+                                            <ng-container *ngFor="let t of adultTeethUL">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: false }"></ng-container>
+                                            </ng-container>
                                         </div>
                                     </div>
 
-                                    <!-- Hàng Hàm Dưới (Cung 4 | Cung 3) -->
+                                    <!-- Hàng Hàm Trên Răng Sữa (Cung 5 | Cung 6) - Chỉ hiện ở Răng Hỗn Hợp -->
+                                    <div class="jaw-row border-bottom-2 pb-3 mb-3" *ngIf="toothType === 'MIXED'">
+                                        <!-- Cung 5 (55 -> 51) -->
+                                        <div class="quadrant border-end-2 pe-2 pe-md-3 justify-content-end">
+                                            <ng-container *ngFor="let t of childTeethUR">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: true }"></ng-container>
+                                            </ng-container>
+                                        </div>
+
+                                        <!-- Cung 6 (61 -> 65) -->
+                                        <div class="quadrant ps-2 ps-md-3 justify-content-start">
+                                            <ng-container *ngFor="let t of childTeethUL">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: true }"></ng-container>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng Hàm Dưới Răng Sữa (Cung 8 | Cung 7) - Chỉ hiện ở Răng Hỗn Hợp -->
+                                    <div class="jaw-row pb-2 mb-2" *ngIf="toothType === 'MIXED'">
+                                        <!-- Cung 8 (85 -> 81) -->
+                                        <div class="quadrant border-end-2 pe-2 pe-md-3 justify-content-end">
+                                            <ng-container *ngFor="let t of childTeethLR">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: true }"></ng-container>
+                                            </ng-container>
+                                        </div>
+
+                                        <!-- Cung 7 (71 -> 75) -->
+                                        <div class="quadrant ps-2 ps-md-3 justify-content-start">
+                                            <ng-container *ngFor="let t of childTeethLL">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: true }"></ng-container>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+
+                                    <!-- Hàng Hàm Dưới Vĩnh Viễn (Cung 4 | Cung 3) -->
                                     <div class="jaw-row">
                                         <!-- Cung 4 (48 -> 41) -->
                                         <div class="quadrant border-end-2 pe-2 pe-md-3 justify-content-end">
-                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethLR">
-                                                <button type="button" class="tooth-img-element"
-                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
+                                            <ng-container *ngFor="let t of adultTeethLR">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: false }"></ng-container>
+                                            </ng-container>
                                         </div>
 
                                         <!-- Cung 3 (31 -> 38) -->
                                         <div class="quadrant ps-2 ps-md-3 justify-content-start">
-                                            <div class="tooth-wrapper" *ngFor="let t of adultTeethLL">
-                                                <button type="button" class="tooth-img-element"
-                                                    [class]="'tooth-adult-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
+                                            <ng-container *ngFor="let t of adultTeethLL">
+                                                <ng-container
+                                                    *ngTemplateOutlet="toothItemTpl; context: { $implicit: t, isChild: false }"></ng-container>
+                                            </ng-container>
                                         </div>
                                     </div>
 
                                     <!-- Nhãn Hàm Dưới -->
                                     <div class="jaw-orientation-bar mt-2">
-                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
-                                            (Cung
-                                            4)' | localize }}</span>
+                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ (toothType ===
+                                            'MIXED' ? 'Bên Phải (Cung 4 / 8)' : 'Bên Phải (Cung 4)') | localize
+                                            }}</span>
                                         <span class="jaw-center-badge">{{ 'HÀM DƯỚI' | localize }}</span>
-                                        <span>{{ 'Bên Trái (Cung 3)' | localize }}<i
-                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
-                                    </div>
-                                </div>
-
-                                <!-- ================= SƠ ĐỒ RĂNG TRẺ EM (SỮA) ================= -->
-                                <div class="tooth-chart-container w-100" *ngIf="toothType === 'CHILD'">
-                                    <!-- Nhãn Hàm Trên -->
-                                    <div class="jaw-orientation-bar mb-2">
-                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
-                                            (Cung
-                                            5)' | localize }}</span>
-                                        <span class="jaw-center-badge">{{ 'HÀM TRÊN' | localize }}</span>
-                                        <span>{{ 'Bên Trái (Cung 6)' | localize }}<i
-                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
-                                    </div>
-
-                                    <!-- Hàng Hàm Trên (Cung 5 | Cung 6) -->
-                                    <div class="jaw-row border-bottom-2 pb-3 mb-3">
-                                        <!-- Cung 5 (55 -> 51) -->
-                                        <div class="quadrant border-end-2 pe-3 justify-content-end">
-                                            <div class="tooth-wrapper" *ngFor="let t of childTeethUR">
-                                                <button type="button" class="tooth-img-element child"
-                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Cung 6 (61 -> 65) -->
-                                        <div class="quadrant ps-3 justify-content-start">
-                                            <div class="tooth-wrapper" *ngFor="let t of childTeethUL">
-                                                <button type="button" class="tooth-img-element child"
-                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Hàng Hàm Dưới (Cung 8 | Cung 7) -->
-                                    <div class="jaw-row">
-                                        <!-- Cung 8 (85 -> 81) -->
-                                        <div class="quadrant border-end-2 pe-3 justify-content-end">
-                                            <div class="tooth-wrapper" *ngFor="let t of childTeethLR">
-                                                <button type="button" class="tooth-img-element child"
-                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Cung 7 (71 -> 75) -->
-                                        <div class="quadrant ps-3 justify-content-start">
-                                            <div class="tooth-wrapper" *ngFor="let t of childTeethLL">
-                                                <button type="button" class="tooth-img-element child"
-                                                    [class]="'tooth-child-' + t" [class.selected]="isSelected(t)"
-                                                    [class.active-inspecting]="activeToothForSurface === t"
-                                                    (click)="toggleTooth(t)"></button>
-                                                <span class="tooth-label">R{{ t }}</span>
-                                                <div class="tooth-mini-diagram"
-                                                    [class.has-active]="getToothSurfaces(t).length > 0">
-                                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                    </svg>
-                                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
-                                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
-                                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
-                                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
-                                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
-                                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
-                                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
-                                                            [class.active]="hasSurface(t, 'O')" />
-                                                    </svg>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Nhãn Hàm Dưới -->
-                                    <div class="jaw-orientation-bar mt-2">
-                                        <span><i class="fa-solid fa-arrow-left me-1 text-indigo"></i>{{ 'Bên Phải
-                                            (Cung
-                                            8)' | localize }}</span>
-                                        <span class="jaw-center-badge">{{ 'HÀM DƯỚI' | localize }}</span>
-                                        <span>{{ 'Bên Trái (Cung 7)' | localize }}<i
-                                                class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
+                                        <span>{{ (toothType === 'MIXED' ? 'Bên Trái (Cung 3 / 7)' : 'Bên Trái (Cung 3)')
+                                            | localize }}<i class="fa-solid fa-arrow-right ms-1 text-indigo"></i></span>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Template dùng chung cho 1 ô răng + nút × bỏ chọn nhanh -->
+                            <ng-template #toothItemTpl let-t let-isChild="isChild">
+                                <div class="tooth-wrapper" (click)="toggleTooth(t)">
+                                    <button type="button" *ngIf="isSelected(t) && !isToothChartReadOnly"
+                                        class="tooth-deselect-x" (click)="deselectTooth(t, $event)"
+                                        [title]="'Bỏ chọn R' + t">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                    <button type="button" class="tooth-img-element" [class.child]="isChild"
+                                        [ngClass]="isChild ? ('tooth-child-' + t) : ('tooth-adult-' + t)"
+                                        [class.selected]="isSelected(t)"
+                                        [class.active-inspecting]="activeToothForSurface === t"></button>
+                                    <span class="tooth-label" [class.is-selected]="isSelected(t)">R{{ t }}</span>
+                                    <div class="tooth-mini-diagram" [class.has-active]="getToothSurfaces(t).length > 0">
+                                        <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                            <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                                [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                            <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                                [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                            <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                                [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                            <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                                [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                        </svg>
+                                        <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                            <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                                [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                            <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                                [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                            <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                                [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                            <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                                [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                            <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                                [class.active]="hasSurface(t, 'N')" />
+                                        </svg>
+                                    </div>
+                                </div>
+                            </ng-template>
                         </div>
 
-                        <!-- CỘT PHẢI: MẶT ĐIỀU TRỊ (NHẤN CHỌN TRỰC TIẾP) -->
-                        <div class="col-lg-4">
-                            <div
-                                class="surface-right-panel h-100 p-3 rounded-4 d-flex flex-column justify-content-between">
-                                <ng-container *ngIf="activeToothForSurface; else emptySurfaceState">
-                                    <div>
+                        <!-- CỘT PHẢI: MẶT ĐIỀU TRỊ (TRÊN) + VỊ TRÍ RĂNG CHỈ ĐỊNH (DƯỚI) -->
+                        <div class="col-xl-4 d-flex flex-column min-h-0">
+                            <div class="surface-right-panel h-100 p-3 rounded-4 d-flex flex-column min-h-0">
+                                <div class="surface-editor-top flex-shrink-0 d-flex flex-column">
+                                    <ng-container *ngIf="activeToothForSurface; else emptySurfaceState">
                                         <!-- Header răng đang chỉnh -->
                                         <div
-                                            class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                                            class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-2 mb-2 border-bottom">
                                             <div class="d-flex align-items-center gap-2">
                                                 <span
                                                     class="badge bg-indigo-subtle text-indigo fw-black px-3 py-2 rounded-pill fs-6">
                                                     Răng {{ activeToothForSurface }}
                                                 </span>
                                                 <span class="small fw-bold text-slate-deep">
-                                                    {{ isAnteriorTooth(activeToothForSurface) ? '(4 mặt)' : '(5
-                                                    mặt)' }}
+                                                    {{ isAnteriorTooth(activeToothForSurface) ? '(4 mặt)' : '(5 mặt)' }}
                                                 </span>
                                             </div>
-                                            <button type="button"
-                                                class="btn btn-sm btn-link text-indigo fw-bold p-0 text-decoration-none"
-                                                (click)="selectAllSurfacesForTooth(activeToothForSurface)">
-                                                {{ 'Chọn tất cả' | localize }}
-                                            </button>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button type="button" *ngIf="!isToothChartReadOnly"
+                                                    class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-2 py-1 d-inline-flex align-items-center gap-1"
+                                                    (click)="deselectTooth(activeToothForSurface, $event)">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                    <span>{{ 'Bỏ chọn' | localize }}</span>
+                                                </button>
+                                                <button type="button"
+                                                    class="btn btn-sm btn-link text-indigo fw-bold p-0 text-decoration-none"
+                                                    (click)="selectAllSurfacesForTooth(activeToothForSurface)">
+                                                    {{ 'Chọn tất cả' | localize }}
+                                                </button>
+                                            </div>
                                         </div>
 
                                         <!-- SƠ ĐỒ SVG TƯƠNG TÁC -->
@@ -1942,7 +1753,7 @@
                                                     </text>
                                                 </svg>
 
-                                                <!-- TRƯỜNG HỢP 2: RĂNG HÀM (5 MẶT - CÓ MẶT NHAI O Ở GIỮA) -->
+                                                <!-- TRƯỜNG HỢP 2: RĂNG HÀM (5 MẶT - CÓ MẶT NHAI N Ở GIỮA) -->
                                                 <svg *ngIf="!isAnteriorTooth(activeToothForSurface)"
                                                     viewBox="0 0 180 180" class="tooth-surface-svg">
                                                     <!-- Mặt Trên -->
@@ -1977,12 +1788,12 @@
                                                         {{ getRightSurfaceCode(activeToothForSurface) }}
                                                     </text>
 
-                                                    <!-- Mặt Nhai (O) -->
+                                                    <!-- Mặt Nhai (N) -->
                                                     <rect x="55" y="55" width="70" height="70"
                                                         class="surface-zone center-zone"
-                                                        [class.active]="hasSurface(activeToothForSurface, 'O')"
-                                                        (click)="toggleSurface(activeToothForSurface, 'O')" />
-                                                    <text x="90" y="95" class="surface-svg-label center-label">O</text>
+                                                        [class.active]="hasSurface(activeToothForSurface, 'N')"
+                                                        (click)="toggleSurface(activeToothForSurface, 'N')" />
+                                                    <text x="90" y="95" class="surface-svg-label center-label">N</text>
                                                 </svg>
                                             </div>
                                             <small class="text-muted mt-2" style="font-size: var(--tp-fs-caption);">
@@ -2001,53 +1812,61 @@
                                                 <span>{{ s.shortLabel | localize }}</span>
                                             </button>
                                         </div>
+                                    </ng-container>
+
+                                    <!-- Trạng thái chưa chọn răng -->
+                                    <ng-template #emptySurfaceState>
+                                        <div class="flex-grow-1 d-flex flex-column align-items-center justify-content-center text-center py-3 px-2">
+                                            <div class="empty-surface-icon mb-2">
+                                                <i class="fa-solid fa-hand-pointer text-indigo"></i>
+                                            </div>
+                                            <div class="fw-bold text-slate-dark mb-1">{{ 'Chưa chọn răng' | localize }}</div>
+                                            <small class="text-muted">
+                                                {{ 'Bấm vào một răng ở sơ đồ bên trái để chọn mặt điều trị tương ứng' | localize }}
+                                            </small>
+                                        </div>
+                                    </ng-template>
+                                </div>
+
+                                <!-- Vị trí răng chỉ định (đưa vào phần dưới cột phải — luôn hiển thị, cuộn nội bộ) -->
+                                <div class="selected-summary-panel mt-2 pt-2 border-top d-flex flex-column flex-grow-1 min-h-0">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-shrink-0">
+                                        <span class="d-inline-flex align-items-center gap-2 text-slate-deep fw-black small">
+                                            <i class="fa-solid fa-tooth text-indigo"></i>
+                                            <span>
+                                                {{ 'Vị trí răng chỉ định' | localize }}
+                                                <span class="badge bg-indigo-subtle text-indigo ms-1" *ngIf="selectedTeethList.length > 0">
+                                                    {{ selectedTeethList.length }}
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <small class="text-muted" *ngIf="selectedTeethList.length > 0">
+                                            {{ 'Bấm chip để chỉnh mặt' | localize }}
+                                        </small>
                                     </div>
 
-                                    <!-- Chuyển nhanh giữa các răng đã chọn -->
-                                    <div class="pt-2 mt-3 border-top" *ngIf="selectedTeethList.length > 1">
-                                        <small class="text-muted fw-bold d-block mb-2">
-                                            {{ 'Răng đang chọn:' | localize }}
-                                        </small>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <button type="button" *ngFor="let tooth of selectedTeethList"
-                                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"
-                                                [ngClass]="activeToothForSurface === tooth ? 'btn-primary' : 'btn-outline-secondary'"
-                                                (click)="activeToothForSurface = tooth; updateAvailableSurfaces()">
-                                                R{{ tooth }}
-                                            </button>
+                                    <div class="selected-summary-chips-scroll flex-grow-1">
+                                        <div class="d-flex flex-wrap gap-2" *ngIf="selectedTeethList.length > 0; else emptyToothSummary">
+                                            <span *ngFor="let t of selectedTeethList"
+                                                class="selected-tooth-chip d-inline-flex align-items-center gap-2"
+                                                [class.is-active]="activeToothForSurface === t"
+                                                (click)="activeToothForSurface = t; updateAvailableSurfaces()">
+                                                <span class="font-monospace fw-bold">{{ getToothSummaryLabel(t) }}</span>
+                                                <button type="button" *ngIf="!isToothChartReadOnly" class="chip-remove-btn"
+                                                    (click)="deselectTooth(t, $event)" [title]="'Bỏ chọn R' + t">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </span>
                                         </div>
+                                        <ng-template #emptyToothSummary>
+                                            <div class="text-muted fw-semibold fst-italic small py-2">
+                                                {{ 'Chưa chọn vị trí răng nào' | localize }}
+                                            </div>
+                                        </ng-template>
                                     </div>
-                                </ng-container>
-
-                                <!-- Trạng thái chưa chọn răng -->
-                                <ng-template #emptySurfaceState>
-                                    <div
-                                        class="h-100 d-flex flex-column align-items-center justify-content-center text-center py-4 px-2">
-                                        <div class="empty-surface-icon mb-2">
-                                            <i class="fa-solid fa-hand-pointer text-indigo"></i>
-                                        </div>
-                                        <div class="fw-bold text-slate-dark mb-1">{{ 'Chưa chọn răng' | localize }}
-                                        </div>
-                                        <small class="text-muted">
-                                            {{ 'Bấm vào một răng ở sơ đồ bên trái để chọn mặt điều trị tương ứng' |
-                                            localize }}
-                                        </small>
-                                    </div>
-                                </ng-template>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Summary hiển thị vị trí răng đã chọn -->
-                    <div class="selected-summary-box mt-3 p-3 rounded-4 d-flex flex-wrap align-items-center gap-2">
-                        <span class="label-icon-badge icon-badge-tooth"><i class="fa-solid fa-tooth"></i></span>
-                        <span class="text-slate-deep fw-black">{{ 'Vị trí răng chỉ định:' | localize }}</span>
-                        <span class="fw-black text-indigo fs-5" *ngIf="selectedRowForTooth?.tD_TOOTH_NUMBER">
-                            {{ selectedRowForTooth?.tD_TOOTH_NUMBER }}
-                        </span>
-                        <span class="text-muted fw-semibold fst-italic" *ngIf="!selectedRowForTooth?.tD_TOOTH_NUMBER">
-                            {{ 'Chưa chọn vị trí răng' | localize }}
-                        </span>
                     </div>
                 </div>
 

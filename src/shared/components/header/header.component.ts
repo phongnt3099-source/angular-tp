@@ -14,6 +14,7 @@ export class HeaderComponent {
   @Input() buttonText: string = '';
   @Input() title: string = '';
   @Input() showPrint: boolean = false;
+  @Input() printButtonText: string = 'In hoá đơn';
   @Input() showConsent: boolean = false;
   @Input() consentButtonText: string = 'Ký cam kết';
   @Input() isAllConsentSigned: boolean = false;

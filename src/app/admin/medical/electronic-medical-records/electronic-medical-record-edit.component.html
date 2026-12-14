@@ -1,8 +1,7 @@
 <div [@routerTransition] class="emr-a4-workspace-wrapper">
     <!-- Header chuẩn của hệ thống -->
-    <app-header [title]="'Biên tập & Ký số Hồ sơ Bệnh án Điện tử' | localize" [buttonText]="'Lưu bệnh án' | localize"
-        [permission]="!isReadOnly" (addClicked)="saveClinicalRecord()" [showPrint]="true"
-        (printClicked)="printA4Sheet()">
+    <app-header [title]="'Biên tập & Ký số Hồ sơ Bệnh án Điện tử' | localize" [permission]="false" [showPrint]="true"
+        [printButtonText]="'In bệnh án' | localize" (printClicked)="printA4Sheet()">
     </app-header>
 
     <!-- Thanh công cụ nổi hiện đại (Điều hướng mục, Zoom, Trả phiếu) -->
@@ -28,28 +27,30 @@
 
             <!-- Giữa: Rail điều hướng nhanh I → IX -->
             <nav class="a4-nav-rail" aria-label="Điều hướng mục bệnh án">
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-admin', 'admin')">I. Hành
-                    chính</button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-anamnesis', 'anamnesis')">II.
-                    Bệnh sử</button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-clinical', 'clinical')">III.
-                    Khám RHM</button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-odontogram', 'odontogram')">IV.
-                    Răng</button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-paraclinical', 'paraclinical')">
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'admin'"
+                    (click)="scrollToSection('sec-admin', 'admin')">I. Hành chính</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'anamnesis'"
+                    (click)="scrollToSection('sec-anamnesis', 'anamnesis')">II. Bệnh sử</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'clinical'"
+                    (click)="scrollToSection('sec-clinical', 'clinical')">III. Khám RHM</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'odontogram'"
+                    (click)="scrollToSection('sec-odontogram', 'odontogram')">IV. Răng</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'paraclinical'"
+                    (click)="scrollToSection('sec-paraclinical', 'paraclinical')">
                     <span>V. Cận LS</span>
                     <span class="a4-chip-badge" *ngIf="attachmentCount > 0">{{ attachmentCount }}</span>
                 </button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-diagnosis', 'diagnosis')">VI.
-                    Chẩn đoán</button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-treatments', 'treatments')">
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'diagnosis'"
+                    (click)="scrollToSection('sec-diagnosis', 'diagnosis')">VI. Chẩn đoán</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'treatments'"
+                    (click)="scrollToSection('sec-treatments', 'treatments')">
                     <span>VII. Chỉ định</span>
                     <span class="a4-chip-badge" *ngIf="recordDetails.length">{{ recordDetails.length }}</span>
                 </button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-progress', 'progress')">VIII.
-                    Diễn tiến</button>
-                <button type="button" class="a4-nav-chip" (click)="scrollToSection('sec-advice', 'advice')">IX. Ký
-                    số</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'progress'"
+                    (click)="scrollToSection('sec-progress', 'progress')">VIII. Diễn tiến</button>
+                <button type="button" class="a4-nav-chip" [class.active]="activeNavSection === 'advice'"
+                    (click)="scrollToSection('sec-advice', 'advice')">IX. Ký số</button>
             </nav>
 
             <!-- Phải: Zoom & Trả phiếu -->
@@ -65,6 +66,14 @@
                     title="{{ 'Mở khóa phiếu khám để sửa dịch vụ, răng tính tiền hoặc viện phí' | localize }}">
                     <i class="fa-solid fa-rotate-left"></i>
                     <span class="d-none d-md-inline">{{ 'Trả phiếu' | localize }}</span>
+                </button>
+
+                <button type="button" class="btn-a4-save" *ngIf="!isReadOnly" [disabled]="saving"
+                    [class.has-changes]="hasUnsavedChanges" (click)="saveClinicalRecord()"
+                    title="{{ 'Lưu hồ sơ bệnh án (Ctrl + S)' | localize }}">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span class="d-none d-md-inline">{{ 'Lưu' | localize }}</span>
+                    <span class="unsaved-dot" *ngIf="hasUnsavedChanges" aria-hidden="true"></span>
                 </button>
             </div>
         </div>
@@ -85,8 +94,9 @@
                     </div>
                 </div>
             </div>
-            <span class="badge bg-emerald-subtle text-emerald px-3 py-2 rounded-pill fw-black">
-                <i class="fa-solid fa-lock me-1"></i>{{ 'Đã khóa toàn vẹn' | localize }}
+            <span class="badge bg-emerald-subtle text-emerald px-3 py-2 rounded-pill fw-black d-inline-flex align-items-center gap-1">
+                <i class="fa-solid fa-lock"></i>
+                <span>{{ 'Đã khóa toàn vẹn' | localize }}</span>
             </span>
         </div>
     </div>
@@ -95,7 +105,7 @@
     <!-- KHUNG TỜ BỆNH ÁN CHUẨN A4 (210MM - BAO QUÁT TOÀN BỘ NỘI DUNG)   -->
     <!-- =============================================================== -->
     <div class="emr-a4-stage">
-        <div class="emr-a4-paper-sheet" [style.zoom]="zoomLevel + '%'">
+        <div class="emr-a4-paper-sheet" [style.max-width.px]="paperMaxWidthPx">
 
             <!-- QUỐC HIỆU & TIÊU ĐỀ BỆNH ÁN CHUẨN BỘ Y TẾ -->
             <div class="a4-official-header">
@@ -122,11 +132,15 @@
 
             <!-- Cảnh báo tiền sử y khoa nổi bật ngay đầu tờ bệnh án -->
             <div class="a4-medical-alert-strip"
-                *ngIf="recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY || customer?.isHuyetAp || customer?.isBenhTim || customer?.isDiUng || customer?.isMauKhongDong">
+                *ngIf="recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY || medicalAlertTags.length > 0">
                 <i class="fa-solid fa-triangle-exclamation text-crimson fs-5 flex-shrink-0"></i>
-                <div>
-                    <strong class="text-crimson text-uppercase me-2">{{ 'LƯU Ý TIỀN SỬ Y KHOA:' | localize }}</strong>
-                    <span class="fw-bold text-slate-dark">{{ recordDraft.medicaL_HISTORY }}</span>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <strong class="text-crimson text-uppercase">{{ 'LƯU Ý TIỀN SỬ Y KHOA:' | localize }}</strong>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold"
+                        *ngFor="let tag of medicalAlertTags">{{ tag }}</span>
+                    <span class="fw-bold text-slate-dark" *ngIf="recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY">
+                        {{ recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY }}
+                    </span>
                 </div>
             </div>
 
@@ -156,7 +170,7 @@
                             <span class="a4-lbl">1. Họ và tên (In hoa):</span>
                             <span class="a4-val fw-black text-uppercase a4-editable-val">{{ customer?.cuS_NAME ||
                                 examination?.patienT_NAME || '—' }}</span>
-                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                            <span class="a4-edit-chip no-print" *ngIf="canEditCustomer">
                                 <i class="fa-solid fa-pen"></i>
                             </span>
                         </div>
@@ -166,7 +180,7 @@
                             <span class="a4-lbl">2. Ngày sinh:</span>
                             <span class="a4-val a4-editable-val">{{ (customer?.cuS_DOB) | date:'dd/MM/yyyy'
                                 }} ({{ getPatientAge(customer?.cuS_DOB) }})</span>
-                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                            <span class="a4-edit-chip no-print" *ngIf="canEditCustomer">
                                 <i class="fa-solid fa-pen"></i>
                             </span>
                         </div>
@@ -175,9 +189,8 @@
                             [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
                             <span class="a4-lbl">3. Giới tính:</span>
                             <span class="a4-val a4-editable-val">{{ customer?.cuS_GENDER === 1 ? 'Nam' :
-                                customer?.cuS_GENDER === 2 ?
-                                'Nữ' : 'Khác' }}</span>
-                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                customer?.cuS_GENDER === 2 ? 'Nữ' : 'Khác' }}</span>
+                            <span class="a4-edit-chip no-print" *ngIf="canEditCustomer">
                                 <i class="fa-solid fa-pen"></i>
                             </span>
                         </div>
@@ -186,7 +199,7 @@
                             [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
                             <span class="a4-lbl">4. Số CCCD / Định danh:</span>
                             <span class="a4-val font-monospace a4-editable-val">{{ customer?.cuS_CCCD || '—' }}</span>
-                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                            <span class="a4-edit-chip no-print" *ngIf="canEditCustomer">
                                 <i class="fa-solid fa-pen"></i>
                             </span>
                         </div>
@@ -196,7 +209,7 @@
                             <span class="a4-lbl">5. Điện thoại liên hệ:</span>
                             <span class="a4-val fw-bold text-indigo a4-editable-val">{{ customer?.cuS_PHONE || '—'
                                 }}</span>
-                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                            <span class="a4-edit-chip no-print" *ngIf="canEditCustomer">
                                 <i class="fa-solid fa-pen"></i>
                             </span>
                         </div>
@@ -205,9 +218,8 @@
                             [title]="canEditCustomer ? ('Bấm để cập nhật thông tin khách hàng' | localize) : ''">
                             <span class="a4-lbl">6. Địa chỉ cư trú:</span>
                             <span class="a4-val a4-editable-val">{{ customer?.cuS_ADDRESS_FULL || customer?.cuS_ADDRESS
-                                ||
-                                '—' }}</span>
-                            <span class="a4-edit-chip" *ngIf="canEditCustomer">
+                                || '—' }}</span>
+                            <span class="a4-edit-chip no-print" *ngIf="canEditCustomer">
                                 <i class="fa-solid fa-pen"></i>
                             </span>
                         </div>
@@ -275,11 +287,13 @@
                     </div>
 
                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <button type="button" class="btn btn-sm btn-light-primary fw-bold py-1 px-2 no-print"
+                        <button type="button"
+                            class="btn btn-sm btn-light-primary fw-bold py-1 px-2 no-print d-inline-flex align-items-center gap-1"
                             *ngIf="!isReadOnly && sections.clinical"
                             (click)="$event.stopPropagation(); fillNormalClinicalTemplate()"
                             title="{{ 'Điền nhanh mẫu khám bình thường cho các ô đang trống' | localize }}">
-                            <i class="fa-solid fa-wand-magic-sparkles me-1"></i>{{ 'Mẫu bình thường' | localize }}
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>{{ 'Mẫu bình thường' | localize }}</span>
                         </button>
                         <button type="button" class="btn-section-collapse no-print">
                             <i class="fa-solid" [ngClass]="sections.clinical ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
@@ -288,6 +302,95 @@
                 </div>
 
                 <div class="a4-section-body" *ngIf="sections.clinical">
+                    <!-- Dấu hiệu sinh tồn (Khám toàn thân) -->
+                    <div class="a4-vitals-box mb-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <span class="a4-vitals-title d-inline-flex align-items-center gap-2">
+                                <i class="fa-solid fa-heart-pulse text-danger"></i>
+                                <span>{{ 'Dấu hiệu sinh tồn (Khám toàn thân)' | localize }}</span>
+                            </span>
+                            <span class="a4-bmi-badge" *ngIf="bmiCategory" [ngClass]="bmiCategory.cls">
+                                BMI {{ recordDraft.vitaL_BMI }} • {{ bmiCategory.label }}
+                            </span>
+                        </div>
+
+                        <div class="a4-vitals-grid a4-vitals-row-4">
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'Mạch' | localize }}</label>
+                                <div class="a4-vital-input-group">
+                                    <input type="number" min="0" step="1" class="a4-vital-input font-monospace"
+                                        [(ngModel)]="recordDraft.vitaL_PULSE" [disabled]="isReadOnly"
+                                        placeholder="80" />
+                                    <span class="a4-vital-unit">lần/phút</span>
+                                </div>
+                            </div>
+
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'Nhiệt độ' | localize }}</label>
+                                <div class="a4-vital-input-group">
+                                    <input type="number" min="30" max="45" step="0.1"
+                                        class="a4-vital-input font-monospace"
+                                        [(ngModel)]="recordDraft.vitaL_TEMPERATURE" [disabled]="isReadOnly"
+                                        placeholder="36.5" />
+                                    <span class="a4-vital-unit">°C</span>
+                                </div>
+                            </div>
+
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'Huyết áp' | localize }}</label>
+                                <div class="a4-vital-input-group">
+                                    <input type="text" class="a4-vital-input font-monospace"
+                                        [(ngModel)]="recordDraft.vitaL_BLOOD_PRESSURE" [disabled]="isReadOnly"
+                                        placeholder="120/80" />
+                                    <span class="a4-vital-unit">mmHg</span>
+                                </div>
+                            </div>
+
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'Nhịp thở' | localize }}</label>
+                                <div class="a4-vital-input-group">
+                                    <input type="number" min="0" step="1" class="a4-vital-input font-monospace"
+                                        [(ngModel)]="recordDraft.vitaL_RESPIRATORY_RATE" [disabled]="isReadOnly"
+                                        placeholder="20" />
+                                    <span class="a4-vital-unit">lần/phút</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="a4-vitals-grid a4-vitals-row-3 mt-2">
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'Cân nặng' | localize }}</label>
+                                <div class="a4-vital-input-group">
+                                    <input type="number" min="0" step="0.1" class="a4-vital-input font-monospace"
+                                        [(ngModel)]="recordDraft.vitaL_WEIGHT" (ngModelChange)="recalculateBmi()"
+                                        [disabled]="isReadOnly" placeholder="..." />
+                                    <span class="a4-vital-unit">kg</span>
+                                </div>
+                            </div>
+
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'Chiều cao' | localize }}</label>
+                                <div class="a4-vital-input-group">
+                                    <input type="number" min="0" step="0.1" class="a4-vital-input font-monospace"
+                                        [(ngModel)]="recordDraft.vitaL_HEIGHT" (ngModelChange)="recalculateBmi()"
+                                        [disabled]="isReadOnly" placeholder="..." />
+                                    <span class="a4-vital-unit">cm</span>
+                                </div>
+                            </div>
+
+                            <div class="a4-vital-item">
+                                <label class="a4-vital-label">{{ 'BMI' | localize }}</label>
+                                <div class="a4-vital-input-group a4-vital-bmi-group">
+                                    <input type="number" min="0" step="0.1"
+                                        class="a4-vital-input font-monospace fw-bold"
+                                        [(ngModel)]="recordDraft.vitaL_BMI" [disabled]="isReadOnly"
+                                        placeholder="Tự tính" />
+                                    <span class="a4-vital-unit">kg/m²</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row g-3">
                         <div class="col-md-4">
                             <label class="a4-input-label">1. Khám ngoài mặt & Khớp TDH:</label>
@@ -320,17 +423,12 @@
                         <span class="a4-roman-badge">IV</span>
                         <h2 class="a4-section-title">{{ 'SƠ ĐỒ RĂNG TỔNG QUÁT (CHUẨN FDI)' | localize }}</h2>
 
-                        <!-- Cụm chuyển nhanh 3 loại hàm răng -->
+                        <!-- Cụm chuyển nhanh 2 loại hàm răng -->
                         <div class="odontogram-mode-switcher no-print" (click)="$event.stopPropagation()">
                             <button type="button" class="mode-btn"
                                 [class.active]="odontogramMode === OdontogramMode.Permanent"
                                 (click)="setOdontogramMode(OdontogramMode.Permanent)">
                                 {{ 'Răng vĩnh viễn' | localize }}
-                            </button>
-                            <button type="button" class="mode-btn"
-                                [class.active]="odontogramMode === OdontogramMode.Deciduous"
-                                (click)="setOdontogramMode(OdontogramMode.Deciduous)">
-                                {{ 'Răng trẻ em' | localize }}
                             </button>
                             <button type="button" class="mode-btn"
                                 [class.active]="odontogramMode === OdontogramMode.Mixed"
@@ -340,9 +438,19 @@
                         </div>
                     </div>
 
-                    <button type="button" class="btn-section-collapse no-print">
-                        <i class="fa-solid" [ngClass]="sections.odontogram ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
-                    </button>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        <button type="button"
+                            class="btn btn-sm btn-light-primary fw-bold py-1 px-2 no-print d-inline-flex align-items-center gap-1"
+                            *ngIf="!isReadOnly && sections.odontogram"
+                            (click)="openOdontogramQuickActionsMenu($event)"
+                            title="{{ 'Đánh dấu nhanh mất răng theo hàm hoặc xóa đánh dấu lâm sàng' | localize }}">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>{{ 'Tác vụ nhanh' | localize }}</span>
+                        </button>
+                        <button type="button" class="btn-section-collapse no-print">
+                            <i class="fa-solid" [ngClass]="sections.odontogram ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="a4-section-body" *ngIf="sections.odontogram">
@@ -350,103 +458,61 @@
                         <!-- NHÃN HÀM TRÊN -->
                         <div class="odontogram-jaw-label mb-1">
                             <span>
-                                {{ (odontogramMode === 'deciduous' ? 'BÊN PHẢI (CUNG 5)' : odontogramMode === 'mixed' ?
-                                'BÊN PHẢI (CUNG 1 / 5)' : 'BÊN PHẢI (CUNG 1)') | localize }}
+                                {{ (odontogramMode === 'mixed' ? 'BÊN PHẢI (CUNG 1 / 5)' : 'BÊN PHẢI (CUNG 1)') |
+                                localize }}
                             </span>
                             <span class="fw-black text-indigo">{{ 'HÀM TRÊN' | localize }}</span>
                             <span>
-                                {{ (odontogramMode === 'deciduous' ? 'BÊN TRÁI (CUNG 6)' : odontogramMode === 'mixed' ?
-                                'BÊN TRÁI (CUNG 2 / 6)' : 'BÊN TRÁI (CUNG 2)') | localize }}
+                                {{ (odontogramMode === 'mixed' ? 'BÊN TRÁI (CUNG 2 / 6)' : 'BÊN TRÁI (CUNG 2)') |
+                                localize }}
                             </span>
                         </div>
 
                         <!-- HÀNG RĂNG VĨNH VIỄN HÀM TRÊN (18..11 | 21..28) -->
                         <div class="odontogram-row" *ngIf="showPermanentTeeth">
                             <div class="odontogram-quadrant border-end-heavy">
-                                <button type="button" *ngFor="let t of upperRightTeeth" class="tooth-cell"
-                                    [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of upperRightTeeth">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: false }"></ng-container>
+                                </ng-container>
                             </div>
                             <div class="odontogram-quadrant">
-                                <button type="button" *ngFor="let t of upperLeftTeeth" class="tooth-cell"
-                                    [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of upperLeftTeeth">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: false }"></ng-container>
+                                </ng-container>
                             </div>
                         </div>
 
                         <!-- HÀNG RĂNG TRẺ EM HÀM TRÊN (55..51 | 61..65) -->
                         <div class="odontogram-row deciduous-row" *ngIf="showDeciduousTeeth">
                             <div class="odontogram-quadrant deciduous-quadrant border-end-heavy justify-content-end">
-                                <button type="button" *ngFor="let t of upperRightDeciduous"
-                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of upperRightDeciduous">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: true }"></ng-container>
+                                </ng-container>
                             </div>
                             <div class="odontogram-quadrant deciduous-quadrant justify-content-start">
-                                <button type="button" *ngFor="let t of upperLeftDeciduous"
-                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of upperLeftDeciduous">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: true }"></ng-container>
+                                </ng-container>
                             </div>
                         </div>
 
                         <!-- HÀNG RĂNG TRẺ EM HÀM DƯỚI (85..81 | 71..75) -->
                         <div class="odontogram-row deciduous-row border-top-heavy" *ngIf="showDeciduousTeeth">
                             <div class="odontogram-quadrant deciduous-quadrant border-end-heavy justify-content-end">
-                                <button type="button" *ngFor="let t of lowerRightDeciduous"
-                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of lowerRightDeciduous">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: true }"></ng-container>
+                                </ng-container>
                             </div>
                             <div class="odontogram-quadrant deciduous-quadrant justify-content-start">
-                                <button type="button" *ngFor="let t of lowerLeftDeciduous"
-                                    class="tooth-cell is-deciduous" [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of lowerLeftDeciduous">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: true }"></ng-container>
+                                </ng-container>
                             </div>
                         </div>
 
@@ -454,52 +520,77 @@
                         <div class="odontogram-row" [class.border-top-heavy]="!showDeciduousTeeth"
                             *ngIf="showPermanentTeeth">
                             <div class="odontogram-quadrant border-end-heavy">
-                                <button type="button" *ngFor="let t of lowerRightTeeth" class="tooth-cell"
-                                    [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of lowerRightTeeth">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: false }"></ng-container>
+                                </ng-container>
                             </div>
                             <div class="odontogram-quadrant">
-                                <button type="button" *ngFor="let t of lowerLeftTeeth" class="tooth-cell"
-                                    [attr.data-condition]="getToothCondition(t)"
-                                    [class.has-treatment]="hasTreatmentOnTooth(t)" [disabled]="isReadOnly"
-                                    (click)="cycleToothCondition(t)"
-                                    [title]="getTreatedSurfacesLabel(t) ? ('R' + t + ' - Mặt điều trị: ' + getTreatedSurfacesLabel(t)) : ('R' + t)">
-                                    <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-surface-tag" *ngIf="getTreatedSurfacesLabel(t)">{{
-                                        getTreatedSurfacesLabel(t) }}</span>
-                                    <span class="tooth-mark" *ngIf="!getTreatedSurfacesLabel(t)">{{ getToothShortCode(t)
-                                        }}</span>
-                                </button>
+                                <ng-container *ngFor="let t of lowerLeftTeeth">
+                                    <ng-container
+                                        *ngTemplateOutlet="odontogramToothTpl; context: { $implicit: t, isDeciduous: false }"></ng-container>
+                                </ng-container>
                             </div>
                         </div>
+
+                        <!-- Template dùng chung cho từng ô răng + sơ đồ mặt răng hình vuông -->
+                        <ng-template #odontogramToothTpl let-t let-isDeciduous="isDeciduous">
+                            <button type="button" class="tooth-cell" [class.is-deciduous]="isDeciduous"
+                                [attr.data-condition]="getToothCondition(t)"
+                                [class.has-treatment]="hasTreatmentOnTooth(t)"
+                                [class.is-menu-open]="activeToothTippyCode === t" [disabled]="isReadOnly"
+                                (click)="openToothConditionMenu($event, t)" [title]="getToothTooltip(t)">
+                                <div class="tooth-cell-top">
+                                    <span class="tooth-num">{{ t }}</span>
+                                    <span class="tooth-mark" *ngIf="getToothShortCode(t)">{{ getToothShortCode(t) }}</span>
+                                </div>
+                                <div class="tooth-mini-diagram" [class.has-active]="getToothSurfaces(t).length > 0"
+                                    [class.is-missing]="getToothCondition(t) === 'missing'">
+                                    <svg *ngIf="isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                        <polygon points="1,1 23,1 12,12" class="mini-zone"
+                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                        <polygon points="1,23 12,12 23,23" class="mini-zone"
+                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                        <polygon points="1,1 12,12 1,23" class="mini-zone"
+                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                        <polygon points="23,1 23,23 12,12" class="mini-zone"
+                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                    </svg>
+                                    <svg *ngIf="!isAnteriorTooth(t)" viewBox="0 0 24 24">
+                                        <polygon points="1,1 23,1 17,7 7,7" class="mini-zone"
+                                            [class.active]="hasSurface(t, getTopSurfaceCode(t))" />
+                                        <polygon points="7,17 17,17 23,23 1,23" class="mini-zone"
+                                            [class.active]="hasSurface(t, getBottomSurfaceCode(t))" />
+                                        <polygon points="1,1 7,7 7,17 1,23" class="mini-zone"
+                                            [class.active]="hasSurface(t, getLeftSurfaceCode(t))" />
+                                        <polygon points="23,1 23,23 17,17 17,7" class="mini-zone"
+                                            [class.active]="hasSurface(t, getRightSurfaceCode(t))" />
+                                        <rect x="7" y="7" width="10" height="10" class="mini-zone"
+                                            [class.active]="hasSurface(t, 'N')" />
+                                    </svg>
+                                </div>
+                            </button>
+                        </ng-template>
 
                         <!-- NHÃN HÀM DƯỚI -->
                         <div class="odontogram-jaw-label mt-1">
                             <span>
-                                {{ (odontogramMode === 'deciduous' ? 'BÊN PHẢI (CUNG 8)' : odontogramMode === 'mixed' ?
-                                'BÊN PHẢI (CUNG 4 / 8)' : 'BÊN PHẢI (CUNG 4)') | localize }}
+                                {{ (odontogramMode === 'mixed' ? 'BÊN PHẢI (CUNG 4 / 8)' : 'BÊN PHẢI (CUNG 4)') |
+                                localize }}
                             </span>
                             <span class="fw-black text-indigo">{{ 'HÀM DƯỚI' | localize }}</span>
                             <span>
-                                {{ (odontogramMode === 'deciduous' ? 'BÊN TRÁI (CUNG 7)' : odontogramMode === 'mixed' ?
-                                'BÊN TRÁI (CUNG 3 / 7)' : 'BÊN TRÁI (CUNG 3)') | localize }}
+                                {{ (odontogramMode === 'mixed' ? 'BÊN TRÁI (CUNG 3 / 7)' : 'BÊN TRÁI (CUNG 3)') |
+                                localize }}
                             </span>
                         </div>
 
                         <!-- Tóm tắt các răng & mặt răng điều trị đợt này -->
                         <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-2"
                             *ngIf="treatedTeethSummaryList.length > 0">
-                            <span class="small fw-bold text-indigo">
-                                <i class="fa-solid fa-tooth me-1"></i>{{ 'Răng & mặt răng điều trị đợt này:' | localize
-                                }}
+                            <span class="small fw-bold text-indigo d-inline-flex align-items-center gap-2">
+                                <i class="fa-solid fa-tooth"></i>
+                                <span>{{ 'Răng & mặt răng điều trị đợt này:' | localize }}</span>
                             </span>
                             <span
                                 class="badge bg-indigo-subtle text-indigo border border-indigo-subtle px-2 py-1 font-monospace"
@@ -511,12 +602,14 @@
 
                         <!-- Chú thích tình trạng răng -->
                         <div class="odontogram-legend-strip mt-2 pt-2 border-top">
-                            <span class="legend-chip" *ngFor="let item of toothConditionLegend">
-                                <strong *ngIf="item.short">[{{ item.short }}]</strong> {{ item.label }}
+                            <span class="legend-chip d-inline-flex align-items-center gap-1"
+                                *ngFor="let item of toothConditionLegend" [attr.data-condition]="item.code">
+                                <strong class="legend-code" *ngIf="item.short">[{{ item.short }}]</strong>
+                                <span>{{ item.label }}</span>
                             </span>
-                            <span class="legend-chip text-indigo fw-bold">
-                                <i class="fa-solid fa-square me-1"></i>{{ 'Viền đậm: Răng điều trị (viền đứt: răng trẻ
-                                em)' | localize }}
+                            <span class="legend-chip text-indigo fw-bold d-inline-flex align-items-center gap-1">
+                                <i class="fa-solid fa-square"></i>
+                                <span>{{ 'Viền đậm: Răng điều trị (viền đứt: răng trẻ em)' | localize }}</span>
                             </span>
                         </div>
                     </div>
@@ -550,10 +643,11 @@
                     </div>
 
                     <div class="no-print" *ngIf="customer?.cuS_ID">
-                        <app-medical-attachment #medicalAttachmentComp [refId]="recordId" refType="XRAY"
-                            title="Hình ảnh X-Quang & Cận lâm sàng đính kèm" iconClass="fa-solid fa-x-ray"
-                            [autoConfirm]="true" [collapsible]="true" [isExpanded]="false" [canUpload]="!isReadOnly"
-                            [canDelete]="!isReadOnly">
+                        <app-medical-attachment #medicalAttachmentComp [refId]="customer?.cuS_ID" [exmId]="recordId"
+                            [sourceExmId]="recordId" [enableRecordLink]="true" layoutMode="attached-first"
+                            refType="XRAY" title="Hình ảnh X-Quang & Cận lâm sàng gắn bệnh án"
+                            iconClass="fa-solid fa-x-ray" [autoConfirm]="true" [collapsible]="true" [isExpanded]="true"
+                            [canUpload]="!isReadOnly" [canDelete]="!isReadOnly">
                         </app-medical-attachment>
                     </div>
                 </div>
@@ -589,7 +683,7 @@
                                     <app-dropdown [dataList]="dentalIcd10List" labelField="displaY_TEXT"
                                         valueField="icD10_CODE" [placeholder]="'Chọn nhanh mã ICD-10 RHM...' | localize"
                                         [disable]="isReadOnly" [useFixedPanel]="true"
-                                        [(selectedValue)]="recordDraft.icD10_CODE"
+                                        [(selectedValue)]="selectedIcd10Preset"
                                         (selectedValueChange)="onSelectIcd10Preset($event)">
                                     </app-dropdown>
                                 </div>
@@ -614,8 +708,9 @@
                     <div class="d-flex align-items-center gap-2">
                         <span class="a4-roman-badge">VII</span>
                         <h2 class="a4-section-title">{{ 'CHỈ ĐỊNH DỊCH VỤ, THỦ THUẬT & VIỆN PHÍ' | localize }}</h2>
-                        <span class="a4-badge-readonly">
-                            <i class="fa-solid fa-lock me-1"></i>{{ 'Đồng bộ từ Phiếu khám' | localize }}
+                        <span class="a4-badge-readonly d-inline-flex align-items-center gap-1">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>{{ 'Đồng bộ từ Phiếu khám' | localize }}</span>
                         </span>
                     </div>
                     <button type="button" class="btn-section-collapse no-print">
@@ -670,9 +765,11 @@
                         *ngIf="!isRecordSigned && !hasActiveBkavInvoice">
                         <span>{{ 'Cần bổ sung dịch vụ, sửa răng tính tiền hoặc điều chỉnh giảm giá?' | localize
                             }}</span>
-                        <button type="button" class="btn btn-link btn-sm text-indigo fw-bold p-0"
+                        <button type="button"
+                            class="btn btn-link btn-sm text-indigo fw-bold p-0 d-inline-flex align-items-center gap-1"
                             (click)="openReturnToExam()">
-                            <i class="fa-solid fa-rotate-left me-1"></i>{{ 'Mở khóa trả về phiếu khám' | localize }}
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>{{ 'Mở khóa trả về phiếu khám' | localize }}</span>
                         </button>
                     </div>
                 </div>
@@ -702,49 +799,58 @@
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <label class="a4-input-label mb-0">{{ 'Ghi nhận diễn tiến thủ thuật trong buổi khám:' | localize
                             }}</label>
-                        <button type="button" class="btn btn-sm btn-light-primary fw-bold no-print" *ngIf="!isReadOnly"
-                            (click)="addProgressNote()">
-                            <i class="fa-solid fa-plus me-1"></i>{{ 'Thêm mốc diễn tiến' | localize }}
+                        <button type="button"
+                            class="btn btn-sm btn-light-primary fw-bold no-print d-inline-flex align-items-center gap-1"
+                            *ngIf="!isReadOnly" (click)="addProgressNote()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>{{ 'Thêm mốc diễn tiến' | localize }}</span>
                         </button>
                     </div>
 
-                    <table class="a4-clinical-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 18%">{{ 'Thời gian' | localize }}</th>
-                                <th style="width: 34%">{{ 'Diễn biến lâm sàng' | localize }}</th>
-                                <th style="width: 32%">{{ 'Thủ thuật đã thực hiện' | localize }}</th>
-                                <th style="width: 12%">{{ 'Bác sĩ' | localize }}</th>
-                                <th style="width: 4%" class="no-print" *ngIf="!isReadOnly"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let note of progressNotes; let i = index">
-                                <td>
-                                    <input type="text" class="a4-cell-input font-monospace" [(ngModel)]="note.date"
-                                        [disabled]="isReadOnly" />
-                                </td>
-                                <td>
-                                    <textarea class="a4-cell-textarea" rows="2" [(ngModel)]="note.content"
-                                        [disabled]="isReadOnly"></textarea>
-                                </td>
-                                <td>
-                                    <textarea class="a4-cell-textarea" rows="2" [(ngModel)]="note.procedure"
-                                        [disabled]="isReadOnly"></textarea>
-                                </td>
-                                <td>
-                                    <input type="text" class="a4-cell-input" [(ngModel)]="note.doctorName"
-                                        [disabled]="isReadOnly" />
-                                </td>
-                                <td class="text-center no-print" *ngIf="!isReadOnly">
-                                    <button type="button" class="btn btn-sm text-danger p-1"
-                                        (click)="removeProgressNote(i)">
-                                        <i class="fa-regular fa-trash-can"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="a4-clinical-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 18%">{{ 'Thời gian' | localize }}</th>
+                                    <th style="width: 34%">{{ 'Diễn biến lâm sàng' | localize }}</th>
+                                    <th style="width: 32%">{{ 'Thủ thuật đã thực hiện' | localize }}</th>
+                                    <th style="width: 12%">{{ 'Bác sĩ' | localize }}</th>
+                                    <th style="width: 4%" class="no-print" *ngIf="!isReadOnly"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let note of progressNotes; let i = index">
+                                    <td>
+                                        <input type="text" class="a4-cell-input font-monospace" [(ngModel)]="note.date"
+                                            [disabled]="isReadOnly" />
+                                    </td>
+                                    <td>
+                                        <textarea class="a4-cell-textarea" rows="2" [(ngModel)]="note.content"
+                                            [disabled]="isReadOnly"></textarea>
+                                    </td>
+                                    <td>
+                                        <textarea class="a4-cell-textarea" rows="2" [(ngModel)]="note.procedure"
+                                            [disabled]="isReadOnly"></textarea>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="a4-cell-input" [(ngModel)]="note.doctorName"
+                                            [disabled]="isReadOnly" />
+                                    </td>
+                                    <td class="text-center no-print" *ngIf="!isReadOnly">
+                                        <button type="button" class="btn btn-sm text-danger p-1"
+                                            (click)="removeProgressNote(i)">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="progressNotes.length === 0">
+                                    <td [attr.colspan]="isReadOnly ? 4 : 5" class="text-center text-muted py-3 fst-italic">
+                                        {{ 'Chưa có mốc diễn tiến — bấm "+ Thêm mốc diễn tiến" để ghi nhận quá trình điều trị' | localize }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -792,7 +898,9 @@
 
                             <!-- Con dấu điện tử đỏ khi đã ký số -->
                             <div class="a4-digital-seal mx-auto my-2" *ngIf="isRecordSigned">
-                                <div class="seal-top"><i class="fa-solid fa-circle-check me-1"></i>ĐÃ KÝ SỐ ĐIỆN TỬ
+                                <div class="seal-top d-inline-flex align-items-center gap-1">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>ĐÃ KÝ SỐ ĐIỆN TỬ</span>
                                 </div>
                                 <div class="seal-doctor">BS. {{ examination?.signeD_BY || examination?.doctoR_NAME }}
                                 </div>

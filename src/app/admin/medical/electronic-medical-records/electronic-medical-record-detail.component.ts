@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Injector, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Injector, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { finalize } from 'rxjs/operators';
@@ -26,6 +26,7 @@ import {
     MED_RECORD_DETAIL_ENTITY,
     MED_RECORD_DRAFT_ENTITY,
 } from '@shared/service-proxies/service-proxies';
+import { MedicalAttachmentComponent } from '../medical-attachment/medical-attachment.component';
 
 export { InvoiceSendOptions };
 
@@ -36,6 +37,7 @@ export { InvoiceSendOptions };
     animations: [appModuleAnimation()],
 })
 export class ElectronicMedicalRecordDetailComponent extends AppComponentBase implements OnChanges {
+    @ViewChild('medicalAttachmentComp') medicalAttachmentComp?: MedicalAttachmentComponent;
     @Input() visible = false;
     @Input() recordId: string | null = null;
     @Input() record: ElectronicMedicalRecord | null = null;
@@ -122,6 +124,7 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
         receiverMobile: '',
         note: '',
     };
+    invoicePreviewItems: BkavInvoiceItemDto[] = [];
 
     showCancelModal = false;
     cancelReason = '';
@@ -175,6 +178,11 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
 
     get activeInvoiceStatusNumber(): number {
         return Number(this.currentInvoice?.status ?? this.examination?.bkaV_INVOICE_STATUS ?? 0);
+    }
+    get attachmentCount(): number {
+        return this.medicalAttachmentComp?.currentExmFileCount
+            ?? this.medicalAttachmentComp?.savedFiles?.length
+            ?? 0;
     }
 
     ngOnChanges(changes: SimpleChanges): void {
@@ -523,94 +531,18 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             note: `Khám chữa bệnh điều trị nha khoa - Hồ sơ #${code}`,
         };
 
-        this.showCreateInvoiceModal = true;
-    }
-
-    closeCreateInvoiceModal(): void {
-        this.showCreateInvoiceModal = false;
-    }
-
-    confirmCreateInvoice(): void {
-        const code = this.examination?.recorD_ID || this.record?.code || this.recordId;
-        if (!code) return;
-
-        if (this.invoiceOptions.invoiceType === 'company') {
-            if (!this.invoiceOptions.buyerUnitName?.trim()) {
-                this.notify.warn(this.l('Vui lòng nhập tên công ty / đơn vị nhận hoá đơn'));
-                return;
-            }
-            if (!this.invoiceOptions.buyerTaxCode?.trim()) {
-                this.notify.warn(this.l('Vui lòng nhập mã số thuế công ty'));
-                return;
-            }
-        } else if (this.invoiceOptions.invoiceType === 'personal' || (this.invoiceOptions.invoiceType as any) === 'individual') {
-            if (!this.invoiceOptions.buyerName || !this.invoiceOptions.buyerName.trim()) {
-                this.notify.warn(this.l('Vui lòng nhập họ tên người mua hàng'));
-                return;
-            }
-        }
-
-        if (this.invoiceOptions.isSendEmail && !this.invoiceOptions.receiverEmail?.trim()) {
-            this.notify.warn(this.l('Vui lòng nhập địa chỉ email nhận hoá đơn'));
-            return;
-        }
-
-        if (this.invoiceOptions.isSendSms && !this.invoiceOptions.receiverMobile?.trim()) {
-            this.notify.warn(this.l('Vui lòng nhập số điện thoại nhận tin nhắn SMS tra cứu'));
-            return;
-        }
-
-        this.isInvoiceProcessing = true;
-        const input = new BkavCreateInvoiceInput();
-
-        if (this.invoiceOptions.invoiceDate) {
-            const parsed = DateTime.fromISO(this.invoiceOptions.invoiceDate);
-            input.invoiceDate = parsed.isValid ? parsed : DateTime.now();
-        } else {
-            input.invoiceDate = DateTime.now();
-        }
-
-        input.billCode = code;
-        input.appointmentId = undefined;
-        input.patientId = this.examination?.patienT_ID;
-        const isConsumer = this.invoiceOptions.invoiceType === 'consumer';
-        input.buyerName = isConsumer ? 'Bán cho người tiêu dùng' : (this.invoiceOptions.buyerName?.trim() || 'Khách hàng');
-        input.buyerTaxCode = isConsumer ? '' : (this.invoiceOptions.buyerTaxCode?.trim() || '');
-        input.buyerUnitName = (!isConsumer && this.invoiceOptions.invoiceType === 'company' && this.invoiceOptions.buyerUnitName?.trim())
-            ? this.invoiceOptions.buyerUnitName.trim()
-            : '';
-        input.buyerAddress = isConsumer ? '' : (this.invoiceOptions.buyerAddress?.trim() || '');
-        input.buyerBankAccount = this.invoiceOptions.buyerBankAccount?.trim() || '';
-        input.payMethodID = Number(this.invoiceOptions.payMethodID) || 1;
-
-        if (this.invoiceOptions.isSendEmail && this.invoiceOptions.isSendSms) {
-            input.receiveTypeID = 3;
-        } else if (this.invoiceOptions.isSendEmail) {
-            input.receiveTypeID = 1;
-        } else if (this.invoiceOptions.isSendSms) {
-            input.receiveTypeID = 2;
-        } else {
-            input.receiveTypeID = 4;
-        }
-
-        input.receiverEmail = this.invoiceOptions.isSendEmail ? this.invoiceOptions.receiverEmail?.trim() : '';
-        input.receiverMobile = this.invoiceOptions.isSendSms ? this.invoiceOptions.receiverMobile?.trim() : '';
-        input.receiverName = input.buyerName;
-        input.receiverAddress = input.buyerAddress;
-        input.currencyID = 'VND';
-        input.exchangeRate = 1;
-        input.note = this.invoiceOptions.note?.trim() || `Hoá đơn dịch vụ nha khoa theo hồ sơ #${code}`;
-
         const details = this.recordDetails || [];
         const totalAmount = this.examination?.totaL_AMOUNT || this.record?.totalAmount || 0;
         if (details.length > 0) {
-            input.items = details.map((d, index) => {
+            this.invoicePreviewItems = details.map((d, index) => {
                 const item = new BkavInvoiceItemDto();
+                const qty = d.quantity || 1;
+                const amount = d.linE_TOTAL ?? d.finaL_PRICE ?? (qty * (d.uniT_PRICE || 0));
                 item.itemName = d.srV_NAME || `Dịch vụ điều trị ${index + 1}`;
                 item.unitName = d.srV_UNIT || 'Lần';
-                item.qty = d.quantity || 1;
-                item.price = d.uniT_PRICE || 0;
-                item.amount = d.linE_TOTAL || d.finaL_PRICE || ((d.quantity || 1) * (d.uniT_PRICE || 0));
+                item.qty = qty;
+                item.amount = amount;
+                item.price = qty > 0 ? Math.round(amount / qty) : (d.uniT_PRICE || 0);
                 item.taxRateID = 1;
                 item.taxRate = d.vaT_RATE || 0;
                 item.taxAmount = d.vaT_AMOUNT || 0;
@@ -635,8 +567,142 @@ export class ElectronicMedicalRecordDetailComponent extends AppComponentBase imp
             fallbackItem.isDiscount = false;
             fallbackItem.isIncrease = false;
             fallbackItem.itemTypeID = 0;
-            input.items = [fallbackItem];
+            this.invoicePreviewItems = [fallbackItem];
         }
+
+        this.showCreateInvoiceModal = true;
+    }
+
+    closeCreateInvoiceModal(): void {
+        this.showCreateInvoiceModal = false;
+    }
+
+    confirmCreateInvoice(): void {
+        const code = this.examination?.recorD_ID || this.record?.code || this.recordId;
+        if (!code) return;
+
+        const isConsumer = this.invoiceOptions.invoiceType === 'consumer';
+
+        if (this.invoiceOptions.invoiceType === 'company') {
+            if (!this.invoiceOptions.buyerUnitName?.trim()) {
+                this.notify.warn(this.l('Vui lòng nhập tên công ty / đơn vị nhận hoá đơn'));
+                return;
+            }
+            if (!this.invoiceOptions.buyerTaxCode?.trim()) {
+                this.notify.warn(this.l('Vui lòng nhập mã số thuế công ty'));
+                return;
+            }
+        } else if (this.invoiceOptions.invoiceType === 'personal' || (this.invoiceOptions.invoiceType as any) === 'individual') {
+            if (!this.invoiceOptions.buyerName || !this.invoiceOptions.buyerName.trim()) {
+                this.notify.warn(this.l('Vui lòng nhập họ tên người mua hàng'));
+                return;
+            }
+        }
+
+        if (!isConsumer) {
+            if (this.invoiceOptions.isSendEmail && !this.invoiceOptions.receiverEmail?.trim()) {
+                this.notify.warn(this.l('Vui lòng nhập địa chỉ email nhận hoá đơn'));
+                return;
+            }
+
+            if (this.invoiceOptions.isSendSms && !this.invoiceOptions.receiverMobile?.trim()) {
+                this.notify.warn(this.l('Vui lòng nhập số điện thoại nhận tin nhắn SMS tra cứu'));
+                return;
+            }
+        }
+
+        if (!this.invoicePreviewItems || this.invoicePreviewItems.length === 0) {
+            this.notify.warn(this.l('Vui lòng thêm ít nhất 1 dịch vụ cho hoá đơn'));
+            return;
+        }
+
+        for (let i = 0; i < this.invoicePreviewItems.length; i++) {
+            const it = this.invoicePreviewItems[i];
+            if (!it.itemName?.trim()) {
+                this.notify.warn(this.l(`Vui lòng nhập tên dịch vụ ở dòng ${i + 1}`));
+                return;
+            }
+            if (!it.qty || Number(it.qty) <= 0) {
+                this.notify.warn(this.l(`Số lượng ở dòng ${i + 1} phải lớn hơn 0`));
+                return;
+            }
+            if (Number(it.amount) < 0 || Number(it.price) < 0) {
+                this.notify.warn(this.l(`Đơn giá / thành tiền ở dòng ${i + 1} không hợp lệ`));
+                return;
+            }
+        }
+
+        this.isInvoiceProcessing = true;
+        const input = new BkavCreateInvoiceInput();
+
+        if (this.invoiceOptions.invoiceDate) {
+            const parsed = DateTime.fromISO(this.invoiceOptions.invoiceDate);
+            input.invoiceDate = parsed.isValid ? parsed : DateTime.now();
+        } else {
+            input.invoiceDate = DateTime.now();
+        }
+
+        input.billID = code;
+        input.billCode = (this.examination as any)?.exM_CODE || code;
+        input.appointmentId = undefined;
+        input.patientId = isConsumer ? undefined : this.examination?.patienT_ID;
+        input.payMethodID = Number(this.invoiceOptions.payMethodID) || 1;
+        input.currencyID = 'VND';
+        input.exchangeRate = 1;
+
+        if (isConsumer) {
+            // Hoá đơn bán lẻ: BKAV bắt buộc có BillCode; giữ buyerName = 'Bán cho người tiêu dùng', bỏ trống thông tin người mua/nhận khác
+            input.buyerName = 'Bán cho người tiêu dùng';
+            input.buyerTaxCode = undefined;
+            input.buyerUnitName = undefined;
+            input.buyerAddress = undefined;
+            input.buyerBankAccount = undefined;
+            input.receiveTypeID = 4;
+            input.receiverEmail = undefined;
+            input.receiverMobile = undefined;
+            input.receiverName = undefined;
+            input.receiverAddress = undefined;
+            input.note = undefined;
+        } else {
+            input.buyerName = this.invoiceOptions.buyerName?.trim() || 'Khách hàng';
+            input.buyerTaxCode = this.invoiceOptions.buyerTaxCode?.trim() || undefined;
+            input.buyerUnitName =
+                this.invoiceOptions.invoiceType === 'company' && this.invoiceOptions.buyerUnitName?.trim()
+                    ? this.invoiceOptions.buyerUnitName.trim()
+                    : undefined;
+            input.buyerAddress = this.invoiceOptions.buyerAddress?.trim() || undefined;
+            input.buyerBankAccount = this.invoiceOptions.buyerBankAccount?.trim() || undefined;
+
+            if (this.invoiceOptions.isSendEmail && this.invoiceOptions.isSendSms) {
+                input.receiveTypeID = 3;
+            } else if (this.invoiceOptions.isSendEmail) {
+                input.receiveTypeID = 1;
+            } else if (this.invoiceOptions.isSendSms) {
+                input.receiveTypeID = 2;
+            } else {
+                input.receiveTypeID = 4;
+            }
+
+            input.receiverEmail = this.invoiceOptions.isSendEmail ? this.invoiceOptions.receiverEmail?.trim() : undefined;
+            input.receiverMobile = this.invoiceOptions.isSendSms ? this.invoiceOptions.receiverMobile?.trim() : undefined;
+            input.receiverName = input.buyerName;
+            input.receiverAddress = input.buyerAddress;
+            input.note = this.invoiceOptions.note?.trim() || `Hoá đơn dịch vụ nha khoa theo hồ sơ #${code}`;
+        }
+
+        input.items = this.invoicePreviewItems.map((it) => {
+            const normalized = BkavInvoiceItemDto.fromJS(it);
+            normalized.itemName = it.itemName?.trim() || '';
+            normalized.unitName = it.unitName?.trim() || 'Lần';
+            normalized.qty = Number(it.qty) || 1;
+            normalized.price = Number(it.price) || 0;
+            normalized.amount = Number(it.amount) || 0;
+            normalized.taxRateID = it.taxRateID || 1;
+            normalized.taxRate = Number(it.taxRate) || 0;
+            normalized.taxAmount = Number(it.taxAmount) || 0;
+            normalized.dentalServiceName = it.dentalServiceName || normalized.itemName;
+            return normalized;
+        });
 
         this._invoiceService
             .create(input)

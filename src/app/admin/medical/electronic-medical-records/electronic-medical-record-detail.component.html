@@ -1055,6 +1055,7 @@
         [recordCode]="examination?.recorD_ID || record?.code || recordId || ''"
         [patientName]="customer?.cuS_NAME || examination?.patienT_NAME || ''"
         [options]="invoiceOptions"
+        [items]="invoicePreviewItems"
         [recordDetails]="recordDetails"
         [totalAmount]="examination?.totaL_AMOUNT || record?.totalAmount || 0"
         (onClose)="closeCreateInvoiceModal()"
