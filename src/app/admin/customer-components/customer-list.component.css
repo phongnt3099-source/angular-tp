@@ -152,6 +152,9 @@
     font-size: var(--tp-fs-label);
     font-weight: 600;
 }
+.gender-pill-luxury i {
+    color: inherit !important;
+}
 .gender-male { background-color: #e0f2fe; color: #0369a1; }
 .gender-female { background-color: #fce7f3; color: #be185d; }
 
@@ -457,6 +460,156 @@
     }
     .appointment-card-luxury { padding: 6px 8px !important; }
     .time-row-luxury { font-size: var(--tp-fs-label) !important; }
+}
+
+/* Cô lập tối ưu bố cục màn hình 13 inch (992px - 1536px) */
+@media (min-width: 992px) and (max-width: 1536px) {
+    .card-luxury-super > .card-body {
+        padding: 16px 14px !important;
+    }
+
+    .customer-search-col {
+        flex: 0 0 auto !important;
+        width: 58% !important;
+        min-width: min(100%, 460px) !important;
+        max-width: 100% !important;
+    }
+
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-wrapper {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .custom-luxury-table ::ng-deep .p-datatable table {
+        width: 100% !important;
+        min-width: 920px !important;
+        table-layout: fixed !important;
+    }
+
+    /* Chống giật/nhảy thanh cuộn ngang khi hover hàng trên màn 13 inch:
+       tắt scale(1.002) trên TR và translateX(6px) trên TD (giữ nguyên hiệu ứng màu, viền trái và avatar) */
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr.luxury-row-clickable:hover,
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr.luxury-row-clickable:hover > td {
+        transform: none !important;
+    }
+
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+        padding: 11px 6px !important;
+        font-size: 11.5px !important;
+        letter-spacing: 0.2px !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+    }
+
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+        padding: 10px 6px !important;
+        font-size: 12.5px !important;
+    }
+
+    /* Phân bổ lại tỷ lệ 11 cột vừa khít dải 13 inch (không cắt cột phải) */
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(1) { width: 4% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(2) { width: 8.5% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(3) { width: 16.5% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(4) { width: 5.5% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(5) { width: 4.5% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(6) { width: 6.5% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(7) { width: 11% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(8) {
+        width: 9% !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+    }
+    .th-exam-status-main,
+    .th-exam-status-sub {
+        display: block;
+        white-space: nowrap;
+    }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td:nth-child(8) {
+        text-align: center !important;
+    }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(9) { width: 12.5% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(10) { width: 11% !important; }
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-thead > tr > th:nth-child(11) { width: 11% !important; }
+
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td:nth-child(2) .badge {
+        padding: 3px 6px !important;
+        font-size: 11.5px !important;
+        white-space: nowrap;
+    }
+
+    .patient-profile-container {
+        gap: 8px;
+        padding: 2px 0;
+    }
+
+    .ultimate-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .ultimate-initials {
+        font-size: 11.5px;
+    }
+
+    .patient-name-luxury {
+        font-size: 13px;
+        line-height: 1.25;
+    }
+
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td.patient-sn-luxury {
+        font-size: 12.5px !important;
+    }
+
+    .custom-luxury-table ::ng-deep .p-datatable .p-datatable-tbody > tr > td.patient-phone-luxury {
+        font-size: 12.5px !important;
+        letter-spacing: 0 !important;
+    }
+
+    .gender-pill-luxury {
+        padding: 3px 7px;
+        gap: 4px;
+        font-size: 11.5px;
+        white-space: nowrap;
+    }
+
+    .appointment-card-luxury {
+        padding: 4px 6px !important;
+        border-radius: 8px !important;
+        max-width: 100%;
+    }
+
+    .time-row-luxury {
+        font-size: 11px !important;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        margin-bottom: 1px;
+    }
+
+    .time-row-luxury i {
+        font-size: 10px;
+        margin-right: 0 !important;
+    }
+
+    .date-row-luxury {
+        font-size: 10.5px !important;
+        margin-bottom: 2px;
+        white-space: nowrap;
+    }
+
+    .status-badge-luxury {
+        font-size: 10.5px !important;
+        gap: 4px;
+        white-space: nowrap;
+    }
+
+    .badge-luxury {
+        padding: 4px 7px;
+        font-size: 11.5px;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
 }
 
 /* ==========================================

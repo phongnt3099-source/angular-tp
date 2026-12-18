@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { Component, Injector, OnInit, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { CreateCustomerModalComponent } from './create-customer-modal.component';
@@ -51,6 +51,15 @@ export class CustomerDetailComponent extends AppComponentBase implements OnInit 
 
     get attachmentCount(): number {
         return this.attachmentComp?.savedFiles?.length ?? 0;
+    }
+
+    get currentUserFullName(): string {
+        const user = this.appSession?.user;
+        if (!user) {
+            return '';
+        }
+        const fullName = [user.surname, user.name].filter(Boolean).join(' ').trim();
+        return fullName || user.userName || '';
     }
     deleteCustomer(): void {
         this.message.confirm(

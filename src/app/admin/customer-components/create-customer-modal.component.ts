@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Injector, OnDestroy, Output, ViewChild, HostListener } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Injector, NgZone, OnDestroy, Output, ViewChild, HostListener } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { AppBsModalModule } from '@shared/common/appBsModal/app-bs-modal.module';
 import { UtilsModule } from '@shared/utils/utils.module';
@@ -17,6 +17,12 @@ import {
     QRCodeReader,
 } from '@zxing/library';
 import { AppComponentBase } from '@shared/common/app-component-base';
+import {
+    normalizeVnAdminName,
+    resolveProvinceFromAddress,
+    resolveWardFromAddress,
+    VnNationwideWardMergerMap,
+} from './vn-admin-merger.helper';
 import {
     SubscribableEditionComboboxItemDto,
     CM_CUSTOMER_ENTITY,
@@ -73,6 +79,11 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     provinces: any[] = [];
     selectedWard = '';
     wards: any[] = [];
+    selectedTempCity = '';
+    selectedTempWard = '';
+    tempWards: any[] = [];
+    isPermanentAddressExpanded = true;
+    isTempAddressExpanded = false;
     selectedNationality = '';
     nationalities: any[] = [];
     isAutoGenerate = true;
@@ -84,7 +95,65 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     isRelationSaving = false;
     isManualSearchOpen = false;
     isManualSearching = false;
+    isRelationCardExpanded = false;
+    isDuplicatePhoneDetected = false;
+    duplicatePhoneCustomerIds = new Set<string>();
+    submitAttempted = false;
     manualSearchKeyword = '';
+
+    get hasUnresolvedDuplicatePhone(): boolean {
+        if (!this.isDuplicatePhoneDetected || this.duplicatePhoneCustomerIds.size === 0) {
+            return false;
+        }
+        const list: any[] = (this.customer as any)?.relationList || [];
+        return !list.some((x: any) =>
+            this.duplicatePhoneCustomerIds.has(String(x.relateD_CUS_ID || x.cuS_ID || ''))
+        );
+    }
+
+    get formValidationErrors(): string[] {
+        const errors: string[] = [];
+        const showAll = this.submitAttempted;
+        const hasDupPhone = !this.customer?.cuS_ID && this.hasUnresolvedDuplicatePhone;
+
+        if (!showAll && !hasDupPhone) {
+            return errors;
+        }
+
+        if (showAll) {
+            if (!this.customer?.cuS_NAME?.trim()) {
+                errors.push('Tên khách hàng (bắt buộc nhập)');
+            }
+
+            const phone = this.customer?.cuS_PHONE?.trim() || '';
+            const phonePattern = /^(0[35789])[0-9]{8}$/;
+            if (!phone) {
+                errors.push('Số điện thoại (bắt buộc nhập)');
+            } else if (!phonePattern.test(phone)) {
+                errors.push('Số điện thoại (chưa đúng định dạng 10 số, bắt đầu bằng 03/05/07/08/09)');
+            }
+
+            if (!this.customer?.cuS_DOB) {
+                errors.push('Ngày sinh (bắt buộc nhập)');
+            }
+
+            const email = this.customer?.cuS_EMAIL?.trim() || '';
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (email && !emailPattern.test(email)) {
+                errors.push('Email (chưa đúng định dạng)');
+            }
+
+            if (!this.customer?.cuS_ADDRESS?.trim()) {
+                errors.push('Địa chỉ thường trú — Số nhà, tên đường (bắt buộc nhập)');
+            }
+        }
+
+        if (hasDupPhone) {
+            errors.push('Số điện thoại đã tồn tại — cần thiết lập kết nối người thân phù hợp trước khi lưu');
+        }
+
+        return errors;
+    }
 
     private readonly FAMILY_ROLES = [
         'Cha', 'Mẹ', 'Ba', 'Vợ/Chồng', 'Con', 'Con trai', 'Con gái',
@@ -113,9 +182,11 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     private barcodeDetectorInstance: any = null;
     private zxingReader: QRCodeReader | null = null;
     private zxingHints: Map<DecodeHintType, any> | null = null;
+    private static nationwideWardMergerCache: VnNationwideWardMergerMap | null = null;
 
     constructor(
         injector: Injector,
+        private _ngZone: NgZone,
         private _commonLookupService: CommonLookupServiceProxy,
         private _customerService: CustomerServiceProxy,
         private _relationshipService: RelationshipServiceProxy
@@ -139,21 +210,33 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         this.isLoad = true;
         this.relatedCustomers = [];
         this.isManualSearchOpen = false;
+        this.isRelationCardExpanded = false;
+        this.isDuplicatePhoneDetected = false;
+        this.duplicatePhoneCustomerIds.clear();
+        this.submitAttempted = false;
         this.manualSearchKeyword = '';
         (this.customer as any).relationList = [];
         (this.customer as any).familY_ID = null;
 
         if (id) {
+            this.isPermanentAddressExpanded = false;
             this._customerService.cM_CUSTOMER_GetById(id).subscribe({
                 next: (result) => {
                     this.customer = result;
                     this.selectedCity = this.customer.cuS_CITY || '';
                     this.selectedWard = this.customer.cuS_WARD || '';
+                    this.selectedTempCity = this.customer.cuS_TEMP_CITY || '';
+                    this.selectedTempWard = this.customer.cuS_TEMP_WARD || '';
+                    this.isTempAddressExpanded = !!(
+                        this.customer.cuS_TEMP_ADDRESS ||
+                        this.customer.cuS_TEMP_CITY ||
+                        this.customer.cuS_TEMP_WARD
+                    );
                     this.selectedNationality = this.customer.cuS_NATIONALITY || '';
                     if (result['cuS_DOB']) {
                         (this.customer as any).cuS_DOB = new Date(result['cuS_DOB']);
                     }
-                    this.checkDuplicatePhone(this.customer.cuS_PHONE, this.customer.cuS_ID);
+                    this.checkDuplicatePhone(this.customer.cuS_PHONE, this.customer.cuS_ID, false);
                     this.refreshRelationList();
                     this.loadDropdowns();
                 },
@@ -178,6 +261,11 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         this.customer.cuS_PHONE_OWNER = 'Chính chủ';
         this.selectedCity = this.customer.cuS_CITY = '28';
         this.selectedWard = this.customer.cuS_WARD = '71317009';
+        this.selectedTempCity = '';
+        this.selectedTempWard = '';
+        this.tempWards = [];
+        this.isPermanentAddressExpanded = true;
+        this.isTempAddressExpanded = false;
         this.selectedNationality = this.customer.cuS_NATIONALITY = 'VN';
         this.customer.cuS_ETHNICITY = 'Kinh';
         this.customer.creatE_DT = new Date() as any;
@@ -207,17 +295,58 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         }
     }
 
+    onTempCityChange(cityCode: any) {
+        if (cityCode) {
+            this.tempWards = [];
+            this.selectedTempWard = '';
+            this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('WARD', cityCode).subscribe((res) => {
+                this.tempWards = res;
+            });
+        } else if (!this.isLoad) {
+            this.tempWards = [];
+            this.selectedTempWard = '';
+        }
+    }
+
+    togglePermanentAddress(): void {
+        this.isPermanentAddressExpanded = !this.isPermanentAddressExpanded;
+    }
+
+    toggleTempAddress(): void {
+        this.isTempAddressExpanded = !this.isTempAddressExpanded;
+    }
+
+    toggleRelationCard(): void {
+        this.isRelationCardExpanded = !this.isRelationCardExpanded;
+    }
+
     save(): void {
+        this.submitAttempted = true;
         this.tenantCreateForm.form.markAllAsTouched();
+
+        if (!this.customer.cuS_ID && this.hasUnresolvedDuplicatePhone) {
+            this.isRelationCardExpanded = true;
+            this.notify.warn(
+                this.l('Số điện thoại này đã được sử dụng, hãy thiết lập kết nối phù hợp với số điện thoại này')
+            );
+            this.saving = false;
+            return;
+        }
+
         this.saving = true;
 
         if (this.tenantCreateForm.form.invalid) {
+            if (!this.customer?.cuS_ADDRESS) {
+                this.isPermanentAddressExpanded = true;
+            }
             this.saving = false;
             return;
         }
 
         this.customer.cuS_CITY = this.selectedCity;
         this.customer.cuS_WARD = this.selectedWard;
+        this.customer.cuS_TEMP_CITY = this.selectedTempCity || undefined;
+        this.customer.cuS_TEMP_WARD = this.selectedTempWard || undefined;
         this.customer.cuS_NATIONALITY = this.selectedNationality;
         this.customer.makeR_ID = this.appSession.user.userName?.toString();
         this.customer.cuS_MEDICAL_HISTORY = this.concatMedicalHistory();
@@ -228,7 +357,7 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                 .pipe(finalize(() => (this.saving = false)))
                 .subscribe((response) => {
                     if (response.result == '0') {
-                        this.notify.info(this.l('Cập Nhật Thành Công'));
+                        this.notify.success(this.l('Cập Nhật Thành Công'));
                         this.close();
                         this.modalSave.emit(null);
                     } else {
@@ -1061,50 +1190,135 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         return { cccd, oldId, fullName, dob, genderCode, address };
     }
 
+    onPermanentAddressBlur(): void {
+        const rawAddress = (this.customer?.cuS_ADDRESS || '').trim();
+        if (!rawAddress || !rawAddress.includes(',')) {
+            return;
+        }
+        this.matchProvinceAndWardFromAddress(rawAddress);
+    }
+
     private matchProvinceAndWardFromAddress(address: string): void {
         if (!address || !this.provinces || this.provinces.length === 0) {
             return;
         }
 
-        const segments = address
+        const rawSegments = address
             .split(',')
-            .map((s) => this.normalizeAdminName(s))
+            .map((s) => s.trim())
             .filter((s) => s.length > 0);
 
-        if (segments.length === 0) {
+        if (rawSegments.length < 2) {
             return;
         }
 
-        let matchedProvince: any = null;
-        let provinceSegIndex = -1;
-        for (let i = segments.length - 1; i >= 0; i--) {
-            const seg = segments[i];
-            matchedProvince = this.findBestLocationMatch(seg, this.provinces);
-            if (matchedProvince) {
-                provinceSegIndex = i;
-                break;
+        const provinceResult = resolveProvinceFromAddress(rawSegments, this.provinces);
+
+        // Trường hợp người dùng chỉ nhập "Số nhà/đường, Xã/Phường" (không gõ Tỉnh) -> dùng Tỉnh đang chọn
+        if (!provinceResult) {
+            const currentProvince = this.provinces.find((p) => p.cdval === this.selectedCity);
+            if (!currentProvince || !this.wards || this.wards.length === 0) {
+                return;
             }
-        }
-
-        if (!matchedProvince) {
+            const postProvinceNorm = normalizeVnAdminName(currentProvince.content);
+            this.ensureNationwideWardMergerMap((wardMap) => {
+                const wardResult = resolveWardFromAddress(
+                    rawSegments,
+                    rawSegments.length,
+                    postProvinceNorm,
+                    this.wards,
+                    false,
+                    wardMap
+                );
+                if (!wardResult?.ward) {
+                    return;
+                }
+                this.selectedWard = wardResult.ward.cdval;
+                if (wardResult.matchedSegmentIndex > 0) {
+                    const streetOnly = rawSegments
+                        .slice(0, wardResult.matchedSegmentIndex)
+                        .join(', ')
+                        .trim();
+                    if (streetOnly) {
+                        this.customer.cuS_ADDRESS = streetOnly;
+                    }
+                }
+                if (wardResult.wasConverted) {
+                    this.notify.info(
+                        this.l(`Đã tự động chuyển đổi địa chỉ sau sáp nhập: ${wardResult.ward.content}, ${currentProvince.content}`)
+                    );
+                }
+            });
             return;
         }
 
-        this.selectedCity = matchedProvince.cdval;
+        this.selectedCity = provinceResult.province.cdval;
         this.wards = [];
         this.selectedWard = '';
 
-        const remainingSegments = segments.slice(0, provinceSegIndex).reverse();
         this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('WARD', this.selectedCity).subscribe((res) => {
             this.wards = res || [];
-            for (const seg of remainingSegments) {
-                const matchedWard = this.findBestLocationMatch(seg, this.wards);
-                if (matchedWard) {
-                    this.selectedWard = matchedWard.cdval;
-                    break;
+            this.ensureNationwideWardMergerMap((wardMap) => {
+                const wardResult = resolveWardFromAddress(
+                    rawSegments,
+                    provinceResult.segmentIndex,
+                    provinceResult.postProvinceNorm,
+                    this.wards,
+                    provinceResult.wasConverted,
+                    wardMap
+                );
+
+                if (wardResult?.ward) {
+                    this.selectedWard = wardResult.ward.cdval;
                 }
-            }
+
+                // Chỉ chừa lại phần số nhà & tên đường, bỏ phần Xã/Phường, Quận/Huyện, Tỉnh/TP đã chọn trong dropdown
+                const cutIndex =
+                    wardResult && wardResult.matchedSegmentIndex > 0
+                        ? wardResult.matchedSegmentIndex
+                        : provinceResult.segmentIndex;
+
+                if (cutIndex > 0) {
+                    const streetOnly = rawSegments.slice(0, cutIndex).join(', ').trim();
+                    if (streetOnly) {
+                        this.customer.cuS_ADDRESS = streetOnly;
+                    }
+                }
+
+                const wasConverted = provinceResult.wasConverted || !!wardResult?.wasConverted;
+                if (wasConverted) {
+                    const newLocationLabel = [wardResult?.ward?.content, provinceResult.province.content]
+                        .filter(Boolean)
+                        .join(', ');
+                    if (newLocationLabel) {
+                        this.notify.info(
+                            this.l(`Đã tự động chuyển đổi địa chỉ sau sáp nhập: ${newLocationLabel}`)
+                        );
+                    }
+                }
+            });
         });
+    }
+
+    private ensureNationwideWardMergerMap(callback: (map: VnNationwideWardMergerMap | null) => void): void {
+        if (CreateCustomerModalComponent.nationwideWardMergerCache) {
+            callback(CreateCustomerModalComponent.nationwideWardMergerCache);
+            return;
+        }
+        // Dùng fetch() trực tiếp để tránh AbpHttpInterceptor can thiệp vào file JSON tĩnh
+        fetch('/assets/data/vn-admin-merger-2025.json')
+            .then((res) =>
+                res.ok
+                    ? res.json()
+                    : fetch('assets/data/vn-admin-merger-2025.json').then((r) => (r.ok ? r.json() : null))
+            )
+            .then((data) => {
+                CreateCustomerModalComponent.nationwideWardMergerCache = data || {};
+                this._ngZone.run(() => callback(CreateCustomerModalComponent.nationwideWardMergerCache));
+            })
+            .catch(() => {
+                this._ngZone.run(() => callback(null));
+            });
     }
 
     private findBestLocationMatch(normalizedSegment: string, list: any[]): any {
@@ -1176,9 +1390,11 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
         return value.trim().replace(/\s+/g, ' ');
     }
 
-    checkDuplicatePhone(phone: string, current_cus_id?: string): void {
+    checkDuplicatePhone(phone: string, current_cus_id?: string, autoExpand = true): void {
         if (!phone) {
             this.relatedCustomers = [];
+            this.isDuplicatePhoneDetected = false;
+            this.duplicatePhoneCustomerIds.clear();
             return;
         }
         const phoneTrimmed = phone.trim();
@@ -1186,6 +1402,8 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
 
         if (!phonePattern.test(phoneTrimmed)) {
             this.relatedCustomers = [];
+            this.isDuplicatePhoneDetected = false;
+            this.duplicatePhoneCustomerIds.clear();
             return;
         }
 
@@ -1201,9 +1419,18 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
                         selectedRelType: item.isFamilyMember && item.reL_TYPE ? item.reL_TYPE : '',
                         isDropdownOpen: false
                     }));
+                    this.duplicatePhoneCustomerIds = new Set(
+                        result.map(item => String(item.cuS_ID || '')).filter(Boolean)
+                    );
+                    this.isDuplicatePhoneDetected = true;
+                    if (autoExpand && !this.customer.cuS_ID) {
+                        this.isRelationCardExpanded = true;
+                    }
                     this.syncSearchStateWithDb();
                 } else {
                     this.relatedCustomers = [];
+                    this.isDuplicatePhoneDetected = false;
+                    this.duplicatePhoneCustomerIds.clear();
                 }
             });
     }
@@ -1466,7 +1693,14 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
     }
 
     private loadDropdowns(): void {
-        this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('PROVINCE', 'CITY_PROVINCE').subscribe(res => this.provinces = res);
+        this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('PROVINCE', 'CITY_PROVINCE').subscribe(res => {
+            this.provinces = (res || []).map(item => ({
+                ...item,
+                content: typeof item.content === 'string'
+                    ? item.content.replace(/^Tp\.?\s*/i, 'Thành phố ')
+                    : item.content,
+            }));
+        });
         this._commonLookupService.cM_ALLCODE_DROPDOWNLIST('NAT', 'NATIONALITY').subscribe(res => this.nationalities = res);
         this._commonLookupService
             .cM_ALLCODE_DROPDOWNLIST('WARD', this.customer.cuS_CITY)
@@ -1474,5 +1708,14 @@ export class CreateCustomerModalComponent extends AppComponentBase implements On
             .subscribe(res => {
                 this.wards = res;
             });
+        if (this.selectedTempCity) {
+            this._commonLookupService
+                .cM_ALLCODE_DROPDOWNLIST('WARD', this.selectedTempCity)
+                .subscribe(res => {
+                    this.tempWards = res;
+                });
+        } else {
+            this.tempWards = [];
+        }
     }
 }

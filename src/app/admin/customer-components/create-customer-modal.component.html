@@ -187,7 +187,8 @@
                         </label>
 
                         <div class="luxury-combo-wrapper-modern"
-                            [class.is-invalid]="phoneInput.invalid && phoneInput.touched">
+                            [class.is-invalid]="phoneInput.invalid && phoneInput.touched"
+                            [class.is-warning]="!customer.cuS_ID && hasUnresolvedDuplicatePhone">
                             <div class="owner-inline-zone">
                                 <input id="PhoneOwner" type="text" name="PhoneOwner" class="owner-inline-input"
                                     [(ngModel)]="customer.cuS_PHONE_OWNER" placeholder="{{ 'Tôi' | localize }}"
@@ -212,6 +213,12 @@
 
                         <validation-messages [formCtrl]="phoneInput"
                             [errorDefs]="[{ error: 'pattern', localizationKey: 'Số điện thoại chưa đúng định dạng' }]"></validation-messages>
+
+                        <div class="duplicate-phone-warning d-flex align-items-start gap-2 mt-2"
+                            *ngIf="!customer.cuS_ID && hasUnresolvedDuplicatePhone">
+                            <i class="fas fa-exclamation-triangle flex-shrink-0"></i>
+                            <span>{{ 'Số điện thoại này đã được sử dụng, hãy thiết lập kết nối phù hợp với số điện thoại này' | localize }}</span>
+                        </div>
                     </div>
 
                     <!-- Ô TÌM KIẾM THỦ CÔNG NGƯỜI THÂN KHÁC SĐT -->
@@ -238,55 +245,72 @@
                     </div>
 
                     <!-- KHỐI KẾT QUẢ TÌM KIẾM & THIẾT LẬP MỐI QUAN HỆ -->
-                    <div class="col-md-12 mb-4 animate__animated animate__fadeIn"
-                        *ngIf="(relatedCustomers && relatedCustomers.length > 0) || (customer.relationList && customer.relationList.length > 0)">
+                    <div class="col-md-12 mb-4"
+                        *ngIf="(isManualSearchOpen || (!customer.cuS_ID && isDuplicatePhoneDetected)) && ((relatedCustomers && relatedCustomers.length > 0) || (customer.relationList && customer.relationList.length > 0))">
                         <div class="crystal-relation-card">
-                            <div class="card-relation-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="pulse-icon-orange"></div>
+                            <button type="button"
+                                class="card-relation-header address-zone-toggle d-flex flex-wrap align-items-center justify-content-between gap-2 w-100"
+                                [class.mb-3]="isRelationCardExpanded"
+                                (click)="toggleRelationCard()"
+                                [attr.aria-expanded]="isRelationCardExpanded">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span class="address-zone-icon is-permanent">
+                                        <i class="fas fa-users"></i>
+                                    </span>
                                     <span class="relation-title-text">
                                         {{ 'Kết quả tìm kiếm & Thiết lập liên kết' | localize }}
                                     </span>
-                                </div>
-                                <span *ngIf="!customer.cuS_ID"
-                                    class="tp-rel-pending-pill">
-                                    <i class="fas fa-clock me-1"></i> {{ 'Sẽ tự động kết nối khi bấm Lưu khách hàng' |
-                                    localize }}
+                                    <span *ngIf="relatedCustomers?.length" class="address-zone-badge is-optional">
+                                        {{ relatedCustomers.length }}
+                                    </span>
                                 </span>
-                            </div>
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span *ngIf="!customer.cuS_ID" class="tp-rel-pending-pill d-inline-flex align-items-center gap-1">
+                                        <i class="fas fa-clock"></i>
+                                        <span>{{ 'Tự động kết nối khi bấm Lưu khách hàng' | localize }}</span>
+                                    </span>
+                                    <span class="address-zone-chevron d-inline-flex align-items-center"
+                                        [title]="(isRelationCardExpanded ? 'Thu gọn' : 'Mở rộng') | localize">
+                                        <i class="fas" [ngClass]="isRelationCardExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                    </span>
+                                </span>
+                            </button>
 
+                            <ng-container *ngIf="isRelationCardExpanded">
                             <div class="relation-scroll-container"
+                                [class.has-vertical-scroll]="relatedCustomers.length > 5"
                                 *ngIf="relatedCustomers && relatedCustomers.length > 0">
                                 <div *ngFor="let rel of relatedCustomers"
-                                    class="relation-item-row d-flex flex-wrap align-items-center justify-content-between p-3 mb-2 gap-2"
+                                    class="relation-item-row d-flex flex-wrap align-items-center justify-content-between p-3 mb-2 gap-3"
                                     [class.family-member-shading]="rel.familY_ID && rel.familY_ID === customer.familY_ID">
 
-                                    <div class="d-flex align-items-center flex-grow-1 min-w-0">
-                                        <div class="avatar-mini-luxury me-3">
+                                    <div class="d-flex align-items-center flex-grow-1 min-w-0 gap-3">
+                                        <div class="avatar-mini-luxury">
                                             <i class="fas"
                                                 [ngClass]="rel.isFamilyMember ? 'fa-users-cog text-sapphire' : 'fa-user'"></i>
                                         </div>
                                         <div class="d-flex flex-column flex-grow-1 min-w-0">
-                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                            <div class="d-flex flex-wrap align-items-center gap-2">
                                                 <span class="rel-cus-name fw-bold mb-0">{{ rel.cuS_NAME }}</span>
 
-                                                <span class="gender-badge-luxury"
+                                                <span class="gender-badge-luxury d-inline-flex align-items-center gap-1"
                                                     [ngClass]="{ 'male': rel.cuS_GENDER === 1, 'female': rel.cuS_GENDER === 2, 'other': rel.cuS_GENDER === 3 }">
                                                     <i class="fas"
                                                         [ngClass]="{ 'fa-mars': rel.cuS_GENDER === 1, 'fa-venus': rel.cuS_GENDER === 2, 'fa-genderless': rel.cuS_GENDER === 3 }"></i>
-                                                    {{ rel.cuS_GENDER === 1 ? ('Nam' | localize) : rel.cuS_GENDER === 2
-                                                    ? ('Nữ' | localize) : ('Khác' | localize) }}
+                                                    <span>{{ rel.cuS_GENDER === 1 ? ('Nam' | localize) : rel.cuS_GENDER === 2
+                                                        ? ('Nữ' | localize) : ('Khác' | localize) }}</span>
                                                 </span>
 
                                                 <span *ngIf="rel.age !== null && rel.age !== undefined"
-                                                    class="rel-cus-age">
-                                                    <i class="fas fa-cake-candles me-1"></i> {{ rel.age }} {{ 'tuổi' |
-                                                    localize }}
+                                                    class="rel-cus-age d-inline-flex align-items-center gap-1">
+                                                    <i class="fas fa-cake-candles"></i>
+                                                    <span>{{ rel.age }} {{ 'tuổi' | localize }}</span>
                                                 </span>
 
-                                                <span *ngIf="rel.isFamilyMember" class="badge-has-family">
-                                                    <i class="fas fa-home me-1"></i> {{ 'Hộ:' | localize }} {{
-                                                    rel.familY_ID }}
+                                                <span *ngIf="rel.isFamilyMember"
+                                                    class="badge-has-family d-inline-flex align-items-center gap-1">
+                                                    <i class="fas fa-home"></i>
+                                                    <span>{{ 'Hộ:' | localize }} {{ rel.familY_ID }}</span>
                                                 </span>
                                             </div>
                                             <div class="rel-cus-sub tp-rel-meta-row">
@@ -300,33 +324,34 @@
                                                 </span>
                                                 <span class="tp-rel-meta-chip is-addr">
                                                     <i class="fas fa-map-marker-alt"></i>
-                                                    <span>{{ rel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}</span>
+                                                    <span>{{ rel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' |
+                                                        localize) }}</span>
                                                 </span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- BỘ CHỌN VAI TRÒ & NÚT HÀNH ĐỘNG ĐÃ MỞ KHÓA -->
+                                    <!-- BỘ CHỌN VAI TRÒ & NÚT HÀNH ĐỘNG -->
                                     <div class="tp-rel-actions">
                                         <div class="select-luxury-wrapper">
                                             <div class="dropdown luxury-dropdown-wrapper"
                                                 [class.show]="rel.isDropdownOpen">
                                                 <button class="btn dropdown-toggle select-emulate-btn" type="button"
                                                     (click)="toggleDropdown(rel); $event.stopPropagation()">
-                                                    <span *ngIf="!rel.selectedRelType" class="placeholder-text">-- Vai
-                                                        trò của người này --</span>
+                                                    <span *ngIf="!rel.selectedRelType" class="placeholder-text">-- Chọn vai trò --</span>
                                                     <span *ngIf="rel.selectedRelType"
-                                                        class="selected-value-text fw-bold text-dark">
-                                                        <i class="fas fa-tag text-indigo me-1"></i> {{
-                                                        rel.selectedRelType }}
+                                                        class="selected-value-text d-inline-flex align-items-center gap-1 fw-bold">
+                                                        <i class="fas fa-tag text-indigo"></i>
+                                                        <span>{{ rel.selectedRelType }}</span>
                                                     </span>
                                                 </button>
 
                                                 <ul class="dropdown-menu luxury-menu-panel"
                                                     [class.show]="rel.isDropdownOpen">
                                                     <li>
-                                                        <h6 class="dropdown-header luxury-group-header"><i
-                                                                class="fas fa-home me-1"></i> Nhóm Gia đình (Cùng hộ)
+                                                        <h6 class="dropdown-header luxury-group-header d-flex align-items-center gap-1">
+                                                            <i class="fas fa-home"></i>
+                                                            <span>Nhóm Gia đình (Cùng hộ)</span>
                                                         </h6>
                                                     </li>
                                                     <li>
@@ -354,8 +379,10 @@
                                                             (click)="onSelectRole(rel, 'Bà')">Bà</a></li>
 
                                                     <li class="mt-2">
-                                                        <h6 class="dropdown-header luxury-group-header"><i
-                                                                class="fas fa-users me-1"></i> Liên hệ xã hội 1-1</h6>
+                                                        <h6 class="dropdown-header luxury-group-header d-flex align-items-center gap-1">
+                                                            <i class="fas fa-users"></i>
+                                                            <span>Liên hệ xã hội 1-1</span>
+                                                        </h6>
                                                     </li>
                                                     <li>
                                                         <hr class="dropdown-divider-luxury" />
@@ -363,29 +390,23 @@
                                                     <li><a class="dropdown-item luxury-item"
                                                             (click)="onSelectRole(rel, 'Người giám hộ')">Người giám
                                                             hộ</a></li>
-                                                    <li><a class="dropdown-item luxury-item"
-                                                            (click)="onSelectRole(rel, 'Bạn bè')">Bạn bè</a></li>
-                                                    <li><a class="dropdown-item luxury-item"
-                                                            (click)="onSelectRole(rel, 'Đồng nghiệp')">Đồng nghiệp</a>
-                                                    </li>
-                                                    <li><a class="dropdown-item luxury-item"
-                                                            (click)="onSelectRole(rel, 'Người quen')">Người quen</a>
-                                                    </li>
                                                 </ul>
                                             </div>
                                         </div>
 
                                         <button *ngIf="!isCustomerConnected(rel.cuS_ID)" type="button"
-                                            class="btn-luxury-connect"
+                                            class="btn-luxury-connect d-inline-flex align-items-center justify-content-center gap-1"
                                             [disabled]="!rel.selectedRelType || isRelationSaving"
                                             (click)="connectCustomer(rel)">
-                                            <i class="fas fa-link me-1"></i> {{ 'Kết nối' | localize }}
+                                            <i class="fas fa-link"></i>
+                                            <span>{{ 'Kết nối' | localize }}</span>
                                         </button>
 
                                         <button *ngIf="isCustomerConnected(rel.cuS_ID)" type="button"
-                                            class="btn-luxury-disconnect" [disabled]="isRelationSaving"
-                                            (click)="disconnectCustomer(rel)">
-                                            <i class="fas fa-unlink me-1"></i> {{ 'Hủy nối' | localize }}
+                                            class="btn-luxury-disconnect d-inline-flex align-items-center justify-content-center gap-1"
+                                            [disabled]="isRelationSaving" (click)="disconnectCustomer(rel)">
+                                            <i class="fas fa-unlink"></i>
+                                            <span>{{ 'Hủy nối' | localize }}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -395,37 +416,44 @@
                             <div class="family-cluster-zone mt-3 p-3"
                                 *ngIf="customer.familY_ID || (customer.relationList && customer.relationList.length > 0)">
                                 <div
-                                    class="cluster-header mb-2 text-muted fw-bold d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                    <span>
-                                        <i class="fas fa-network-wired me-1"></i>
-                                        {{ 'Cấu trúc cây quan hệ hiện tại của phiếu:' | localize }}
+                                    class="cluster-header mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <i class="fas fa-network-wired text-indigo"></i>
+                                        <span>{{ 'Quan hệ đã liên kết của hồ sơ' | localize }}</span>
                                     </span>
-                                    <span *ngIf="customer.familY_ID" class="badge bg-primary-subtle text-primary">
+                                    <span *ngIf="customer.familY_ID" class="address-zone-badge is-filled">
                                         {{ 'Mã hộ:' | localize }} {{ customer.familY_ID }}
                                     </span>
                                 </div>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <div class="badge-luxury-self">
-                                        <i class="fas fa-star text-warning me-1"></i>
-                                        <span>{{ customer.cuS_NAME || ('Khách hàng mới' | localize) }} ({{ 'Bản thân' |
-                                            localize }})</span>
+                                <div class="family-cluster-grid">
+                                    <div class="badge-luxury-self d-flex align-items-center justify-content-between gap-2">
+                                        <span class="d-inline-flex align-items-center gap-2 min-w-0">
+                                            <i class="fas fa-user-check flex-shrink-0"></i>
+                                            <span class="text-truncate">{{ customer.cuS_NAME || ('Khách hàng mới' | localize) }}</span>
+                                        </span>
+                                        <span class="cluster-role-chip is-self">{{ 'Bản thân' | localize }}</span>
                                     </div>
 
                                     <div *ngFor="let connected of customer.relationList"
-                                        class="badge-luxury-connected animate__animated animate__bounceIn">
-                                        <i class="fas fa-check-circle text-success me-1"></i>
-                                        <span>
-                                            {{ connected.cuS_NAME_TEMP }}
-                                            (<strong>{{ connected.cuS_CODE }}</strong>):
-                                            <span class="role-highlight">{{ connected.reL_TYPE }}</span>
+                                        class="badge-luxury-connected d-flex align-items-center justify-content-between gap-2">
+                                        <span class="d-inline-flex align-items-center gap-2 min-w-0">
+                                            <i class="fas fa-check-circle text-success flex-shrink-0"></i>
+                                            <span class="text-truncate" [title]="connected.cuS_NAME_TEMP + ' (' + connected.cuS_CODE + ')'">
+                                                {{ connected.cuS_NAME_TEMP }}
+                                                <strong class="cluster-code-text">({{ connected.cuS_CODE }})</strong>
+                                            </span>
                                         </span>
-                                        <span class="remove-tag-btn ms-2" (click)="disconnectCustomer(connected)"
-                                            title="Gỡ liên kết">
-                                            <i class="fas fa-times"></i>
+                                        <span class="d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                            <span class="cluster-role-chip role-highlight">{{ connected.reL_TYPE }}</span>
+                                            <button type="button" class="remove-tag-btn" (click)="disconnectCustomer(connected)"
+                                                title="Gỡ liên kết">
+                                                <i class="fas fa-times"></i>
+                                            </button>
                                         </span>
                                     </div>
                                 </div>
                             </div>
+                            </ng-container>
 
                         </div>
                     </div>
@@ -447,23 +475,108 @@
                         <validation-messages [formCtrl]="EmailInput"
                             [errorDefs]="[{ error: 'pattern', localizationKey: 'Email chưa đúng định dạng' }]"></validation-messages>
                     </div>
+                    <!-- VÙNG 1: ĐỊA CHỈ THƯỜNG TRÚ (BẮT BUỘC) -->
+                    <div class="col-md-12 mb-4">
+                        <div class="address-zone-card address-zone-permanent">
+                            <button type="button"
+                                class="address-zone-header address-zone-toggle d-flex align-items-center justify-content-between gap-2 w-100"
+                                [class.mb-3]="isPermanentAddressExpanded"
+                                (click)="togglePermanentAddress()"
+                                [attr.aria-expanded]="isPermanentAddressExpanded">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span class="address-zone-icon is-permanent">
+                                        <i class="fas fa-home"></i>
+                                    </span>
+                                    <span class="address-zone-title">{{ 'Địa chỉ thường trú' | localize }}</span>
+                                    <span class="address-zone-badge is-required">{{ 'Bắt buộc' | localize }}</span>
+                                    <span class="address-zone-badge is-filled"
+                                        *ngIf="!isPermanentAddressExpanded && customer.cuS_ADDRESS">
+                                        {{ 'Đã nhập' | localize }}
+                                    </span>
+                                </span>
+                                <span class="address-zone-chevron d-inline-flex align-items-center"
+                                    [title]="(isPermanentAddressExpanded ? 'Thu gọn' : 'Mở rộng') | localize">
+                                    <i class="fas" [ngClass]="isPermanentAddressExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                </span>
+                            </button>
+                            <div class="row" [hidden]="!isPermanentAddressExpanded">
+                                <div class="col-md-12 mb-4">
+                                    <label class="form-label required" for="Address">{{ 'Số nhà, tên đường:' | localize
+                                        }}</label>
+                                    <input id="Address" #AddressInput="ngModel" type="text" name="Address"
+                                        class="form-control luxury-text-input"
+                                        [ngClass]="{ edited: customer.cuS_ADDRESS }" [(ngModel)]="customer.cuS_ADDRESS"
+                                        (blur)="onPermanentAddressBlur()" (keyup.enter)="onPermanentAddressBlur()"
+                                        placeholder="{{ 'Nhập địa chỉ thường trú...' | localize }}" required />
+                                    <validation-messages [formCtrl]="AddressInput"></validation-messages>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label">{{ 'Tỉnh/Thành phố:' | localize }}</label>
+                                    <app-dropdown [dataList]="provinces" labelField="content" valueField="cdval"
+                                        placeholder="---Chọn tỉnh/thành phố---" [(selectedValue)]="selectedCity"
+                                        (selectedValueChange)="onCityChange($event)"></app-dropdown>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label">{{ 'Xã/Phường:' | localize }}</label>
+                                    <app-dropdown [dataList]="wards" labelField="content" valueField="cdval"
+                                        placeholder="---Chọn xã/phường---"
+                                        [(selectedValue)]="selectedWard"></app-dropdown>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VÙNG 2: ĐỊA CHỈ TẠM TRÚ (MẶC ĐỊNH THU GỌN, KHÔNG BẮT BUỘC) -->
                     <div class="col-md-12 mb-5">
-                        <label class="form-label required" for="Address">{{ 'Địa chỉ:' | localize }}</label>
-                        <input id="Address" #AddressInput="ngModel" type="text" name="Address"
-                            class="form-control luxury-text-input" [ngClass]="{ edited: customer.cuS_ADDRESS }"
-                            [(ngModel)]="customer.cuS_ADDRESS" required />
-                        <validation-messages [formCtrl]="AddressInput"></validation-messages>
-                    </div>
-                    <div class="col-md-6 mb-5">
-                        <label class="form-label">{{ 'Tỉnh/Thành phố:' | localize }}</label>
-                        <app-dropdown [dataList]="provinces" labelField="content" valueField="cdval"
-                            placeholder="-Chọn tỉnh/thành phố---" [(selectedValue)]="selectedCity"
-                            (selectedValueChange)="onCityChange($event)"></app-dropdown>
-                    </div>
-                    <div class="col-md-6 mb-5">
-                        <label class="form-label">{{ 'Xã/Phường:' | localize }}</label>
-                        <app-dropdown [dataList]="wards" labelField="content" valueField="cdval"
-                            placeholder="-Chọn xã/phường---" [(selectedValue)]="selectedWard"></app-dropdown>
+                        <div class="address-zone-card address-zone-temp" [class.is-expanded]="isTempAddressExpanded">
+                            <button type="button"
+                                class="address-zone-toggle d-flex align-items-center justify-content-between w-100"
+                                (click)="toggleTempAddress()" [attr.aria-expanded]="isTempAddressExpanded">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <span class="address-zone-icon is-temp">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </span>
+                                    <span class="address-zone-title">{{ 'Địa chỉ tạm trú' | localize }}</span>
+                                    <span class="address-zone-badge is-optional">{{ 'Không bắt buộc' | localize
+                                        }}</span>
+                                    <span class="address-zone-badge is-filled"
+                                        *ngIf="!isTempAddressExpanded && (customer.cuS_TEMP_ADDRESS || selectedTempCity || selectedTempWard)">
+                                        {{ 'Đã nhập' | localize }}
+                                    </span>
+                                </span>
+                                <span class="address-zone-chevron d-inline-flex align-items-center gap-1">
+                                    <span class="address-zone-toggle-hint">
+                                        {{ (isTempAddressExpanded ? 'Thu gọn' : 'Thêm địa chỉ tạm trú') | localize }}
+                                    </span>
+                                    <i class="fas"
+                                        [ngClass]="isTempAddressExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                </span>
+                            </button>
+
+                            <div class="row mt-3 pt-3 address-zone-temp-body" *ngIf="isTempAddressExpanded">
+                                <div class="col-md-12 mb-4">
+                                    <label class="form-label" for="TempAddress">{{ 'Số nhà, tên đường (tạm trú):' |
+                                        localize }}</label>
+                                    <input id="TempAddress" type="text" name="TempAddress"
+                                        class="form-control luxury-text-input"
+                                        [ngClass]="{ edited: customer.cuS_TEMP_ADDRESS }"
+                                        [(ngModel)]="customer.cuS_TEMP_ADDRESS"
+                                        placeholder="{{ 'Nhập địa chỉ tạm trú (không bắt buộc)...' | localize }}" />
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label">{{ 'Tỉnh/Thành phố:' | localize }}</label>
+                                    <app-dropdown [dataList]="provinces" labelField="content" valueField="cdval"
+                                        placeholder="---Chọn tỉnh/thành phố---" [(selectedValue)]="selectedTempCity"
+                                        (selectedValueChange)="onTempCityChange($event)"></app-dropdown>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="form-label">{{ 'Xã/Phường:' | localize }}</label>
+                                    <app-dropdown [dataList]="tempWards" labelField="content" valueField="cdval"
+                                        placeholder="---Chọn xã/phường---"
+                                        [(selectedValue)]="selectedTempWard"></app-dropdown>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-md-6 mb-5">
                         <label class="form-label" for="CCCD">{{ 'CMND/CCCD/Hộ chiếu:' | localize }}</label>
@@ -492,7 +605,7 @@
                     <div class="col-md-6 mb-5">
                         <label class="form-label">{{ 'Quốc tịch:' | localize }}</label>
                         <app-dropdown [dataList]="nationalities" labelField="content" valueField="cdval"
-                            placeholder="-Chọn quốc tịch---" [(selectedValue)]="selectedNationality"></app-dropdown>
+                            placeholder="---Chọn quốc tịch---" [(selectedValue)]="selectedNationality"></app-dropdown>
                     </div>
                     <div class="card border-0 shadow-sm mt-3">
                         <div class="card-header bg-white py-3 border-bottom-0">
@@ -612,13 +725,24 @@
                         </div>
                     </div>
                 </div>
+                <div class="save-validation-summary" *ngIf="formValidationErrors.length > 0">
+                    <div class="save-validation-title d-flex align-items-center gap-2">
+                        <i class="fas fa-exclamation-circle flex-shrink-0"></i>
+                        <span>{{ 'Chưa thể lưu khách hàng. Vui lòng kiểm tra lại các mục sau:' | localize }}</span>
+                    </div>
+                    <ul class="save-validation-list mb-0">
+                        <li *ngFor="let err of formValidationErrors">{{ err }}</li>
+                    </ul>
+                </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" (click)="close()">
                         {{ 'HỦY BỎ' | localize }}
                     </button>
-                    <button type="submit" [disabled]="saving || isLoad" [buttonBusy]="saving"
-                        [busyText]="'Đang lưu...' | localize"
-                        class="btn btn-primary rounded-pill px-5 fw-bold shadow">
+                    <button type="submit"
+                        [disabled]="saving || isLoad || (!customer.cuS_ID && hasUnresolvedDuplicatePhone)"
+                        [title]="!customer.cuS_ID && hasUnresolvedDuplicatePhone ? ('Số điện thoại này đã được sử dụng, hãy thiết lập kết nối phù hợp với số điện thoại này' | localize) : ''"
+                        [buttonBusy]="saving"
+                        [busyText]="'Đang lưu...' | localize" class="btn btn-primary rounded-pill px-5 fw-bold shadow">
                         <i class="fa fa-save"></i>
                         <span>{{ 'LƯU KHÁCH HÀNG' | localize }}</span>
                     </button>

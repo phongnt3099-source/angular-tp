@@ -189,6 +189,29 @@
     }
 }
 
+/* Cô lập tinh chỉnh thanh Top Bar cho màn hình 13 inch (992px - 1536px) */
+@media (min-width: 992px) and (max-width: 1536px) {
+    .tp-tbm-root {
+        gap: 8px;
+    }
+
+    .tp-tbm-quick-strip {
+        gap: 6px;
+    }
+
+    .tp-tbm-status-pill,
+    .tp-tbm-quick-btn {
+        height: 34px;
+        padding: 0 10px;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .tp-tbm-divider {
+        margin: 0 1px;
+    }
+}
+
 /* Dark Mode Compatibility */
 html[data-bs-theme="dark"] {
     .tp-tbm-status-pill {
