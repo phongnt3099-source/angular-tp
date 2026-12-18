@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, Injector, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { Paginator } from 'primeng/paginator';
@@ -155,6 +156,7 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
 
     constructor(
         injector: Injector,
+        private _router: Router,
         private _commonLookupService: CommonLookupServiceProxy,
         private _emrService: EMRServiceProxy,
         private _invoiceService: InvoiceServiceProxy,
@@ -525,25 +527,23 @@ export class ElectronicMedicalRecordListComponent extends AppComponentBase imple
         this.refreshList();
     }
 
+    isSignedRecord(record: any): boolean {
+        const st = record?.sigN_STATUS ?? record?.signingStatus;
+        return st === 1 || String(st) === '1' || String(st) === 'S';
+    }
+
     signRecord(record: any, event?: Event): void {
         event?.stopPropagation();
-        const code = record.recorD_ID || record.code;
-        if (!code) return;
-
-        // Nếu đã có hoá đơn ở trạng thái Created (2) -> Hỏi phát hành & ký số
-        // if (record.bkaV_INVOICE_STATUS === 2 || record.invoiceStatus === 2) {
-        //     this.publishInvoice(record, event);
-        //     return;
-        // }
-
-        // Nếu đã phát hành / ký số thành công
-        if (record.bkaV_INVOICE_STATUS === 3 || record.invoiceStatus === 3) {
-            this.notify.info(this.l('Hồ sơ & Hoá đơn điện tử này đã được ký số và phát hành thành công trên hệ thống BKAV.'));
+        const recordId = record?.recorD_ID || record?.id || record?.code;
+        if (!recordId) {
+            this.notify.warn(this.l('Không tìm thấy mã hồ sơ bệnh án'));
             return;
         }
 
-        // Nếu chưa có hoá đơn -> Mở bảng tuỳ chọn để khởi tạo hoá đơn BKAV
-        this.createInvoice(record, event);
+        this._router.navigate(
+            ['/app/admin/medical/electronic-medical-record-edit', recordId],
+            { queryParams: { section: 'advice' } }
+        );
     }
 
     // ===========================================================

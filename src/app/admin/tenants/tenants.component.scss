@@ -1,0 +1,148 @@
+.card-luxury-super {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid rgba(145, 158, 171, 0.16);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+}
+
+.form-label-luxury {
+    font-size: var(--tp-fs-label);
+    font-weight: 700;
+    color: #1e293b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.input-group-luxury {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus-within {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .form-control {
+        border: none;
+        padding: 10px 14px;
+        font-size: var(--tp-fs-input);
+    }
+
+    .input-group-text {
+        background: #f8fafc;
+        border: none;
+        padding-left: 14px;
+        color: #64748b;
+    }
+}
+
+.btn-luxury-primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    font-size: var(--tp-fs-btn);
+    transition: filter 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        color: #ffffff;
+        filter: brightness(1.06);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+}
+
+.filter-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.custom-luxury-table {
+    ::ng-deep .p-datatable {
+        .p-datatable-thead > tr > th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: var(--tp-fs-th);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 14px 12px;
+            border-top: none;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .p-datatable-tbody > tr {
+            background-color: #ffffff;
+            transition: background-color 0.2s ease;
+
+            &:hover {
+                background-color: #f8fafc;
+            }
+
+            > td {
+                padding: 14px 12px;
+                border-bottom: 1px solid #f1f5f9;
+                vertical-align: middle;
+                font-size: var(--tp-fs-td);
+                color: #334155;
+            }
+        }
+    }
+}
+
+.tenant-code-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-weight: 700;
+    font-size: var(--tp-fs-badge);
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: var(--tp-fs-badge);
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.is-active {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    &.is-inactive {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+}
+
+.edition-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    font-size: var(--tp-fs-badge);
+    font-weight: 600;
+}

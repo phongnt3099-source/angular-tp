@@ -1,6 +1,7 @@
-﻿import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
+import { HeaderComponent } from '@shared/components/header/header.component';
 import { TenantsRoutingModule } from './tenants-routing.module';
 import { CreateTenantModalComponent } from './create-tenant-modal.component';
 import { EditTenantModalComponent } from './edit-tenant-modal.component';
@@ -14,6 +15,6 @@ import { TenantsComponent } from './tenants.component';
         TenantFeaturesModalComponent,
         TenantsComponent,
     ],
-    imports: [AppSharedModule, AdminSharedModule, TenantsRoutingModule],
+    imports: [AppSharedModule, AdminSharedModule, HeaderComponent, TenantsRoutingModule],
 })
 export class TenantsModule {}

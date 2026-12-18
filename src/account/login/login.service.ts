@@ -1,4 +1,4 @@
-﻿import { TokenService, LogService, MessageService, LocalizationService } from 'abp-ng2-module';
+import { TokenService, LogService, MessageService, LocalizationService } from 'abp-ng2-module';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppConsts } from '@shared/AppConsts';
@@ -75,7 +75,12 @@ export class LoginService {
         this.clear();
     }
 
-    authenticate(finallyCallback?: () => void, redirectUrl?: string, captchaResponse?: string): void {
+    authenticate(
+        finallyCallback?: () => void,
+        redirectUrl?: string,
+        captchaResponse?: string,
+        errorCallback?: (err: any) => void
+    ): void {
         finallyCallback =
             finallyCallback ||
             (() => {
@@ -94,7 +99,10 @@ export class LoginService {
                     self.processAuthenticateResult(result, redirectUrl);
                     finallyCallback();
                 },
-                error: (err: any) => {
+                error: (authErr: any) => {
+                    if (errorCallback) {
+                        errorCallback(authErr);
+                    }
                     finallyCallback();
                 },
             });

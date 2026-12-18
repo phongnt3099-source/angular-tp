@@ -1,6 +1,7 @@
-﻿import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { AdminSharedModule } from '@app/admin/shared/admin-shared.module';
 import { AppSharedModule } from '@app/shared/app-shared.module';
+import { HeaderComponent } from '@shared/components/header/header.component';
 import { EditionsRoutingModule } from './editions-routing.module';
 import { EditionsComponent } from './editions.component';
 import { EditEditionModalComponent } from './edit-edition-modal.component';
@@ -14,6 +15,6 @@ import { MoveTenantsToAnotherEditionModalComponent } from './move-tenants-to-ano
         CreateEditionModalComponent,
         MoveTenantsToAnotherEditionModalComponent,
     ],
-    imports: [AppSharedModule, AdminSharedModule, EditionsRoutingModule],
+    imports: [AppSharedModule, AdminSharedModule, HeaderComponent, EditionsRoutingModule],
 })
 export class EditionsModule {}

@@ -4,21 +4,27 @@ import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     CM_CUSTOMER_ENTITY,
+    DoctorSignatureDto,
+    EmployeeServiceProxy,
+    EmrMasterPdfDownloadDto,
+    EmrPdfJobCacheItem,
     EMRServiceProxy,
     EncounterDetailDto,
     MED_ICD10_DENTAL_ENTITY,
     MED_RECORD_DETAIL_ENTITY,
     MED_RECORD_DRAFT_ENTITY,
 } from '@shared/service-proxies/service-proxies';
-import { forkJoin, of } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { forkJoin, interval, of, Subscription } from 'rxjs';
+import { catchError, finalize, switchMap, takeWhile } from 'rxjs/operators';
 import { DateTime } from 'luxon';
 import * as tippy from 'tippy.js';
+import Swal from 'sweetalert2';
 import { ToothConditionCode, TreatmentProgressNote } from './electronic-medical-record.types';
 import { ReturnRecordToExamModalComponent } from './return-record-to-exam-modal.component';
 import { MedicalAttachmentComponent } from '../medical-attachment/medical-attachment.component';
 import { CreateCustomerModalComponent } from '../../customer-components/create-customer-modal.component';
 import { FdiToothConstants, OdontogramDisplayMode } from '../fdi-tooth.constants';
+
 
 const tippyDefault = (tippy as any).default || tippy;
 
@@ -111,15 +117,44 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
         { code: 'missing', label: 'Mất răng (X)', short: 'X' },
     ];
 
+
+    signing = false;
+    unsigning = false;
+    loadingMasterPdf = false;
+
+    doctorSignatureInfo: {
+        empId?: string;
+        empName?: string;
+        allowDigitalSign: boolean;
+        doctorTitle?: string;
+        licenseNumber?: string;
+        signatureDataUrl?: string;
+    } = { allowDigitalSign: false };
+
+    emrMasterJobState: {
+        status: 'NONE' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+        emrMasterId?: string;
+        signedDocId?: string;
+        errorMessage?: string;
+    } = { status: 'NONE' };
+
+    private pdfPollSub?: Subscription;
+    private initialTargetSection: keyof EmrSectionCollapseState | null = null;
+
     constructor(
         injector: Injector,
         private _route: ActivatedRoute,
         private _router: Router,
         private _emrService: EMRServiceProxy,
+        private _employeeService: EmployeeServiceProxy,
         private _ngZone: NgZone
     ) {
         super(injector);
         this.recordId = this._route.snapshot.paramMap.get('id') || '';
+        const sectionParam = this._route.snapshot.queryParamMap.get('section') as keyof EmrSectionCollapseState | null;
+        if (sectionParam && Object.prototype.hasOwnProperty.call(this.sections, sectionParam)) {
+            this.initialTargetSection = sectionParam;
+        }
         this.loadSectionPreferences();
     }
 
@@ -132,6 +167,7 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
     ngOnDestroy(): void {
         this.closeToothConditionMenu();
         this.closeQuickActionMenu();
+        this.stopPdfStatusPolling();
     }
 
     @HostListener('window:keydown', ['$event'])
@@ -282,6 +318,7 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
         this.loadRecord();
     }
 
+    // 4. Nạp thông tin chữ ký bác sĩ & trạng thái EMR_MASTER trong loadRecord()
     loadRecord(): void {
         if (!this.recordId) return;
         this.loading = true;
@@ -289,6 +326,8 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
         forkJoin({
             detail: this._emrService.mED_RECORD_DRAFT_GetById(this.recordId),
             icd10List: this._emrService.mED_ICD10_DENTAL_Dropdown(undefined).pipe(catchError(() => of([]))),
+            // Gọi API lấy chữ ký mẫu bác sĩ đang đăng nhập (EmployeeServiceProxy.cM_EMPLOYEE_GetSignature)
+            doctorSig: this._employeeService.cM_EMPLOYEE_GetSignature().pipe(catchError(() => of(null as DoctorSignatureDto | null))),
         })
             .pipe(finalize(() => (this.loading = false)))
             .subscribe({
@@ -296,6 +335,34 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
                     this.dentalIcd10List = res.icd10List || [];
                     this.detailData = res.detail;
                     this.initDraftFromResponse(res.detail);
+
+                    if (res.doctorSig) {
+                        this.doctorSignatureInfo = {
+                            empId: res.doctorSig.emP_ID,
+                            empName: res.doctorSig.emP_NAME,
+                            allowDigitalSign: !!res.doctorSig.alloW_DIGITAL_SIGN,
+                            doctorTitle: res.doctorSig.doctoR_TITLE,
+                            licenseNumber: res.doctorSig.licensE_NUMBER,
+                            signatureDataUrl: res.doctorSig.signaturE_DATA_URL,
+                        };
+                    } else {
+                        this.doctorSignatureInfo = { allowDigitalSign: false };
+                    }
+
+                    // Nếu hồ sơ đã ký -> kiểm tra trạng thái file PDF trong EMR_MASTER
+                    if (this.isRecordSigned) {
+                        this.checkEmrMasterPdfStatus(true);
+                    } else {
+                        this.emrMasterJobState = { status: 'NONE' };
+                        this.stopPdfStatusPolling();
+                    }
+
+                    // Nếu điều hướng từ nút "Ký số hồ sơ" ngoài danh sách -> tự mở & cuộn thẳng xuống Mục IX (Ký số)
+                    if (this.initialTargetSection) {
+                        const target = this.initialTargetSection;
+                        this.initialTargetSection = null;
+                        setTimeout(() => this.scrollToSection(`sec-${target}`, target), 150);
+                    }
                 },
                 error: (err) => {
                     console.error('[EMR Edit] Lỗi tải hồ sơ bệnh án:', err);
@@ -486,9 +553,9 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
                 next: (res: any) => {
                     if (res?.result === '0') {
                         this.initialFormSnapshot = this.computeFormSnapshot();
-        setTimeout(() => {
-            this.initialFormSnapshot = this.computeFormSnapshot();
-        }, 50);
+                        setTimeout(() => {
+                            this.initialFormSnapshot = this.computeFormSnapshot();
+                        }, 50);
                         if (afterSaveCallback) {
                             afterSaveCallback();
                         } else {
@@ -924,9 +991,9 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
             const updated = summaryLine
                 ? currentText.replace(summaryLineRegex, summaryLine)
                 : currentText
-                      .replace(summaryLineRegex, '')
-                      .replace(/\n{2,}/g, '\n')
-                      .trim();
+                    .replace(summaryLineRegex, '')
+                    .replace(/\n{2,}/g, '\n')
+                    .trim();
             this.clinicalSignsObj.intraOralExam = updated;
         } else if (summaryLine) {
             this.clinicalSignsObj.intraOralExam = currentText ? `${currentText}\n${summaryLine}` : summaryLine;
@@ -939,13 +1006,13 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
             label: string;
             manyLabel: string;
         }[] = [
-            { code: 'missing', label: 'Mất răng', manyLabel: 'Mất nhiều răng' },
-            { code: 'caries', label: 'Sâu răng', manyLabel: 'Sâu nhiều răng' },
-            { code: 'endo', label: 'Điều trị tủy', manyLabel: 'Điều trị tủy nhiều răng' },
-            { code: 'filled', label: 'Đã trám', manyLabel: 'Đã trám nhiều răng' },
-            { code: 'crown', label: 'Phục hình sứ', manyLabel: 'Phục hình sứ nhiều răng' },
-            { code: 'implant', label: 'Cấy ghép Implant', manyLabel: 'Cấy ghép Implant nhiều răng' },
-        ];
+                { code: 'missing', label: 'Mất răng', manyLabel: 'Mất nhiều răng' },
+                { code: 'caries', label: 'Sâu răng', manyLabel: 'Sâu nhiều răng' },
+                { code: 'endo', label: 'Điều trị tủy', manyLabel: 'Điều trị tủy nhiều răng' },
+                { code: 'filled', label: 'Đã trám', manyLabel: 'Đã trám nhiều răng' },
+                { code: 'crown', label: 'Phục hình sứ', manyLabel: 'Phục hình sứ nhiều răng' },
+                { code: 'implant', label: 'Cấy ghép Implant', manyLabel: 'Cấy ghép Implant nhiều răng' },
+            ];
 
         const orderIndex = new Map<string, number>();
         FdiToothConstants.ALL_TEETH.forEach((t, idx) => orderIndex.set(t, idx));
@@ -1371,6 +1438,234 @@ export class ElectronicMedicalRecordEditComponent extends AppComponentBase imple
             this.clinicalSignsObj.periodontalStatus =
                 'Lợi hồng nhạt, ít vôi răng độ I, không chảy máu tự phát.';
         }
+    }
+
+    // =================================================================
+    // KÝ SỐ BỆNH ÁN, HỦY CHỮ KÝ & XEM PDF CHÍNH THỨC (EMR_MASTER)
+    // =================================================================
+    get canSignRecord(): boolean {
+        return (
+            !this.isRecordSigned &&
+            !this.loading &&
+            !this.saving &&
+            !this.signing &&
+            this.doctorSignatureInfo.allowDigitalSign &&
+            !!this.doctorSignatureInfo.signatureDataUrl
+        );
+    }
+
+    onClickSignRecord(): void {
+        if (!this.recordId || this.isRecordSigned || this.signing || this.saving) return;
+
+        if (!this.doctorSignatureInfo.allowDigitalSign) {
+            this.message.warn(this.l('Tài khoản của bạn chưa được cấp quyền ký số hồ sơ bệnh án.'));
+            return;
+        }
+
+        if (!this.doctorSignatureInfo.signatureDataUrl) {
+            this.message.warn(
+                this.l('Bạn chưa đăng ký chữ ký mẫu. Vui lòng vào Cài đặt tài khoản để thiết lập chữ ký trước khi ký bệnh án.')
+            );
+            return;
+        }
+
+        if (!this.recordDraft?.diagnosis?.trim()) {
+            this.scrollToSection('sec-diagnosis', 'diagnosis');
+            this.message.warn(this.l('Vui lòng nhập Chẩn đoán xác định (Mục VI) trước khi ký số hồ sơ bệnh án.'));
+            return;
+        }
+
+        this.message.confirm(
+            this.l('Sau khi ký số, toàn bộ nội dung chuyên môn và viện phí sẽ được niêm phong toàn vẹn và xuất bản lưu trữ chính thức. Bạn có chắc chắn muốn ký xác nhận?'),
+            this.l('Xác nhận ký số hồ sơ bệnh án'),
+            (isConfirmed) => {
+                if (!isConfirmed) return;
+
+                if (this.hasUnsavedChanges) {
+                    this.saveClinicalRecord(() => this.executeSignRecord());
+                } else {
+                    this.executeSignRecord();
+                }
+            }
+        );
+    }
+
+    private executeSignRecord(): void {
+        this.signing = true;
+        this._emrService
+            .signElectronicMedicalRecord(this.recordId)
+            .pipe(finalize(() => (this.signing = false)))
+            .subscribe({
+                next: (res) => {
+                    if (res?.result === '0') {
+                        this.notify.success(this.l('Ký số hồ sơ bệnh án thành công! Hệ thống đang khởi tạo bản lưu trữ PDF...'));
+                        this.emrMasterJobState = {
+                            status: 'PROCESSING',
+                            signedDocId: res.id,
+                        };
+                        this.loadRecord();
+                    } else {
+                        this.notify.error(res?.errorDesc || this.l('Ký số hồ sơ bệnh án thất bại.'));
+                    }
+                },
+                error: (err: any) => {
+                    console.error('[EMR Sign] Error:', err);
+                    this.notify.error(err?.error?.error?.message || this.l('Có lỗi xảy ra khi ký số hồ sơ bệnh án.'));
+                },
+            });
+    }
+
+    onClickUnsignRecord(): void {
+        if (!this.recordId || !this.isRecordSigned || this.unsigning) return;
+
+        if (this.hasActiveBkavInvoice) {
+            this.message.warn(this.l('Hồ sơ đã phát hành hóa đơn điện tử BKAV, không thể hủy chữ ký số.'));
+            return;
+        }
+
+        // Nhập lý do hủy chữ ký số (bắt buộc bởi SP MED_RECORD_DRAFT_Unsign)
+        Swal.fire({
+            title: this.l('Hủy chữ ký số hồ sơ bệnh án'),
+            text: this.l('Vui lòng nhập lý do hủy chữ ký để mở khóa chỉnh sửa chuyên môn:'),
+            input: 'textarea',
+            inputPlaceholder: this.l('VD: Bổ sung kết quả đọc phim X-Quang / cập nhật diễn tiến điều trị...'),
+            showCancelButton: true,
+            confirmButtonText: this.l('Xác nhận hủy ký'),
+            cancelButtonText: this.l('Đóng'),
+            confirmButtonColor: '#dc2626',
+            inputValidator: (value: string) => {
+                if (!value || !value.trim()) {
+                    return this.l('Lý do hủy chữ ký không được để trống!');
+                }
+                return null;
+            },
+        }).then((result) => {
+            if (result.isConfirmed && result.value) {
+                this.executeUnsignRecord(String(result.value).trim());
+            }
+        });
+    }
+
+    private executeUnsignRecord(reason: string): void {
+        this.unsigning = true;
+        this._emrService
+            .unsignElectronicMedicalRecord(this.recordId, reason)
+            .pipe(finalize(() => (this.unsigning = false)))
+            .subscribe({
+                next: (res) => {
+                    if (res?.result === '0') {
+                        this.stopPdfStatusPolling();
+                        this.emrMasterJobState = { status: 'NONE' };
+                        this.notify.success(this.l('Đã hủy chữ ký số. Bạn có thể chỉnh sửa lại nội dung bệnh án.'));
+                        this.loadRecord();
+                    } else {
+                        this.notify.error(res?.errorDesc || this.l('Hủy chữ ký số thất bại.'));
+                    }
+                },
+                error: (err: any) => {
+                    console.error('[EMR Unsign] Error:', err);
+                    this.notify.error(err?.error?.error?.message || this.l('Có lỗi xảy ra khi hủy chữ ký số.'));
+                },
+            });
+    }
+
+    private normalizePdfJobStatus(raw?: string): 'NONE' | 'PROCESSING' | 'COMPLETED' | 'FAILED' {
+        const up = (raw || 'NONE').toUpperCase();
+        if (up === 'PROCESSING' || up === 'COMPLETED' || up === 'FAILED') {
+            return up;
+        }
+        return 'NONE';
+    }
+
+    private checkEmrMasterPdfStatus(autoStartPoll: boolean): void {
+        this._emrService.getEmrPdfJobStatus(this.recordId).pipe(catchError(() => of(null as EmrPdfJobCacheItem | null))).subscribe({
+            next: (st) => {
+                if (!st) return;
+                const status = this.normalizePdfJobStatus(st.status);
+                this.emrMasterJobState = {
+                    status,
+                    emrMasterId: st.emrMasterId,
+                    signedDocId: st.signedDocId,
+                    errorMessage: st.errorMessage,
+                };
+
+                if (status === 'PROCESSING' && autoStartPoll) {
+                    this.startPdfStatusPolling();
+                }
+            },
+        });
+    }
+
+    private startPdfStatusPolling(): void {
+        this.stopPdfStatusPolling();
+        let attempts = 0;
+
+        this.pdfPollSub = interval(2500)
+            .pipe(
+                takeWhile(() => attempts < 36 && this.emrMasterJobState.status === 'PROCESSING'),
+                switchMap(() => {
+                    attempts++;
+                    return this._emrService
+                        .getEmrPdfJobStatus(this.recordId)
+                        .pipe(catchError(() => of(null as EmrPdfJobCacheItem | null)));
+                })
+            )
+            .subscribe((st) => {
+                if (!st) return;
+                const status = this.normalizePdfJobStatus(st.status);
+                this.emrMasterJobState = {
+                    status,
+                    emrMasterId: st.emrMasterId,
+                    signedDocId: st.signedDocId,
+                    errorMessage: st.errorMessage,
+                };
+
+                if (status === 'COMPLETED') {
+                    this.stopPdfStatusPolling();
+                    this.notify.success(this.l('Hồ sơ bệnh án PDF chính thức đã được lưu trữ hoàn tất!'));
+                } else if (status === 'FAILED') {
+                    this.stopPdfStatusPolling();
+                    this.notify.error(st.errorMessage || this.l('Xuất bản PDF bệnh án gặp sự cố.'));
+                }
+            });
+    }
+
+    private stopPdfStatusPolling(): void {
+        if (this.pdfPollSub) {
+            this.pdfPollSub.unsubscribe();
+            this.pdfPollSub = undefined;
+        }
+    }
+
+    viewMasterPdf(): void {
+        if (!this.recordId || this.loadingMasterPdf) return;
+        this.loadingMasterPdf = true;
+
+        this._emrService
+            .getLatestEmrMasterPdf(this.recordId)
+            .pipe(finalize(() => (this.loadingMasterPdf = false)))
+            .subscribe({
+                next: (res: EmrMasterPdfDownloadDto) => {
+                    if (res?.url) {
+                        window.open(res.url, '_blank', 'noopener');
+                    } else if (res?.base64Content) {
+                        const byteChars = atob(res.base64Content);
+                        const byteNumbers = new Array(byteChars.length);
+                        for (let i = 0; i < byteChars.length; i++) {
+                            byteNumbers[i] = byteChars.charCodeAt(i);
+                        }
+                        const blob = new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
+                        const blobUrl = URL.createObjectURL(blob);
+                        window.open(blobUrl, '_blank', 'noopener');
+                    } else {
+                        this.notify.warn(this.l('Không tìm thấy tệp PDF chính thức trên máy chủ lưu trữ.'));
+                    }
+                },
+                error: (err: any) => {
+                    console.error('[EMR Master PDF] Error:', err);
+                    this.notify.error(err?.error?.error?.message || this.l('Không thể tải tệp PDF bệnh án chính thức.'));
+                },
+            });
     }
 
 

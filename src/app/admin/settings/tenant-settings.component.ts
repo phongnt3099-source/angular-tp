@@ -1,4 +1,4 @@
-﻿import { IAjaxResponse, TokenService } from 'abp-ng2-module';
+import { IAjaxResponse, TokenService } from 'abp-ng2-module';
 import { Component, ElementRef, Injector, OnInit, ViewChild } from '@angular/core';
 import { AppConsts } from '@shared/AppConsts';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
@@ -6,6 +6,7 @@ import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     SettingScopes,
     SendTestEmailInput,
+    TenantClinicProfileSettingsEditDto,
     TenantSettingsEditDto,
     TenantSettingsServiceProxy,
     JsonClaimMapDto,
@@ -94,6 +95,9 @@ export class TenantSettingsComponent extends AppComponentBase implements OnInit 
             )
             .subscribe((result: TenantSettingsEditDto) => {
                 this.settings = result;
+                if (!this.settings.clinicProfile) {
+                    this.settings.clinicProfile = new TenantClinicProfileSettingsEditDto();
+                }
                 if (this.settings.general) {
                     this.initialTimeZone = this.settings.general.timezone;
                     this.usingDefaultTimeZone =

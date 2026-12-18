@@ -68,36 +68,67 @@
                     <span class="d-none d-md-inline">{{ 'Trả phiếu' | localize }}</span>
                 </button>
 
-                <button type="button" class="btn-a4-save" *ngIf="!isReadOnly" [disabled]="saving"
+                <button type="button" class="btn-a4-save" *ngIf="!isReadOnly" [disabled]="saving || signing"
                     [class.has-changes]="hasUnsavedChanges" (click)="saveClinicalRecord()"
                     title="{{ 'Lưu hồ sơ bệnh án (Ctrl + S)' | localize }}">
                     <i class="fa-solid fa-floppy-disk"></i>
                     <span class="d-none d-md-inline">{{ 'Lưu' | localize }}</span>
                     <span class="unsaved-dot" *ngIf="hasUnsavedChanges" aria-hidden="true"></span>
                 </button>
+
+                <button type="button" class="btn-a4-sign"
+                    *ngIf="!isRecordSigned && doctorSignatureInfo.allowDigitalSign"
+                    [disabled]="saving || signing || loading || !doctorSignatureInfo.signatureDataUrl"
+                    (click)="onClickSignRecord()"
+                    title="{{ (doctorSignatureInfo.signatureDataUrl ? 'Lưu & Ký số xác nhận hồ sơ bệnh án' : 'Chưa cài đặt chữ ký mẫu') | localize }}">
+                    <i class="fa-solid" [ngClass]="signing ? 'fa-spinner fa-spin' : 'fa-file-signature'"></i>
+                    <span class="d-none d-md-inline">{{ (signing ? 'Đang ký...' : 'Ký số') | localize }}</span>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Banner trạng thái đã ký số (Chỉ xem) -->
+    <!-- Banner trạng thái đã ký số (Chỉ xem - Executive Clinical Style) -->
     <div class="emr-a4-signed-banner-wrap no-print" *ngIf="isRecordSigned">
         <div class="emr-a4-signed-banner">
-            <div class="d-flex align-items-center gap-3">
-                <span class="signed-orb"><i class="fa-solid fa-shield-check"></i></span>
-                <div>
-                    <div class="fw-black text-emerald fs-6">
-                        {{ 'Hồ sơ bệnh án điện tử đã được bác sĩ ký số xác nhận' | localize }}
+            <div class="signed-banner-left">
+                <span class="signed-orb"><i class="fa-solid fa-shield-halved"></i></span>
+                <div class="signed-banner-info">
+                    <div class="signed-banner-title-row">
+                        <span class="signed-banner-title">{{ 'Hồ sơ bệnh án đã ký số & niêm phong toàn vẹn' | localize }}</span>
+                        <span class="signed-status-pill is-locked">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>{{ 'Đã khóa' | localize }}</span>
+                        </span>
+                        <span class="signed-status-pill is-processing" *ngIf="emrMasterJobState.status === 'PROCESSING'">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            <span>{{ 'Đang xuất PDF lưu trữ...' | localize }}</span>
+                        </span>
+                        <span class="signed-status-pill is-archive font-monospace"
+                            *ngIf="emrMasterJobState.status === 'COMPLETED' && emrMasterJobState.emrMasterId">
+                            <i class="fa-solid fa-box-archive"></i>
+                            <span>{{ emrMasterJobState.emrMasterId }}</span>
+                        </span>
                     </div>
-                    <div class="small text-slate-deep">
-                        {{ 'Toàn bộ nội dung chuyên môn và tài chính đã được niêm phong toàn vẹn. Nếu cần sửa đổi, vui
-                        lòng thực hiện hủy chữ ký số trước.' | localize }}
+                    <div class="signed-banner-desc">
+                        {{ 'Mọi dữ liệu lâm sàng và viện phí đã được chốt chính thức. Để chỉnh sửa, cần thực hiện hủy chữ ký số trước.' | localize }}
                     </div>
                 </div>
             </div>
-            <span class="badge bg-emerald-subtle text-emerald px-3 py-2 rounded-pill fw-black d-inline-flex align-items-center gap-1">
-                <i class="fa-solid fa-lock"></i>
-                <span>{{ 'Đã khóa toàn vẹn' | localize }}</span>
-            </span>
+
+            <div class="signed-banner-actions">
+                <button type="button" class="btn-a4-pdf" *ngIf="emrMasterJobState.status === 'COMPLETED'"
+                    [disabled]="loadingMasterPdf" (click)="viewMasterPdf()">
+                    <i class="fa-solid" [ngClass]="loadingMasterPdf ? 'fa-spinner fa-spin' : 'fa-file-pdf'"></i>
+                    <span>{{ 'Xem PDF chính thức' | localize }}</span>
+                </button>
+
+                <button type="button" class="btn-a4-unsign" *ngIf="!hasActiveBkavInvoice" [disabled]="unsigning"
+                    (click)="onClickUnsignRecord()">
+                    <i class="fa-solid" [ngClass]="unsigning ? 'fa-spinner fa-spin' : 'fa-unlock-keyhole'"></i>
+                    <span>{{ (unsigning ? 'Đang hủy ký...' : 'Hủy chữ ký') | localize }}</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -138,7 +169,8 @@
                     <strong class="text-crimson text-uppercase">{{ 'LƯU Ý TIỀN SỬ Y KHOA:' | localize }}</strong>
                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold"
                         *ngFor="let tag of medicalAlertTags">{{ tag }}</span>
-                    <span class="fw-bold text-slate-dark" *ngIf="recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY">
+                    <span class="fw-bold text-slate-dark"
+                        *ngIf="recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY">
                         {{ recordDraft.medicaL_HISTORY || customer?.cuS_MEDICAL_HISTORY }}
                     </span>
                 </div>
@@ -441,14 +473,14 @@
                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
                         <button type="button"
                             class="btn btn-sm btn-light-primary fw-bold py-1 px-2 no-print d-inline-flex align-items-center gap-1"
-                            *ngIf="!isReadOnly && sections.odontogram"
-                            (click)="openOdontogramQuickActionsMenu($event)"
+                            *ngIf="!isReadOnly && sections.odontogram" (click)="openOdontogramQuickActionsMenu($event)"
                             title="{{ 'Đánh dấu nhanh mất răng theo hàm hoặc xóa đánh dấu lâm sàng' | localize }}">
                             <i class="fa-solid fa-bolt"></i>
                             <span>{{ 'Tác vụ nhanh' | localize }}</span>
                         </button>
                         <button type="button" class="btn-section-collapse no-print">
-                            <i class="fa-solid" [ngClass]="sections.odontogram ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                            <i class="fa-solid"
+                                [ngClass]="sections.odontogram ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                         </button>
                     </div>
                 </div>
@@ -542,7 +574,8 @@
                                 (click)="openToothConditionMenu($event, t)" [title]="getToothTooltip(t)">
                                 <div class="tooth-cell-top">
                                     <span class="tooth-num">{{ t }}</span>
-                                    <span class="tooth-mark" *ngIf="getToothShortCode(t)">{{ getToothShortCode(t) }}</span>
+                                    <span class="tooth-mark" *ngIf="getToothShortCode(t)">{{ getToothShortCode(t)
+                                        }}</span>
                                 </div>
                                 <div class="tooth-mini-diagram" [class.has-active]="getToothSurfaces(t).length > 0"
                                     [class.is-missing]="getToothCondition(t) === 'missing'">
@@ -844,8 +877,10 @@
                                     </td>
                                 </tr>
                                 <tr *ngIf="progressNotes.length === 0">
-                                    <td [attr.colspan]="isReadOnly ? 4 : 5" class="text-center text-muted py-3 fst-italic">
-                                        {{ 'Chưa có mốc diễn tiến — bấm "+ Thêm mốc diễn tiến" để ghi nhận quá trình điều trị' | localize }}
+                                    <td [attr.colspan]="isReadOnly ? 4 : 5"
+                                        class="text-center text-muted py-3 fst-italic">
+                                        {{ 'Chưa có mốc diễn tiến — bấm "+ Thêm mốc diễn tiến" để ghi nhận quá trình
+                                        điều trị' | localize }}
                                     </td>
                                 </tr>
                             </tbody>
@@ -875,16 +910,67 @@
                             [disabled]="isReadOnly"></textarea>
                     </div>
 
-                    <!-- Khối chữ ký xác nhận cuối tờ bệnh án A4 -->
+                    <!-- Khối chữ ký xác nhận cuối tờ bệnh án A4 (2 cột cân đối: Trái - Trạng thái pháp lý | Phải - Chứng thực bác sĩ) -->
                     <div class="a4-signature-footer">
-                        <div class="a4-sig-col text-center">
-                            <div class="fw-bold text-uppercase">{{ 'NGƯỜI BỆNH / ĐẠI DIỆN' | localize }}</div>
-                            <div class="small text-muted fst-italic mb-3">{{ '(Ký, ghi rõ họ tên)' | localize }}</div>
-                            <div class="fw-bold mt-5">{{ customer?.cuS_NAME || examination?.patienT_NAME }}</div>
+                        <!-- Cột trái: Bảng kiểm pháp lý & trạng thái xác thực (chỉ hiện trên màn hình) -->
+                        <div class="a4-trust-panel no-print">
+                            <div class="trust-panel-head">
+                                <span class="trust-icon" [class.is-verified]="isRecordSigned">
+                                    <i class="fa-solid" [ngClass]="isRecordSigned ? 'fa-shield-halved' : 'fa-file-shield'"></i>
+                                </span>
+                                <div>
+                                    <div class="trust-title">
+                                        {{ (isRecordSigned ? 'Chứng thực toàn vẹn hồ sơ' : 'Kiểm tra trước khi ký số') | localize }}
+                                    </div>
+                                    <div class="trust-subtitle">
+                                        {{ (isRecordSigned ? 'Hồ sơ đã được niêm phong bằng chữ ký điện tử' : 'Đảm bảo đủ thông tin trước khi phát hành EMR_MASTER') | localize }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Checklist khi CHƯA ký -->
+                            <div class="trust-checklist" *ngIf="!isRecordSigned">
+                                <div class="trust-check-item" [class.is-ok]="!!recordDraft?.diagnosis?.trim()">
+                                    <i class="fa-solid" [ngClass]="recordDraft?.diagnosis?.trim() ? 'fa-circle-check' : 'fa-circle-dot'"></i>
+                                    <span>{{ 'Đã nhập Chẩn đoán xác định (Mục VI)' | localize }}</span>
+                                </div>
+                                <div class="trust-check-item" [class.is-ok]="doctorSignatureInfo.allowDigitalSign">
+                                    <i class="fa-solid" [ngClass]="doctorSignatureInfo.allowDigitalSign ? 'fa-circle-check' : 'fa-circle-xmark'"></i>
+                                    <span>{{ 'Tài khoản có quyền ký số hồ sơ bệnh án' | localize }}</span>
+                                </div>
+                                <div class="trust-check-item" [class.is-ok]="!!doctorSignatureInfo.signatureDataUrl">
+                                    <i class="fa-solid" [ngClass]="doctorSignatureInfo.signatureDataUrl ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+                                    <span>{{ 'Đã đăng ký chữ ký mẫu bác sĩ' | localize }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Metadata khi ĐÃ ký -->
+                            <div class="trust-meta-list" *ngIf="isRecordSigned">
+                                <div class="trust-meta-row">
+                                    <span class="meta-k">{{ 'Trạng thái' | localize }}</span>
+                                    <span class="meta-v text-success-strong">{{ 'Đã ký số & Khóa sửa' | localize }}</span>
+                                </div>
+                                <div class="trust-meta-row" *ngIf="examination?.signeD_DT">
+                                    <span class="meta-k">{{ 'Thời điểm ký' | localize }}</span>
+                                    <span class="meta-v font-monospace">{{ examination?.signeD_DT | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+                                </div>
+                                <div class="trust-meta-row" *ngIf="emrMasterJobState.emrMasterId">
+                                    <span class="meta-k">{{ 'Mã lưu trữ' | localize }}</span>
+                                    <span class="meta-v font-monospace">{{ emrMasterJobState.emrMasterId }}</span>
+                                </div>
+                                <div class="trust-meta-row" *ngIf="emrMasterJobState.status === 'PROCESSING'">
+                                    <span class="meta-k">{{ 'Bản PDF' | localize }}</span>
+                                    <span class="meta-v d-inline-flex align-items-center gap-1 text-amber-strong">
+                                        <i class="fa-solid fa-spinner fa-spin"></i>
+                                        <span>{{ 'Đang xuất bản...' | localize }}</span>
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="a4-sig-col text-center">
-                            <div class="small fst-italic text-muted mb-1">
+                        <!-- Cột phải: Vùng ký xác nhận của Bác sĩ -->
+                        <div class="a4-sig-col">
+                            <div class="a4-sig-date">
                                 {{ 'Ngày' | localize }} {{ (examination?.signeD_DT || examination?.visiT_DATE ||
                                 examination?.creatE_DT) | date:'dd' }}
                                 {{ 'tháng' | localize }} {{ (examination?.signeD_DT || examination?.visiT_DATE ||
@@ -892,25 +978,77 @@
                                 {{ 'năm' | localize }} {{ (examination?.signeD_DT || examination?.visiT_DATE ||
                                 examination?.creatE_DT) | date:'yyyy' }}
                             </div>
-                            <div class="fw-bold text-uppercase">{{ 'BÁC SĨ KHÁM & ĐIỀU TRỊ' | localize }}</div>
-                            <div class="small text-muted fst-italic mb-3">{{ '(Ký số xác thực hồ sơ bệnh án)' | localize
-                                }}</div>
+                            <div class="a4-sig-role">{{ 'BÁC SĨ KHÁM BỆNH, CHỮA BỆNH' | localize }}</div>
+                            <div class="a4-sig-caption">{{ '(Ký số xác thực hồ sơ bệnh án)' | localize }}</div>
 
-                            <!-- Con dấu điện tử đỏ khi đã ký số -->
-                            <div class="a4-digital-seal mx-auto my-2" *ngIf="isRecordSigned">
-                                <div class="seal-top d-inline-flex align-items-center gap-1">
-                                    <i class="fa-solid fa-circle-check"></i>
-                                    <span>ĐÃ KÝ SỐ ĐIỆN TỬ</span>
-                                </div>
-                                <div class="seal-doctor">BS. {{ examination?.signeD_BY || examination?.doctoR_NAME }}
-                                </div>
-                                <div class="seal-time" *ngIf="examination?.signeD_DT">{{ examination?.signeD_DT |
-                                    date:'dd/MM/yyyy HH:mm:ss' }}</div>
-                            </div>
+                            <!-- Trạng thái 1: ĐÃ KÝ SỐ -> 1 thẻ chứng thư đỏ sắc nét duy nhất (không hộp lồng hộp) -->
+                            <ng-container *ngIf="isRecordSigned">
+                                <div class="a4-esign-certificate">
+                                    <div class="cert-header">
+                                        <span class="cert-verified-badge">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>ĐÃ KÝ SỐ ĐIỆN TỬ</span>
+                                        </span>
+                                    </div>
 
-                            <div class="fw-bold mt-4" *ngIf="!isRecordSigned">
-                                BS. {{ examination?.doctoR_NAME || '—' }}
-                            </div>
+                                    <div class="cert-sig-img" *ngIf="doctorSignatureInfo.signatureDataUrl">
+                                        <img [src]="doctorSignatureInfo.signatureDataUrl" alt="Chữ ký bác sĩ" />
+                                    </div>
+
+                                    <div class="cert-footer">
+                                        <div class="cert-signer">BS. {{ examination?.signeD_BY || examination?.doctoR_NAME }}</div>
+                                        <div class="cert-cchn" *ngIf="doctorSignatureInfo.licenseNumber">
+                                            CCHN: {{ doctorSignatureInfo.licenseNumber }}
+                                        </div>
+                                        <div class="cert-time" *ngIf="examination?.signeD_DT">
+                                            {{ examination?.signeD_DT | date:'dd/MM/yyyy HH:mm:ss' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 d-flex justify-content-center no-print"
+                                    *ngIf="emrMasterJobState.status === 'COMPLETED'">
+                                    <button type="button" class="btn-a4-pdf" [disabled]="loadingMasterPdf"
+                                        (click)="viewMasterPdf()">
+                                        <i class="fa-solid"
+                                            [ngClass]="loadingMasterPdf ? 'fa-spinner fa-spin' : 'fa-file-pdf'"></i>
+                                        <span>{{ 'Xem bản PDF chính thức' | localize }}</span>
+                                    </button>
+                                </div>
+                            </ng-container>
+
+                            <!-- Trạng thái 2: CHƯA KÝ SỐ -> Vùng ký tối giản, sang trọng (không lộ ảnh chữ ký) -->
+                            <ng-container *ngIf="!isRecordSigned">
+                                <div class="a4-sign-action-box no-print"
+                                    *ngIf="doctorSignatureInfo.allowDigitalSign && doctorSignatureInfo.signatureDataUrl">
+                                    <button type="button" class="btn-a4-sign btn-a4-sign-lg"
+                                        [disabled]="saving || signing || loading" (click)="onClickSignRecord()">
+                                        <i class="fa-solid"
+                                            [ngClass]="signing ? 'fa-spinner fa-spin' : 'fa-file-signature'"></i>
+                                        <span>{{ (signing ? 'Đang ký xác thực...' : 'Ký số xác thực bệnh án') | localize
+                                            }}</span>
+                                    </button>
+                                    <div class="sign-action-sub">
+                                        {{ 'Chữ ký & dấu thời gian sẽ hiển thị sau khi xác thực' | localize }}
+                                    </div>
+                                </div>
+
+                                <div class="a4-sign-notice is-warning no-print"
+                                    *ngIf="doctorSignatureInfo.allowDigitalSign && !doctorSignatureInfo.signatureDataUrl">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>{{ 'Chưa có chữ ký mẫu — vào Cài đặt tài khoản để thiết lập chữ ký.' | localize }}</span>
+                                </div>
+
+                                <div class="a4-sign-notice is-neutral no-print"
+                                    *ngIf="!doctorSignatureInfo.allowDigitalSign">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>{{ 'Chờ bác sĩ phụ trách ký số xác thực' | localize }}</span>
+                                </div>
+
+                                <div class="a4-sig-doctor-name">
+                                    BS. {{ doctorSignatureInfo.empName || examination?.doctoR_NAME || '—' }}
+                                </div>
+                            </ng-container>
                         </div>
                     </div>
                 </div>
@@ -927,13 +1065,13 @@
 
     <!-- Global Loading Overlay -->
     <div class="emr-loading-overlay d-flex flex-column align-items-center justify-content-center no-print"
-        *ngIf="loading || saving">
+        *ngIf="loading || saving || signing || unsigning">
         <div class="emr-spinner-wrapper position-relative mb-3">
             <div class="emr-clinic-spinner"></div>
             <i class="fa-solid fa-tooth position-absolute top-50 start-50 translate-middle fs-4 emr-spinner-icon"></i>
         </div>
         <h5 class="emr-loading-title fw-black mb-1">
-            {{ (loading ? 'Đang tải dữ liệu hồ sơ bệnh án...' : 'Đang lưu dữ liệu hồ sơ bệnh án...') | localize }}
+            {{ (loading ? 'Đang tải dữ liệu hồ sơ bệnh án...' : signing ? 'Đang ký số xác thực hồ sơ bệnh án...' : unsigning ? 'Đang hủy chữ ký số hồ sơ bệnh án...' : 'Đang lưu dữ liệu hồ sơ bệnh án...') | localize }}
         </h5>
         <p class="emr-loading-subtitle fw-semibold mb-0">
             {{ 'Vui lòng không đóng trình duyệt hoặc tải lại trang' | localize }}

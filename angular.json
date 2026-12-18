@@ -17,7 +17,8 @@
               "object-path",
               "angular2-text-mask",
               "angular2-counto",
-              "rxjs/internal/observable/throwError"
+              "rxjs/internal/observable/throwError",
+              "sweetalert2"
             ],
             "outputPath": "dist",
             "index": "src/index.html",

@@ -9,79 +9,100 @@
     aria-hidden="true"
     [config]="{ backdrop: 'static', keyboard: !saving }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <form *ngIf="active" #editionForm="ngForm" novalidate (ngSubmit)="save()">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'CreateNewEdition' | localize }}</span>
-                    </h5>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
+            <form
+                *ngIf="active"
+                #editionForm="ngForm"
+                novalidate
+                class="form-validation d-flex flex-column overflow-hidden h-100"
+                (ngSubmit)="save()"
+            >
+                <div class="modal-header modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title modal-title-custom mb-0">Tạo gói dịch vụ mới</h5>
+                            <div class="text-white-50 small">Thiết lập tên gói, biểu phí và các tính năng được phép sử dụng</div>
+                        </div>
+                    </div>
                     <button
                         type="button"
-                        class="btn-close"
+                        class="btn-close btn-close-white"
                         (click)="close()"
-                        [attr.aria-label]="l('Close')"
+                        aria-label="Đóng"
                         [disabled]="saving"
                     ></button>
                 </div>
-                <div class="modal-body">
+
+                <div class="modal-body p-5">
                     <tabset>
-                        <tab heading="{{ 'EditionProperties' | localize }}" class="p-5">
-                            <div class="mb-5">
-                                <label class="form-label" for="EditionDisplayName">
-                                    {{ 'EditionName' | localize }} *
-                                </label>
-                                <input
-                                    id="EditionDisplayName"
-                                    #editionNameInput="ngModel"
-                                    class="form-control"
-                                    type="text"
-                                    name="EditionDisplayName"
-                                    [(ngModel)]="edition.edition.displayName"
-                                    required
-                                    maxlength="64"
-                                />
-                                <validation-messages [formCtrl]="editionNameInput"></validation-messages>
+                        <tab heading="Thông tin gói dịch vụ" class="pt-4">
+                            <div class="border rounded-3 p-4 bg-light bg-opacity-50 mb-4">
+                                <div class="mb-4">
+                                    <label class="form-label required fw-semibold" for="EditionDisplayName">
+                                        Tên gói dịch vụ
+                                    </label>
+                                    <input
+                                        id="EditionDisplayName"
+                                        #editionNameInput="ngModel"
+                                        class="form-control"
+                                        type="text"
+                                        name="EditionDisplayName"
+                                        placeholder="VD: Gói Tiêu chuẩn / Gói Chuyên nghiệp"
+                                        [(ngModel)]="edition.edition.displayName"
+                                        required
+                                        maxlength="64"
+                                    />
+                                    <validation-messages [formCtrl]="editionNameInput"></validation-messages>
+                                </div>
+
+                                <label class="form-label fw-semibold d-block mb-2">Hình thức tính phí</label>
+                                <div class="d-flex flex-wrap gap-4 mb-2">
+                                    <label
+                                        for="EditEdition_IsFree"
+                                        class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2"
+                                    >
+                                        <input
+                                            class="form-check-input m-0"
+                                            id="EditEdition_IsFree"
+                                            name="SubscriptionPrice"
+                                            [(ngModel)]="isFree"
+                                            (ngModelChange)="resetPrices($event)"
+                                            [value]="true"
+                                            type="radio"
+                                        />
+                                        <span class="form-check-label fw-semibold">Miễn phí</span>
+                                    </label>
+                                    <label
+                                        for="EditEdition_IsPaid"
+                                        class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2"
+                                    >
+                                        <input
+                                            class="form-check-input m-0"
+                                            id="EditEdition_IsPaid"
+                                            name="SubscriptionPrice"
+                                            [(ngModel)]="isFree"
+                                            [value]="false"
+                                            type="radio"
+                                        />
+                                        <span class="form-check-label fw-semibold">Trả phí định kỳ</span>
+                                    </label>
+                                </div>
                             </div>
 
-                            <label class="form-label">{{ 'SubscriptionPrice' | localize }}</label>
-                            <div class="d-flex mb-5">
-                                <label
-                                    for="EditEdition_IsFree"
-                                    class="form-check form-check-custom form-check-solid me-5"
-                                >
-                                    <input
-                                        class="form-check-input"
-                                        id="EditEdition_IsFree"
-                                        name="SubscriptionPrice"
-                                        [(ngModel)]="isFree"
-                                        (ngModelChange)="resetPrices($event)"
-                                        [value]="true"
-                                        type="radio"
-                                    />
-                                    <span class="form-check-label">
-                                        {{ 'Free' | localize }}
-                                    </span>
-                                </label>
-                                <label for="EditEdition_IsPaid" class="form-check form-check-custom form-check-solid">
-                                    <input
-                                        class="form-check-input"
-                                        id="EditEdition_IsPaid"
-                                        name="SubscriptionPrice"
-                                        [(ngModel)]="isFree"
-                                        [value]="false"
-                                        type="radio"
-                                    />
-                                    <span class="form-check-label">
-                                        {{ 'Paid' | localize }}
-                                    </span>
-                                </label>
-                            </div>
-                            <div class="row" *ngIf="!isFree">
-                                <div class="col-md-6">
-                                    <div class="mb-5">
-                                        <label class="form-label" for="MonthlyPrice">
-                                            {{ 'MonthlyPrice' | localize }}
+                            <div class="border rounded-3 p-4 bg-light bg-opacity-50" *ngIf="!isFree">
+                                <div class="d-flex align-items-center gap-2 fw-bold text-primary mb-3">
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                    <span>Biểu phí &amp; Chính sách hết hạn</span>
+                                </div>
+
+                                <div class="row g-4 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label required fw-semibold" for="MonthlyPrice">
+                                            Giá gói theo tháng
                                         </label>
                                         <div class="input-group">
                                             <span class="input-group-text">
@@ -93,6 +114,7 @@
                                                 name="MonthlyPrice"
                                                 id="MonthlyPrice"
                                                 class="form-control"
+                                                placeholder="0"
                                                 autocomplete="new-password"
                                                 [ngClass]="{ edited: edition.edition.monthlyPrice }"
                                                 [required]="!isFree"
@@ -102,11 +124,10 @@
                                         </div>
                                         <validation-messages [formCtrl]="monthlyPriceInput"></validation-messages>
                                     </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-5">
-                                        <label class="form-label" for="AnnualPrice">
-                                            {{ 'AnnualPrice' | localize }}
+
+                                    <div class="col-md-6">
+                                        <label class="form-label required fw-semibold" for="AnnualPrice">
+                                            Giá gói theo năm
                                         </label>
                                         <div class="input-group">
                                             <span class="input-group-text">
@@ -118,6 +139,7 @@
                                                 name="AnnualPrice"
                                                 id="AnnualPrice"
                                                 class="form-control"
+                                                placeholder="0"
                                                 autocomplete="new-password"
                                                 [ngClass]="{ edited: edition.edition.annualPrice }"
                                                 [required]="!isFree"
@@ -128,104 +150,106 @@
                                         <validation-messages [formCtrl]="annualPriceInput"></validation-messages>
                                     </div>
                                 </div>
-                            </div>
-                            <div [hidden]="isFree" class="paid-features">
-                                <label class="form-check form-check-custom form-check-solid py-1 mb-5">
-                                    <input
-                                        id="EditEdition_IsTrialActive"
-                                        type="checkbox"
-                                        name="isTrialActive"
-                                        [(ngModel)]="isTrialActive"
-                                        class="form-check-input"
-                                    />
-                                    <span class="form-check-label">
-                                        {{ 'IsTrialActive' | localize }}
-                                    </span>
-                                </label>
-                                <div class="mb-5 trial-day-count" *ngIf="isTrialActive">
-                                    <label class="form-label" for="TrialDayCount">
-                                        {{ 'TrialDayCount' | localize }}
+
+                                <div class="mb-3">
+                                    <label class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2 py-1">
+                                        <input
+                                            id="EditEdition_IsTrialActive"
+                                            type="checkbox"
+                                            name="isTrialActive"
+                                            [(ngModel)]="isTrialActive"
+                                            class="form-check-input m-0"
+                                        />
+                                        <span class="form-check-label fw-semibold">Cho phép dùng thử</span>
                                     </label>
-                                    <input
-                                        #trialDayCountInput="ngModel"
-                                        class="form-control"
-                                        type="number"
-                                        name="TrialDayCount"
-                                        id="TrialDayCount"
-                                        [required]="isTrialActive"
-                                        [(ngModel)]="edition.edition.trialDayCount"
-                                        [ngClass]="{ edited: edition.edition.trialDayCount }"
-                                    />
-                                    <validation-messages [formCtrl]="trialDayCountInput"></validation-messages>
+                                    <div class="mt-2" *ngIf="isTrialActive">
+                                        <label class="form-label required fw-semibold" for="TrialDayCount">
+                                            Số ngày dùng thử
+                                        </label>
+                                        <input
+                                            #trialDayCountInput="ngModel"
+                                            class="form-control"
+                                            type="number"
+                                            name="TrialDayCount"
+                                            id="TrialDayCount"
+                                            placeholder="VD: 14"
+                                            [required]="isTrialActive"
+                                            [(ngModel)]="edition.edition.trialDayCount"
+                                            [ngClass]="{ edited: edition.edition.trialDayCount }"
+                                        />
+                                        <validation-messages [formCtrl]="trialDayCountInput"></validation-messages>
+                                    </div>
                                 </div>
-                                <label class="form-check form-check-custom form-check-solid py-1 mb-5">
-                                    <input
-                                        id="EditEdition_IsWaitingDayActive"
-                                        type="checkbox"
-                                        name="IsWaitingDayActive"
-                                        [(ngModel)]="isWaitingDayActive"
-                                        class="form-check-input"
-                                    />
-                                    <span class="form-check-label">
-                                        {{ 'WaitAfterSubscriptionExpireDate' | localize }}
-                                    </span>
-                                </label>
-                                <div class="mb-5 waiting-day-after-expire" *ngIf="isWaitingDayActive">
-                                    <label class="form-label" for="WaitingDayAfterExpire">
-                                        {{ 'WaitingDayAfterExpire' | localize }}
+
+                                <div class="mb-4">
+                                    <label class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2 py-1">
+                                        <input
+                                            id="EditEdition_IsWaitingDayActive"
+                                            type="checkbox"
+                                            name="IsWaitingDayActive"
+                                            [(ngModel)]="isWaitingDayActive"
+                                            class="form-check-input m-0"
+                                        />
+                                        <span class="form-check-label fw-semibold">
+                                            Cho phép thời gian chờ gia hạn sau khi hết hạn
+                                        </span>
                                     </label>
-                                    <input
-                                        #waitingDayAfterExpireInput="ngModel"
-                                        class="form-control"
-                                        type="number"
-                                        name="WaitingDayAfterExpire"
-                                        id="WaitingDayAfterExpire"
-                                        [required]="isWaitingDayActive"
-                                        [(ngModel)]="edition.edition.waitingDayAfterExpire"
-                                        [ngClass]="{ edited: edition.edition.waitingDayAfterExpire }"
-                                    />
-                                    <validation-messages [formCtrl]="waitingDayAfterExpireInput"></validation-messages>
+                                    <div class="mt-2" *ngIf="isWaitingDayActive">
+                                        <label class="form-label required fw-semibold" for="WaitingDayAfterExpire">
+                                            Số ngày chờ sau khi hết hạn
+                                        </label>
+                                        <input
+                                            #waitingDayAfterExpireInput="ngModel"
+                                            class="form-control"
+                                            type="number"
+                                            name="WaitingDayAfterExpire"
+                                            id="WaitingDayAfterExpire"
+                                            placeholder="VD: 7"
+                                            [required]="isWaitingDayActive"
+                                            [(ngModel)]="edition.edition.waitingDayAfterExpire"
+                                            [ngClass]="{ edited: edition.edition.waitingDayAfterExpire }"
+                                        />
+                                        <validation-messages [formCtrl]="waitingDayAfterExpireInput"></validation-messages>
+                                    </div>
                                 </div>
-                                <label class="form-label">{{ 'WhatWillDoneAfterSubscriptionExpiry' | localize }}</label>
-                                <div class="d-flex mb-5">
+
+                                <label class="form-label fw-semibold d-block mb-2">
+                                    Xử lý tự động khi gói dịch vụ hết hạn
+                                </label>
+                                <div class="d-flex flex-wrap gap-4 mb-3">
                                     <label
                                         for="EditEdition_ExpireAction_DeactiveUser"
-                                        class="form-check form-check-custom form-check-solid me-5"
+                                        class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2"
                                     >
                                         <input
                                             id="EditEdition_ExpireAction_DeactiveUser"
-                                            class="form-check-input"
+                                            class="form-check-input m-0"
                                             name="ExpireAction"
                                             [(ngModel)]="expireAction"
                                             [value]="expireActionEnum.DeactiveTenant"
                                             (ngModelChange)="removeExpiringEdition($event)"
                                             type="radio"
                                         />
-                                        <span class="form-check-label">
-                                            {{ 'DeactiveTenant' | localize }}
-                                        </span>
+                                        <span class="form-check-label">Tạm ngừng hoạt động phòng khám</span>
                                     </label>
                                     <label
                                         for="EditEdition_ExpireAction_AssignEdition"
-                                        class="form-check form-check-custom form-check-solid me-5"
+                                        class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2"
                                     >
                                         <input
                                             id="EditEdition_ExpireAction_AssignEdition"
-                                            class="form-check-input"
+                                            class="form-check-input m-0"
                                             name="ExpireAction"
                                             [(ngModel)]="expireAction"
                                             [value]="expireActionEnum.AssignToAnotherEdition"
                                             type="radio"
                                         />
-                                        <span class="form-check-label">
-                                            {{ 'AssignToAnotherEdition' | localize }}
-                                        </span>
+                                        <span class="form-check-label">Chuyển sang gói dịch vụ khác</span>
                                     </label>
                                 </div>
-                                <div
-                                    class="mb-5 edition-list"
-                                    *ngIf="expireAction == expireActionEnum.AssignToAnotherEdition"
-                                >
+
+                                <div *ngIf="expireAction == expireActionEnum.AssignToAnotherEdition">
+                                    <label class="form-label fw-semibold">Chọn gói dịch vụ chuyển đổi</label>
                                     <select
                                         name="expiringEdition"
                                         class="form-select"
@@ -242,29 +266,34 @@
                                 </div>
                             </div>
                         </tab>
-                        <tab heading="{{ 'Features' | localize }}" class="p-5">
-                            <feature-tree #featureTree></feature-tree>
+
+                        <tab heading="Tính năng của gói" class="pt-4">
+                            <div class="border rounded-3 p-4 bg-light bg-opacity-50">
+                                <feature-tree #featureTree></feature-tree>
+                            </div>
                         </tab>
                     </tabset>
                 </div>
-                <div class="modal-footer">
+
+                <div class="modal-footer bg-light px-5 py-3">
                     <button
                         [disabled]="saving"
                         type="button"
-                        class="btn btn-light-primary fw-bold"
+                        class="btn btn-light fw-semibold d-inline-flex align-items-center gap-2"
                         (click)="close()"
                     >
-                        {{ 'Cancel' | localize }}
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>Hủy bỏ</span>
                     </button>
                     <button
                         type="submit"
-                        class="btn btn-primary fw-bold"
+                        class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2"
                         [disabled]="!editionForm.form.valid"
                         [buttonBusy]="saving"
-                        [busyText]="l('SavingWithThreeDot')"
+                        busyText="Đang lưu..."
                     >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Lưu gói dịch vụ</span>
                     </button>
                 </div>
             </form>

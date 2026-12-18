@@ -1,4 +1,4 @@
-﻿import { Component, ElementRef, Injector, ViewChild } from '@angular/core';
+import { Component, ElementRef, Injector, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     AccountServiceProxy,
@@ -30,15 +30,15 @@ export class TenantChangeModalComponent extends AppComponentBase {
 
     focusTenancyNameInput(): void {
         setTimeout(() => {
-            document.getElementById('tenancyNameInput').focus();
+            document.getElementById('tenancyNameInput')?.focus();
         }, 100);
     }
 
     updateSubmitButtonText(): void {
         if (this.isSwitchToTenant) {
-            this.submitButtonText = this.l('SwitchToTheTenant');
+            this.submitButtonText = 'Chuyển sang phòng khám';
         } else {
-            this.submitButtonText = this.l('SwitchToTheHost');
+            this.submitButtonText = 'Chuyển sang quản trị Host';
         }
     }
 
@@ -93,11 +93,11 @@ export class TenantChangeModalComponent extends AppComponentBase {
                         location.reload();
                         return;
                     case TenantAvailabilityState.InActive:
-                        this.message.warn(this.l('TenantIsNotActive', this.tenancyName));
+                        this.message.warn(`Phòng khám "${this.tenancyName}" hiện đang ngừng hoạt động.`);
                         this.focusTenancyNameInput();
                         break;
                     case TenantAvailabilityState.NotFound: //NotFound
-                        this.message.warn(this.l('ThereIsNoTenantDefinedWithName{0}', this.tenancyName));
+                        this.message.warn(`Không tìm thấy phòng khám có mã "${this.tenancyName}".`);
                         this.focusTenancyNameInput();
                         break;
                 }

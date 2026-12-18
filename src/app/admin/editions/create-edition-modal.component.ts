@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { AppEditionExpireAction } from '@shared/AppEnums';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
@@ -53,7 +53,7 @@ export class CreateEditionModalComponent extends AppComponentBase {
         this._commonLookupService.getEditionsForCombobox(true).subscribe((editionsResult) => {
             this.expiringEditions = editionsResult.items;
             this.expiringEditions.unshift(
-                new ComboboxItemDto({ value: null, displayText: this.l('NotAssigned'), isSelected: true })
+                new ComboboxItemDto({ value: null, displayText: 'Chưa chọn gói', isSelected: true })
             );
 
             this._editionService.getEditionForEdit(editionId).subscribe((editionResult) => {
@@ -64,7 +64,7 @@ export class CreateEditionModalComponent extends AppComponentBase {
     }
 
     onShown(): void {
-        document.getElementById('EditionDisplayName').focus();
+        document.getElementById('EditionDisplayName')?.focus();
     }
 
     resetPrices(isFree) {
@@ -78,7 +78,7 @@ export class CreateEditionModalComponent extends AppComponentBase {
 
     save(): void {
         if (!this.featureTree.areAllValuesValid()) {
-            this.message.warn(this.l('InvalidFeaturesWarning'));
+            this.message.warn('Có giá trị tính năng không hợp lệ. Vui lòng kiểm tra lại.');
             return;
         }
 
@@ -95,7 +95,7 @@ export class CreateEditionModalComponent extends AppComponentBase {
             .createEdition(input)
             .pipe(finalize(() => (this.saving = false)))
             .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.info('Tạo gói dịch vụ mới thành công.');
                 this.close();
                 this.modalSave.emit(null);
             });

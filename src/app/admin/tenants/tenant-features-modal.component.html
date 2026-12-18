@@ -8,57 +8,79 @@
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
             <form
                 #editTenantFeaturesForm="ngForm"
                 name="editTenantFeaturesForm"
                 role="form"
                 novalidate
-                class="form-validation"
+                class="form-validation d-flex flex-column overflow-hidden h-100"
                 (submit)="save()"
                 *ngIf="active"
             >
-                <div class="modal-header">
-                    <h4 class="modal-title">
-                        <span>{{ 'Features' | localize }} - {{ tenantName }}</span>
-                    </h4>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-hidden="true" (click)="close()">
-                    </button>
+                <div class="modal-header modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title modal-title-custom mb-0">
+                                Cấu hình tính năng — {{ tenantName }}
+                            </h5>
+                            <div class="text-white-50 small">Bật/tắt hoặc ghi đè tính năng riêng cho phòng khám này</div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        data-dismiss="modal"
+                        aria-label="Đóng"
+                        (click)="close()"
+                    ></button>
                 </div>
-                <div class="modal-body">
-                    <feature-tree #featureTree></feature-tree>
+
+                <div class="modal-body p-5">
+                    <div class="border rounded-3 p-4 bg-light bg-opacity-50">
+                        <feature-tree #featureTree></feature-tree>
+                    </div>
                 </div>
-                <div class="modal-footer">
+
+                <div class="modal-footer bg-light px-5 py-3 d-flex align-items-center justify-content-between">
                     <button
                         type="button"
                         [disabled]="saving"
                         [buttonBusy]="resettingFeatures"
-                        [busyText]="l('SavingWithThreeDot')"
-                        class="btn btn-light-primary fw-bold pull-left"
+                        busyText="Đang khôi phục..."
+                        class="btn btn-light-warning fw-semibold d-inline-flex align-items-center gap-2"
                         (click)="resetFeatures()"
-                        tooltip="{{ 'ResetFeaturesTooltip' | localize }}"
+                        tooltip="Khôi phục toàn bộ tính năng riêng của phòng khám về mặc định theo gói dịch vụ"
                     >
-                        <span>{{ 'ResetSpecialFeatures' | localize }}</span>
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Khôi phục mặc định</span>
                     </button>
-                    <button
-                        type="button"
-                        [disabled]="saving || resettingFeatures"
-                        class="btn btn-light-primary fw-bold"
-                        (click)="close()"
-                    >
-                        {{ 'Cancel' | localize }}
-                    </button>
-                    <button
-                        type="submit"
-                        [disabled]="resettingFeatures"
-                        [buttonBusy]="saving"
-                        [busyText]="l('SavingWithThreeDot')"
-                        class="btn btn-primary fw-bold"
-                    >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
-                    </button>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button
+                            type="button"
+                            [disabled]="saving || resettingFeatures"
+                            class="btn btn-light fw-semibold d-inline-flex align-items-center gap-2"
+                            (click)="close()"
+                        >
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Hủy bỏ</span>
+                        </button>
+                        <button
+                            type="submit"
+                            [disabled]="resettingFeatures"
+                            [buttonBusy]="saving"
+                            busyText="Đang lưu..."
+                            class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2"
+                        >
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Lưu cấu hình</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>

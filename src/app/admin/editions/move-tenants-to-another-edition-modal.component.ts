@@ -1,4 +1,4 @@
-﻿import { Component, ViewChild, Injector } from '@angular/core';
+import { Component, ViewChild, Injector } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
     MoveTenantsToAnotherEditionDto,
@@ -55,7 +55,7 @@ export class MoveTenantsToAnotherEditionModalComponent extends AppComponentBase 
             .moveTenantsToAnotherEdition(this.moveTenantsInput)
             .pipe(finalize(() => (this.saving = false)))
             .subscribe(() => {
-                this.notify.info(this.l('MoveTenantsToAnotherEditionStartedNotification'));
+                this.notify.info('Đã bắt đầu tiến trình chuyển phòng khám sang gói dịch vụ mới.');
                 this.close();
             });
     }

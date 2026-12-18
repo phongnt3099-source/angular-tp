@@ -50,8 +50,8 @@
 ::ng-deep .nav-controls button:nth-child(2):hover {
     background: #f1f5f9 !important;
 } */
- /*Nút Tootip trạng thái*/
- 
+/*Nút Tootip trạng thái*/
+
 ::ng-deep .quick-status-dropdown-3d {
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(15px);
@@ -61,7 +61,7 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.5);
   display: flex;
-  flex-wrap: wrap; 
+  flex-wrap: wrap;
   gap: 8px;
 
   .menu-title {
@@ -76,7 +76,7 @@
   }
 
   .status-btn-item {
-    flex: 1 1 calc(50% - 8px); 
+    flex: 1 1 calc(50% - 8px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -113,6 +113,7 @@
       border-color: #4f46e5;
     }
   }
+
   .edit-action-header {
     width: 100%;
     padding: 5px;
@@ -150,85 +151,90 @@
     width: calc(100% - 10px);
   }
 }
+
 /*next*/
 ::ng-deep .custom-calendar-nav {
-    position: absolute !important;
-    top: 20px !important;
-    left: 85px !important; /* Đẩy sang phải để không đè lên số giờ */
-    z-index: 100 !important;
-    display: flex !important;
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-    border-radius: 10px !important;
-    padding: 2px !important;
+  position: absolute !important;
+  top: 20px !important;
+  left: 85px !important;
+  /* Đẩy sang phải để không đè lên số giờ */
+  z-index: 100 !important;
+  display: flex !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 10px !important;
+  padding: 2px !important;
 }
 
 ::ng-deep .custom-calendar-nav button {
-    appearance: none !important;
-    -webkit-appearance: none !important;
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    color: #475569 !important;
-    padding: 6px 14px !important;
-    font-weight: 700 !important;
-    font-size: var(--tp-fs-caption) !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: #475569 !important;
+  padding: 6px 14px !important;
+  font-weight: 700 !important;
+  font-size: var(--tp-fs-caption) !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
 }
 
 /* Nút Hôm nay ở giữa */
 ::ng-deep .custom-calendar-nav button:nth-child(2) {
-    background: #f1f5f9 !important;
-    border-left: 1px solid #e2e8f0 !important;
-    border-right: 1px solid #e2e8f0 !important;
-    color: #4f46e5 !important;
+  background: #f1f5f9 !important;
+  border-left: 1px solid #e2e8f0 !important;
+  border-right: 1px solid #e2e8f0 !important;
+  color: #4f46e5 !important;
 }
 
 ::ng-deep .custom-calendar-nav button:hover {
-    background: #f8fafc !important;
-    color: #4f46e5 !important;
+  background: #f8fafc !important;
+  color: #4f46e5 !important;
 }
 
 /* --- 2. TINH CHỈNH ĐỘ CAO VÀ LƯỚI LỊCH --- */
 ::ng-deep .fc .fc-timegrid-slot {
-    height: 30px !important; /* Độ cao vừa phải, không quá lớn */
-    border-bottom: 1px dashed #e2e8f0 !important;
+  height: 30px !important;
+  /* Độ cao vừa phải, không quá lớn */
+  border-bottom: 1px dashed #e2e8f0 !important;
 }
 
 ::ng-deep .fc .fc-timegrid-slot-label-cushion {
-    font-size: var(--tp-fs-label) !important;
-    font-weight: 600 !important;
-    color: #64748b !important;
-    padding: 10px !important;
+  font-size: var(--tp-fs-label) !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+  padding: 10px !important;
 }
 
 /* --- 3. THẺ CUỘC HẸN (EVENTS) --- */
 ::ng-deep .fc-v-event {
-    border-radius: 12px !important;
-    border: none !important;
-    box-shadow: 0 6px 15px rgba(0,0,0,0.08) !important;
+  border-radius: 9px !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12) !important;
+  overflow: hidden !important;
 }
 
 ::ng-deep .fc-event-main {
-    padding: 8px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    white-space: normal !important; 
+  padding: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  white-space: normal !important;
 }
 
 ::ng-deep .fc-event-time {
-    font-size: var(--tp-fs-caption) !important;
-    font-weight: 800 !important;
-    margin-bottom: 3px !important;
+  font-size: var(--tp-fs-caption) !important;
+  font-weight: 800 !important;
+  margin-bottom: 3px !important;
 }
 
 ::ng-deep .fc-event-title {
-    font-size: var(--tp-fs-label) !important;
-    font-weight: 700 !important;
-    line-height: 1.3 !important;
+  font-size: var(--tp-fs-label) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
 }
 
 /* --- 4. CÁC THÀNH PHẦN KHÁC (SWITCHER, HEADER) --- */
@@ -237,7 +243,7 @@
   background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important;
   border-radius: 0 0 40px 40px;
   /* Tạo bóng đổ hướng xuống để phân tách với nội dung bên dưới */
-  box-shadow: 0 20px 40px rgba(0, 131, 176, 0.2); 
+  box-shadow: 0 20px 40px rgba(0, 131, 176, 0.2);
   position: relative;
   z-index: 10;
   width: 100%;
@@ -245,39 +251,45 @@
 
 /* Điều chỉnh lại mặt gương để bắt sáng từ màu Indigo tốt hơn */
 .glass-master-card {
-  background: rgba(255, 255, 255, 0.1); 
+  background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2); 
+  border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 
   /* Chuyển sang Grid 3 cột */
   display: grid !important;
-  grid-template-columns: 1fr auto 1fr; 
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
 }
+
 .header-left-slot {
   display: flex;
   align-items: center;
   justify-content: flex-start;
 }
+
 .header-center-slot {
   display: flex;
   align-items: center;
-  justify-content: center; /* Giữ switcher luôn chính giữa */
+  justify-content: center;
+  /* Giữ switcher luôn chính giữa */
 }
+
 .header-right-slot {
   display: flex;
   align-items: center;
   justify-content: flex-end;
 }
+
 /* 3. THÔNG TIN THƯƠNG HIỆU */
 .brand-text {
   color: #ffffff !important;
   font-weight: 900;
   letter-spacing: -1px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* Chống tàng hình chữ trắng */
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  /* Chống tàng hình chữ trắng */
 }
 
 .brand-desc {
@@ -299,7 +311,8 @@
 
 /* 4. BỘ CHUYỂN ĐỔI NGÀY/TUẦN/THÁNG (SWITCHER) */
 .view-pill-switcher {
-  background: rgba(0, 0, 0, 0.15); /* Đậm hơn chút để nổi bật nút trắng */
+  background: rgba(0, 0, 0, 0.15);
+  /* Đậm hơn chút để nổi bật nút trắng */
   border-radius: 50px;
   padding: 4px;
   display: flex;
@@ -318,7 +331,7 @@
     &.active {
       background: #ffffff !important;
       /* Đổi màu chữ nút Active sang Indigo để đồng bộ */
-      color: #4f46e5 !important; 
+      color: #4f46e5 !important;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
   }
@@ -328,13 +341,13 @@
 .btn-prime-add {
   background: #ffffff !important;
   /* Đổi chữ sang Indigo */
-  color: #4f46e5 !important; 
+  color: #4f46e5 !important;
   border: none !important;
   padding: 11px 25px !important;
   border-radius: 14px !important;
   font-weight: 800 !important;
   box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2) !important;
-  
+
   &:hover {
     transform: translateY(-3px);
     background: #f8f9fa !important;
@@ -349,351 +362,407 @@
     gap: 15px;
     text-align: center;
   }
-  
+
   .view-pill-switcher {
     width: 100%;
     justify-content: center;
   }
 }
+
 /* --- 5. THANH CUỘN (SCROLLER) --- */
 ::ng-deep .fc-scroller::-webkit-scrollbar {
-    width: 6px;
+  width: 6px;
 }
 
 ::ng-deep .fc-scroller::-webkit-scrollbar-thumb {
-    background: #4f46e5;
-    border-radius: 10px;
+  background: #4f46e5;
+  border-radius: 10px;
 }
 
 /* --- KHUNG BAO LỊCH --- */
 ::ng-deep .calendar-wrapper {
-    position: relative !important;
-    width: 100% !important;
+  position: relative !important;
+  width: 100% !important;
 }
 
 /* --- VÙNG CẢM ỨNG 2 BIÊN --- */
 ::ng-deep .edge-nav {
-    position: absolute !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    width: 60px !important; /* Độ rộng vùng rê chuột */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 100 !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 60px !important;
+  /* Độ rộng vùng rê chuột */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 100 !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
 }
 
-::ng-deep .edge-left { left: 0 !important; }
-::ng-deep .edge-right { right: 0 !important; }
+::ng-deep .edge-left {
+  left: 0 !important;
+}
+
+::ng-deep .edge-right {
+  right: 0 !important;
+}
 
 /* --- NÚT MŨI TÊN (MẶC ĐỊNH ẨN) --- */
 ::ng-deep .nav-arrow {
-    width: 45px !important;
-    height: 45px !important;
-    background: rgba(79, 70, 229, 0.9) !important; /* Màu Indigo */
-    color: white !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    opacity: 0 !important; /* Ẩn đi */
-    transform: translateX(0) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+  width: 45px !important;
+  height: 45px !important;
+  background: rgba(79, 70, 229, 0.9) !important;
+  /* Màu Indigo */
+  color: white !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0 !important;
+  /* Ẩn đi */
+  transform: translateX(0) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
 }
 
 /* --- HIỆU ỨNG KHI RÊ CHUỘT VÀO BIÊN --- */
 ::ng-deep .edge-left:hover .nav-arrow {
-    opacity: 1 !important;
-    transform: translateX(10px) !important; /* Bay nhẹ ra từ mép */
+  opacity: 1 !important;
+  transform: translateX(10px) !important;
+  /* Bay nhẹ ra từ mép */
 }
 
 ::ng-deep .edge-right:hover .nav-arrow {
-    opacity: 1 !important;
-    transform: translateX(-10px) !important;
+  opacity: 1 !important;
+  transform: translateX(-10px) !important;
 }
 
 /* Làm vùng biên sáng nhẹ khi hover để người dùng biết có thể click */
 ::ng-deep .edge-nav:hover {
-    background: rgba(79, 70, 229, 0.03) !important;
+  background: rgba(79, 70, 229, 0.03) !important;
 }
 
 ::ng-deep .nav-arrow i {
-    font-size: var(--tp-fs-h3) !important;
+  font-size: var(--tp-fs-h3) !important;
 }
 
 /* --- THIẾT KẾ NÚT HÔM NAY RIÊNG BIỆT --- */
 ::ng-deep .today-fancy-btn {
-    appearance: none !important;
-    background: #ffffff !important;
-    color: #4f46e5 !important; /* Màu Indigo */
-    border: none !important;
-    padding: 10px 22px !important;
-    border-radius: 14px !important;
-    font-weight: 800 !important;
-    font-size: var(--tp-fs-label) !important;
-    cursor: pointer !important;
-    display: flex !important;
-    align-items: center !important;
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1) !important;
-    transition: all 0.3s ease !important;
+  appearance: none !important;
+  background: #ffffff !important;
+  color: #4f46e5 !important;
+  /* Màu Indigo */
+  border: none !important;
+  padding: 10px 22px !important;
+  border-radius: 14px !important;
+  font-weight: 800 !important;
+  font-size: var(--tp-fs-label) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1) !important;
+  transition: all 0.3s ease !important;
 }
 
 ::ng-deep .today-fancy-btn:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 12px 20px rgba(79, 70, 229, 0.15) !important;
-    background: #f8fafc !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 20px rgba(79, 70, 229, 0.15) !important;
+  background: #f8fafc !important;
 }
 
 ::ng-deep .today-fancy-btn i {
-    font-size: var(--tp-fs-label) !important;
+  font-size: var(--tp-fs-label) !important;
 }
 
 /* --- 1. NÚT HÔM NAY RIÊNG BIỆT Ở GÓC --- */
 ::ng-deep .btn-today-fancy {
-    appearance: none !important;
-    background: #ffffff !important;
-    color: #4f46e5 !important;
-    border: none !important;
-    padding: 10px 24px !important;
-    border-radius: 12px !important;
-    font-weight: 800 !important;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
+  appearance: none !important;
+  background: #ffffff !important;
+  color: #4f46e5 !important;
+  border: none !important;
+  padding: 10px 24px !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
 }
 
 ::ng-deep .btn-today-fancy:hover {
-    transform: translateY(-2px);
-    background: #f8fafc !important;
+  transform: translateY(-2px);
+  background: #f8fafc !important;
 }
 
 /* --- 2. VÙNG CẢM ỨNG & CON TRỎ CHUỘT --- */
 ::ng-deep .calendar-wrapper {
-    position: relative !important;
+  position: relative !important;
 }
 
 ::ng-deep .cursor-area {
-    position: absolute !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    width: 100px !important; /* Độ rộng vùng cảm ứng */
-    z-index: 100 !important;
-    transition: background 0.3s !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 100px !important;
+  /* Độ rộng vùng cảm ứng */
+  z-index: 100 !important;
+  transition: background 0.3s !important;
 }
 
 /* Khi rê vào vùng trái: Hiện mũi tên quay lại ngay con trỏ */
 ::ng-deep .area-prev {
-    left: 0 !important;
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E"), auto !important;
+  left: 0 !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E"), auto !important;
 }
 
 /* Khi rê vào vùng phải: Hiện mũi tên tiếp theo ngay con trỏ */
 ::ng-deep .area-next {
-    right: 0 !important;
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E"), auto !important;
+  right: 0 !important;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E"), auto !important;
 }
 
 /* Hiệu ứng màu nền nhẹ để người dùng biết vùng có thể click */
 ::ng-deep .area-prev:hover {
-    background: linear-gradient(to right, rgba(79, 70, 229, 0.08), transparent) !important;
+  background: linear-gradient(to right, rgba(79, 70, 229, 0.08), transparent) !important;
 }
 
 ::ng-deep .area-next:hover {
-    background: linear-gradient(to left, rgba(79, 70, 229, 0.08), transparent) !important;
+  background: linear-gradient(to left, rgba(79, 70, 229, 0.08), transparent) !important;
 }
 
 /* --- 3. ĐỘ CAO HÀNG (70px) --- */
 ::ng-deep .fc .fc-timegrid-slot {
-    height: 70px !important;
-    border-bottom: 1px dashed #e2e8f0 !important;
+  height: 70px !important;
+  border-bottom: 1px dashed #e2e8f0 !important;
 }
+
 /* Mặc định ẩn vạch biên */
 ::ng-deep .fc-timegrid-col {
   position: relative !important;
 }
+
 /* Khi đang kéo (is-dragging-appointment được thêm từ TS) */
 ::ng-deep body.is-dragging-appointment .fc-col-header-cell:first-child,
 ::ng-deep body.is-dragging-appointment .fc-timegrid-col:first-child {
-    border-left: 4px solid rgba(79, 70, 229, 0.4) !important; /* Vạch Indigo biên trái */
-    background: rgba(79, 70, 229, 0.02) !important;
+  border-left: 4px solid rgba(79, 70, 229, 0.4) !important;
+  /* Vạch Indigo biên trái */
+  background: rgba(79, 70, 229, 0.02) !important;
 }
+
 ::ng-deep body.is-dragging-appointment .fc-col-header-cell:last-child,
 ::ng-deep body.is-dragging-appointment .fc-timegrid-col:last-child {
-    border-right: 4px solid rgba(79, 70, 229, 0.4) !important; /* Vạch Indigo biên phải */
-    background: rgba(79, 70, 229, 0.02) !important;
+  border-right: 4px solid rgba(79, 70, 229, 0.4) !important;
+  /* Vạch Indigo biên phải */
+  background: rgba(79, 70, 229, 0.02) !important;
 }
+
 /* Tăng tốc độ phản hồi của vùng cuộn */
 ::ng-deep .fc-scroller {
-    overflow: visible !important; 
-    -webkit-overflow-scrolling: touch;
+  overflow: visible !important;
+  -webkit-overflow-scrolling: touch;
 }
+
 /* Làm cho event đang kéo trông mờ và nổi bật hơn */
 ::ng-deep .fc-event-dragging {
-  pointer-events: none !important; 
-    z-index: 999999 !important;
+  pointer-events: none !important;
+  z-index: 999999 !important;
 }
 
 /* ÉP FULLCALENDAR NHẬN DIỆN VÙNG BIÊN */
 ::ng-deep .fc-scroller {
-    overflow: visible !important; /* Cho phép sự kiện kéo thoát ra ngoài khung cuộn */
+  overflow: visible !important;
+  /* Cho phép sự kiện kéo thoát ra ngoài khung cuộn */
 }
 
 ::ng-deep .fc-view-harness {
-    overflow: visible !important;
+  overflow: visible !important;
 }
 
 /* LÀM CHO EVENT ĐANG KÉO "XUYÊN THẤU" */
 ::ng-deep .fc-event-dragging {
-    pointer-events: none !important; /* Để chuột xuyên qua thẻ đang kéo, chạm thẳng vào nền lịch */
-    z-index: 999999 !important;
-    opacity: 0.7 !important;
+  pointer-events: none !important;
+  /* Để chuột xuyên qua thẻ đang kéo, chạm thẳng vào nền lịch */
+  z-index: 999999 !important;
+  opacity: 0.7 !important;
 }
 
 /* TẠO VÙNG ĐỆM BIÊN (MẸO) */
 ::ng-deep body.is-dragging-appointment .fc-timegrid-col:first-child {
-    border-left: 10px solid rgba(79, 70, 229, 0.2) !important;
+  border-left: 10px solid rgba(79, 70, 229, 0.2) !important;
 }
+
 ::ng-deep body.is-dragging-appointment .fc-timegrid-col:last-child {
-    border-right: 10px solid rgba(79, 70, 229, 0.2) !important;
+  border-right: 10px solid rgba(79, 70, 229, 0.2) !important;
 }
 
 ::ng-deep .fc-timegrid-cols {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 ::ng-deep .icon-status-gray {
-    color: #94a3b8 !important;
+  color: #94a3b8 !important;
 }
 
 /* Tinh chỉnh lại Tag bác sĩ để nhìn rành mạch hơn */
 ::ng-deep .event-doctor-tag {
-    margin-top: auto;
-    background: #ffffff;
-    color: #4f46e5; /* Màu chữ bác sĩ vẫn để đậm cho dễ đọc */
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-size: var(--tp-fs-caption);
-    font-weight: 900;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    border: 1px solid #e2e8f0; /* Thêm viền mảnh để tách biệt với nền trắng */
+  margin-top: auto;
+  background: #ffffff;
+  color: #4f46e5;
+  /* Màu chữ bác sĩ vẫn để đậm cho dễ đọc */
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: var(--tp-fs-caption);
+  font-weight: 900;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  /* Thêm viền mảnh để tách biệt với nền trắng */
 }
 
 ::ng-deep .time-diff-tag {
-    color: #ffd700 !important; /* Màu vàng nổi bật */
-    font-weight: 700;
-    font-size: var(--tp-fs-caption);
-    white-space: nowrap;
+  color: #ffd700 !important;
+  /* Màu vàng nổi bật */
+  font-weight: 700;
+  font-size: var(--tp-fs-caption);
+  white-space: nowrap;
 }
 
 ::ng-deep .date-badge {
-    background: rgba(255, 255, 255, 0.2);
-    padding: 1px 4px;
-    border-radius: 3px;
-    margin-right: 4px;
-    border: 0.5px solid rgba(255,255,255,0.4);
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px 4px;
+  border-radius: 3px;
+  margin-right: 4px;
+  border: 0.5px solid rgba(255, 255, 255, 0.4);
 }
+
 ::ng-deep .doctor-badge-container {
-    margin-top: auto; /* Đẩy xuống đáy thẻ */
-    padding-top: 4px;
+  margin-top: auto;
+  padding-top: 2px;
 }
 
 ::ng-deep .doctor-glass-effect {
-    background: rgba(255, 255, 255, 0.95) !important; /* Nền trắng gần như đặc để không tiệp màu */
-    color: #1e293b !important; /* Chữ màu xanh đen đậm để tương phản cực cao */
-    padding: 5px 10px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Đổ bóng tạo độ nổi */
-    border-left: 4px solid #4f46e5; /* Vạch màu chỉ định bên trái cho chuyên nghiệp */
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #1e293b !important;
+  padding: 2px 7px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+  border-left: 3px solid #4f46e5;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* Icon bác sĩ */
 ::ng-deep .doctor-icon {
-    font-size: var(--tp-fs-label);
-    color: #4f46e5; /* Icon tiệp màu với vạch kẻ */
+  font-size: 10.5px;
+  color: #4f46e5 !important;
+  flex-shrink: 0;
 }
 
-/* Tên bác sĩ in đậm rành mạch */
+/* Tên bác sĩ rõ gọn */
 ::ng-deep .doctor-name-text {
-    font-size: var(--tp-fs-caption);
-    font-weight: 900 !important; /* Siêu đậm */
-    letter-spacing: 0.5px;
+  font-size: 10.5px;
+  font-weight: 800 !important;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* --- ĐIỀU CHỈNH LẠI CÁC THÀNH PHẦN KHÁC --- */
 ::ng-deep .fc-event-custom-container {
-    padding: 8px !important;
+  padding: 4px 7px !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
 }
 
-::ng-deep .date-badge {
-    background: #ffffff !important;
-    color: #4f46e5 !important;
-    font-weight: 800;
-    border-radius: 4px;
-    padding: 1px 5px;
-    margin-right: 5px;
+::ng-deep .fc-event-time-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.95);
+
+  i {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.85) !important;
+    flex-shrink: 0;
+  }
 }
 
-/* Fix tiêu đề ca khám không bị đè */
+/* Fix tiêu đề ca khám không bị cắt */
 ::ng-deep .fc-event-title-row {
-    font-weight: 700;
-    margin-bottom: 10px;
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 0;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
 ::ng-deep .fc-scroller {
-    scroll-behavior: smooth !important; /* Tạo hiệu ứng cuộn trượt mượt mà */
+  scroll-behavior: smooth !important;
+  /* Tạo hiệu ứng cuộn trượt mượt mà */
 }
+
 /* Container bao ngoài */
 .calendar-wrapper {
-    position: relative;
-    min-height: 500px;
-    transition: all 0.3s ease;
+  position: relative;
+  min-height: 500px;
+  transition: all 0.3s ease;
 }
 
 /* Hiệu ứng khi đang load: Làm mờ lịch và chặn tương tác chuột */
 .calendar-wrapper.is-loading full-calendar {
-    filter: blur(2px) brightness(0.8);
-    pointer-events: none; /* Ngăn người dùng kéo thả khi đang load */
-    user-select: none;
+  filter: blur(2px) brightness(0.8);
+  pointer-events: none;
+  /* Ngăn người dùng kéo thả khi đang load */
+  user-select: none;
 }
 
 /* Lớp phủ Overlay */
 .loading-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.4); /* Làm tối nhẹ bề mặt */
-    z-index: 100; /* Nằm trên cùng */
-    border-radius: 12px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.4);
+  /* Làm tối nhẹ bề mặt */
+  z-index: 100;
+  /* Nằm trên cùng */
+  border-radius: 12px;
 }
 
 .spinner-container {
-    background: white;
-    padding: 20px 40px;
-    border-radius: 50px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-    display: flex;
-    align-items: center;
+  background: white;
+  padding: 20px 40px;
+  border-radius: 50px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
 }
 
 .text-indigo {
-    color: #4f46e5 !important; /* Màu chủ đạo của bạn */
+  color: #4f46e5 !important;
+  /* Màu chủ đạo của bạn */
 }
 
 /* --- FIX TRIỆT ĐỂ CỘT 61PX VÀ LỆCH CỘT --- */
@@ -701,44 +770,46 @@
 /* 1. Ép chiều rộng cho tất cả các thẻ <td>, <th> và <col> liên quan đến trục thời gian */
 ::ng-deep .fc-timegrid-axis,
 ::ng-deep .fc-col-header-cell.fc-timegrid-axis,
-::ng-deep .fc-scrollgrid-section-body td:first-child,
-::ng-deep col[style*="width: 61px"], 
+::ng-deep .tp-fc-scroll-viewport[data-fc-view^="timeGrid"] .fc-scrollgrid-section-body td:first-child,
+::ng-deep col[style*="width: 61px"],
 ::ng-deep col[style*="width: 60px"] {
-    width: 55px !important;
-    min-width: 55px !important;
-    max-width: 55px !important;
+  width: 55px !important;
+  min-width: 55px !important;
+  max-width: 55px !important;
 }
 
 /* 2. Ép khung chứa nội dung giờ (axis-frame) không được giãn nở */
 ::ng-deep .fc-timegrid-axis-frame,
 ::ng-deep .fc-timegrid-axis-cushion {
-    width: 55px !important;
-    padding: 0 !important;
-    display: flex !important;
-    justify-content: center !important;
+  width: 55px !important;
+  padding: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
 }
 
 /* 3. San phẳng Header và Body để không bị lệch 1px */
 ::ng-deep .fc-col-header,
 ::ng-deep .fc-timegrid-body,
 ::ng-deep .fc-timegrid-cols table {
-    width: 100% !important;
-    margin-left: 0 !important;
-    table-layout: fixed !important; /* Quan trọng nhất: Chia đều các cột ngày còn lại */
+  width: 100% !important;
+  margin-left: 0 !important;
+  table-layout: fixed !important;
+  /* Quan trọng nhất: Chia đều các cột ngày còn lại */
 }
 
 /* 4. Căn chỉnh chữ 08:00 nằm chính giữa cột 55px */
 ::ng-deep .fc-timegrid-slot-label-cushion {
-    display: block !important;
-    text-align: center !important;
-    width: 100% !important;
+  display: block !important;
+  text-align: center !important;
+  width: 100% !important;
 }
 
 /* 5. Khử bỏ vạch trắng dư thừa ở góc trên cùng bên trái */
 ::ng-deep .fc .fc-timegrid-axis-frame {
-    justify-content: center !important;
-    background-color: transparent !important;
+  justify-content: center !important;
+  background-color: transparent !important;
 }
+
 /* Responsive cho màn hình điện thoại/máy tính bảng */
 @media (max-width: 992px) {
   .glass-master-card {
@@ -966,7 +1037,7 @@
 
 /* Vertical slot scaling when zoomed */
 ::ng-deep .tp-fc-scroll-viewport .fc .fc-timegrid-slot {
-  height: calc(28px * var(--tp-fc-zoom, 1)) !important;
+  height: calc(40px * var(--tp-fc-zoom, 1)) !important;
   transition: height 0.15s ease;
 }
 
@@ -1105,6 +1176,220 @@
   font-weight: 800;
   color: #4338ca;
   white-space: nowrap;
+}
+
+/* =================================================================
+   MONTH VIEW: SUMMARY CARD & PATIENT LIST TOOLTIP
+   ================================================================= */
+::ng-deep .tp-fc-scroll-viewport[data-fc-view="dayGridMonth"] {
+  .fc-daygrid-body,
+  .fc-daygrid-body table {
+    width: 100% !important;
+    table-layout: fixed !important;
+  }
+
+  .fc-daygrid-day-frame {
+    min-height: 145px;
+    height: 100%;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fc-daygrid-day-top {
+    justify-content: flex-end;
+    padding: 2px 4px 4px;
+  }
+
+  .fc-daygrid-day-number {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #334155;
+    text-decoration: none;
+  }
+
+  .fc-day-today {
+    background: rgba(79, 70, 229, 0.04) !important;
+
+    .fc-daygrid-day-number {
+      background: #4f46e5;
+      color: #ffffff;
+      border-radius: 999px;
+      min-width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+  }
+
+  .fc-daygrid-day-events {
+    margin: 0 !important;
+    flex: 1;
+  }
+
+  .fc-daygrid-event-harness {
+    margin: 2px 0 !important;
+    width: 100%;
+  }
+
+  .fc-daygrid-event,
+  .fc-h-event {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    color: #334155 !important;
+  }
+
+  /* Reset padding 8px của .fc-event-main để không bị padding kép và ép màu chữ chuẩn */
+  .fc-daygrid-event .fc-event-main,
+  .fc-h-event .fc-event-main {
+    padding: 0 !important;
+    color: #334155 !important;
+  }
+}
+
+::ng-deep .tp-month-summary-card {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px;
+  color: #334155;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: #c7d2fe;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+  }
+
+  .tp-month-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #334155;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+
+    &.is-total {
+      background: #eef2ff;
+      color: #4338ca;
+      font-weight: 800;
+      margin-bottom: 2px;
+      padding: 4px 6px;
+
+      i {
+        color: #4f46e5 !important;
+        font-size: 11px;
+      }
+
+      .stat-badge {
+        margin-left: auto;
+        background: #4f46e5;
+        color: #ffffff;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+    }
+
+    .stat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .stat-label {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-count {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+  }
+}
+
+::ng-deep .tp-month-tooltip {
+  min-width: 200px;
+  max-width: 280px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px 2px;
+
+  .tp-tt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    color: #1e293b;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .tp-tt-badge {
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .tp-tt-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tp-tt-item {
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.4;
+    padding: 2px 4px;
+    border-radius: 4px;
+
+    &:nth-child(even) {
+      background: #f8fafc;
+    }
+  }
+
+  .tp-tt-empty {
+    font-size: 12px;
+    color: #94a3b8;
+    font-style: italic;
+  }
 }
 
 @media (max-width: 767.98px) {

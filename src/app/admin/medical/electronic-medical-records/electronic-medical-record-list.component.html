@@ -438,11 +438,12 @@
                 <button type="button" role="menuitem" class="emr-menu-action"
                     (click)="signRecord(actionRecord); closeActionMenu()">
                     <span class="emr-menu-icon tone-violet">
-                        <i class="fa-solid fa-signature" style="color: #7c3aed"></i>
+                        <i class="fa-solid" [ngClass]="isSignedRecord(actionRecord) ? 'fa-file-shield' : 'fa-signature'"
+                            style="color: #7c3aed"></i>
                     </span>
                     <span class="emr-menu-action-copy">
-                        <strong>{{ 'Ký số hồ sơ' | localize }}</strong>
-                        <small>{{ 'Xác nhận bằng chữ ký số' | localize }}</small>
+                        <strong>{{ (isSignedRecord(actionRecord) ? 'Xem hồ sơ đã ký số' : 'Ký số hồ sơ') | localize }}</strong>
+                        <small>{{ (isSignedRecord(actionRecord) ? 'Mở tờ bệnh án & PDF chính thức' : 'Mở tờ bệnh án để biên tập & ký số') | localize }}</small>
                     </span>
                     <i class="fa-solid fa-chevron-right emr-menu-arrow"></i>
                 </button>
