@@ -1689,6 +1689,58 @@ export class AttachmentServiceProxy {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @param body (optional) 
+     * @return Success
+     */
+    unlinkFileFromRef(body: UnlinkAttachmentInput | undefined): Observable<void> {
+        let url_ = this.baseUrl + "/api/services/app/Attachment/UnlinkFileFromRef";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processUnlinkFileFromRef(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processUnlinkFileFromRef(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processUnlinkFileFromRef(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 @Injectable()
@@ -37863,6 +37915,13 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
     doctoR_ADVICE!: string | undefined;
     tootH_CHART_JSON!: string | undefined;
     progresS_NOTES_JSON!: string | undefined;
+    vitaL_PULSE!: number | undefined;
+    vitaL_TEMPERATURE!: number | undefined;
+    vitaL_BLOOD_PRESSURE!: string | undefined;
+    vitaL_RESPIRATORY_RATE!: number | undefined;
+    vitaL_WEIGHT!: number | undefined;
+    vitaL_HEIGHT!: number | undefined;
+    vitaL_BMI!: number | undefined;
     keywords!: string | undefined;
     signinG_STATUS!: string | undefined;
     invoicE_STATUS!: string | undefined;
@@ -37928,6 +37987,13 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
             this.doctoR_ADVICE = _data["doctoR_ADVICE"];
             this.tootH_CHART_JSON = _data["tootH_CHART_JSON"];
             this.progresS_NOTES_JSON = _data["progresS_NOTES_JSON"];
+            this.vitaL_PULSE = _data["vitaL_PULSE"];
+            this.vitaL_TEMPERATURE = _data["vitaL_TEMPERATURE"];
+            this.vitaL_BLOOD_PRESSURE = _data["vitaL_BLOOD_PRESSURE"];
+            this.vitaL_RESPIRATORY_RATE = _data["vitaL_RESPIRATORY_RATE"];
+            this.vitaL_WEIGHT = _data["vitaL_WEIGHT"];
+            this.vitaL_HEIGHT = _data["vitaL_HEIGHT"];
+            this.vitaL_BMI = _data["vitaL_BMI"];
             this.keywords = _data["keywords"];
             this.signinG_STATUS = _data["signinG_STATUS"];
             this.invoicE_STATUS = _data["invoicE_STATUS"];
@@ -37993,6 +38059,13 @@ export class MED_RECORD_DRAFT_ENTITY implements IMED_RECORD_DRAFT_ENTITY {
         data["doctoR_ADVICE"] = this.doctoR_ADVICE;
         data["tootH_CHART_JSON"] = this.tootH_CHART_JSON;
         data["progresS_NOTES_JSON"] = this.progresS_NOTES_JSON;
+        data["vitaL_PULSE"] = this.vitaL_PULSE;
+        data["vitaL_TEMPERATURE"] = this.vitaL_TEMPERATURE;
+        data["vitaL_BLOOD_PRESSURE"] = this.vitaL_BLOOD_PRESSURE;
+        data["vitaL_RESPIRATORY_RATE"] = this.vitaL_RESPIRATORY_RATE;
+        data["vitaL_WEIGHT"] = this.vitaL_WEIGHT;
+        data["vitaL_HEIGHT"] = this.vitaL_HEIGHT;
+        data["vitaL_BMI"] = this.vitaL_BMI;
         data["keywords"] = this.keywords;
         data["signinG_STATUS"] = this.signinG_STATUS;
         data["invoicE_STATUS"] = this.invoicE_STATUS;
@@ -38051,6 +38124,13 @@ export interface IMED_RECORD_DRAFT_ENTITY {
     doctoR_ADVICE: string | undefined;
     tootH_CHART_JSON: string | undefined;
     progresS_NOTES_JSON: string | undefined;
+    vitaL_PULSE: number | undefined;
+    vitaL_TEMPERATURE: number | undefined;
+    vitaL_BLOOD_PRESSURE: string | undefined;
+    vitaL_RESPIRATORY_RATE: number | undefined;
+    vitaL_WEIGHT: number | undefined;
+    vitaL_HEIGHT: number | undefined;
+    vitaL_BMI: number | undefined;
     keywords: string | undefined;
     signinG_STATUS: string | undefined;
     invoicE_STATUS: string | undefined;
@@ -46994,6 +47074,46 @@ export class UnblockUserInput implements IUnblockUserInput {
 export interface IUnblockUserInput {
     userId: number;
     tenantId: number | undefined;
+}
+
+export class UnlinkAttachmentInput implements IUnlinkAttachmentInput {
+    refId!: string | undefined;
+    fileNameNew!: string | undefined;
+
+    constructor(data?: IUnlinkAttachmentInput) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.refId = _data["refId"];
+            this.fileNameNew = _data["fileNameNew"];
+        }
+    }
+
+    static fromJS(data: any): UnlinkAttachmentInput {
+        data = typeof data === 'object' ? data : {};
+        let result = new UnlinkAttachmentInput();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["refId"] = this.refId;
+        data["fileNameNew"] = this.fileNameNew;
+        return data;
+    }
+}
+
+export interface IUnlinkAttachmentInput {
+    refId: string | undefined;
+    fileNameNew: string | undefined;
 }
 
 export class UnlinkUserInput implements IUnlinkUserInput {

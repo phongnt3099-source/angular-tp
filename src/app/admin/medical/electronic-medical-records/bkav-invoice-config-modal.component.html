@@ -245,44 +245,89 @@
                     </div>
                 </div>
 
-                <!-- 3. Chi tiết dịch vụ (chỉ hiển thị ở single mode) -->
+                <!-- 3. Chi tiết dịch vụ (chỉ hiển thị ở single mode - cho phép điều chỉnh trước khi gửi BKAV) -->
                 <ng-container *ngIf="mode === 'single'">
                     <div class="bkav-divider"></div>
 
                     <div class="bkav-block">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                            <span class="bkav-block-label">
-                                <i class="fa-solid fa-list-check text-indigo me-2"></i>
-                                {{ 'Chi tiết dịch vụ' | localize }} ({{ recordDetails?.length || 1 }})
+                            <span class="bkav-block-label d-inline-flex align-items-center gap-2">
+                                <i class="fa-solid fa-list-check text-indigo"></i>
+                                <span>{{ 'Chi tiết dịch vụ gửi BKAV' | localize }} ({{ items?.length || 0 }})</span>
                             </span>
-                            <span class="bkav-tax-pill">
-                                {{ 'VAT 0% (Không chịu thuế)' | localize }}
-                            </span>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <span class="bkav-tax-pill">
+                                    {{ 'VAT 0% (Không chịu thuế)' | localize }}
+                                </span>
+                                <button type="button" class="btn btn-sm bkav-btn-add-item d-inline-flex align-items-center gap-1"
+                                    (click)="addItem()" [disabled]="processing">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>{{ 'Thêm dòng' | localize }}</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="table-responsive bkav-preview-table-wrap">
                             <table class="table table-sm align-middle mb-0 bkav-preview-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 48%">{{ 'Tên dịch vụ' | localize }}</th>
-                                        <th style="width: 14%" class="text-center">{{ 'ĐVT' | localize }}</th>
-                                        <th style="width: 12%" class="text-center">{{ 'SL' | localize }}</th>
-                                        <th style="width: 26%" class="text-end">{{ 'Thành tiền' | localize }}</th>
+                                        <th style="width: 36%">{{ 'Tên dịch vụ' | localize }}</th>
+                                        <th style="width: 11%" class="text-center">{{ 'ĐVT' | localize }}</th>
+                                        <th style="width: 10%" class="text-center">{{ 'SL' | localize }}</th>
+                                        <th style="width: 18%" class="text-end">{{ 'Đơn giá' | localize }}</th>
+                                        <th style="width: 19%" class="text-end">{{ 'Thành tiền' | localize }}</th>
+                                        <th style="width: 6%" class="text-center"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr *ngFor="let d of recordDetails">
-                                        <td>{{ d.srV_NAME }}</td>
-                                        <td class="text-center text-muted">{{ d.srV_UNIT || 'Lần' }}</td>
-                                        <td class="text-center">{{ d.quantity || 1 }}</td>
-                                        <td class="text-end font-monospace fw-bold">
-                                            {{ (d.linE_TOTAL || d.finaL_PRICE || ((d.quantity || 1) * (d.uniT_PRICE || 0))) | number: '1.0-0' }} đ
+                                    <tr *ngFor="let item of items; let i = index; trackBy: trackByIndex">
+                                        <td>
+                                            <input type="text" class="form-control bkav-table-input"
+                                                [(ngModel)]="item.itemName"
+                                                [disabled]="processing"
+                                                placeholder="{{ 'Nhập tên dịch vụ...' | localize }}" />
+                                        </td>
+                                        <td>
+                                            <input type="text" class="form-control bkav-table-input text-center"
+                                                [(ngModel)]="item.unitName"
+                                                [disabled]="processing"
+                                                placeholder="{{ 'Lần' | localize }}" />
+                                        </td>
+                                        <td>
+                                            <input type="number" min="0" step="1"
+                                                class="form-control bkav-table-input text-center font-monospace"
+                                                [(ngModel)]="item.qty"
+                                                (ngModelChange)="onItemQtyOrPriceChange(item)"
+                                                [disabled]="processing" />
+                                        </td>
+                                        <td>
+                                            <input type="text" inputmode="numeric"
+                                                class="form-control bkav-table-input text-end font-monospace"
+                                                [value]="formatMoney(item.price)"
+                                                (input)="onPriceInput($event, item)"
+                                                [disabled]="processing"
+                                                placeholder="0" />
+                                        </td>
+                                        <td>
+                                            <input type="text" inputmode="numeric"
+                                                class="form-control bkav-table-input text-end font-monospace fw-bold"
+                                                [value]="formatMoney(item.amount)"
+                                                (input)="onAmountInput($event, item)"
+                                                [disabled]="processing"
+                                                placeholder="0" />
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm bkav-btn-remove-item"
+                                                (click)="removeItem(i)"
+                                                [disabled]="processing || items.length <= 1"
+                                                [title]="(items.length <= 1 ? 'Hoá đơn cần ít nhất 1 dịch vụ' : 'Xóa dòng') | localize">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </button>
                                         </td>
                                     </tr>
-                                    <tr *ngIf="!recordDetails || recordDetails.length === 0">
-                                        <td colspan="3">{{ 'Khám và điều trị nha khoa' | localize }}</td>
-                                        <td class="text-end font-monospace fw-bold">
-                                            {{ (totalAmount || 0) | number: '1.0-0' }} đ
+                                    <tr *ngIf="!items || items.length === 0">
+                                        <td colspan="6" class="text-center text-muted py-3">
+                                            {{ 'Chưa có dịch vụ nào. Nhấn "Thêm dòng" để bổ sung.' | localize }}
                                         </td>
                                     </tr>
                                 </tbody>
@@ -290,9 +335,15 @@
                         </div>
 
                         <div class="bkav-total-bar">
-                            <span class="bkav-total-label">{{ 'Tổng tiền thanh toán' | localize }}</span>
+                            <div class="d-flex flex-column">
+                                <span class="bkav-total-label">{{ 'Tổng tiền thanh toán gửi BKAV' | localize }}</span>
+                                <small class="bkav-origin-total" *ngIf="hasAmountDifference">
+                                    {{ 'Tổng gốc hồ sơ:' | localize }}
+                                    <span class="font-monospace">{{ totalAmount | number: '1.0-0' }} đ</span>
+                                </small>
+                            </div>
                             <span class="bkav-total-value font-monospace">
-                                {{ (totalAmount || 0) | number: '1.0-0' }} đ
+                                {{ computedTotalAmount | number: '1.0-0' }} đ
                             </span>
                         </div>
                     </div>

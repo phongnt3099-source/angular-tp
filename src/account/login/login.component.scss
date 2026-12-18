@@ -1,54 +1,160 @@
-// Variables
-$gradient-main: linear-gradient(135deg, #4f46e5, #0ea5e9);
-$indigo-600: #4f46e5;
-$sky-500: #0ea5e9;
+// RIGO Executive Clinical Palette (đồng bộ màu logo RIGO)
+$gradient-main: linear-gradient(135deg, #0b2545 0%, #134e8e 55%, #1d6fd1 100%);
+$brand-navy: #0b2545;
+$indigo-600: #134e8e;
+$sky-500: #1d6fd1;
 
-// Card Trắng Ngọc Trai Kính Mờ (Glassmorphism)
 .luxury-card-light {
-    background: rgba(255, 255, 255, 0.9) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3),
-                0 10px 15px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.97) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 28px 64px rgba(11, 37, 69, 0.34),
+                0 8px 20px rgba(11, 37, 69, 0.14);
     border-radius: 24px;
 }
 
-// Tiêu đề Gradient
-.luxury-title-gradient {
-    background: $gradient-main;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-size: 2rem;
-    letter-spacing: 1px;
+.rigo-logo-wrap {
+    width: 112px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
 }
 
-.text-indigo-700 { color: #3730a3; }
-.text-indigo-500 { color: #6366f1; }
+.rigo-logo-img {
+    width: 158px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(11, 37, 69, 0.14));
+}
+
+.luxury-title-gradient {
+    color: $brand-navy;
+    font-size: 1.48rem;
+    letter-spacing: -0.25px;
+}
+
+.text-slate-700 { color: #334155; }
+.text-slate-500 { color: #64748b; }
+.text-indigo-500 { color: #134e8e; }
 
 .text-indigo-hover {
     color: $indigo-600;
     text-decoration: none;
-    transition: all 0.3s ease;
+    transition: color 0.2s ease;
+
     &:hover {
         color: $sky-500;
     }
 }
 
-.luxury-line-divider {
-    height: 3px;
-    width: 50px;
-    background: $gradient-main;
-    border-radius: 10px;
+// Segmented Control (Phòng khám / Quản trị Host)
+.login-mode-segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    background: #f1f5f9;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+
+    .mode-tab {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover:not(.active) {
+            color: #1e293b;
+        }
+
+        &.active {
+            background: #ffffff;
+            color: $indigo-600;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            font-weight: 700;
+        }
+    }
 }
 
-// Input Sạch Sẽ & Nổi Bật
+// Chip chọn nhanh phòng khám gần đây
+.recent-tenant-chip {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+
+    &:hover {
+        border-color: $indigo-600;
+        color: $indigo-600;
+        background: #eff6ff;
+    }
+
+    &.active {
+        border-color: $indigo-600;
+        background: #eff6ff;
+        color: $indigo-600;
+        font-weight: 700;
+    }
+}
+
+// Thông báo lỗi đăng nhập tối giản, sạch sẽ (chuẩn Apple / Google / Stripe)
+.login-error-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    animation: noticeFadeIn 0.18s ease-out;
+
+    svg {
+        flex-shrink: 0;
+        color: #dc2626;
+    }
+}
+
+@keyframes noticeFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Input sạch sẽ & đồng bộ
 .form-control-luxury-light {
-    background-color: rgba(248, 250, 252, 0.9) !important;
+    background-color: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
     color: #0f172a !important;
-    border-radius: 14px !important;
-    transition: all 0.3s ease !important;
+    border-radius: 12px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
     font-weight: 500;
 
     &::placeholder {
@@ -56,46 +162,53 @@ $sky-500: #0ea5e9;
     }
 
     &:focus {
-        border-color: $sky-500 !important;
-        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2) !important;
+        border-color: $indigo-600 !important;
+        box-shadow: 0 0 0 3px rgba(19, 78, 142, 0.15) !important;
         background-color: #ffffff !important;
+    }
+
+    &.is-invalid {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+        background-image: none !important;
     }
 }
 
 .btn-luxury-eye {
     color: #94a3b8 !important;
+
     &:hover {
         color: $indigo-600 !important;
     }
 }
 
-// Nút Đăng Nhập Neon Glow Sang Trọng
+// Nút Đăng Nhập Clinical Gradient
 .btn-luxury-neon {
     background: $gradient-main !important;
     border: none !important;
     color: #ffffff !important;
-    border-radius: 14px;
-    box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.5);
-    transition: all 0.3s ease;
+    border-radius: 12px;
+    box-shadow: 0 8px 18px -4px rgba(11, 37, 69, 0.42);
+    transition: all 0.2s ease;
 
     &:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 15px 25px -5px rgba(14, 165, 233, 0.6);
-        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px -4px rgba(19, 78, 142, 0.52);
+        filter: brightness(1.06);
     }
 
     &:disabled {
-        opacity: 0.5;
+        opacity: 0.55;
         cursor: not-allowed;
     }
 }
 
-// Checkbox Custom
 .luxury-checkbox {
     .form-check-input {
         background-color: #f1f5f9;
         border: 1px solid #cbd5e1;
-        border-radius: 6px;
+        border-radius: 5px;
+
         &:checked {
             background-color: $indigo-600;
             border-color: $indigo-600;
@@ -103,9 +216,9 @@ $sky-500: #0ea5e9;
     }
 }
 
-// Divider Line
 .luxury-divider-light {
     position: relative;
+
     &::before {
         content: '';
         position: absolute;
@@ -115,28 +228,26 @@ $sky-500: #0ea5e9;
         height: 1px;
         background: #e2e8f0;
     }
+
     span {
         position: relative;
         border-radius: 10px;
     }
 }
 
-// External Login Buttons
 .login__options {
     .btn-luxury-outline-light {
         background: #ffffff;
         border: 1px solid #e2e8f0 !important;
         color: #334155 !important;
-        border-radius: 12px;
-        transition: all 0.3s ease;
+        border-radius: 10px;
+        transition: all 0.2s ease;
         cursor: pointer;
 
         &:hover {
-            border-color: $sky-500 !important;
-            background: rgba(14, 165, 233, 0.05);
+            border-color: $indigo-600 !important;
+            background: #eef2ff;
             color: $indigo-600 !important;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
         }
     }
 }
@@ -145,14 +256,13 @@ $sky-500: #0ea5e9;
     color: #cbd5e1;
 }
 
-// Tinh chỉnh padding cho mobile
 @media (max-width: 575.98px) {
     .luxury-card-light {
         padding: 1.5rem !important;
-        border-radius: 20px;
+        border-radius: 18px;
     }
-    
+
     .luxury-title-gradient {
-        font-size: 1.6rem;
+        font-size: 1.35rem;
     }
 }

@@ -9,86 +9,110 @@
     aria-hidden="true"
     [config]="{ backdrop: 'static' }"
 >
-    <div class="modal-dialog">
-        <div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
             <form
                 *ngIf="active"
                 #changeTenantForm="ngForm"
                 novalidate
                 (ngSubmit)="save()"
-                class="form form-label-right"
+                class="form d-flex flex-column overflow-hidden h-100"
             >
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'ChangeTenant' | localize }}</span>
-                    </h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-hidden="true" (click)="close()"></button>
+                <div class="modal-header modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title modal-title-custom mb-0">Chọn phòng khám đăng nhập</h5>
+                            <div class="text-white-50 small">Chuyển đổi giữa Phòng khám (Tenant) hoặc Quản trị hệ thống (Host)</div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn-close btn-close-white"
+                        data-dismiss="modal"
+                        aria-label="Đóng"
+                        (click)="close()"
+                    ></button>
                 </div>
 
-                <div class="modal-body">
-                    <div class="row text-left mb-0">
-                        <label class="col-4 col-form-label">{{ 'SwitchToTenant' | localize }}</label>
-                        <div class="col">
-                            <label class="form-check form-check-custom form-check-solid form-switch py-1">
+                <div class="modal-body p-5">
+                    <div class="border rounded-3 p-4 bg-light bg-opacity-50 mb-4">
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+                            <div>
+                                <div class="fw-bold text-dark">Đăng nhập theo phòng khám (Tenant)</div>
+                                <div class="text-muted small">
+                                    Tắt tùy chọn này để đăng nhập vào quyền Quản trị hệ thống (Host)
+                                </div>
+                            </div>
+                            <label class="form-check form-check-custom form-check-solid form-switch m-0">
                                 <input
                                     type="checkbox"
                                     name="SwitchToTenant"
                                     [(ngModel)]="isSwitchToTenant"
                                     class="form-check-input"
                                     value="{{ isSwitchToTenant ? 'true' : 'false' }}"
-                                    checked="checked"
                                     (change)="switchToTenant($event)"
                                 />
                             </label>
                         </div>
                     </div>
-                    <div class="row mb-0">
-                        <label class="col-4 col-form-label">
-                            {{ 'TenancyName' | localize }}
-                        </label>
-                        <label class="col">
-                            <input
-                                #tenancyNameInput="ngModel"
-                                type="text"
-                                id="tenancyNameInput"
-                                name="tenancyNameInput"
-                                class="form-control"
-                                [ngClass]="{ edited: tenancyName }"
-                                [(ngModel)]="tenancyName"
-                                [disabled]="!isSwitchToTenant"
-                                required
-                                placeholder="{{ isSwitchToTenant ? ('EnterTenancyName' | localize) : '' }}"
-                                maxlength="64"
-                            />
 
-                            <span
-                                *ngIf="isSwitchToTenant && !tenancyNameInput.pristine && !tenancyName"
-                                class="form-text text-danger text-left"
-                            >
-                                {{ 'TenancyNameRequired' | localize }}
-                            </span>
+                    <div class="mb-2" *ngIf="isSwitchToTenant">
+                        <label class="form-label required fw-semibold" for="tenancyNameInput">
+                            Mã phòng khám (Tenancy Name)
                         </label>
+                        <input
+                            #tenancyNameInput="ngModel"
+                            type="text"
+                            id="tenancyNameInput"
+                            name="tenancyNameInput"
+                            class="form-control"
+                            [ngClass]="{ edited: tenancyName }"
+                            [(ngModel)]="tenancyName"
+                            required
+                            placeholder="VD: Default hoặc mã phòng khám..."
+                            maxlength="64"
+                        />
+                        <div class="form-text text-muted">
+                            Nhập chính xác mã phòng khám được cấp để truy cập dữ liệu của phòng khám đó.
+                        </div>
+                        <span
+                            *ngIf="!tenancyNameInput.pristine && !tenancyName"
+                            class="form-text text-danger d-block mt-1"
+                        >
+                            Vui lòng nhập mã phòng khám.
+                        </span>
+                    </div>
+
+                    <div class="border rounded-3 p-3 bg-light text-dark d-flex align-items-center gap-2 mb-0 small" *ngIf="!isSwitchToTenant">
+                        <i class="fas fa-shield-halved text-primary fs-5"></i>
+                        <span>
+                            Bạn đang chuyển về chế độ <strong>Quản trị hệ thống (Host)</strong> để quản lý danh sách phòng khám và gói dịch vụ.
+                        </span>
                     </div>
                 </div>
 
-                <div class="modal-footer">
+                <div class="modal-footer bg-light px-5 py-3">
                     <button
                         [disabled]="saving"
                         type="button"
-                        class="btn btn-light-primary fw-bold"
+                        class="btn btn-light fw-semibold d-inline-flex align-items-center gap-2"
                         (click)="close()"
                     >
-                        {{ 'Cancel' | localize }}
+                        <i class="fas fa-xmark"></i>
+                        <span>Hủy bỏ</span>
                     </button>
 
                     <button
                         type="submit"
-                        class="btn btn-primary fw-bold save-button"
-                        [disabled]="!changeTenantForm.form.valid"
+                        class="btn btn-primary fw-semibold save-button d-inline-flex align-items-center gap-2"
+                        [disabled]="isSwitchToTenant && !changeTenantForm.form.valid"
                         [buttonBusy]="saving"
-                        [busyText]="l('ProcessingWithThreeDot')"
+                        busyText="Đang xử lý..."
                     >
-                        <i class="fa fa-arrow-circle-right"></i>
+                        <i class="fas fa-arrow-right"></i>
                         <span>{{ submitButtonText }}</span>
                     </button>
                 </div>

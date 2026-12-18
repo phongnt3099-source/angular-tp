@@ -1,5 +1,5 @@
 
-import { IBatchInvoiceOptions } from '@shared/service-proxies/service-proxies';
+import { IBatchInvoiceOptions, IBkavCreateInvoiceInput } from '@shared/service-proxies/service-proxies';
 
 export enum SigningStatus {
     Unsigned = 'N', // Chưa ký
@@ -99,27 +99,33 @@ export interface A4SheetPreferences {
     zoomLevel: number;
 }
 
-export interface InvoiceSendOptions {
-    invoiceDate: string; // YYYY-MM-DD
-    invoiceType: 'consumer' | 'personal' | 'individual' | 'company';
-    buyerName: string;
-    buyerTaxCode: string;
-    buyerUnitName: string;
-    buyerAddress: string;
-    buyerBankAccount: string;
-    payMethodID: number;
+export type BkavInvoiceTargetType = 'consumer' | 'personal' | 'individual' | 'company';
+
+export interface InvoiceSendOptions
+    extends Pick<
+        IBkavCreateInvoiceInput,
+        | 'buyerName'
+        | 'buyerTaxCode'
+        | 'buyerUnitName'
+        | 'buyerAddress'
+        | 'buyerBankAccount'
+        | 'payMethodID'
+        | 'receiverEmail'
+        | 'receiverMobile'
+        | 'note'
+    > {
+    // FE-only / UI override fields (không có trong IBkavCreateInvoiceInput hoặc khác kiểu dữ liệu)
+    invoiceDate: string; // YYYY-MM-DD (IBkavCreateInvoiceInput.invoiceDate là DateTime)
+    invoiceType: BkavInvoiceTargetType;
     isSendEmail: boolean;
-    receiverEmail: string;
     isSendSms: boolean;
-    receiverMobile: string;
-    note: string;
     autoPublish?: boolean;
 }
 
-
 export interface BatchCreateInvoiceOptions extends Omit<IBatchInvoiceOptions, 'invoiceDate' | 'invoiceType'> {
-    invoiceDate: string; // YYYY-MM-DD
-    invoiceType: 'consumer' | 'personal' | 'individual' | 'company';
+    // FE-only / UI override fields (không có trong IBatchInvoiceOptions hoặc khác kiểu dữ liệu)
+    invoiceDate: string; // YYYY-MM-DD (IBatchInvoiceOptions.invoiceDate là DateTime | undefined)
+    invoiceType: BkavInvoiceTargetType;
     receiverEmail?: string | null;
     receiverMobile?: string | null;
     buyerName?: string | null;

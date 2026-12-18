@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
@@ -71,7 +71,7 @@ export class CreateTenantModalComponent extends AppComponentBase {
 
             let notAssignedItem = new SubscribableEditionComboboxItemDto();
             notAssignedItem.value = '';
-            notAssignedItem.displayText = this.l('NotAssigned');
+            notAssignedItem.displayText = 'Chưa gán gói dịch vụ';
 
             this.editions.unshift(notAssignedItem);
 
@@ -144,7 +144,7 @@ export class CreateTenantModalComponent extends AppComponentBase {
             .createTenant(this.tenant)
             .pipe(finalize(() => (this.saving = false)))
             .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.info('Tạo phòng khám mới thành công.');
                 this.close();
                 this.modalSave.emit(null);
             });

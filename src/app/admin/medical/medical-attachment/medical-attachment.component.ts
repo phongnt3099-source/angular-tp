@@ -1,4 +1,4 @@
-import { Component, Injector, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, HostListener, Injector, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { HttpClient, HttpEventType, HttpRequest } from '@angular/common/http';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { AppConsts } from '@shared/AppConsts';
@@ -11,6 +11,7 @@ import {
     LinkAttachmentsInput,
     PendingFileInput,
     RequestDirectUploadInput,
+    UnlinkAttachmentInput,
     UpdateAttachmentNoteInput,
 } from '@shared/service-proxies/service-proxies';
 import { finalize, catchError } from 'rxjs/operators';
@@ -21,7 +22,7 @@ export interface UploadingFileQueueItem {
     file: File;
     fileName: string;
     fileSize: number;
-    note: string; // Ghi chú nhập ngay lúc upload
+    note: string;
     progress: number;
     status: 'uploading' | 'ready' | 'error';
     errorMsg?: string;
@@ -37,8 +38,11 @@ export interface UploadingFileQueueItem {
     styleUrls: ['./medical-attachment.component.scss'],
 })
 export class MedicalAttachmentComponent extends AppComponentBase implements OnChanges, OnDestroy {
-    @Input() refId: string;
-    @Input() exmId: string = '';
+    @Input() refId: string; // Truyền cuS_ID để theo dõi toàn bộ quá trình điều trị của khách hàng
+    @Input() exmId: string = ''; // Truyền exM_ID (ở phiếu khám) hoặc recordId (ở bệnh án điện tử)
+    @Input() sourceExmId: string = ''; // Tùy chọn: truyền examination.exM_ID ở màn bệnh án để nhận diện ảnh từ phiếu khám đợt này
+    @Input() enableRecordLink: boolean = false; // Bật thao tác gắn / gỡ file vào hồ sơ bệnh án / phiếu khám
+    @Input() layoutMode: 'default' | 'grouped' | 'attached-first' = 'default';
     @Input() refType: 'XRAY' | 'LAB_TEST' | 'CUSTOMER_DOC' | string = 'XRAY';
     @Input() title: string = 'Hình ảnh X-Quang & Xét nghiệm';
     @Input() iconClass: string = 'fas fa-x-ray';
@@ -59,14 +63,23 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
     isDraggingOver = false;
 
     activeFilter: 'ALL' | 'CURRENT_EXM' | 'IMAGE' | 'PDF' = 'ALL';
+    pickerFilter: 'ALL' | 'IMAGE' | 'PDF' = 'ALL';
+    showPickerModal = false;
+    showUnattachedSection = true;
 
     // Inline Note Editor State
     editingNoteAttachId: string | null = null;
     editingNoteDraft: string = '';
     isSavingNote = false;
 
+    // Trạng thái tích gắn & xóa 2 tùy chọn
+    linkingPaths = new Set<string>();
+    deleteConfirmFile: AttachmentDto | null = null;
+    isDeletingFile = false;
+
     private _sessionUploadedPaths = new Set<string>();
     private _currentExmPaths = new Set<string>();
+    private _sourceExmPaths = new Set<string>();
 
     // Modal Preview
     previewModalVisible = false;
@@ -87,6 +100,54 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
 
     get currentExmFileCount(): number {
         return (this.savedFiles || []).filter((f) => this.isBelongToCurrentExm(f)).length;
+    }
+
+    get attachedFiles(): AttachmentDto[] {
+        return (this.savedFiles || []).filter((f) => this.isBelongToCurrentExm(f));
+    }
+
+    get unattachedFiles(): AttachmentDto[] {
+        return (this.savedFiles || []).filter((f) => !this.isBelongToCurrentExm(f));
+    }
+
+    get attachedFilteredFiles(): AttachmentDto[] {
+        const list = this.attachedFiles;
+        if (this.activeFilter === 'IMAGE') return list.filter((f) => this.isImage(f));
+        if (this.activeFilter === 'PDF') return list.filter((f) => this.isPdf(f));
+        return list;
+    }
+
+    get unattachedFilteredFiles(): AttachmentDto[] {
+        const list = this.unattachedFiles;
+        if (this.activeFilter === 'CURRENT_EXM') return [];
+        if (this.activeFilter === 'IMAGE') return list.filter((f) => this.isImage(f));
+        if (this.activeFilter === 'PDF') return list.filter((f) => this.isPdf(f));
+        return list;
+    }
+
+    get pickerUnattachedFiles(): AttachmentDto[] {
+        const list = this.unattachedFiles;
+        if (this.pickerFilter === 'IMAGE') return list.filter((f) => this.isImage(f));
+        if (this.pickerFilter === 'PDF') return list.filter((f) => this.isPdf(f));
+        return list;
+    }
+
+    openPickerModal(event?: Event): void {
+        event?.stopPropagation();
+        this.pickerFilter = 'ALL';
+        this.showPickerModal = true;
+    }
+
+    closePickerModal(): void {
+        this.showPickerModal = false;
+    }
+
+    toggleUnattachedSection(): void {
+        this.showUnattachedSection = !this.showUnattachedSection;
+    }
+
+    get isEmrContext(): boolean {
+        return this.layoutMode === 'attached-first';
     }
 
     get imageCount(): number {
@@ -115,8 +176,17 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
         return this._sessionUploadedPaths.has(file.pathNew);
     }
 
+    isFromSourceExm(file: AttachmentDto): boolean {
+        if (!file?.pathNew || !this.sourceExmId || this.sourceExmId === this.exmId) return false;
+        return this._sourceExmPaths.has(file.pathNew);
+    }
+
+    isLinkingFile(file: AttachmentDto): boolean {
+        return !!file?.pathNew && this.linkingPaths.has(file.pathNew);
+    }
+
     ngOnChanges(changes: SimpleChanges): void {
-        if ((changes['refId'] || changes['exmId'] || changes['refType']) && this.refId) {
+        if ((changes['refId'] || changes['exmId'] || changes['sourceExmId'] || changes['refType']) && this.refId) {
             this.loadFiles();
         }
     }
@@ -125,49 +195,190 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
         this.revokeAllBlobUrls();
     }
 
+    // Hỗ trợ dán ảnh trực tiếp từ Clipboard (Ctrl+V) khi đang mở khu vực này
+    @HostListener('window:paste', ['$event'])
+    onWindowPaste(event: ClipboardEvent): void {
+        if (!this.canUpload) return;
+        if (this.collapsible && !this.isExpanded) return;
+
+        const target = event.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+            return;
+        }
+
+        const items = event.clipboardData?.items;
+        if (!items || items.length === 0) return;
+
+        const pastedFiles: File[] = [];
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (item.kind === 'file') {
+                const rawFile = item.getAsFile();
+                if (rawFile) {
+                    pastedFiles.push(this.normalizePastedFile(rawFile));
+                }
+            }
+        }
+
+        if (pastedFiles.length > 0) {
+            event.preventDefault();
+            this.isExpanded = true;
+            for (const f of pastedFiles) {
+                this.enqueueAndUploadFile(f);
+            }
+        }
+    }
+
+    private normalizePastedFile(file: File): File {
+        const hasValidExt = /\.(jpg|jpeg|png|pdf|dcm|zip)$/i.test(file.name || '');
+        if (hasValidExt && file.name !== 'image.png') {
+            return file;
+        }
+        const ext = file.type === 'image/jpeg' ? '.jpg' : '.png';
+        const stamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
+        return new File([file], `Anh_dan_${stamp}${ext}`, { type: file.type || 'image/png' });
+    }
+
     loadFiles(): void {
         if (!this.refId) {
             this.revokeAllBlobUrls();
             this.savedFiles = [];
             this._currentExmPaths.clear();
+            this._sourceExmPaths.clear();
             return;
         }
 
         this.isLoadingList = true;
 
-        const request$ = this.exmId
-            ? forkJoin({
-                allCustomerFiles: this._attachmentService.getFiles(this.refId, this.refType),
-                currentExmFiles: this._attachmentService.getFiles(this.exmId, this.refType).pipe(catchError(() => of([]))),
-            })
-            : forkJoin({
-                allCustomerFiles: this._attachmentService.getFiles(this.refId, this.refType),
-                currentExmFiles: of([] as AttachmentDto[]),
+        const hasDistinctSourceExm = !!this.sourceExmId && this.sourceExmId !== this.exmId && this.sourceExmId !== this.refId;
+
+        forkJoin({
+            allCustomerFiles: this._attachmentService.getFiles(this.refId, this.refType),
+            currentExmFiles:
+                this.exmId && this.exmId !== this.refId
+                    ? this._attachmentService.getFiles(this.exmId, this.refType).pipe(catchError(() => of([])))
+                    : of([] as AttachmentDto[]),
+            sourceExmFiles: hasDistinctSourceExm
+                ? this._attachmentService.getFiles(this.sourceExmId, this.refType).pipe(catchError(() => of([])))
+                : of([] as AttachmentDto[]),
+        })
+            .pipe(finalize(() => (this.isLoadingList = false)))
+            .subscribe({
+                next: ({ allCustomerFiles, currentExmFiles, sourceExmFiles }) => {
+                    this.revokeAllBlobUrls();
+                    this._currentExmPaths.clear();
+                    this._sourceExmPaths.clear();
+
+                    (currentExmFiles || []).forEach((f) => {
+                        if (f.pathNew) {
+                            this._currentExmPaths.add(f.pathNew);
+                        }
+                    });
+
+                    (sourceExmFiles || []).forEach((f) => {
+                        if (f.pathNew) {
+                            this._sourceExmPaths.add(f.pathNew);
+                        }
+                    });
+
+                    // Gộp danh sách từ cuS_ID và bổ sung các tệp cũ (nếu trước đó chỉ gắn ở exmId/sourceExmId)
+                    const mergedMap = new Map<string, AttachmentDto>();
+                    const addUnique = (list: AttachmentDto[]) => {
+                        (list || []).forEach((f) => {
+                            const key = (f.pathNew || f.fileNameNew || f.attachId || '').toLowerCase();
+                            if (!key || mergedMap.has(key)) return;
+                            if (f.notes) {
+                                f.notes = this.decodeHtmlEntities(f.notes);
+                            }
+                            mergedMap.set(key, f);
+                        });
+                    };
+
+                    addUnique(allCustomerFiles);
+                    addUnique(currentExmFiles);
+                    addUnique(sourceExmFiles);
+
+                    this.savedFiles = Array.from(mergedMap.values());
+                    this.loadImageThumbnails();
+                },
+                error: () => {
+                    this.notify.error('Không thể tải danh sách tệp đính kèm.');
+                },
             });
+    }
 
-        request$.pipe(finalize(() => (this.isLoadingList = false))).subscribe({
-            next: ({ allCustomerFiles, currentExmFiles }) => {
-                this.revokeAllBlobUrls();
-                this._currentExmPaths.clear();
+    // =================================================================
+    // TÍCH CHỌN GẮN / BỎ GẮN FILE VÀO HỒ SƠ BỆNH ÁN / PHIẾU KHÁM
+    // =================================================================
+    toggleLinkToCurrentRecord(file: AttachmentDto, checked: boolean, event?: Event): void {
+        event?.stopPropagation();
+        if (!this.canUpload || !file?.pathNew) return;
 
-                (currentExmFiles || []).forEach((f) => {
-                    if (f.pathNew) {
-                        this._currentExmPaths.add(f.pathNew);
-                    }
+        // Trường hợp phiếu khám mới chưa lưu (chưa có exmId): đánh dấu tạm trong phiên để gắn khi lưu phiếu
+        if (!this.exmId) {
+            if (checked) {
+                this._sessionUploadedPaths.add(file.pathNew);
+                this.notify.success(this.l('Đã chọn gắn tệp vào phiếu khám này.'));
+            } else {
+                this._sessionUploadedPaths.delete(file.pathNew);
+                this.notify.info(this.l('Đã gỡ tệp khỏi phiếu khám này.'));
+            }
+            return;
+        }
+
+        if (this.linkingPaths.has(file.pathNew)) return;
+
+        const fileKey = file.pathNew;
+        this.linkingPaths.add(fileKey);
+
+        if (checked) {
+            const input = new LinkAttachmentsInput();
+            input.exmId = this.exmId;
+            input.refType = this.refType;
+            input.attachIds = [file.attachId];
+
+            this._attachmentService
+                .linkAttachmentsToExamination(input)
+                .pipe(finalize(() => this.linkingPaths.delete(fileKey)))
+                .subscribe({
+                    next: () => {
+                        this._currentExmPaths.add(fileKey);
+                        this.notify.success(
+                            this.l(this.isEmrContext ? 'Đã gắn tệp vào hồ sơ bệnh án.' : 'Đã gắn tệp vào phiếu khám này.')
+                        );
+                    },
+                    error: () => {
+                        this.notify.error(
+                            this.l(this.isEmrContext ? 'Không thể gắn tệp vào hồ sơ bệnh án.' : 'Không thể gắn tệp vào phiếu khám.')
+                        );
+                    },
                 });
+        } else {
+            const input = new UnlinkAttachmentInput();
+            input.refId = this.exmId;
+            input.fileNameNew = file.fileNameNew || file.pathNew;
 
-                this.savedFiles = (allCustomerFiles || []).map((f) => {
-                    if (f.notes) {
-                        f.notes = this.decodeHtmlEntities(f.notes);
-                    }
-                    return f;
+            this._attachmentService
+                .unlinkFileFromRef(input)
+                .pipe(finalize(() => this.linkingPaths.delete(fileKey)))
+                .subscribe({
+                    next: () => {
+                        this._currentExmPaths.delete(fileKey);
+                        this.notify.info(
+                            this.l(
+                                this.isEmrContext
+                                    ? 'Đã gỡ tệp khỏi bệnh án (vẫn lưu trong lịch sử bệnh nhân).'
+                                    : 'Đã gỡ tệp khỏi phiếu khám (vẫn lưu trong hồ sơ khách hàng).'
+                            )
+                        );
+                    },
+                    error: () => {
+                        this.notify.error(
+                            this.l(this.isEmrContext ? 'Không thể gỡ tệp khỏi bệnh án.' : 'Không thể gỡ tệp khỏi phiếu khám.')
+                        );
+                    },
                 });
-                this.loadImageThumbnails();
-            },
-            error: () => {
-                this.notify.error('Không thể tải danh sách tệp đính kèm.');
-            },
-        });
+        }
     }
 
     // =================================================================
@@ -412,7 +623,7 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
             const proxyItems = readyItems.filter((x) => !x.isDirect);
             const directItems = readyItems.filter((x) => x.isDirect);
 
-            // Nếu người dùng có nhập ghi chú riêng từng item thì gọi lưu theo từng item để giữ đúng note
+            // Ghi đồng thời vào cuS_ID (targetRefId) và exmId (recordId hoặc exM_ID)
             for (const p of proxyItems) {
                 const input1 = new ConfirmUploadInput();
                 input1.refId = targetRefId;
@@ -491,39 +702,82 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
         this.pendingQueue = this.pendingQueue.filter((x) => x.id !== id);
     }
 
+    // =================================================================
+    // XÓA TỆP: MỞ MODAL CHỌN "XÓA KHỎI PHIẾU" HOẶC "XÓA LUÔN FILE"
+    // =================================================================
     deleteSavedFile(file: AttachmentDto, event?: Event): void {
         event?.stopPropagation();
         if (!this.canDeleteFile(file)) {
             this.notify.warn('Bạn không có quyền xóa tệp lịch sử từ đợt khám khác.');
             return;
         }
+        this.deleteConfirmFile = file;
+    }
 
-        const warningDetail = this.exmId
-            ? `Tệp "${file.fileNameOld}" sẽ bị xóa khỏi phiếu khám này và kho lưu trữ bệnh án của khách hàng. Bạn có chắc chắn muốn tiếp tục?`
-            : `Tệp "${file.fileNameOld}" sẽ bị xóa khỏi toàn bộ hồ sơ bệnh án của khách hàng (bao gồm cả các phiếu khám liên quan). Bạn có chắc chắn muốn tiếp tục?`;
+    closeDeleteConfirm(): void {
+        if (this.isDeletingFile) return;
+        this.deleteConfirmFile = null;
+    }
 
-        this.message.confirm(
-            warningDetail,
-            'Cảnh báo xóa hồ sơ y khoa',
-            (isConfirmed) => {
-                if (isConfirmed) {
-                    this._attachmentService.deleteFile(file.attachId).subscribe(() => {
-                        this.notify.success('Đã xóa tệp đính kèm.');
-                        if (file.previewUrl && file.previewUrl.startsWith('blob:')) {
-                            URL.revokeObjectURL(file.previewUrl);
-                        }
-                        if (file.pathNew) {
-                            this._sessionUploadedPaths.delete(file.pathNew);
-                            this._currentExmPaths.delete(file.pathNew);
-                        }
-                        this.savedFiles = this.savedFiles.filter((f) => f.attachId !== file.attachId);
-                        if (this.previewFile?.attachId === file.attachId) {
-                            this.closePreview();
-                        }
-                    });
-                }
-            },
-        );
+    // Tùy chọn 1: Chỉ xóa khỏi phiếu khám / bệnh án này (giữ lại ở cuS_ID)
+    confirmUnlinkFromCurrentExm(): void {
+        const file = this.deleteConfirmFile;
+        if (!file || !this.exmId || this.isDeletingFile) return;
+
+        this.isDeletingFile = true;
+        const input = new UnlinkAttachmentInput();
+        input.refId = this.exmId;
+        input.fileNameNew = file.fileNameNew || file.pathNew;
+
+        this._attachmentService
+            .unlinkFileFromRef(input)
+            .pipe(finalize(() => (this.isDeletingFile = false)))
+            .subscribe({
+                next: () => {
+                    if (file.pathNew) {
+                        this._currentExmPaths.delete(file.pathNew);
+                    }
+                    this.deleteConfirmFile = null;
+                    this.notify.success('Đã gỡ tệp khỏi phiếu / bệnh án hiện tại (vẫn lưu trong lịch sử bệnh nhân).');
+                },
+                error: () => {
+                    this.notify.error('Không thể gỡ tệp khỏi phiếu / bệnh án.');
+                },
+            });
+    }
+
+    // Tùy chọn 2: Xóa vĩnh viễn tệp (xóa cả cuS_ID, mọi phiếu liên quan & MinIO)
+    confirmDeletePermanently(): void {
+        const file = this.deleteConfirmFile;
+        if (!file || this.isDeletingFile) return;
+
+        this.isDeletingFile = true;
+        this._attachmentService
+            .deleteFile(file.attachId)
+            .pipe(finalize(() => (this.isDeletingFile = false)))
+            .subscribe({
+                next: () => {
+                    if (file.previewUrl && file.previewUrl.startsWith('blob:')) {
+                        URL.revokeObjectURL(file.previewUrl);
+                    }
+                    if (file.pathNew) {
+                        this._sessionUploadedPaths.delete(file.pathNew);
+                        this._currentExmPaths.delete(file.pathNew);
+                        this._sourceExmPaths.delete(file.pathNew);
+                    }
+                    this.savedFiles = this.savedFiles.filter(
+                        (f) => f.attachId !== file.attachId && (!file.pathNew || f.pathNew !== file.pathNew)
+                    );
+                    if (this.previewFile?.attachId === file.attachId) {
+                        this.closePreview();
+                    }
+                    this.deleteConfirmFile = null;
+                    this.notify.success('Đã xóa vĩnh viễn tệp đính kèm khỏi hệ thống.');
+                },
+                error: () => {
+                    this.notify.error('Không thể xóa vĩnh viễn tệp đính kèm.');
+                },
+            });
     }
 
     isImage(file: AttachmentDto | null | undefined): boolean {
@@ -612,6 +866,7 @@ export class MedicalAttachmentComponent extends AppComponentBase implements OnCh
 
     canDeleteFile(file: AttachmentDto): boolean {
         if (!this.canDelete) return false;
+        if (this.enableRecordLink) return true;
         if (this.exmId) {
             return this.isBelongToCurrentExm(file);
         }

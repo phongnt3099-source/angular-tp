@@ -1,21 +1,37 @@
 <div [@routerTransition]>
-    <sub-header [title]="'Editions' | localize" [description]="'EditionsHeaderInfo' | localize">
-        <div role="actions">
-            <button *ngIf="'Pages.Editions.Create' | permission" class="btn btn-primary" (click)="createEdition()">
-                <i class="fa fa-plus btn-md-icon"></i>              
-                <span class="d-none d-md-inline-block">
-                    {{ 'CreateNewEdition' | localize }}
-                </span>
-            </button>
-        </div>
-    </sub-header>
+    <app-header
+        [title]="'QUẢN LÝ GÓI DỊCH VỤ (EDITIONS)'"
+        [buttonText]="'Tạo gói dịch vụ mới'"
+        class="d-block mb-5 luxury-header-wrapper"
+        [permission]="'Pages.Editions.Create' | permission"
+        (addClicked)="createEdition()"
+    ></app-header>
 
     <div [class]="containerClass">
-        <div class="card card-custom gutter-b">
-            <div class="card-body">
+        <div class="card card-luxury-super gutter-b">
+            <div class="card-body p-5">
                 <div class="row align-items-center">
-                    <!--<Primeng-TurboTable-Start>-->
-                    <div class="col primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                    <div
+                        class="col primeng-datatable-container custom-luxury-table"
+                        [busyIf]="primengTableHelper.isLoading"
+                    >
+                        <div class="tp-view-toolbar rounded-top">
+                            <span class="tp-view-count d-inline-flex align-items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-primary"></i>
+                                <span>
+                                    Tổng cộng: <strong>{{ primengTableHelper.totalRecordsCount || 0 }}</strong> gói dịch vụ
+                                </span>
+                            </span>
+                            <button
+                                type="button"
+                                class="btn btn-light-primary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
+                                (click)="getEditions()"
+                            >
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Làm mới</span>
+                            </button>
+                        </div>
+
                         <p-table
                             #dataTable
                             (onLazyLoad)="getEditions()"
@@ -23,51 +39,44 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
-                            [tableStyle]="{'min-width': '50rem'}"
+                            [rowHover]="true"
+                            [tableStyle]="{ 'min-width': '54rem' }"
                         >
                             <ng-template pTemplate="header">
                                 <tr>
                                     <th
-                                        style="width: 130px"
-                                        [hidden]="!(['Pages.Editions.Edit', 'Pages.Editions.Delete'] | permissionAny)"
+                                        style="width: 145px"
+                                        *ngIf="['Pages.Editions.Edit', 'Pages.Editions.Delete', 'Pages.Editions.MoveTenantsToAnotherEdition'] | permissionAny"
                                     >
-                                        {{ 'Actions' | localize }}
+                                        Thao tác
                                     </th>
-                                    <th>
-                                        {{ 'EditionName' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'Price' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'IsTrialActive' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'WaitingDayAfterExpire' | localize }}
-                                    </th>
-                                    <th>
-                                        {{ 'ExpiringEdition' | localize }}
-                                    </th>
+                                    <th style="width: 24%">Tên gói dịch vụ</th>
+                                    <th style="width: 24%">Chi phí gói</th>
+                                    <th style="width: 16%">Dùng thử</th>
+                                    <th style="width: 16%">Ngày chờ sau hết hạn</th>
+                                    <th style="width: 20%">Gói chuyển khi hết hạn</th>
                                 </tr>
                             </ng-template>
                             <ng-template pTemplate="body" let-record="$implicit">
                                 <tr>
-                                    <td style="width: 130px; text-align: center">
+                                    <td
+                                        style="width: 145px"
+                                        *ngIf="['Pages.Editions.Edit', 'Pages.Editions.Delete', 'Pages.Editions.MoveTenantsToAnotherEdition'] | permissionAny"
+                                    >
                                         <div class="btn-group" dropdown placement="bottom left" container="body">
                                             <button
                                                 id="dropdownButton"
                                                 type="button"
-                                                class="btn btn-primary btn-sm dropdown-toggle"
+                                                class="btn btn-light-primary btn-sm dropdown-toggle d-inline-flex align-items-center gap-2 fw-semibold"
                                                 dropdownToggle
                                                 aria-controls="dropdownMenu"
                                             >
-                                                <i class="fa fa-cog"></i>
-                                                <span class="caret"></span>
-                                                {{ 'Actions' | localize }}
+                                                <i class="fa-solid fa-gear"></i>
+                                                <span>Thao tác</span>
                                             </button>
                                             <ul
                                                 id="dropdownMenu"
-                                                class="dropdown-menu"
+                                                class="dropdown-menu shadow-sm"
                                                 role="menu"
                                                 *dropdownMenu
                                                 aria-labelledby="dropdownButton"
@@ -75,92 +84,101 @@
                                                 <li *ngIf="'Pages.Editions.Edit' | permission" role="menuitem">
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         (click)="editEditionModal.show(record.id)"
                                                     >
-                                                        {{ 'Edit' | localize }}
+                                                        <i class="fa-solid fa-pen-to-square text-info"></i>
+                                                        <span>Chỉnh sửa gói dịch vụ</span>
                                                     </a>
                                                 </li>
-
-                                                <li *ngIf="'Pages.Editions.Delete' | permission" role="menuitem">
-                                                    <a
-                                                        href="javascript:;"
-                                                        class="dropdown-item"
-                                                        (click)="deleteEdition(record)"
-                                                    >
-                                                        {{ 'Delete' | localize }}
-                                                    </a>
-                                                </li>
-
                                                 <li
                                                     *ngIf="'Pages.Editions.MoveTenantsToAnotherEdition' | permission"
                                                     role="menuitem"
                                                 >
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         (click)="moveTenantsToAnotherEditionModal.show(record.id)"
                                                     >
-                                                        {{ 'MoveTenantsToAnotherEdition' | localize }}
+                                                        <i class="fa-solid fa-right-left text-primary"></i>
+                                                        <span>Chuyển phòng khám sang gói khác</span>
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="'Pages.Editions.Delete' | permission" class="dropdown-divider"></li>
+                                                <li *ngIf="'Pages.Editions.Delete' | permission" role="menuitem">
+                                                    <a
+                                                        href="javascript:;"
+                                                        class="dropdown-item d-flex align-items-center gap-2 text-danger"
+                                                        (click)="deleteEdition(record)"
+                                                    >
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                        <span>Xóa gói dịch vụ</span>
                                                     </a>
                                                 </li>
                                             </ul>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'EditionName' | localize }}</span>
-                                        {{ record.displayName }}
+                                        <span class="edition-name-pill">
+                                            <i class="fa-solid fa-crown text-warning"></i>
+                                            <span>{{ record.displayName }}</span>
+                                        </span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'Price' | localize }}</span>
                                         <span
-                                            *ngIf="
-                                                record.monthlyPrice ||
-                                                record.annualPrice
-                                            "
+                                            *ngIf="record.monthlyPrice || record.annualPrice"
+                                            class="price-pill is-paid font-monospace"
                                         >
-                                            {{ appSession.application.currencySign }}{{ record.monthlyPrice }}
-                                            {{ 'Monthly' | localize }}
-                                            /
-                                            {{ appSession.application.currencySign }}{{ record.annualPrice }}
-                                            {{ 'Annual' | localize }}
+                                            <i class="fa-solid fa-tag"></i>
+                                            <span>
+                                                {{ appSession.application.currencySign }}{{ record.monthlyPrice || 0 }}/tháng
+                                                •
+                                                {{ appSession.application.currencySign }}{{ record.annualPrice || 0 }}/năm
+                                            </span>
                                         </span>
                                         <span
-                                            *ngIf="
-                                                !record.monthlyPrice &&
-                                                !record.annualPrice
-                                            "
+                                            *ngIf="!record.monthlyPrice && !record.annualPrice"
+                                            class="price-pill is-free"
                                         >
-                                            {{ 'Free' | localize }}
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>Miễn phí</span>
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'IsTrialActive' | localize }}</span>
-                                        <span *ngIf="record.trialDayCount">
-                                            {{ 'Yes' | localize }}, {{ record.trialDayCount }}
-                                            {{ 'Days' | localize }}
+                                        <span *ngIf="record.trialDayCount" class="trial-pill is-active">
+                                            <i class="fa-solid fa-hourglass-half"></i>
+                                            <span>Có ({{ record.trialDayCount }} ngày)</span>
                                         </span>
-                                        <span *ngIf="!record.trialDayCount">
-                                            {{ 'No' | localize }}
+                                        <span *ngIf="!record.trialDayCount" class="trial-pill is-none">
+                                            <span>Không</span>
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'WaitingDayAfterExpire' | localize }}</span>
-                                        {{ record.waitingDayAfterExpire }}
+                                        <span *ngIf="record.waitingDayAfterExpire" class="fw-semibold text-dark">
+                                            {{ record.waitingDayAfterExpire }} ngày
+                                        </span>
+                                        <span *ngIf="!record.waitingDayAfterExpire" class="text-muted">—</span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'ExpiringEdition' | localize }}</span>
-                                        {{ record.expiringEditionDisplayName }}
+                                        <span *ngIf="record.expiringEditionDisplayName" class="fw-semibold text-dark">
+                                            {{ record.expiringEditionDisplayName }}
+                                        </span>
+                                        <span *ngIf="!record.expiringEditionDisplayName" class="text-muted small fst-italic">
+                                            Không thiết lập
+                                        </span>
                                     </td>
                                 </tr>
                             </ng-template>
                         </p-table>
-                        <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
-                            {{ 'NoData' | localize }}
+
+                        <div
+                            class="primeng-no-data py-5 text-center text-muted"
+                            *ngIf="primengTableHelper.totalRecordsCount == 0"
+                        >
+                            <i class="fa-solid fa-box-open fs-2 d-block mb-2 opacity-50"></i>
+                            <span>Chưa có gói dịch vụ nào trong hệ thống</span>
                         </div>
-                        <div class="ui-table-footer"></div>
                     </div>
-                    <!--<Primeng-TurboTable-End>-->
                 </div>
             </div>
         </div>

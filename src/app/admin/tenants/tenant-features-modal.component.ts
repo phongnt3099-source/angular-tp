@@ -1,4 +1,4 @@
-﻿import { Component, Injector, ViewChild } from '@angular/core';
+import { Component, Injector, ViewChild } from '@angular/core';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { EntityDto, TenantServiceProxy, UpdateTenantFeaturesInput } from '@shared/service-proxies/service-proxies';
 import { ModalDirective } from 'ngx-bootstrap/modal';
@@ -42,7 +42,7 @@ export class TenantFeaturesModalComponent extends AppComponentBase {
 
     save(): void {
         if (!this.featureTree.areAllValuesValid()) {
-            this.message.warn(this.l('InvalidFeaturesWarning'));
+            this.message.warn('Có giá trị tính năng không hợp lệ. Vui lòng kiểm tra lại.');
             return;
         }
 
@@ -55,7 +55,7 @@ export class TenantFeaturesModalComponent extends AppComponentBase {
             .updateTenantFeatures(input)
             .pipe(finalize(() => (this.saving = false)))
             .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.info('Đã lưu cấu hình tính năng thành công.');
                 this.close();
             });
     }
@@ -69,7 +69,7 @@ export class TenantFeaturesModalComponent extends AppComponentBase {
             .resetTenantSpecificFeatures(input)
             .pipe(finalize(() => (this.resettingFeatures = false)))
             .subscribe(() => {
-                this.notify.info(this.l('ResetSuccessfully'));
+                this.notify.info('Đã khôi phục tính năng mặc định.');
                 this.loadFeatures();
             });
     }

@@ -9,163 +9,185 @@
     aria-hidden="true"
     [config]="{ backdrop: 'static', keyboard: !saving }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
             <form
                 #tenantEditForm="ngForm"
                 role="form"
                 novalidate
-                class="form-validation"
+                class="form-validation d-flex flex-column overflow-hidden h-100"
                 (submit)="save()"
                 *ngIf="tenant && active"
             >
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ 'EditTenant' | localize }}: {{ tenant.tenancyName }}</span>
-                    </h5>
+                <div class="modal-header modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title modal-title-custom mb-0">
+                                Chỉnh sửa phòng khám: {{ tenant.tenancyName }}
+                            </h5>
+                            <div class="text-white-50 small">Cập nhật thông tin định danh, gói dịch vụ và trạng thái hoạt động</div>
+                        </div>
+                    </div>
                     <button
                         type="button"
-                        class="btn-close"
+                        class="btn-close btn-close-white"
                         (click)="close()"
-                        [attr.aria-label]="l('Close')"
+                        aria-label="Đóng"
                         [disabled]="saving"
-                    >
-                    </button>
+                    ></button>
                 </div>
 
-                <div class="modal-body">
-                    <div class="mb-5">
-                        <label class="form-label required" for="Name">{{ 'TenantName' | localize }}</label>
-                        <input
-                            id="Name"
-                            #nameInput="ngModel"
-                            type="text"
-                            name="Name"
-                            class="form-control"
-                            [ngClass]="{ edited: tenant.name }"
-                            [(ngModel)]="tenant.name"
-                            required
-                            maxlength="128"
-                        />
-                        <validation-messages [formCtrl]="nameInput"></validation-messages>
-                    </div>
+                <div class="modal-body p-5">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label required fw-semibold" for="EditTenant_Name">
+                                Tên phòng khám
+                            </label>
+                            <input
+                                id="EditTenant_Name"
+                                #nameInput="ngModel"
+                                type="text"
+                                name="Name"
+                                class="form-control"
+                                placeholder="Nhập tên phòng khám..."
+                                [ngClass]="{ edited: tenant.name }"
+                                [(ngModel)]="tenant.name"
+                                required
+                                maxlength="128"
+                            />
+                            <validation-messages [formCtrl]="nameInput"></validation-messages>
+                        </div>
 
-                    <div class="mb-5" *ngIf="currentConnectionString">
-                        <label class="form-label required" for="DatabaseConnectionString">{{ 'DatabaseConnectionString' | localize }}</label>
-                        <input
-                            id="DatabaseConnectionString"
-                            #connectionStringInput="ngModel"
-                            type="text"
-                            name="ConnectionString"
-                            class="form-control"
-                            [(ngModel)]="tenant.connectionString"
-                            required
-                            maxlength="1024"
-                        />
-                        <validation-messages [formCtrl]="connectionStringInput"></validation-messages>
-                    </div>
+                        <div class="col-12" *ngIf="currentConnectionString">
+                            <label class="form-label required fw-semibold" for="EditTenant_DatabaseConnectionString">
+                                Chuỗi kết nối cơ sở dữ liệu (Connection String)
+                            </label>
+                            <input
+                                id="EditTenant_DatabaseConnectionString"
+                                #connectionStringInput="ngModel"
+                                type="text"
+                                name="ConnectionString"
+                                class="form-control font-monospace"
+                                [(ngModel)]="tenant.connectionString"
+                                required
+                                maxlength="1024"
+                            />
+                            <validation-messages [formCtrl]="connectionStringInput"></validation-messages>
+                            <div class="alert alert-warning d-flex align-items-center gap-2 mt-2 mb-0 py-2 small">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span>
+                                    Lưu ý: Thay đổi chuỗi kết nối CSDL có thể làm gián đoạn dữ liệu nếu cơ sở dữ liệu đích chưa được đồng bộ.
+                                </span>
+                            </div>
+                        </div>
 
-                    <div *ngIf="currentConnectionString">
-                        <span class="help-block text-warning">
-                            {{ 'TenantDatabaseConnectionStringChangeWarningMessage' | localize }}
-                        </span>
-                    </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="EditTenant_Edition">Gói dịch vụ (Edition)</label>
+                            <select
+                                id="EditTenant_Edition"
+                                name="edition"
+                                class="form-select"
+                                [(ngModel)]="tenant.editionId"
+                                (change)="onEditionChange()"
+                            >
+                                <option *ngFor="let edition of editions" [value]="edition.value">
+                                    {{ edition.displayText }}
+                                </option>
+                            </select>
+                        </div>
 
-                    <div class="mb-5">
-                        <label class="form-label" for="edition">{{ 'Edition' | localize }}</label>
-                        <select
-                            id="edition"
-                            name="edition"
-                            class="form-select"
-                            [(ngModel)]="tenant.editionId"
-                            (change)="onEditionChange()"
+                        <div
+                            class="col-md-6"
+                            *ngIf="!isUnlimited && isSubscriptionFieldsVisible"
+                            [ngClass]="{ 'has-error': !subscriptionEndDateUtcIsValid }"
                         >
-                            <option *ngFor="let edition of editions" [value]="edition.value">
-                                {{ edition.displayText }}
-                            </option>
-                        </select>
+                            <label class="form-label fw-semibold" for="EditTenant_SubscriptionEndDateUtc">
+                                Ngày hết hạn gói dịch vụ (UTC)
+                            </label>
+                            <input
+                                id="EditTenant_SubscriptionEndDateUtc"
+                                type="datetime"
+                                #SubscriptionEndDateUtc
+                                name="SubscriptionEndDateUtc"
+                                class="form-control"
+                                placeholder="Chọn ngày hết hạn..."
+                                bsDatepicker
+                                datePickerLuxonModifier
+                                (dateChange)="subscriptionEndDateChange($event)"
+                                [(date)]="tenant.subscriptionEndDateUtc"
+                                [isUtc]="true"
+                                [bsConfig]="{ adaptivePosition: true }"
+                                [required]="!isUnlimited"
+                            />
+                        </div>
+
+                        <div class="col-12 d-flex flex-column gap-2 pt-2 border-top">
+                            <label
+                                class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2 py-1"
+                                *ngIf="isSubscriptionFieldsVisible"
+                            >
+                                <input
+                                    id="EditTenant_IsUnlimited"
+                                    type="checkbox"
+                                    name="IsUnlimited"
+                                    [(ngModel)]="isUnlimited"
+                                    class="form-check-input m-0"
+                                    (ngModelChange)="onUnlimitedChange()"
+                                />
+                                <span class="form-check-label">Không giới hạn thời gian sử dụng</span>
+                            </label>
+
+                            <label
+                                class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2 py-1"
+                                *ngIf="!isUnlimited && isSubscriptionFieldsVisible"
+                            >
+                                <input
+                                    id="EditTenant_IsInTrialPeriod"
+                                    type="checkbox"
+                                    name="IsInTrialPeriod"
+                                    [disabled]="selectedEditionIsFree()"
+                                    [(ngModel)]="tenant.isInTrialPeriod"
+                                    class="form-check-input m-0"
+                                />
+                                <span class="form-check-label">Đang trong thời gian dùng thử</span>
+                            </label>
+
+                            <label class="form-check form-check-custom form-check-solid d-inline-flex align-items-center gap-2 py-1">
+                                <input
+                                    id="EditTenant_IsActive"
+                                    type="checkbox"
+                                    name="IsActive"
+                                    [(ngModel)]="tenant.isActive"
+                                    class="form-check-input m-0"
+                                />
+                                <span class="form-check-label fw-semibold text-success">Đang hoạt động</span>
+                            </label>
+                        </div>
                     </div>
-
-                    <label class="form-check form-check-custom form-check-solid py-1" [hidden]="!isSubscriptionFieldsVisible">
-                        <input
-                            id="CreateTenant_IsUnlimited"
-                            type="checkbox"
-                            name="IsUnlimited"
-                            [(ngModel)]="isUnlimited"
-                            class="form-check-input"
-                            (ngModelChange)="onUnlimitedChange()"
-                        />
-                        <span class="form-check-label">
-                            {{ 'UnlimitedTimeSubscription' | localize }}
-                        </span>
-                    </label>
-
-                    <div
-                        [hidden]="isUnlimited || !isSubscriptionFieldsVisible"
-                        class="mb-5"
-                        [ngClass]="{ 'has-error': !subscriptionEndDateUtcIsValid }"
-                    >
-                        <label class="form-label" for="SubscriptionEndDateUtc">{{ 'SubscriptionEndDateUtc' | localize }}</label>
-                        <input
-                            id="SubscriptionEndDateUtc"
-                            type="datetime"
-                            #SubscriptionEndDateUtc
-                            name="SubscriptionEndDateUtc"
-                            class="form-control"
-                            bsDatepicker
-                            datePickerLuxonModifier
-                            (dateChange)="subscriptionEndDateChange($event)"
-                            [(date)]="tenant.subscriptionEndDateUtc"
-                            [isUtc]="true"
-                            [bsConfig]="{ adaptivePosition: true }"
-                            [required]="!isUnlimited"
-                        />
-                    </div>
-
-                    <label class="form-check form-check-custom form-check-solid py-1" [hidden]="isUnlimited || !isSubscriptionFieldsVisible">
-                        <input
-                            id="CreateTenant_IsInTrialPeriod"
-                            type="checkbox"
-                            name="IsInTrialPeriod"
-                            [disabled]="selectedEditionIsFree()"
-                            [(ngModel)]="tenant.isInTrialPeriod"
-                            class="form-check-input"
-                        />
-                        <span class="form-check-label">
-                            {{ 'IsInTrialPeriod' | localize }}
-                        </span>
-                    </label>
-                    <label class="form-check form-check-custom form-check-solid py-1">
-                        <input
-                            id="EditTenant_IsActive"
-                            type="checkbox"
-                            name="IsActive"
-                            [(ngModel)]="tenant.isActive"
-                            class="form-check-input"
-                        />
-                        <span class="form-check-label">
-                            {{ 'Active' | localize }}
-                        </span>
-                    </label>
                 </div>
-                <div class="modal-footer">
+
+                <div class="modal-footer bg-light px-5 py-3">
                     <button
                         type="button"
                         [disabled]="saving"
-                        class="btn btn-light-primary fw-bold"
+                        class="btn btn-light fw-semibold d-inline-flex align-items-center gap-2"
                         (click)="close()"
                     >
-                        {{ 'Cancel' | localize }}
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>Hủy bỏ</span>
                     </button>
                     <button
                         type="submit"
                         [buttonBusy]="saving"
-                        [busyText]="l('SavingWithThreeDot')"
-                        class="btn btn-primary fw-bold"
+                        busyText="Đang lưu..."
+                        class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2"
                         [disabled]="!tenantEditForm.form.valid || saving || !subscriptionEndDateUtcIsValid"
                     >
-                        <i class="fa fa-save"></i>
-                        <span>{{ 'Save' | localize }}</span>
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Lưu thay đổi</span>
                     </button>
                 </div>
             </form>

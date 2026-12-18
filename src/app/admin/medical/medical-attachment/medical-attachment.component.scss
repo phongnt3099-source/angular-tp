@@ -87,8 +87,15 @@ $indigo-hover: #3730a3;
 }
 
 @keyframes pacsExpandFade {
-    from { opacity: 0; transform: translateY(-6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .pacs-emblem-icon {
@@ -811,6 +818,365 @@ $indigo-hover: #3730a3;
     }
 }
 
+.pacs-film-card.is-linked-emr {
+    border-color: rgba(79, 70, 229, 0.42);
+    box-shadow: 0 6px 22px -4px rgba(79, 70, 229, 0.12);
+}
+
+.pacs-source-exm-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: var(--tp-fs-caption);
+    font-weight: 800;
+    white-space: nowrap;
+    color: #b45309;
+    background: rgba(255, 251, 235, 0.95);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    backdrop-filter: blur(8px);
+}
+
+.pacs-emr-link-bar {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pacs-emr-check-label {
+    font-size: var(--tp-fs-label);
+    cursor: pointer;
+    user-select: none;
+
+    .form-check-input {
+        width: 1.05rem;
+        height: 1.05rem;
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background-color: $indigo-primary;
+        border-color: $indigo-primary;
+    }
+}
+
+.pacs-delete-backdrop {
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+    z-index: 1200;
+}
+
+.pacs-delete-modal {
+    border-radius: 18px;
+    border: 1px solid $slate-border;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+}
+
+.pacs-delete-option-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+
+    &.is-danger {
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+}
+
+/* =====================================================================
+ * PHÂN CỤM ĐÃ GẮN / CHƯA GẮN, VÙNG CUỘN CHUNG & MODAL CHỌN ẢNH
+ * ===================================================================== */
+.btn-pacs-picker {
+    background: #eef2ff;
+    color: $indigo-primary !important;
+    border: 1px solid rgba(79, 70, 229, 0.28);
+    border-radius: 12px;
+    padding: 9px 15px;
+    font-size: var(--tp-fs-label);
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+        background: #e0e7ff;
+        border-color: $indigo-primary;
+    }
+
+    .picker-count-pill {
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: $indigo-primary;
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 800;
+    }
+}
+
+.pacs-group-block {
+    border-radius: 16px;
+    border: 1px solid $slate-border;
+    background: #ffffff;
+    padding: 14px 16px;
+
+    &.is-primary-group {
+        border-color: rgba(79, 70, 229, 0.25);
+        background: linear-gradient(180deg, rgba(238, 242, 255, 0.32) 0%, #ffffff 48px);
+    }
+
+    &.is-secondary-group {
+        background: #f8fafc;
+        border-style: dashed;
+    }
+}
+
+.pacs-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    &.is-clickable {
+        cursor: pointer;
+        user-select: none;
+    }
+}
+
+.pacs-group-title {
+    font-size: var(--tp-fs-body);
+    font-weight: 800;
+    color: $slate-dark;
+}
+
+.pacs-group-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: $slate-deep;
+    font-size: 12px;
+    font-weight: 800;
+
+    &.is-indigo {
+        background: $indigo-primary;
+        color: #ffffff;
+    }
+}
+
+.pacs-group-hint {
+    font-size: var(--tp-fs-caption);
+    font-weight: 600;
+    color: $slate-muted;
+}
+
+.pacs-group-action-btn {
+    border-radius: 999px !important;
+    background: #eef2ff !important;
+    color: $indigo-primary !important;
+    border: 1px solid rgba(79, 70, 229, 0.25) !important;
+    font-weight: 700 !important;
+    padding: 5px 12px !important;
+
+    &:hover {
+        background: #e0e7ff !important;
+    }
+}
+
+.pacs-group-upload-btn {
+    border-radius: 999px !important;
+    background: $indigo-primary !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 700 !important;
+    padding: 5px 14px !important;
+
+    i {
+        color: #ffffff !important;
+    }
+}
+
+.btn-pacs-sub-chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid $slate-border;
+    background: #ffffff;
+    color: $slate-deep;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    i {
+        transition: transform 0.2s ease;
+    }
+
+    &.is-expanded i {
+        transform: rotate(180deg);
+    }
+}
+
+.pacs-scroll-region {
+    max-height: 410px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+
+    &.is-secondary-scroll {
+        max-height: 340px;
+    }
+
+    &.is-default-scroll {
+        max-height: 480px;
+    }
+
+    &.is-picker-scroll {
+        max-height: 56vh;
+    }
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.5);
+        border-radius: 999px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+}
+
+.pacs-group-empty {
+    text-align: center;
+    padding: 18px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px dashed $slate-border;
+    font-size: var(--tp-fs-label);
+}
+
+.pacs-btn-link-action {
+    border-radius: 9px !important;
+    font-size: var(--tp-fs-caption) !important;
+    font-weight: 800 !important;
+    padding: 6px 10px !important;
+    transition: all 0.16s ease;
+
+    &.is-attach {
+        background: #eef2ff !important;
+        color: $indigo-primary !important;
+        border: 1px solid rgba(79, 70, 229, 0.28) !important;
+
+        &:hover:not(:disabled) {
+            background: $indigo-primary !important;
+            color: #ffffff !important;
+        }
+    }
+
+    &.is-detach {
+        background: #fffbeb !important;
+        color: #b45309 !important;
+        border: 1px solid rgba(245, 158, 11, 0.35) !important;
+
+        &:hover:not(:disabled) {
+            background: #fef3c7 !important;
+            border-color: #f59e0b !important;
+        }
+    }
+}
+
+.pacs-picker-modal {
+    border-radius: 20px;
+    border: 1px solid $slate-border;
+    box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.32);
+    overflow: hidden;
+}
+
+:host-context(html[data-bs-theme="dark"]) {
+    .pacs-emr-link-bar {
+        border-top-color: #334155;
+    }
+
+    .pacs-delete-modal,
+    .pacs-picker-modal {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f1f5f9;
+    }
+
+    .pacs-group-block {
+        background: #162032;
+        border-color: #334155;
+
+        &.is-primary-group {
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.12) 0%, #162032 52px);
+            border-color: rgba(129, 140, 248, 0.35);
+        }
+
+        &.is-secondary-group {
+            background: #0f172a;
+            border-color: #334155;
+        }
+    }
+
+    .pacs-group-title {
+        color: #f1f5f9;
+    }
+
+    .pacs-group-empty {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    .btn-pacs-picker,
+    .pacs-group-action-btn {
+        background: rgba(99, 102, 241, 0.16) !important;
+        color: #a5b4fc !important;
+        border-color: rgba(129, 140, 248, 0.35) !important;
+    }
+
+    .btn-pacs-sub-chevron {
+        background: #1e293b;
+        border-color: #334155;
+        color: #cbd5e1;
+    }
+
+    .pacs-btn-link-action {
+        &.is-attach {
+            background: rgba(99, 102, 241, 0.18) !important;
+            color: #c7d2fe !important;
+            border-color: rgba(129, 140, 248, 0.35) !important;
+        }
+
+        &.is-detach {
+            background: rgba(245, 158, 11, 0.14) !important;
+            color: #fbbf24 !important;
+            border-color: rgba(245, 158, 11, 0.35) !important;
+        }
+    }
+
+    .pacs-delete-option-box {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.3);
+
+        &.is-danger {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+    }
+}
+
 /* ==========================================
    DARK MODE COMPATIBILITY — MEDICAL PACS
    ========================================== */
@@ -913,11 +1279,16 @@ $indigo-hover: #3730a3;
             background: rgba(99, 102, 241, 0.16) !important;
         }
 
-        h5, h6, .fw-bold, .text-slate-dark {
+        h5,
+        h6,
+        .fw-bold,
+        .text-slate-dark {
             color: #f1f5f9 !important;
         }
 
-        p, small, .text-muted {
+        p,
+        small,
+        .text-muted {
             color: #94a3b8 !important;
         }
     }

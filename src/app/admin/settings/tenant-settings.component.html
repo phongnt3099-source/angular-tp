@@ -180,6 +180,180 @@
                             </div>
                         </div>
                     </tab>
+                    <tab class="p-5" *ngIf="settings.clinicProfile" heading="Thông tin Phòng khám (EMR)">
+                        <div class="alert alert-info d-flex align-items-center gap-2 mb-5">
+                            <i class="pi pi-info-circle fs-4"></i>
+                            <div>
+                                Các thông tin dưới đây được tự động đổ vào <strong>Hồ sơ Bệnh án điện tử (EMR)</strong> và
+                                <strong>Phiếu cam kết thủ thuật</strong> khi xuất PDF. Logo phòng khám được tự động lấy từ tab
+                                <strong>{{ 'Appearance' | localize }}</strong>.
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-5">
+                                <label for="ClinicHealthDepartment" class="form-label fw-semibold">
+                                    Cơ quan chủ quản / Sở Y tế
+                                </label>
+                                <input
+                                    id="ClinicHealthDepartment"
+                                    type="text"
+                                    name="ClinicHealthDepartment"
+                                    class="form-control"
+                                    placeholder="VD: SỞ Y TẾ TỈNH ĐỒNG NAI"
+                                    [(ngModel)]="settings.clinicProfile.healthDepartment"
+                                />
+                                <span class="form-text text-muted">
+                                    Hiển thị dòng trên cùng bên trái tiêu đề Bệnh án (tự động in hoa khi xuất PDF).
+                                </span>
+                            </div>
+
+                            <div class="col-md-6 mb-5">
+                                <label for="ClinicLegalName" class="form-label fw-semibold">
+                                    Tên pháp lý cơ sở khám chữa bệnh
+                                </label>
+                                <input
+                                    id="ClinicLegalName"
+                                    type="text"
+                                    name="ClinicLegalName"
+                                    class="form-control"
+                                    placeholder="VD: CÔNG TY TNHH PHÒNG KHÁM CHUYÊN KHOA RHM THIÊN PHÚC"
+                                    [(ngModel)]="settings.clinicProfile.legalName"
+                                />
+                                <span class="form-text text-muted">
+                                    Để trống sẽ tự lấy từ Tên pháp lý hóa đơn (Invoice) hoặc Tên Tenant.
+                                </span>
+                            </div>
+
+                            <div class="col-md-6 mb-5">
+                                <label for="ClinicShortName" class="form-label fw-semibold">
+                                    Tên thương hiệu ngắn (Footer &amp; Metadata PDF)
+                                </label>
+                                <input
+                                    id="ClinicShortName"
+                                    type="text"
+                                    name="ClinicShortName"
+                                    class="form-control"
+                                    placeholder="VD: Nha khoa Thiên Phúc"
+                                    [(ngModel)]="settings.clinicProfile.shortName"
+                                />
+                                <span class="form-text text-muted">
+                                    Hiển thị ở chân trang hồ sơ (Bệnh án điện tử RHM - [Tên ngắn]) và thông tin tác giả PDF.
+                                </span>
+                            </div>
+
+                            <div class="col-md-6 mb-5">
+                                <label for="ClinicPhone" class="form-label fw-semibold">
+                                    Số điện thoại / Hotline phòng khám
+                                </label>
+                                <input
+                                    id="ClinicPhone"
+                                    type="text"
+                                    name="ClinicPhone"
+                                    class="form-control"
+                                    placeholder="VD: 0888 611 111"
+                                    [(ngModel)]="settings.clinicProfile.phone"
+                                />
+                            </div>
+
+                            <div class="col-12 mb-5">
+                                <label for="ClinicAddress" class="form-label fw-semibold">
+                                    Địa chỉ phòng khám
+                                </label>
+                                <input
+                                    id="ClinicAddress"
+                                    type="text"
+                                    name="ClinicAddress"
+                                    class="form-control"
+                                    placeholder="VD: Đường Hùng Vương, Tổ 25, KP. Phước Kiểng, Nhơn Trạch, Đồng Nai"
+                                    [(ngModel)]="settings.clinicProfile.address"
+                                />
+                                <span class="form-text text-muted">
+                                    Để trống sẽ tự lấy từ Địa chỉ hóa đơn (Invoice).
+                                </span>
+                            </div>
+
+                            <div class="col-md-4 mb-5">
+                                <label for="ClinicSignLocation" class="form-label fw-semibold">
+                                    Địa danh dòng ngày ký
+                                </label>
+                                <input
+                                    id="ClinicSignLocation"
+                                    type="text"
+                                    name="ClinicSignLocation"
+                                    class="form-control"
+                                    placeholder="VD: Nhơn Trạch / TP. Hồ Chí Minh"
+                                    [(ngModel)]="settings.clinicProfile.signLocation"
+                                />
+                                <span class="form-text text-muted">
+                                    Hiển thị dạng: <em>{{ settings.clinicProfile.signLocation || 'Nhơn Trạch' }}, Ngày ... tháng ... năm ...</em>
+                                </span>
+                            </div>
+
+                            <div class="col-md-4 mb-5">
+                                <label for="ClinicFormCode" class="form-label fw-semibold">
+                                    Mã mẫu biểu Bộ Y tế
+                                </label>
+                                <input
+                                    id="ClinicFormCode"
+                                    type="text"
+                                    name="ClinicFormCode"
+                                    class="form-control"
+                                    placeholder="VD: MS: 16/BV-01"
+                                    [(ngModel)]="settings.clinicProfile.formCode"
+                                />
+                            </div>
+
+                            <div class="col-md-4 mb-5">
+                                <label for="ClinicEmrTemplateFileName" class="form-label fw-semibold">
+                                    File mẫu Word riêng (tùy chọn)
+                                </label>
+                                <input
+                                    id="ClinicEmrTemplateFileName"
+                                    type="text"
+                                    name="ClinicEmrTemplateFileName"
+                                    class="form-control"
+                                    placeholder="Để trống để dùng mẫu chuẩn chung"
+                                    [(ngModel)]="settings.clinicProfile.emrTemplateFileName"
+                                />
+                                <span class="form-text text-muted">
+                                    Chỉ nhập nếu nha khoa có file <code>.docx</code> riêng trong <code>TempStorage/MedicalFilesTemp</code>.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="border rounded p-4 bg-light mt-2">
+                            <div class="d-flex align-items-center gap-2 mb-3 text-muted fw-semibold">
+                                <i class="pi pi-file-pdf"></i>
+                                <span>Xem trước tiêu đề &amp; chân trang khi xuất Bệnh án PDF</span>
+                            </div>
+                            <div class="row text-center border-bottom pb-3 mb-2">
+                                <div class="col-md-6">
+                                    <div class="small text-uppercase text-muted">
+                                        {{ settings.clinicProfile.healthDepartment || 'SỞ Y TẾ TỈNH ĐỒNG NAI' }}
+                                    </div>
+                                    <div class="fw-bold text-uppercase text-primary">
+                                        {{ settings.clinicProfile.legalName || settings.billing?.legalName || appSession.tenant?.name || 'CÔNG TY TNHH PHÒNG KHÁM CHUYÊN KHOA RHM THIÊN PHÚC' }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="fw-bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                                    <div class="fw-semibold small">Độc lập - Tự do - Hạnh phúc</div>
+                                    <div class="small fst-italic text-muted">
+                                        {{ settings.clinicProfile.formCode || 'MS: 16/BV-01' }} &nbsp;•&nbsp; Mã HS: EXM-XXXXXX
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center small fst-italic text-muted">
+                                Địa chỉ: {{ settings.clinicProfile.address || settings.billing?.address || 'Chưa cập nhật địa chỉ' }}
+                                &nbsp;|&nbsp;
+                                ĐT: {{ settings.clinicProfile.phone || '0888 611 111' }}
+                            </div>
+                            <div class="text-end small fst-italic text-muted mt-2 pt-2 border-top">
+                                Chân trang: Bệnh án điện tử RHM - {{ settings.clinicProfile.shortName || appSession.tenant?.name || 'Nha khoa Thiên Phúc' }} &nbsp;|&nbsp; Mã HS: EXM-XXXXXX
+                            </div>
+                        </div>
+                    </tab>
                     <tab class="p-5" *ngIf="true" heading="{{ 'UserManagement' | localize }}">
                         <div class="form">
                             <h5 class="mt-5">{{ 'FormBasedRegistration' | localize }}</h5>

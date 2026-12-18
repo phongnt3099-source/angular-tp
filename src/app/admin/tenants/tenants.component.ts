@@ -1,4 +1,4 @@
-﻿import { Component, Injector, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, Injector, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ImpersonationService } from '@app/admin/users/impersonation.service';
 import { CommonLookupModalComponent } from '@app/shared/common/lookup/common-lookup-modal.component';
@@ -27,7 +27,7 @@ import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 
 @Component({
     templateUrl: './tenants.component.html',
-    encapsulation: ViewEncapsulation.None,
+    styleUrls: ['./tenants.component.scss'],
     animations: [appModuleAnimation()],
 })
 export class TenantsComponent extends AppComponentBase implements OnInit {
@@ -115,7 +115,7 @@ export class TenantsComponent extends AppComponentBase implements OnInit {
         this.setIsEntityHistoryEnabled();
 
         this.impersonateUserLookupModal.configure({
-            title: this.l('SelectAUser'),
+            title: 'Chọn tài khoản đăng nhập',
             dataSource: (skipCount: number, maxResultCount: number, filter: string, tenantId?: number) => {
                 let input = new FindUsersInput();
                 input.filter = filter;
@@ -161,7 +161,7 @@ export class TenantsComponent extends AppComponentBase implements OnInit {
 
     showUserImpersonateLookUpModal(record: any): void {
         if (abp.multiTenancy.getTenantIdCookie()) {
-            this.message.warn(this.l('YouAreNotLoggedInAsAHostUser')).then(() => {
+            this.message.warn('Bạn không đang đăng nhập bằng tài khoản quản trị hệ thống (Host).').then(() => {
                 document.location.reload();
             });
 
@@ -174,7 +174,7 @@ export class TenantsComponent extends AppComponentBase implements OnInit {
 
     unlockUser(record: any): void {
         this._tenantService.unlockTenantAdmin(new EntityDtoOfInt64({ id: record.id })).subscribe(() => {
-            this.notify.success(this.l('UnlockedTenandAdmin', record.name));
+            this.notify.success(`Đã mở khóa tài khoản quản trị của phòng khám "${record.name}".`);
         });
     }
 
@@ -188,13 +188,13 @@ export class TenantsComponent extends AppComponentBase implements OnInit {
 
     deleteTenant(tenant: TenantListDto): void {
         this.message.confirm(
-            this.l('TenantDeleteWarningMessage', tenant.tenancyName),
-            this.l('AreYouSure'),
+            `Bạn có chắc chắn muốn xóa phòng khám "${tenant.tenancyName}"? Hành động này không thể hoàn tác.`,
+            'Xác nhận xóa phòng khám',
             (isConfirmed) => {
                 if (isConfirmed) {
                     this._tenantService.deleteTenant(tenant.id).subscribe(() => {
                         this.reloadPage();
-                        this.notify.success(this.l('SuccessfullyDeleted'));
+                        this.notify.success('Đã xóa phòng khám thành công.');
                     });
                 }
             }

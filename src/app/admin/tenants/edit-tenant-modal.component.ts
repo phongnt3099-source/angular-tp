@@ -1,4 +1,4 @@
-﻿import { Component, ElementRef, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { DateTimeService } from '@app/shared/common/timing/date-time.service';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
@@ -48,7 +48,7 @@ export class EditTenantModalComponent extends AppComponentBase {
         this._commonLookupService.getEditionsForCombobox(false).subscribe((editionsResult) => {
             this.editions = editionsResult.items;
             let notSelectedEdition = new SubscribableEditionComboboxItemDto();
-            notSelectedEdition.displayText = this.l('NotAssigned');
+            notSelectedEdition.displayText = 'Chưa gán gói dịch vụ';
             notSelectedEdition.value = '';
             this.editions.unshift(notSelectedEdition);
 
@@ -66,7 +66,7 @@ export class EditTenantModalComponent extends AppComponentBase {
     }
 
     onShown(): void {
-        document.getElementById('Name').focus();
+        document.getElementById('EditTenant_Name')?.focus();
     }
 
     subscriptionEndDateChange(e): void {
@@ -108,7 +108,7 @@ export class EditTenantModalComponent extends AppComponentBase {
             .updateTenant(this.tenant)
             .pipe(finalize(() => (this.saving = false)))
             .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.info('Cập nhật thông tin phòng khám thành công.');
                 this.close();
                 this.modalSave.emit(null);
             });

@@ -654,10 +654,11 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
         }
 
         if (match[2]) {
-          this.toothSurfacesMap[toothNum] = match[2]
+          const normalized = match[2]
             .split(',')
-            .map(s => s.trim().toUpperCase())
+            .map(s => this.normalizeSurfaceCode(s))
             .filter(s => s.length > 0);
+          this.toothSurfacesMap[toothNum] = Array.from(new Set(normalized));
         } else if (!this.toothSurfacesMap[toothNum]) {
           this.toothSurfacesMap[toothNum] = [];
         }
@@ -666,8 +667,8 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
 
     if (this.selectedTeethList.length > 0) {
       this.activeToothForSurface = this.selectedTeethList[0];
-      const firstTooth = this.selectedTeethList[0];
-      this.toothType = FdiToothConstants.isDeciduous(String(firstTooth)) ? 'CHILD' : 'ADULT';
+      const hasChildTooth = this.selectedTeethList.some(t => FdiToothConstants.isDeciduous(String(t)));
+      this.toothType = hasChildTooth ? 'MIXED' : 'ADULT';
     }
     this.updateAvailableSurfaces();
   }
@@ -676,7 +677,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     if (!this.selectedRowForTooth || this.isToothChartReadOnly) return;
     const upperTeeth = this.toothType === 'ADULT'
       ? [...this.adultTeethUR, ...this.adultTeethUL]
-      : [...this.childTeethUR, ...this.childTeethUL];
+      : [...this.adultTeethUR, ...this.adultTeethUL, ...this.childTeethUR, ...this.childTeethUL];
     this.mergeSelectedTeeth(upperTeeth);
   }
 
@@ -684,7 +685,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     if (!this.selectedRowForTooth || this.isToothChartReadOnly) return;
     const lowerTeeth = this.toothType === 'ADULT'
       ? [...this.adultTeethLR, ...this.adultTeethLL]
-      : [...this.childTeethLR, ...this.childTeethLL];
+      : [...this.adultTeethLR, ...this.adultTeethLL, ...this.childTeethLR, ...this.childTeethLL];
     this.mergeSelectedTeeth(lowerTeeth);
   }
 
@@ -692,7 +693,12 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     if (!this.selectedRowForTooth || this.isToothChartReadOnly) return;
     const allTeeth = this.toothType === 'ADULT'
       ? [...this.adultTeethUR, ...this.adultTeethUL, ...this.adultTeethLR, ...this.adultTeethLL]
-      : [...this.childTeethUR, ...this.childTeethUL, ...this.childTeethLR, ...this.childTeethLL];
+      : [
+          ...this.adultTeethUR, ...this.adultTeethUL,
+          ...this.childTeethUR, ...this.childTeethUL,
+          ...this.childTeethLR, ...this.childTeethLL,
+          ...this.adultTeethLR, ...this.adultTeethLL,
+        ];
     this.mergeSelectedTeeth(allTeeth);
   }
 
@@ -806,6 +812,54 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   selectedTeethList: number[] = [];
   activeToothForSurface: number | null = null;
 
+  // Hỗ trợ nhấn giữ & kéo lướt trái/phải khung sơ đồ răng (cả Mobile touch lẫn chuột)
+  isToothChartGrabbing = false;
+  private isToothChartDragging = false;
+  private toothChartDragMoved = false;
+  private toothChartDragStartX = 0;
+  private toothChartDragStartScrollLeft = 0;
+  private suppressNextToothClick = false;
+
+  onToothChartPointerDown(event: PointerEvent): void {
+    const el = event.currentTarget as HTMLElement | null;
+    if (!el) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+    this.isToothChartDragging = true;
+    this.toothChartDragMoved = false;
+    this.toothChartDragStartX = event.clientX;
+    this.toothChartDragStartScrollLeft = el.scrollLeft;
+  }
+
+  onToothChartPointerMove(event: PointerEvent): void {
+    if (!this.isToothChartDragging) return;
+    const el = event.currentTarget as HTMLElement | null;
+    if (!el) return;
+
+    const deltaX = event.clientX - this.toothChartDragStartX;
+    if (!this.toothChartDragMoved && Math.abs(deltaX) > 6) {
+      this.toothChartDragMoved = true;
+      this.isToothChartGrabbing = true;
+    }
+
+    if (this.toothChartDragMoved && event.pointerType !== 'touch') {
+      el.scrollLeft = this.toothChartDragStartScrollLeft - deltaX;
+    }
+  }
+
+  onToothChartPointerUp(): void {
+    if (!this.isToothChartDragging) return;
+    if (this.toothChartDragMoved) {
+      this.suppressNextToothClick = true;
+      setTimeout(() => {
+        this.suppressNextToothClick = false;
+      }, 80);
+    }
+    this.isToothChartDragging = false;
+    this.toothChartDragMoved = false;
+    this.isToothChartGrabbing = false;
+  }
+
   isAnteriorTooth(tooth: number): boolean {
     const pos = tooth % 10;
     return pos >= 1 && pos <= 3;
@@ -821,11 +875,33 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     return quad === 1 || quad === 4 || quad === 5 || quad === 8;
   }
 
-  getTopSurfaceCode(tooth: number): string {
-    if (this.isUpperJaw(tooth)) {
-      return this.isAnteriorTooth(tooth) ? 'F' : 'B';
+  private normalizeSurfaceCode(raw: string): string {
+    const upper = raw.trim().toUpperCase();
+    switch (upper) {
+      case 'O':
+      case 'N':
+        return 'N';
+      case 'F':
+      case 'B':
+      case 'NG':
+        return 'Ng';
+      case 'P':
+      case 'L':
+      case 'T':
+        return 'T';
+      case 'M':
+      case 'G':
+        return 'G';
+      case 'D':
+      case 'X':
+        return 'X';
+      default:
+        return raw.trim();
     }
-    return 'L';
+  }
+
+  getTopSurfaceCode(tooth: number): string {
+    return this.isUpperJaw(tooth) ? 'Ng' : 'T';
   }
 
   getTopSurfaceShort(tooth: number): string {
@@ -833,10 +909,7 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   getBottomSurfaceCode(tooth: number): string {
-    if (this.isUpperJaw(tooth)) {
-      return 'P';
-    }
-    return this.isAnteriorTooth(tooth) ? 'F' : 'B';
+    return this.isUpperJaw(tooth) ? 'T' : 'Ng';
   }
 
   getBottomSurfaceShort(tooth: number): string {
@@ -844,31 +917,33 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
   }
 
   getLeftSurfaceCode(tooth: number): string {
-    return this.isPatientRightSide(tooth) ? 'D' : 'M';
+    return this.isPatientRightSide(tooth) ? 'X' : 'G';
   }
 
   getRightSurfaceCode(tooth: number): string {
-    return this.isPatientRightSide(tooth) ? 'M' : 'D';
+    return this.isPatientRightSide(tooth) ? 'G' : 'X';
   }
 
   getAvailableSurfaces(tooth: number): { code: string; shortLabel: string }[] {
     const isAnt = this.isAnteriorTooth(tooth);
-    const isUpper = this.isUpperJaw(tooth);
     const surfaces: { code: string; shortLabel: string }[] = [
-      { code: isAnt ? 'F' : 'B', shortLabel: 'Mặt ngoài' },
-      { code: isUpper ? 'P' : 'L', shortLabel: 'Mặt trong' },
-      { code: 'M', shortLabel: 'Mặt gần' },
-      { code: 'D', shortLabel: 'Mặt xa' }
+      { code: 'Ng', shortLabel: 'Mặt ngoài' },
+      { code: 'T', shortLabel: 'Mặt trong' },
+      { code: 'G', shortLabel: 'Mặt gần' },
+      { code: 'X', shortLabel: 'Mặt xa' }
     ];
 
-    // Chỉ răng hàm (4-8) mới thêm Mặt nhai (O)
+    // Chỉ răng hàm (4-8) mới thêm Mặt nhai (N)
     if (!isAnt) {
-      surfaces.unshift({ code: 'O', shortLabel: 'Mặt nhai' });
+      surfaces.unshift({ code: 'N', shortLabel: 'Mặt nhai' });
     }
     return surfaces;
   }
 
   toggleTooth(t: number): void {
+    if (this.suppressNextToothClick) {
+      return;
+    }
     const idx = this.selectedTeethList.indexOf(t);
     if (this.isToothChartReadOnly) {
       if (idx > -1) {
@@ -895,6 +970,28 @@ export class ExaminationEditComponent extends AppComponentBase implements OnInit
     }
     this.updateAvailableSurfaces();
     this.syncToothSelectionString();
+  }
+
+  deselectTooth(t: number, event?: Event): void {
+    event?.stopPropagation();
+    if (this.isToothChartReadOnly) return;
+    const idx = this.selectedTeethList.indexOf(t);
+    if (idx === -1) return;
+
+    this.selectedTeethList.splice(idx, 1);
+    delete this.toothSurfacesMap[t];
+    if (this.activeToothForSurface === t) {
+      this.activeToothForSurface = this.selectedTeethList.length > 0
+        ? this.selectedTeethList[this.selectedTeethList.length - 1]
+        : null;
+    }
+    this.updateAvailableSurfaces();
+    this.syncToothSelectionString();
+  }
+
+  getToothSummaryLabel(t: number): string {
+    const surfaces = this.toothSurfacesMap[t] || [];
+    return surfaces.length > 0 ? `R${t} (${surfaces.join(', ')})` : `R${t}`;
   }
 
   isSelected(t: number): boolean {

@@ -9,34 +9,51 @@
     aria-hidden="true"
     [config]="{ backdrop: 'static', keyboard: !saving }"
 >
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <form *ngIf="active" #editionForm="ngForm" novalidate (ngSubmit)="save()">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <span>{{ l('EditEdition') }}: {{ edition.edition.displayName }}</span>
-                    </h5>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg overflow-hidden">
+            <form
+                *ngIf="active"
+                #editionForm="ngForm"
+                novalidate
+                class="form-validation d-flex flex-column overflow-hidden h-100"
+                (ngSubmit)="save()"
+            >
+                <div class="modal-header modal-header-custom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box-header">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title modal-title-custom mb-0">
+                                Chỉnh sửa gói dịch vụ: {{ edition.edition.displayName }}
+                            </h5>
+                            <div class="text-white-50 small">Cập nhật tên gói và danh sách tính năng áp dụng</div>
+                        </div>
+                    </div>
                     <button
                         type="button"
-                        class="btn-close"
+                        class="btn-close btn-close-white"
                         (click)="close()"
-                        [attr.aria-label]="l('Close')"
+                        aria-label="Đóng"
                         [disabled]="saving"
-                    >
-                    </button>
+                    ></button>
                 </div>
-                <div class="modal-body">
+
+                <div class="modal-body p-5">
                     <tabset>
-                        <tab heading="{{ l('EditionProperties') }}" class="p-5">
-                            <div class="mb-5">
-                                <label class="form-label required" for="EditionDisplayName">{{ l('EditionName') }}</label>
+                        <tab heading="Thông tin gói dịch vụ" class="pt-4">
+                            <div class="border rounded-3 p-4 bg-light bg-opacity-50">
+                                <label class="form-label required fw-semibold" for="EditEdition_DisplayName">
+                                    Tên gói dịch vụ
+                                </label>
                                 <input
-                                    id="EditionDisplayName"
+                                    id="EditEdition_DisplayName"
                                     #editionNameInput="ngModel"
                                     class="form-control"
                                     type="text"
                                     name="EditionDisplayName"
-                                    [ngClass]="edition.edition.displayName"
+                                    placeholder="Nhập tên gói dịch vụ..."
+                                    [ngClass]="{ edited: edition.edition.displayName }"
                                     [(ngModel)]="edition.edition.displayName"
                                     required
                                     maxlength="64"
@@ -44,29 +61,33 @@
                                 <validation-messages [formCtrl]="editionNameInput"></validation-messages>
                             </div>
                         </tab>
-                        <tab heading="{{ l('Features') }}" class="p-5">
-                            <feature-tree #featureTree></feature-tree>
+                        <tab heading="Tính năng của gói" class="pt-4">
+                            <div class="border rounded-3 p-4 bg-light bg-opacity-50">
+                                <feature-tree #featureTree></feature-tree>
+                            </div>
                         </tab>
                     </tabset>
                 </div>
-                <div class="modal-footer">
+
+                <div class="modal-footer bg-light px-5 py-3">
                     <button
                         [disabled]="saving"
                         type="button"
-                        class="btn btn-light-primary fw-bold"
+                        class="btn btn-light fw-semibold d-inline-flex align-items-center gap-2"
                         (click)="close()"
                     >
-                        {{ l('Cancel') }}
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>Hủy bỏ</span>
                     </button>
                     <button
                         type="submit"
-                        class="btn btn-primary fw-bold"
+                        class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2"
                         [disabled]="!editionForm.form.valid"
                         [buttonBusy]="saving"
-                        [busyText]="l('SavingWithThreeDot')"
+                        busyText="Đang lưu..."
                     >
-                        <i class="fa fa-save"></i>
-                        <span>{{ l('Save') }}</span>
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Lưu thay đổi</span>
                     </button>
                 </div>
             </form>

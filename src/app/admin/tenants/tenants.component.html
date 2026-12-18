@@ -1,111 +1,131 @@
 <div [@routerTransition]>
-    <sub-header [title]="'Tenants' | localize" [description]="'TenantsHeaderInfo' | localize">
-        <div role="actions">
-            <button *ngIf="'Pages.Tenants.Create' | permission" class="btn btn-primary" (click)="createTenant()">
-                <i class="fa fa-plus btn-md-icon"></i>
-                <span class="d-none d-md-inline-block">
-                    {{ 'CreateNewTenant' | localize }}
-                </span>
-            </button>
-        </div>
-    </sub-header>
+    <app-header
+        [title]="'QUẢN LÝ PHÒNG KHÁM / TENANT'"
+        [buttonText]="'Thêm phòng khám mới'"
+        class="d-block mb-5 luxury-header-wrapper"
+        [permission]="'Pages.Tenants.Create' | permission"
+        (addClicked)="createTenant()"
+    ></app-header>
 
     <div [class]="containerClass">
-        <div class="card card-custom gutter-b">
-            <div class="card-body">
-                <div class="form">
-                    <form (submit)="getTenants()" autocomplete="new-password">
-                        <div class="form-body">
-                            <div class="row mb-4">
-                                <div class="col-xl-6">
-                                    <label for="TenantNameOrTenancyCode" class="form-label">
-                                        {{ 'TenantNameOrTenancyCode' | localize }}
-                                    </label>
-                                    <div class="input-group">
-                                        <input
-                                            id="TenantNameOrTenancyCode"
-                                            [(ngModel)]="filters.filterText"
-                                            name="filterText"
-                                            class="form-control"
-                                            placeholder="{{ 'SearchWithThreeDot' | localize }}"
-                                            type="text"
-                                        />
-                                        <button class="btn btn-primary" type="submit">
-                                            <i class="flaticon-search-1" [attr.aria-label]="l('Search')"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="col-xl-6">
-                                    <label for="EditionDropdown" class="form-label">{{ 'Edition' | localize }}</label>
-                                    <edition-combo [(selectedEdition)]="filters.selectedEditionId"></edition-combo>
-                                </div>
-                            </div>
-                            <div class="row mb-4">
-                                <div class="col-xl-6">
-                                    <label class="form-check form-check-solid form-label py-1 mb-1">
-                                        <input
-                                            id="TenantsTable_SubscriptionEndDateRangeActive"
-                                            type="checkbox"
-                                            name="SubscriptionEndDateRangeActive"
-                                            [(ngModel)]="filters.subscriptionEndDateRangeActive"
-                                            class="form-check-input"
-                                            value="true"
-                                        />
-                                        <span class="form-check-label">
-                                            {{ 'SubscriptionEndDate' | localize }}
-                                        </span>
-                                    </label>
-                                    <input
-                                        class="form-control"
-                                        name="SubscriptionEndDateRange"
-                                        [attr.disabled]="!filters.subscriptionEndDateRangeActive ? 'disabled' : null"
-                                        #drpSubscriptionEndDateRange="bsDaterangepicker"
-                                        bsDaterangepicker
-                                        dateRangePickerLuxonModifier
-                                        [(date)]="subscriptionDateRange"
-                                    />
-                                </div>
-                                <div class="col-xl-6">
-                                    <label class="form-check form-check-solid form-label py-1 mb-1">
-                                        <input
-                                            id="TenantsTable_CreationDateRangeActive"
-                                            type="checkbox"
-                                            name="CreationDateRangeActive"
-                                            [(ngModel)]="filters.creationDateRangeActive"
-                                            class="form-check-input"
-                                            value="true"
-                                        />
-                                        <span class="form-check-label">
-                                            {{ 'CreationTime' | localize }}
-                                        </span>
-                                    </label>
-                                    <input
-                                        class="form-control"
-                                        name="CreationDateRange"
-                                        [attr.disabled]="!filters.creationDateRangeActive ? 'disabled' : null"
-                                        #drpCreationDateRange="bsDaterangepicker"
-                                        bsDaterangepicker
-                                        dateRangePickerLuxonModifier
-                                        [(date)]="creationDateRange"
-                                    />
-                                </div>
-                            </div>
-                            <div class="row mb-4">
-                                <div class="col-xl-12 text-end">
-                                    <button name="RefreshButton" class="btn btn-primary">
-                                        <i class="fa fa-sync btn-md-icon"></i>
-                                        <span class="d-none d-md-inline-block">
-                                            {{ 'Refresh' | localize }}
-                                        </span>
-                                    </button>
-                                </div>
+        <div class="card card-luxury-super gutter-b">
+            <div class="card-body p-5">
+                <form (submit)="getTenants()" autocomplete="new-password" class="filter-panel mb-5">
+                    <div class="row g-4 align-items-end">
+                        <div class="col-xl-5 col-md-6">
+                            <label for="TenantNameOrTenancyCode" class="form-label-luxury">
+                                <i class="fa-solid fa-magnifying-glass text-primary"></i>
+                                <span>Tên hoặc mã phòng khám</span>
+                            </label>
+                            <div class="input-group input-group-luxury">
+                                <span class="input-group-text">
+                                    <i class="fa-solid fa-hospital"></i>
+                                </span>
+                                <input
+                                    id="TenantNameOrTenancyCode"
+                                    [(ngModel)]="filters.filterText"
+                                    name="filterText"
+                                    class="form-control"
+                                    placeholder="Nhập tên phòng khám hoặc mã định danh..."
+                                    type="text"
+                                />
+                                <button
+                                    class="btn btn-luxury-primary px-4 d-inline-flex align-items-center gap-2"
+                                    type="submit"
+                                >
+                                    <i class="fa-solid fa-search"></i>
+                                    <span>Tìm kiếm</span>
+                                </button>
                             </div>
                         </div>
-                    </form>
-                </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <label for="EditionDropdown" class="form-label-luxury">
+                                <i class="fa-solid fa-layer-group text-primary"></i>
+                                <span>Gói dịch vụ</span>
+                            </label>
+                            <edition-combo [(selectedEdition)]="filters.selectedEditionId"></edition-combo>
+                        </div>
+
+                        <div class="col-xl-4 col-md-12 d-flex justify-content-xl-end align-items-end gap-2">
+                            <button
+                                name="RefreshButton"
+                                type="submit"
+                                class="btn btn-light-primary fw-semibold d-inline-flex align-items-center gap-2"
+                            >
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Làm mới dữ liệu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mt-1">
+                        <div class="col-xl-6 col-md-6">
+                            <label class="form-check form-check-solid form-label d-inline-flex align-items-center gap-2 ps-0 mb-2">
+                                <input
+                                    id="TenantsTable_SubscriptionEndDateRangeActive"
+                                    type="checkbox"
+                                    name="SubscriptionEndDateRangeActive"
+                                    [(ngModel)]="filters.subscriptionEndDateRangeActive"
+                                    class="form-check-input m-0"
+                                    value="true"
+                                />
+                                <span class="form-check-label fw-semibold text-dark">
+                                    Lọc theo ngày hết hạn gói dịch vụ
+                                </span>
+                            </label>
+                            <input
+                                class="form-control"
+                                name="SubscriptionEndDateRange"
+                                [attr.disabled]="!filters.subscriptionEndDateRangeActive ? 'disabled' : null"
+                                #drpSubscriptionEndDateRange="bsDaterangepicker"
+                                bsDaterangepicker
+                                dateRangePickerLuxonModifier
+                                [(date)]="subscriptionDateRange"
+                            />
+                        </div>
+
+                        <div class="col-xl-6 col-md-6">
+                            <label class="form-check form-check-solid form-label d-inline-flex align-items-center gap-2 ps-0 mb-2">
+                                <input
+                                    id="TenantsTable_CreationDateRangeActive"
+                                    type="checkbox"
+                                    name="CreationDateRangeActive"
+                                    [(ngModel)]="filters.creationDateRangeActive"
+                                    class="form-check-input m-0"
+                                    value="true"
+                                />
+                                <span class="form-check-label fw-semibold text-dark">
+                                    Lọc theo ngày khởi tạo
+                                </span>
+                            </label>
+                            <input
+                                class="form-control"
+                                name="CreationDateRange"
+                                [attr.disabled]="!filters.creationDateRangeActive ? 'disabled' : null"
+                                #drpCreationDateRange="bsDaterangepicker"
+                                bsDaterangepicker
+                                dateRangePickerLuxonModifier
+                                [(date)]="creationDateRange"
+                            />
+                        </div>
+                    </div>
+                </form>
+
                 <div class="row align-items-center">
-                    <!--<Primeng-TurboTable-Start>-->
-                    <div class="col primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                    <div
+                        class="col primeng-datatable-container custom-luxury-table"
+                        [busyIf]="primengTableHelper.isLoading"
+                    >
+                        <div class="tp-view-toolbar rounded-top">
+                            <span class="tp-view-count d-inline-flex align-items-center gap-2">
+                                <i class="fa-solid fa-building-user text-primary"></i>
+                                <span>
+                                    Tổng cộng: <strong>{{ primengTableHelper.totalRecordsCount || 0 }}</strong> phòng khám
+                                </span>
+                            </span>
+                        </div>
+
                         <p-table
                             #dataTable
                             sortMode="multiple"
@@ -114,52 +134,52 @@
                             rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
                             [paginator]="false"
                             [lazy]="true"
-                            [tableStyle]="{'min-width': '50rem'}"
+                            [rowHover]="true"
+                            [tableStyle]="{ 'min-width': '58rem' }"
                         >
                             <ng-template pTemplate="header">
                                 <tr>
-                                    <th style="width: 130px">{{ 'Actions' | localize }}</th>
-                                    <th pSortableColumn="tenancyName">
-                                        {{ 'TenancyCodeName' | localize }}
+                                    <th style="width: 145px">Thao tác</th>
+                                    <th pSortableColumn="tenancyName" style="width: 18%">
+                                        Mã phòng khám
                                         <p-sortIcon field="tenancyName"></p-sortIcon>
                                     </th>
-                                    <th pSortableColumn="name">
-                                        {{ 'TenantName' | localize }}
+                                    <th pSortableColumn="name" style="width: 22%">
+                                        Tên phòng khám
                                         <p-sortIcon field="name"></p-sortIcon>
                                     </th>
-                                    <th>{{ 'Edition' | localize }}</th>
-                                    <th pSortableColumn="subscriptionEndDateUtc">
-                                        {{ 'SubscriptionEndDateUtc' | localize }}
+                                    <th style="width: 15%">Gói dịch vụ</th>
+                                    <th pSortableColumn="subscriptionEndDateUtc" style="width: 15%">
+                                        Hạn gói dịch vụ
                                         <p-sortIcon field="subscriptionEndDateUtc"></p-sortIcon>
                                     </th>
-                                    <th pSortableColumn="isActive">
-                                        {{ 'Active' | localize }}
+                                    <th pSortableColumn="isActive" style="width: 14%">
+                                        Trạng thái
                                         <p-sortIcon field="isActive"></p-sortIcon>
                                     </th>
-                                    <th pSortableColumn="creationTime">
-                                        {{ 'CreationTime' | localize }}
+                                    <th pSortableColumn="creationTime" style="width: 14%">
+                                        Ngày tạo
                                         <p-sortIcon field="creationTime"></p-sortIcon>
                                     </th>
                                 </tr>
                             </ng-template>
                             <ng-template pTemplate="body" let-record="$implicit">
                                 <tr>
-                                    <td style="width: 130px">
+                                    <td style="width: 145px">
                                         <div class="btn-group" dropdown placement="bottom left" container="body">
                                             <button
                                                 id="dropdownButton"
                                                 type="button"
-                                                class="btn btn-primary btn-sm dropdown-toggle"
+                                                class="btn btn-light-primary btn-sm dropdown-toggle d-inline-flex align-items-center gap-2 fw-semibold"
                                                 dropdownToggle
                                                 aria-controls="dropdownMenu"
                                             >
-                                                <i class="fa fa-cog"></i>
-                                                <span class="caret"></span>
-                                                {{ 'Actions' | localize }}
+                                                <i class="fa-solid fa-gear"></i>
+                                                <span>Thao tác</span>
                                             </button>
                                             <ul
                                                 id="dropdownMenu"
-                                                class="dropdown-menu"
+                                                class="dropdown-menu shadow-sm"
                                                 role="menu"
                                                 *dropdownMenu
                                                 aria-labelledby="dropdownButton"
@@ -171,109 +191,122 @@
                                                 >
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         [class.disabled]="!record.isActive"
                                                         (click)="
                                                             record.isActive && showUserImpersonateLookUpModal(record)
                                                         "
                                                     >
-                                                        {{ 'LoginAsThisTenant' | localize }}
+                                                        <i class="fa-solid fa-right-to-bracket text-primary"></i>
+                                                        <span>Đăng nhập vào phòng khám</span>
                                                     </a>
                                                 </li>
                                                 <li *ngIf="'Pages.Tenants.Edit' | permission" role="menuitem">
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         (click)="editTenantModal.show(record.id)"
                                                     >
-                                                        {{ 'Edit' | localize }}
+                                                        <i class="fa-solid fa-pen-to-square text-info"></i>
+                                                        <span>Chỉnh sửa thông tin</span>
                                                     </a>
                                                 </li>
                                                 <li *ngIf="'Pages.Tenants.ChangeFeatures' | permission" role="menuitem">
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         (click)="tenantFeaturesModal.show(record.id, record.name)"
                                                     >
-                                                        {{ 'Features' | localize }}
-                                                    </a>
-                                                </li>
-                                                <li *ngIf="'Pages.Tenants.Delete' | permission" role="menuitem">
-                                                    <a
-                                                        href="javascript:;"
-                                                        class="dropdown-item"
-                                                        (click)="deleteTenant(record)"
-                                                    >
-                                                        {{ 'Delete' | localize }}
+                                                        <i class="fa-solid fa-sliders text-primary"></i>
+                                                        <span>Cấu hình tính năng</span>
                                                     </a>
                                                 </li>
                                                 <li role="menuitem">
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         (click)="unlockUser(record)"
                                                     >
-                                                        {{ 'Unlock' | localize }}
+                                                        <i class="fa-solid fa-unlock text-warning"></i>
+                                                        <span>Mở khóa tài khoản quản trị</span>
                                                     </a>
                                                 </li>
                                                 <li *ngIf="entityHistoryEnabled" role="menuitem">
                                                     <a
                                                         href="javascript:;"
-                                                        class="dropdown-item"
+                                                        class="dropdown-item d-flex align-items-center gap-2"
                                                         (click)="showHistory(record)"
                                                     >
-                                                        {{ 'History' | localize }}
+                                                        <i class="fa-solid fa-clock-rotate-left text-secondary"></i>
+                                                        <span>Lịch sử thay đổi</span>
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="'Pages.Tenants.Delete' | permission" class="dropdown-divider"></li>
+                                                <li *ngIf="'Pages.Tenants.Delete' | permission" role="menuitem">
+                                                    <a
+                                                        href="javascript:;"
+                                                        class="dropdown-item d-flex align-items-center gap-2 text-danger"
+                                                        (click)="deleteTenant(record)"
+                                                    >
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                        <span>Xóa phòng khám</span>
                                                     </a>
                                                 </li>
                                             </ul>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'TenancyCodeName' | localize }}</span>
-                                        <i
-                                            *ngIf="record.connectionString"
-                                            class="fa fa-database"
-                                            title="{{ 'HasOwnDatabase' | localize }}"
-                                        ></i>
-                                        {{ record.tenancyName }}
-                                    </td>
-                                    <td>
-                                        <span class="p-column-title">{{ 'Name' | localize }}</span>
-                                        {{ record.name }}
-                                    </td>
-                                    <td>
-                                        <span class="p-column-title">{{ 'Edition' | localize }}</span>
-                                        {{ record.editionDisplayName }}
-                                    </td>
-                                    <td>
-                                        <span class="p-column-title">
-                                            {{ 'SubscriptionEndDateUtc' | localize }}
-                                        </span>
-                                        {{
-                                            record.subscriptionEndDateUtc
-                                                ? (record.subscriptionEndDateUtc | luxonFormat: 'F')
-                                                : '-'
-                                        }}
-                                    </td>
-                                    <td>
-                                        <span class="p-column-title">{{ 'Active' | localize }}</span>
-                                        <span *ngIf="record.isActive" class="badge badge-success badge-inline">
-                                            {{ 'Yes' | localize }}
-                                        </span>
-                                        <span *ngIf="!record.isActive" class="badge badge-dark badge-inline">
-                                            {{ 'No' | localize }}
+                                        <span class="tenant-code-pill font-monospace">
+                                            <i
+                                                *ngIf="record.connectionString"
+                                                class="fa-solid fa-database"
+                                                title="Phòng khám có cơ sở dữ liệu riêng"
+                                            ></i>
+                                            <span>{{ record.tenancyName }}</span>
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="p-column-title">{{ 'CreationTime' | localize }}</span>
-                                        {{ record.creationTime | luxonFormat: 'F' }}
+                                        <span class="fw-bold text-dark">{{ record.name }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="edition-pill" *ngIf="record.editionDisplayName">
+                                            <i class="fa-solid fa-crown text-warning"></i>
+                                            <span>{{ record.editionDisplayName }}</span>
+                                        </span>
+                                        <span class="text-muted small fst-italic" *ngIf="!record.editionDisplayName">
+                                            Chưa gán gói
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span *ngIf="record.subscriptionEndDateUtc" class="fw-semibold text-dark">
+                                            {{ record.subscriptionEndDateUtc | luxonFormat: 'dd/MM/yyyy' }}
+                                        </span>
+                                        <span *ngIf="!record.subscriptionEndDateUtc" class="text-muted small">
+                                            Không giới hạn
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span *ngIf="record.isActive" class="status-pill is-active">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>Đang hoạt động</span>
+                                        </span>
+                                        <span *ngIf="!record.isActive" class="status-pill is-inactive">
+                                            <i class="fa-solid fa-circle-pause"></i>
+                                            <span>Ngừng hoạt động</span>
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">
+                                        {{ record.creationTime | luxonFormat: 'dd/MM/yyyy HH:mm' }}
                                     </td>
                                 </tr>
                             </ng-template>
                         </p-table>
-                        <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
-                            {{ 'NoData' | localize }}
+
+                        <div class="primeng-no-data py-5 text-center text-muted" *ngIf="primengTableHelper.totalRecordsCount == 0">
+                            <i class="fa-solid fa-folder-open fs-2 d-block mb-2 opacity-50"></i>
+                            <span>Không có phòng khám nào phù hợp với điều kiện lọc</span>
                         </div>
+
                         <div class="primeng-paging-container">
                             <p-paginator
                                 [rows]="primengTableHelper.defaultRecordsCountPerPage"
@@ -283,12 +316,11 @@
                                 [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
                                 [showCurrentPageReport]="true"
                                 [currentPageReportTemplate]="
-                                    'TotalRecordsCount' | localize: primengTableHelper.totalRecordsCount
+                                    'Tổng cộng ' + (primengTableHelper.totalRecordsCount || 0) + ' phòng khám'
                                 "
                             ></p-paginator>
                         </div>
                     </div>
-                    <!--<Primeng-TurboTable-End>-->
                 </div>
             </div>
         </div>

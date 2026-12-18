@@ -16,7 +16,7 @@ export interface ExtendedTreatmentDetail extends MED_TREATMENT_DETAIL_ENTITY {
   consentRefusalReason?: string;
 }
 
-export type ToothQuadrantType = 'ADULT' | 'CHILD';
+export type ToothQuadrantType = 'ADULT' | 'MIXED';
 export type FinancialTriggerSource = 'UNIT_PRICE' | 'DISCOUNT' | 'FINAL_PER_UNIT' | 'QUANTITY';
 
 /**

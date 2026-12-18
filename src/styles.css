@@ -2102,6 +2102,280 @@ body[data-kt-app-sidebar-minimize="on"] #kt_app_sidebar:hover {
   }
 }
 
+/* TIPPY POPOVER - Menu chọn tình trạng răng (Bệnh án điện tử, đặt global vì Tippy render ngoài host ở document.body) */
+.tippy-box[data-theme~="odontogram-picker"] {
+  position: relative;
+  border: 1.5px solid #a5b4fc !important;
+  overflow: visible !important;
+}
+
+.tippy-box[data-theme~="odontogram-picker"] > .tippy-arrow {
+  width: 14px;
+  height: 14px;
+  color: #ffffff !important;
+  pointer-events: none;
+}
+
+.tippy-box[data-theme~="odontogram-picker"] > .tippy-arrow::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border: 1.5px solid #a5b4fc;
+  transform: rotate(45deg);
+  box-sizing: border-box;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="bottom"] > .tippy-arrow {
+  top: -8px;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="bottom"] > .tippy-arrow::before {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="top"] > .tippy-arrow {
+  bottom: -8px;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="top"] > .tippy-arrow::before {
+  border-left-color: transparent;
+  border-top-color: transparent;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="left"] > .tippy-arrow {
+  right: -8px;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="left"] > .tippy-arrow::before {
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="right"] > .tippy-arrow {
+  left: -8px;
+}
+
+.tippy-box[data-theme~="odontogram-picker"][data-placement^="right"] > .tippy-arrow::before {
+  border-right-color: transparent;
+  border-top-color: transparent;
+}
+
+.odontogram-tippy-menu {
+  min-width: 215px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.odontogram-tippy-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 2px;
+}
+
+.odontogram-tippy-title {
+  font-size: var(--tp-fs-caption);
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.odontogram-tippy-surface-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
+.odontogram-tippy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.odontogram-tippy-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 9px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--tp-fs-label);
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.odontogram-tippy-item:hover {
+  background: #f1f5f9;
+}
+
+.odontogram-tippy-item.is-selected {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  font-weight: 700;
+}
+
+.odontogram-tippy-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.odontogram-tippy-code {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.odontogram-tippy-code.cond-caries {
+  background: #fff1f2;
+  border-color: #e11d48;
+  color: #be123c;
+}
+
+.odontogram-tippy-code.cond-filled {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.odontogram-tippy-code.cond-endo {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #b45309;
+}
+
+.odontogram-tippy-code.cond-crown {
+  background: #f5f3ff;
+  border-color: #7c3aed;
+  color: #6d28d9;
+}
+
+.odontogram-tippy-code.cond-implant {
+  background: #ecfdf5;
+  border-color: #059669;
+  color: #047857;
+}
+
+.odontogram-tippy-code.cond-missing {
+  background: #e2e8f0;
+  border-color: #64748b;
+  color: #334155;
+}
+
+.odontogram-tippy-check {
+  color: #4f46e5;
+  font-size: 12px;
+}
+
+.odontogram-tippy-surfaces {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.odontogram-tippy-surfaces-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.odontogram-tippy-surfaces-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+
+.odontogram-tippy-lock-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+.odontogram-tippy-surface-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.odontogram-tippy-surface-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.odontogram-tippy-surface-chip:hover:not(:disabled) {
+  border-color: #818cf8;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.odontogram-tippy-surface-chip.is-active {
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+}
+
+.odontogram-tippy-surface-chip.is-locked {
+  background: #e0e7ff;
+  border-color: #818cf8;
+  color: #3730a3;
+  cursor: not-allowed;
+  opacity: 0.92;
+}
+
+.odontogram-tippy-surface-chip.is-locked i {
+  font-size: 9.5px;
+}
+
 .shift-picker-popover {
   display: flex;
   flex-direction: column;

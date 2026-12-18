@@ -1,0 +1,99 @@
+.card-luxury-super {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid rgba(145, 158, 171, 0.16);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+}
+
+.custom-luxury-table {
+    ::ng-deep .p-datatable {
+        .p-datatable-thead > tr > th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-size: var(--tp-fs-th);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 14px 12px;
+            border-top: none;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .p-datatable-tbody > tr {
+            background-color: #ffffff;
+            transition: background-color 0.2s ease;
+
+            &:hover {
+                background-color: #f8fafc;
+            }
+
+            > td {
+                padding: 14px 12px;
+                border-bottom: 1px solid #f1f5f9;
+                vertical-align: middle;
+                font-size: var(--tp-fs-td);
+                color: #334155;
+            }
+        }
+    }
+}
+
+.edition-name-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-weight: 700;
+    font-size: var(--tp-fs-td);
+}
+
+.price-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: var(--tp-fs-badge);
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.is-free {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    &.is-paid {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+}
+
+.trial-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: var(--tp-fs-badge);
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.is-active {
+        background: #fefce8;
+        color: #a16207;
+        border: 1px solid #fde047;
+    }
+
+    &.is-none {
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+}

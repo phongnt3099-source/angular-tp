@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Injector, Output, ViewChild } from '@angular/core';
 import { AppEditionExpireAction } from '@shared/AppEnums';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import {
@@ -54,12 +54,12 @@ export class EditEditionModalComponent extends AppComponentBase {
     }
 
     onShown(): void {
-        document.getElementById('EditionDisplayName').focus();
+        document.getElementById('EditEdition_DisplayName')?.focus();
     }
 
     save(): void {
         if (!this.featureTree.areAllValuesValid()) {
-            this.message.warn(this.l('InvalidFeaturesWarning'));
+            this.message.warn('Có giá trị tính năng không hợp lệ. Vui lòng kiểm tra lại.');
             return;
         }
 
@@ -72,7 +72,7 @@ export class EditEditionModalComponent extends AppComponentBase {
             .updateEdition(input)
             .pipe(finalize(() => (this.saving = false)))
             .subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.info('Cập nhật gói dịch vụ thành công.');
                 this.close();
                 this.modalSave.emit(null);
             });

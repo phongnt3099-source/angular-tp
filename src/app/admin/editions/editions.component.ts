@@ -1,4 +1,4 @@
-﻿import { Component, Injector, ViewChild } from '@angular/core';
+import { Component, Injector, ViewChild } from '@angular/core';
 import { appModuleAnimation } from '@shared/animations/routerTransition';
 import { AppComponentBase } from '@shared/common/app-component-base';
 import { EditionListDto, EditionServiceProxy } from '@shared/service-proxies/service-proxies';
@@ -11,6 +11,7 @@ import { finalize } from 'rxjs/operators';
 
 @Component({
     templateUrl: './editions.component.html',
+    styleUrls: ['./editions.component.scss'],
     animations: [appModuleAnimation()],
 })
 export class EditionsComponent extends AppComponentBase {
@@ -43,13 +44,13 @@ export class EditionsComponent extends AppComponentBase {
 
     deleteEdition(edition: EditionListDto): void {
         this.message.confirm(
-            this.l('EditionDeleteWarningMessage', edition.displayName),
-            this.l('AreYouSure'),
+            `Bạn có chắc chắn muốn xóa gói dịch vụ "${edition.displayName}"? Hành động này không thể hoàn tác.`,
+            'Xác nhận xóa gói dịch vụ',
             (isConfirmed) => {
                 if (isConfirmed) {
                     this._editionService.deleteEdition(edition.id).subscribe(() => {
                         this.getEditions();
-                        this.notify.success(this.l('SuccessfullyDeleted'));
+                        this.notify.success('Đã xóa gói dịch vụ thành công.');
                     });
                 }
             }
