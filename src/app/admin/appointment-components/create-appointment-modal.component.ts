@@ -19,7 +19,7 @@ export interface AppointmentPrefillOptions {
     templateUrl: './create-appointment-modal.component.html',
     styleUrls: ['./create-appointment-modal.component.scss']
 })
-export class CreateAppointmentModalComponent extends AppComponentBase implements OnInit{
+export class CreateAppointmentModalComponent extends AppComponentBase implements OnInit {
     @ViewChild('createModal', { static: true }) modal!: ModalDirective;
     @Output() modalSave: EventEmitter<any> = new EventEmitter<any>();
 
@@ -112,24 +112,24 @@ export class CreateAppointmentModalComponent extends AppComponentBase implements
         return false; // Còn lại là không cho lùi
     }
     ngOnInit(): void {
-    this.customerSearch$.pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        tap(() => this.isCustomerLoading = true), // 1. Bật tín hiệu Loading ngay khi người dùng gõ phím
-        switchMap(keyword => this._customerService.cM_CUSTOMER_DROPDOWNLIST(keyword))
-    ).subscribe({
-        next: (res) => {
-            this.customers = res;
-            if (this.selectedCustomerItem && !this.customers.some(x => x.cuS_ID === this.selectedCustomerItem?.cuS_ID)) {
-                this.customers.unshift(this.selectedCustomerItem);
+        this.customerSearch$.pipe(
+            debounceTime(300),
+            distinctUntilChanged(),
+            tap(() => this.isCustomerLoading = true), // 1. Bật tín hiệu Loading ngay khi người dùng gõ phím
+            switchMap(keyword => this._customerService.cM_CUSTOMER_DROPDOWNLIST(keyword))
+        ).subscribe({
+            next: (res) => {
+                this.customers = res;
+                if (this.selectedCustomerItem && !this.customers.some(x => x.cuS_ID === this.selectedCustomerItem?.cuS_ID)) {
+                    this.customers.unshift(this.selectedCustomerItem);
+                }
+                this.isCustomerLoading = false; // 2. Tắt tín hiệu Loading khi thành công
+            },
+            error: () => {
+                this.isCustomerLoading = false; // 3. Tắt tín hiệu Loading nếu bị lỗi
             }
-            this.isCustomerLoading = false; // 2. Tắt tín hiệu Loading khi thành công
-        },
-        error: () => {
-            this.isCustomerLoading = false; // 3. Tắt tín hiệu Loading nếu bị lỗi
-        }
-    });
-}
+        });
+    }
 
     initForm() {
         const now = new Date();
@@ -242,21 +242,21 @@ export class CreateAppointmentModalComponent extends AppComponentBase implements
         this.appointmentForm.apP_CUST_ID = this.selectedCusId;
         if (!this.appointmentForm.apP_ID) {
             this._appointmentService.mED_APPOINTMENT_Ins(this.appointmentForm).subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.success(this.l('Thêm mới lịch hẹn thành công.'));
                 this.close();
                 this.modalSave.emit(null);
             }, () => {
-                this.notify.error(this.l('AnErrorOccurredWhileSaving'));
+                this.notify.error(this.l('Đã xảy ra lỗi khi lưu lịch hẹn.'));
                 this.saving = false;
             });
         }
         else {
             this._appointmentService.mED_APPOINTMENT_Upd(this.appointmentForm).subscribe(() => {
-                this.notify.info(this.l('SavedSuccessfully'));
+                this.notify.info(this.l('Cập nhật lịch hẹn thành công.'));
                 this.close();
                 this.modalSave.emit(null);
             }, () => {
-                this.notify.error(this.l('AnErrorOccurredWhileSaving'));
+                this.notify.error(this.l('Đã xảy ra lỗi khi cập nhật lịch hẹn.'));
                 this.saving = false;
             });
         }
@@ -541,7 +541,7 @@ export class CreateAppointmentModalComponent extends AppComponentBase implements
             this._customerService.cM_CUSTOMER_GetById(id).subscribe(res => {
                 this.selectedCustomerItem = res;
                 this.customers = [res];
-                this.selectedCusId = res.cuS_ID|| '';
+                this.selectedCusId = res.cuS_ID || '';
             });
         }
         else {

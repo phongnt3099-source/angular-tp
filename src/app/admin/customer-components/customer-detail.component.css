@@ -2597,3 +2597,536 @@ textarea.form-control:focus {
 :host-context(html[data-bs-theme="dark"]) .ultimate-admin-value-zone.text-rose-danger {
     color: #fb7185 !important;
 }
+
+/* ====================================================================
+   CÔ LẬP TỐI ƯU BỐ CỤC MÀN HÌNH 13 INCH (992px - 1536px)
+   Không ảnh hưởng màn hình lớn (>= 1537px) hay tablet/mobile (< 992px)
+   ==================================================================== */
+@media (min-width: 992px) and (max-width: 1536px) {
+    .customer-detail-container {
+        padding: 14px 16px !important;
+    }
+
+    /* 1. Sticky Header: giữ 1 hàng gọn gàng, không đẩy cụm nút xuống dòng 2 */
+    .ultimate-sticky-header-wrapper {
+        padding-top: 10px !important;
+        margin-top: -10px !important;
+        padding-bottom: 12px !important;
+    }
+
+    .ultimate-sticky-header-wrapper > div {
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        padding: 12px 16px !important;
+        gap: 12px !important;
+        margin-bottom: 0 !important;
+    }
+
+    .ultimate-sticky-header-wrapper .back-navigation {
+        margin-right: 10px !important;
+    }
+
+    .avatar-large {
+        width: 52px !important;
+        height: 52px !important;
+        border-radius: 14px !important;
+        font-size: 22px !important;
+        margin-right: 12px !important;
+    }
+
+    .ultimate-header-name {
+        font-size: 1.25rem !important;
+        line-height: 1.2 !important;
+    }
+
+    .ultimate-customer-code-badge {
+        padding: 2px 10px !important;
+        gap: 6px !important;
+    }
+
+    .ultimate-customer-code-badge .code-label {
+        font-size: 12px !important;
+    }
+
+    .ultimate-customer-code-badge .code-value {
+        font-size: 13px !important;
+    }
+
+    .action-zone-luxury {
+        width: auto !important;
+        flex-wrap: nowrap !important;
+        flex-shrink: 0 !important;
+        gap: 6px !important;
+    }
+
+    .btn-luxury-action {
+        padding: 7px 11px !important;
+        font-size: 12.5px !important;
+        gap: 6px !important;
+        border-radius: 10px !important;
+        white-space: nowrap !important;
+    }
+
+    .btn-luxury-primary {
+        padding: 7px 13px !important;
+        font-size: 12.5px !important;
+        border-radius: 10px !important;
+        white-space: nowrap !important;
+    }
+
+    .ultimate-sticky-sidebar {
+        top: 96px !important;
+    }
+
+    /* 2. Hàng 4 thẻ KPI: cân đối tỷ lệ cột để không vỡ badge Lượt khám */
+    .action-row-super-luxury > .col-md-2 {
+        flex: 0 0 20% !important;
+        max-width: 20% !important;
+    }
+
+    .action-row-super-luxury > .col-md-4 {
+        flex: 0 0 32% !important;
+        max-width: 32% !important;
+    }
+
+    .action-row-super-luxury > .col-md-3 {
+        flex: 0 0 24% !important;
+        max-width: 24% !important;
+    }
+
+    .glass-stat-card {
+        padding: 14px 15px !important;
+        border-radius: 16px !important;
+    }
+
+    .luxury-badge {
+        padding: 5px 10px !important;
+        gap: 6px !important;
+        max-width: 100%;
+    }
+
+    .luxury-badge .badge-text {
+        font-size: 12px !important;
+        white-space: nowrap;
+    }
+
+    .badge-icon-box {
+        width: 20px !important;
+        height: 20px !important;
+        font-size: 12px !important;
+    }
+
+    .super-luxury-value {
+        font-size: 1.65rem !important;
+    }
+
+    .super-luxury-desc {
+        font-size: 12px !important;
+    }
+
+    .finance-sub-vault {
+        padding: 8px 10px !important;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .vault-value {
+        font-size: 1.15rem !important;
+        white-space: nowrap;
+    }
+
+    /* 2b. Thẻ Hồ sơ điều trị: chống tràn/gãy dòng mã HS-xx trong lưới 2 cột */
+    .card-treatment {
+        padding: 14px !important;
+    }
+
+    .card-treatment .card-top {
+        margin-bottom: 10px !important;
+    }
+
+    .luxury-profile-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+
+    .grid-item-wrapper {
+        min-width: 0;
+    }
+
+    .luxury-code-pill {
+        padding: 6px 8px !important;
+        gap: 5px !important;
+        border-radius: 8px !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .luxury-code-pill .code-text {
+        font-size: 11.5px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+
+    .luxury-tooltip {
+        width: 220px !important;
+        padding: 10px 12px !important;
+    }
+
+    .luxury-tooltip .tooltip-header {
+        font-size: 12.5px !important;
+        line-height: 1.4 !important;
+    }
+
+    /* 3. Khối Thông Tin Hành Chính: chống dính icon SĐT, chống vỡ pill Tuổi & tràn khung */
+    .ultimate-luxury-card {
+        border-radius: 20px !important;
+    }
+
+    .ultimate-luxury-card > .card-header {
+        padding: 14px 16px !important;
+    }
+
+    .ultimate-luxury-card > .card-body {
+        padding: 12px 14px !important;
+    }
+
+    .ultimate-title {
+        font-size: 15.5px !important;
+    }
+
+    .ultimate-title .text-indigo-ultimate {
+        font-size: 15.5px !important;
+        margin-right: 10px !important;
+    }
+
+    .ultimate-admin-flat-row {
+        padding: 8px 8px !important;
+        gap: 4px 10px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .ultimate-admin-flat-row > .d-flex.me-3 {
+        margin-right: 0 !important;
+    }
+
+    .ultimate-admin-dot-tag {
+        font-size: 12.5px !important;
+        gap: 7px !important;
+    }
+
+    .ultimate-admin-value-zone {
+        font-size: 13px !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .ultimate-address-multiline {
+        max-width: 100% !important;
+        flex: 0 1 auto;
+        text-align: left !important;
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+    }
+
+    .ultimate-age-pill {
+        display: inline-block;
+        white-space: nowrap !important;
+        margin-left: 6px !important;
+        padding: 2px 8px !important;
+        font-size: 11.5px !important;
+    }
+
+    .ultimate-gender-luxury-badge {
+        font-size: 12.5px !important;
+        padding: 3px 10px !important;
+    }
+
+    .luxury-value-block {
+        gap: 6px !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-end !important;
+        min-width: 0;
+    }
+
+    .luxury-phone-link {
+        font-size: 13px !important;
+        white-space: nowrap;
+    }
+
+    .luxury-phone-number {
+        font-size: 13px !important;
+    }
+
+    .luxury-inline-tag {
+        font-size: 10.5px !important;
+        padding: 2px 7px !important;
+        white-space: nowrap !important;
+    }
+
+    .text-truncate-custom {
+        max-width: 100% !important;
+        flex: 0 1 auto;
+        display: inline-flex;
+        align-items: flex-start;
+        text-align: left !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        line-height: 1.45 !important;
+    }
+
+    .text-truncate-custom > i {
+        flex-shrink: 0;
+        margin-top: 3px;
+    }
+
+    .text-truncate-custom > span {
+        min-width: 0;
+        text-align: left !important;
+    }
+
+    /* 4. Thanh Tab bên phải: vừa khít 3 tab không bị cắt chữ */
+    .luxury-segmented-bar {
+        padding: 6px !important;
+        gap: 6px !important;
+        border-radius: 18px !important;
+        overflow-x: hidden !important;
+    }
+
+    .luxury-seg-btn {
+        padding: 9px 10px !important;
+        gap: 7px !important;
+        font-size: 12.5px !important;
+        border-radius: 12px !important;
+        min-width: 0;
+    }
+
+    .luxury-seg-btn .seg-icon {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 12px !important;
+        flex-shrink: 0;
+    }
+
+    /* 5. Khối Liên hệ / Gia đình (cột trái): thu gọn 2 dòng cân đối, nhìn bao quát không cắt chữ */
+    .ultimate-rel-zone {
+        margin-top: 12px !important;
+        padding-top: 12px !important;
+    }
+
+    .ultimate-rel-zone > .d-flex.mb-4 {
+        margin-bottom: 8px !important;
+    }
+
+    .ultimate-rel-header {
+        font-size: 11.5px !important;
+        letter-spacing: 0.05em !important;
+        margin-bottom: 0 !important;
+    }
+
+    .ultimate-counter {
+        font-size: 11px !important;
+        padding: 1px 7px !important;
+    }
+
+    .ultimate-rel-scroll-viewport {
+        max-height: 220px;
+        overflow-x: hidden !important;
+    }
+
+    .ultimate-rel-row-item {
+        position: relative !important;
+        padding: 6px 8px !important;
+        margin-bottom: 4px !important;
+        gap: 0 !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+
+    .ultimate-rel-row-item:hover {
+        padding-left: 8px !important;
+    }
+
+    .ultimate-rel-row-item > .d-flex.flex-grow-1 {
+        width: 100%;
+        align-items: center !important;
+    }
+
+    .ultimate-monogram-circle {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 11px !important;
+        margin-right: 8px !important;
+    }
+
+    .ultimate-leading {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.2 !important;
+    }
+
+    .ultimate-leading > .d-flex {
+        justify-content: space-between;
+        gap: 6px !important;
+    }
+
+    .ultimate-rel-name {
+        font-size: 12px !important;
+        min-width: 0;
+    }
+
+    .ultimate-age-pill-mini {
+        font-size: 10.5px !important;
+        padding: 1px 6px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0;
+    }
+
+    .ultimate-rel-code {
+        font-size: 11px !important;
+        margin-top: 3px !important;
+        padding-right: 115px;
+    }
+
+    .ultimate-rel-row-item > .d-flex.gap-3 {
+        position: absolute !important;
+        right: 8px;
+        bottom: 6px;
+        gap: 4px !important;
+        flex-shrink: 0;
+    }
+
+    .ultimate-role-pill {
+        font-size: 11px !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+    }
+
+    .ultimate-role-pill::before {
+        width: 5px !important;
+        height: 5px !important;
+    }
+
+    .ultimate-arrow-nav {
+        display: none !important;
+    }
+
+    /* 6. Khối Nhật ký điều trị: tinh gọn các ô timeline cho màn 13 inch */
+    .ultimate-luxury-body-zone {
+        padding: 12px 16px !important;
+    }
+
+    .ultimate-timeline-container {
+        padding-left: 6px;
+    }
+
+    .ultimate-timeline-node {
+        padding-bottom: 12px !important;
+        padding-left: 20px !important;
+    }
+
+    .ultimate-aura-dot {
+        left: -6.5px !important;
+        top: 15px !important;
+        width: 11px !important;
+        height: 11px !important;
+        border-width: 2.5px !important;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+    }
+
+    .ultimate-timeline-content-card {
+        padding: 12px 14px !important;
+        border-radius: 13px !important;
+    }
+
+    .ultimate-timeline-content-card > .d-flex.justify-content-between {
+        align-items: center !important;
+        gap: 10px !important;
+    }
+
+    .ultimate-timeline-content-card > .d-flex.justify-content-between > .d-flex.flex-column {
+        flex-direction: row !important;
+        align-items: center !important;
+        flex-wrap: wrap;
+        gap: 8px !important;
+    }
+
+    .ultimate-timeline-content-card > .d-flex.justify-content-between > .d-flex.flex-column > .mt-1 {
+        margin-top: 0 !important;
+    }
+
+    .ultimate-timeline-content-card h6 {
+        font-size: 14px !important;
+        line-height: 1.3 !important;
+    }
+
+    .status-dot-badge {
+        padding: 3px 8px !important;
+        font-size: 11px !important;
+        gap: 5px !important;
+    }
+
+    .ultimate-date-pill {
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        border-radius: 8px !important;
+        flex-shrink: 0;
+    }
+
+    .ultimate-services-zone {
+        padding: 9px 12px !important;
+        margin: 9px 0 !important;
+        border-radius: 10px !important;
+        border-left-width: 3px !important;
+    }
+
+    .ultimate-services-text {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+        margin-bottom: 0 !important;
+    }
+
+    .ultimate-timeline-content-card .border-top-dashed {
+        padding-top: 8px !important;
+    }
+
+    .ultimate-doctor-pill-luxury {
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        border-radius: 8px !important;
+    }
+}
+
+/* Tinh chỉnh riêng cho màn 13 inch scaling cao (992px - 1199px, vd 1036x582) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .action-row-super-luxury > .col-md-2,
+    .action-row-super-luxury > .col-md-4,
+    .action-row-super-luxury > .col-md-3 {
+        flex: 0 0 50% !important;
+        max-width: 50% !important;
+    }
+
+    .btn-luxury-action {
+        padding: 6px 8px !important;
+        font-size: 12px !important;
+        gap: 5px !important;
+    }
+
+    .btn-luxury-primary {
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+    }
+
+    .luxury-seg-btn {
+        padding: 8px 6px !important;
+        gap: 5px !important;
+        font-size: 11.5px !important;
+    }
+
+    .luxury-seg-btn .seg-icon {
+        width: 22px !important;
+        height: 22px !important;
+        font-size: 11px !important;
+    }
+}

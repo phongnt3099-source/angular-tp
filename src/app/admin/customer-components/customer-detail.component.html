@@ -365,9 +365,20 @@
                             <div
                                 class="ultimate-admin-flat-row d-flex align-items-center justify-content-between p-3 mb-2">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0">
-                                    <div class="ultimate-admin-label-zone">
+                                    <div
+                                        class="ultimate-admin-label-zone d-inline-flex align-items-center flex-wrap gap-4">
                                         <span class="ultimate-admin-dot-tag tag-admin-sapphire">{{ 'Số điện thoại' |
                                             localize }}</span>
+                                        <span
+                                            *ngIf="inputModel.cuS_PHONE_OWNER && inputModel.cuS_PHONE_OWNER != 'Chính chủ'"
+                                            class="luxury-inline-tag" [ngClass]="{
+                                                'tag-self': ['Chính chủ', 'Chính Chủ'].includes(inputModel.cuS_PHONE_OWNER),
+                                                'tag-relative': !['Chính chủ', 'Chính Chủ'].includes(
+                                                    inputModel.cuS_PHONE_OWNER
+                                                )
+                                            }">
+                                            {{ inputModel.cuS_PHONE_OWNER }}
+                                        </span>
                                     </div>
                                 </div>
 
@@ -377,17 +388,6 @@
                                         <i class="fas fa-comment-dots text-luxury-indigo me-2"></i>
                                         <span class="luxury-phone-number">{{ inputModel.cuS_PHONE }}</span>
                                     </a>
-
-                                    <span
-                                        *ngIf="inputModel.cuS_PHONE_OWNER && inputModel.cuS_PHONE_OWNER != 'Chính chủ'"
-                                        class="luxury-inline-tag" [ngClass]="{
-                                            'tag-self': ['Chính chủ', 'Chính Chủ'].includes(inputModel.cuS_PHONE_OWNER),
-                                            'tag-relative': !['Chính chủ', 'Chính Chủ'].includes(
-                                                inputModel.cuS_PHONE_OWNER
-                                            )
-                                        }">
-                                        {{ inputModel.cuS_PHONE_OWNER }}
-                                    </span>
                                 </div>
                             </div>
 
@@ -395,13 +395,29 @@
                                 class="ultimate-admin-flat-row d-flex align-items-start justify-content-between p-3 mb-2">
                                 <div class="d-flex align-items-center flex-grow-1 min-w-0 me-3">
                                     <div class="ultimate-admin-label-zone">
-                                        <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Địa chỉ' | localize
+                                        <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Địa chỉ thường trú' | localize
                                             }}</span>
                                     </div>
                                 </div>
                                 <div
                                     class="ultimate-admin-value-zone text-slate-deep fw-bold text-end ultimate-address-multiline">
-                                    {{ inputModel.cuS_ADDRESS_FULL || ('Chưa cập nhật địa chỉ' | localize) }}
+                                    {{ inputModel.cuS_ADDRESS_FULL || inputModel.cuS_ADDRESS || ('Chưa cập nhật địa chỉ' | localize) }}
+                                </div>
+                            </div>
+
+                            <div
+                                class="ultimate-admin-flat-row d-flex align-items-start justify-content-between p-3 mb-2">
+                                <div class="d-flex align-items-center flex-grow-1 min-w-0 me-3">
+                                    <div class="ultimate-admin-label-zone">
+                                        <span class="ultimate-admin-dot-tag tag-admin-slate">{{ 'Địa chỉ tạm trú' | localize
+                                            }}</span>
+                                    </div>
+                                </div>
+                                <div
+                                    class="ultimate-admin-value-zone text-slate-deep fw-bold text-end ultimate-address-multiline"
+                                    [class.text-muted]="!(inputModel.cuS_TEMP_ADDRESS_FULL || inputModel.cuS_TEMP_ADDRESS)"
+                                    [class.fw-normal]="!(inputModel.cuS_TEMP_ADDRESS_FULL || inputModel.cuS_TEMP_ADDRESS)">
+                                    {{ inputModel.cuS_TEMP_ADDRESS_FULL || inputModel.cuS_TEMP_ADDRESS || ('Chưa cập nhật' | localize) }}
                                 </div>
                             </div>
 
@@ -421,7 +437,8 @@
                                     title="{{ inputModel.cuS_MEDICAL_HISTORY }}">
                                     <i class="fas fa-heart-beat me-2 ultimate-pulse-animation"
                                         *ngIf="inputModel.cuS_MEDICAL_HISTORY"></i>
-                                    {{ inputModel.cuS_MEDICAL_HISTORY || ('Không ghi nhận bệnh lý' | localize) }}
+                                    <span>{{ inputModel.cuS_MEDICAL_HISTORY || ('Không ghi nhận bệnh lý' | localize)
+                                        }}</span>
                                 </div>
                             </div>
                         </div>
@@ -512,11 +529,11 @@
                         <span class="seg-badge" *ngIf="timelineModel?.length">{{ timelineModel.length }}</span>
                     </button>
 
-                    <!-- TAB 2: GHI CHÚ & CHỈ ĐỊNH -->
+                    <!-- TAB 2: TƯ VẤN ĐIỀU TRỊ -->
                     <button type="button" class="luxury-seg-btn seg-notes" [class.active]="activeRightTab === 'NOTES'"
                         (click)="activeRightTab = 'NOTES'">
                         <span class="seg-icon"><i class="fas fa-edit"></i></span>
-                        <span>{{ 'Ghi chú & Chỉ định' | localize }}</span>
+                        <span>{{ 'Tư vấn điều trị' | localize }}</span>
                         <span class="seg-badge" *ngIf="noteList?.length">{{ noteList.length }}</span>
                     </button>
 
@@ -637,7 +654,7 @@
                 </div>
 
                 <!-- ===================================================================
-         TAB 2: GHI CHÚ & CHỈ ĐỊNH
+         TAB 2: TƯ VẤN ĐIỀU TRỊ
          =================================================================== -->
                 <div *ngIf="activeRightTab === 'NOTES'"
                     class="ultimate-luxury-card border-0 mb-4 overflow-hidden shadow-sm">
@@ -646,7 +663,7 @@
                             <span class="text-indigo-ultimate-icon icon-cyan-glow">
                                 <i class="fas fa-edit"></i>
                             </span>
-                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Ghi chú & Chỉ định' |
+                            <span class="text-uppercase tracking-wider text-slate-dark">{{ 'Tư vấn điều trị' |
                                 localize }}</span>
                         </h5>
                         <span class="ultimate-counter-badge badge-cyan" *ngIf="noteList?.length">
@@ -668,7 +685,7 @@
                                     <i class="fas fa-user-md me-1.5 text-cyan-luxury"></i>
                                     {{ 'Bác sĩ:' | localize }}
                                     <strong class="text-slate-dark">
-                                        {{ this.appSession.user.userName || ('Đang đăng nhập' | localize) }}
+                                        {{ currentUserFullName || ('Đang đăng nhập' | localize) }}
                                     </strong>
                                 </small>
 
@@ -689,7 +706,7 @@
                                         <div class="avatar-mini-doctor">
                                             <span>{{ note.makeR_NAME?.charAt(0) || 'D' }}</span>
                                         </div>
-                                        <span class="fw-extrabold text-slate-dark fs-6">{{ note.MAKER_NAME }}</span>
+                                        <span class="fw-extrabold text-slate-dark fs-6">{{ note.makeR_NAME }}</span>
                                     </div>
                                     <span class="luxury-time-pill">
                                         <i class="far fa-clock me-1"></i>

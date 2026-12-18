@@ -3871,4 +3871,43 @@ html[data-bs-theme="dark"] .modal-header-custom {
   border-bottom-color: rgba(255, 255, 255, 0.12) !important;
 }
 
+/* ==========================================================================
+   CÔ LẬP TỐI ƯU SIDEBAR CHO MÀN HÌNH 13 INCH (992px - 1536px)
+   Thu gọn nhẹ độ rộng sidebar (265px -> 228px) để mở rộng vùng nội dung
+   không ảnh hưởng màn hình lớn (>= 1537px) hay tablet/mobile (< 992px).
+   ========================================================================== */
+@media (min-width: 992px) and (max-width: 1536px) {
+  body[data-kt-app-sidebar-enabled="true"]:not([data-kt-app-sidebar-minimize="on"]) {
+    --bs-app-sidebar-width: 228px;
+  }
+
+  #kt_app_sidebar_logo,
+  .aside-logo {
+    padding: 0 12px !important;
+  }
+
+  .tp-header-brand {
+    gap: 8px !important;
+  }
+
+  .tp-header-brand .tp-lux-seal {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tp-header-brand .tp-lux-title {
+    font-size: 14px;
+  }
+
+  #kt_app_sidebar_menu .menu-item .menu-link,
+  .luxury-sidebar-menu .menu-item .menu-link {
+    padding: 7px 10px !important;
+  }
+
+  #kt_app_sidebar_menu .menu-item .menu-link .menu-title,
+  .luxury-sidebar-menu .menu-item .menu-link .menu-title {
+    font-size: 13px !important;
+  }
+}
+
 /* END */
